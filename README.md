@@ -26,6 +26,10 @@ Vallesol lo hizo una persona que no es programadora, pero sí fan de los city bu
 
 El juego es un solo archivo HTML (`index.html`); `version.json` solo lo usa la app de Android para saber si hay una versión nueva.
 
+## Documentación
+
+Más detalles en [wiki/Home.md](wiki/Home.md): primeros pasos, controles, Android y ciudades de ejemplo.
+
 ## Aviso
 
 Es un juego original hecho desde cero. No usa nombres, arte ni interfaz de ningún otro juego.
