@@ -14106,6 +14106,7 @@ three/build/three.module.js:
     const n = 5, iw = (w - 2 * a) / 2 / n; for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const x0 = cx + s * (w / 2 - a - (k + 1) * iw), x1 = cx + s * (w / 2 - a - k * iw), yy = y0 + h - (k + 1) * (h * 0.62 / n); C.add(Math.min(x0, x1), Math.max(x0, x1), yy, yy + h * 0.2, z0, z1, 0xf6f6f2, 'l'); }
   }
   function parteEntrada(j, p0, lc, sw, inner, nx, nz, ox, oy, oz) {
+    { const E = (DIS[DISACT] || DIS.clasico).ent; if (E !== 'pabellon') return entradaEstilo(E, lc, sw, nx, nz, ox, oy, oz); }
     const C = new Cajas(), d = Math.max(1.6, Math.min(2.6, sw - 0.6)), zb = sw - 0.1, zf = zb - d, zo = Math.max(0.12, zf - 0.7); /* la cubierta y sus postes no pasan del bordillo */
     C.add(-1.3, 1.3, 0.0, 0.025, zf + 0.12, zb - 0.14, 0x0e1012); for (let i = 0; i < 6; i++) C.add(-1.2, 1.2, 0.026, 0.03, zf + 0.15 + i * (d - 0.4) / 6, zf + 0.2 + i * (d - 0.4) / 6, 0x3a3e44);
     for (const x of [-1.5, 1.5]) { C.add(x - 0.03, x + 0.03, 0, 0.95, zf, zb, 0x7a828a); C.add(x - 0.04, x + 0.04, 0.9, 0.98, zf, zb, 0x9aa0a6); C.add(x - 0.03, x + 0.03, 0.95, 2.7, zf, zb, 0xbfe0ea, 'v'); }
@@ -14164,7 +14165,7 @@ three/build/three.module.js:
   }
   /* ---------- estación de carga: andén de mercancías con grúa pórtico, patio de contenedores, silos y almacén con muelle de carga ---------- */
   function parteCarga(j, q, c, col) {
-    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 2.2, nl = 52;
+    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, nl = 52; /* doble vía */
     C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + 24, 0x8f8c84); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.35, 0xe0c030); /* andén y línea amarilla */
     C.add(-nl, nl, H, H + 0.01, z0 + 0.6, z0 + 24, 0x9d998f);
     const cc = [0xc0392b, 0x2a6fb0, 0xe0a030, 0x2e8a5a, 0xe8e4da, 0x7a3a8a, 0x3a4a5a];
@@ -14185,14 +14186,98 @@ three/build/three.module.js:
     const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? 1 : -1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
     const Nx = nx * s, Nz = nz * s, P = parte('car', p.x, y, p.z, Nx, Nz, C, { puerta: z0, alto: H }); return P;
   }
+  /* ---------- diseños de estación de metro (inspirados en estaciones reales; el estilo de la entrada y el de la sala subterránea van juntos) ---------- */
+  const DIS = {
+    clasico: { n: 'Clásica de andenes laterales', ic: '🚇', ent: 'pabellon', d: 'Pabellón con «M» y sala de azulejo blanco' },
+    hierro: { n: 'Parisina: hierro verde y bóveda', ic: '🌿', ent: 'hierro', d: 'Entrada de hierro verde con farolas (París) y sala con bóveda elíptica' },
+    moderno: { n: 'Moderna: vidrio y mamparas', ic: '🔷', ent: 'vidrio', d: 'Cubierta de vidrio (Londres/Seúl) y andén con puertas de mampara' },
+    isla: { n: 'Andén isla con globos', ic: '🟢', ent: 'globo', d: 'Escalera abierta con globos de luz (Nueva York) y andén isla con columnas' },
+    palacio: { n: 'Palacio subterráneo', ic: '🏛️', ent: 'portico', d: 'Pórtico de columnas (Moscú) y sala de mármol con lámparas' },
+    roca: { n: 'Roca pintada', ic: '🪨', ent: 'piedra', d: 'Portal de piedra y cueva pintada de azul (Estocolmo)' }
+  };
+  let DISACT = 'clasico';
+  /* entrada en la acera según el diseño: mismo marco local que parteEntrada (x a lo largo de la calle, z hacia afuera, escalera entre zf y zb) */
+  function entradaEstilo(E, lc, sw, nx, nz, ox, oy, oz) {
+    const C = new Cajas(), d = Math.max(1.6, Math.min(2.6, sw - 0.6)), zb = sw - 0.1, zf = zb - d;
+    C.add(-1.3, 1.3, 0.0, 0.025, zf + 0.12, zb - 0.14, 0x0e1012); for (let i = 0; i < 6; i++) C.add(-1.2, 1.2, 0.026, 0.03, zf + 0.15 + i * (d - 0.4) / 6, zf + 0.2 + i * (d - 0.4) / 6, 0x3a3e44);
+    const rail = (c, h) => { for (const x of [-1.45, 1.45]) { C.add(x - 0.03, x + 0.03, 0, h, zf, zb - 0.1, c); C.add(x - 0.04, x + 0.04, h - 0.06, h, zf, zb - 0.1, c); } };
+    if (E === 'hierro') { /* arco verde de fundición con farolas ámbar y letrero */
+      const V = 0x2f5a3a, V2 = 0x3d7350; rail(V, 1.0);
+      for (const x of [-1.5, 1.5]) { C.add(x - 0.07, x + 0.07, 0, 3.0, zf, zf + 0.14, V); C.add(x - 0.07, x + 0.07, 0, 3.0, zb - 0.2, zb - 0.06, V); C.add(x - 0.05, x + 0.05, 3.0, 3.5, zf + 0.03, zf + 0.1, V2); C.add(x - 0.25, x + 0.25, 3.5, 3.95, zf - 0.08, zf + 0.2, 0xffc060, 'l'); C.add(x - 0.12, x + 0.12, 3.95, 4.1, zf - 0.02, zf + 0.12, V); }
+      C.add(-1.6, 1.6, 2.9, 3.05, zf - 0.05, zf + 0.2, V); for (let i = 0; i < 4; i++) { const w = 1.5 - i * 0.28; C.add(-w, w, 3.05 + i * 0.12, 3.17 + i * 0.12, zf - 0.04 + i * 0.01, zf + 0.18, V2); }
+      C.add(-1.3, 1.3, 3.55, 4.35, zf + 0.0, zf + 0.12, 0x1d5a38, 'l'); glifoM(C, 0, 3.65, 1.6, 0.65, zf - 0.04, zf + 0.0);
+      C.add(-1.4, 1.4, 2.7, 2.78, zf + 0.12, zb - 0.1, 0xbfe0ea, 'v'); C.add(-1.45, 1.45, 2.78, 2.9, zf + 0.12, zb - 0.1, V); /* vidriera sobre la escalera */
+    } else if (E === 'vidrio') { /* caja de cristal con marco de acero y pilón con la «M» */
+      const A = 0x8d959c; rail(A, 1.0);
+      for (const [x, z] of [[-1.5, zf], [1.5, zf], [-1.5, zb - 0.1], [1.5, zb - 0.1]]) C.add(x - 0.05, x + 0.05, 0, 3.3, z - 0.05, z + 0.05, A);
+      C.add(-1.6, 1.6, 3.3, 3.42, zf - 0.3, zb + 0.05, A); C.add(-1.55, 1.55, 3.42, 3.46, zf - 0.28, zb + 0.03, 0xbfe0ea, 'v'); C.add(-1.6, 1.6, 3.2, 3.3, zf - 0.3, zf - 0.22, lc, 'l');
+      for (const x of [-1.5, 1.5]) C.add(x - 0.02, x + 0.02, 1.0, 3.3, zf, zb - 0.1, 0xbfe0ea, 'v'); C.add(-1.5, 1.5, 1.0, 3.3, zb - 0.14, zb - 0.1, 0xbfe0ea, 'v');
+      C.add(-1.4, 1.4, 3.2, 3.28, zf + 0.1, zb - 0.2, 0xfff1c8, 'l'); C.pil(2.4, zf - 0.2, 0, 4.6, 0.1, A); C.add(1.9, 2.9, 4.0, 5.4, zf - 0.3, zf - 0.1, 0x1d4f9a, 'l'); glifoM(C, 2.4, 4.2, 0.95, 1.0, zf - 0.34, zf - 0.3);
+    } else if (E === 'globo') { /* baranda de tubo, globos de luz y poste con la «M» (escalera abierta, sin techo) */
+      const G = 0x3b4046; rail(G, 1.05); for (const x of [-1.5, 1.5]) { C.add(x - 0.05, x + 0.05, 0, 2.2, zf, zf + 0.1, G); C.add(x - 0.22, x + 0.22, 2.2, 2.65, zf - 0.07, zf + 0.17, 0x7bd96d, 'l'); C.add(x - 0.08, x + 0.08, 2.65, 2.72, zf - 0.02, zf + 0.12, G); }
+      C.pil(2.2, zf + 0.1, 0, 3.6, 0.05, G); C.add(1.7, 2.7, 3.0, 4.0, zf + 0.06, zf + 0.14, 0x1d4f9a, 'l'); glifoM(C, 2.2, 3.15, 0.9, 0.8, zf + 0.02, zf + 0.06); C.add(1.7, 2.7, 3.95, 4.0, zf + 0.05, zf + 0.15, lc, 'l');
+    } else if (E === 'portico') { /* pórtico de piedra con cuatro columnas, frontón y cartel dorado */
+      const P = 0xd8cfb8, P2 = 0xc2b89c, Au = 0xd9b44a; C.add(-2.0, 2.0, 0, 0.2, zf - 0.5, zb, P2);
+      for (const x of [-1.8, -0.6, 0.6, 1.8]) { C.add(x - 0.17, x + 0.17, 0.2, 0.4, zf - 0.28, zf + 0.06, P2); C.add(x - 0.13, x + 0.13, 0.4, 4.0, zf - 0.24, zf + 0.02, P); C.add(x - 0.18, x + 0.18, 4.0, 4.2, zf - 0.29, zf + 0.07, P2); }
+      C.add(-2.1, 2.1, 4.2, 4.7, zf - 0.34, zb, P); C.add(-2.2, 2.2, 4.7, 4.82, zf - 0.4, zb, Au); for (let i = 0; i < 4; i++) { const w = 1.9 - i * 0.45; C.add(-w, w, 4.82 + i * 0.22, 5.04 + i * 0.22, zf - 0.3 + i * 0.05, zb - 0.1, P); }
+      C.add(-1.2, 1.2, 4.25, 4.65, zf - 0.36, zf - 0.33, 0x6a1f1f, 'l'); glifoM(C, 0, 4.28, 1.0, 0.34, zf - 0.38, zf - 0.36); C.add(-1.5, 1.5, 2.2, 3.7, zb - 0.16, zb - 0.08, P2); C.add(-0.9, 0.9, 0.2, 2.6, zb - 0.2, zb - 0.1, 0x1b1d20); C.add(-1.0, 1.0, 2.6, 2.7, zb - 0.22, zb - 0.1, Au);
+      for (const x of [-1.2, 0, 1.2]) C.add(x - 0.07, x + 0.07, 3.5, 3.95, zf - 0.16, zf - 0.05, 0xffd890, 'l');
+    } else { /* piedra: dos pilares de sillar y dintel con la «M» pintada de azul */
+      const S = 0x8a7e6e, S2 = 0x786d5e; rail(S2, 0.9);
+      for (const x of [-1.6, 1.6]) { C.add(x - 0.35, x + 0.35, 0, 3.0, zf - 0.2, zf + 0.5, S); C.add(x - 0.4, x + 0.4, 0, 0.5, zf - 0.25, zf + 0.55, S2); C.add(x - 0.3, x + 0.3, 3.0, 3.15, zf - 0.15, zf + 0.45, S2); }
+      C.add(-2.1, 2.1, 3.0, 3.6, zf - 0.22, zf + 0.5, S); C.add(-2.15, 2.15, 3.6, 3.75, zf - 0.28, zf + 0.54, S2); C.add(-1.3, 1.3, 3.1, 3.5, zf - 0.24, zf - 0.22, 0x2a5fb0, 'l'); glifoM(C, 0, 3.12, 1.0, 0.36, zf - 0.26, zf - 0.24);
+      C.add(-1.2, 1.2, 2.9, 2.96, zf + 0.5, zb - 0.1, 0xffe0a0, 'l');
+    }
+    for (const [z0, z1] of [[zb - 0.34, zb - 0.28]]) if (E === 'globo' || E === 'hierro') glifoM(C, -1.9, 1.2, 0.6, 0.5, z0 + 0.2, z1 + 0.2);
+    const sinkea = 1, P = parte('ent', ox, oy, oz, nx, nz, C, { sw, zf, zb, inner: 0, sinkea }); P.ent = [-8, zf + 0.9]; P.puerta = zf + 0.5; return P;
+  }
+  /* sala subterránea de los diseños distintos del clásico: suelo, vías, andenes y paredes propias. W = ancho medio de la sala */
+  function salaDiseno(C, dis, lc) {
+    const isla = dis === 'isla', W = dis === 'palacio' ? 11.6 : dis === 'roca' ? 9.5 : isla ? 7.6 : 10, L = 38, rj = [0x2a5fb0, 0x1d4f9a];
+    const bandas = (y0, y1, c, ci) => { for (const sg of [-1, 1]) C.add(-L + 4, L - 4, y0, y1, sg * (W - 0.55), sg * (W - 0.46), c, ci); };
+    C.add(-L, L, -1.2, 0, -W, W, 0x5f646b); C.add(-L, L, 0, 0.22, -4.4, 4.4, 0x3a3d42);
+    for (const sg of [-1, 1]) for (const o of [-0.72, 0.72]) C.add(-L, L, 0.22, 0.32, sg * 3 + o - 0.06, sg * 3 + o + 0.06, 0xa0a6ac);
+    for (let x = -L + 1; x < L - 1; x += 1.2) C.add(x, x + 0.3, 0.2, 0.24, -4.0, 4.0, 0x2a2420);
+    C.add(-L, -L + 0.4, 0, 7.6, -W, W, 0x7a7f86); C.add(L - 0.4, L, 0, 7.6, -W, W, 0x7a7f86);
+    const lat = (c1, c2) => { for (const sg of [-1, 1]) { const a = sg * 4.4, b = sg * (W - 0.6); C.add(-L, L, 0, 1.0, Math.min(a, b), Math.max(a, b), c1); C.add(-L, L, 1.0, 1.02, sg > 0 ? 4.4 : -4.8, sg > 0 ? 4.8 : -4.4, 0xe0c030); if (c2 != null) for (let x = -L + 2; x < L - 2; x += 4) C.add(x, x + 2, 1.0, 1.012, Math.min(a, b) + 0.4, Math.max(a, b) - 0.4, c2); for (let x = -L + 2; x < L - 2; x += 1.5) C.add(x, x + 0.7, 1.0, 1.01, sg * 5.0 - 0.2, sg * 5.0 + 0.2, 0x8a867c); for (let x = -34; x <= 34; x += 2) C.add(x, x + 0.5, 0.99, 1.04, sg * 4.45 - 0.05, sg * 4.45 + 0.05, 0x55f08a, 'l'); } };
+    const muros = (c) => { for (const sg of [-1, 1]) C.add(-L, L, 0, 7.6, sg * (W - 0.4), sg * W, c); };
+    const banco = (x, z) => { C.add(x - 1, x + 1, 1.45, 1.5, z - 0.25, z + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, 1.0, 1.45, z - 0.2, z + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, 1.0, 1.45, z - 0.2, z + 0.2, 0x363c44); };
+    /* bóveda escalonada: cada escalón cierra desde la pared hacia el centro */
+    const boveda = (y0, alto, c, c2) => { const n = 6; for (let k = 0; k < n; k++) { const y = y0 + k * alto / n, hw = W * Math.sqrt(1 - Math.pow((k + 0.5) / n, 2) * 0.82); for (const sg of [-1, 1]) C.add(-L, L, y, y + alto / n + 0.01, sg * hw, sg * (W + 0.0), k % 2 ? c2 : c); } C.add(-L, L, y0 + alto, y0 + alto + 0.3, -W * 0.45, W * 0.45, c); };
+    if (dis === 'hierro') {
+      lat(0xb4b0a6, null); muros(0xf2f2ec); bandas(1.0, 1.35, 0x2f5a3a); bandas(1.35, 1.45, 0xd9b44a); bandas(5.1, 5.3, 0x2f5a3a); boveda(5.3, 2.3, 0xf2f2ec, 0xe4e4dc);
+      for (const sg of [-1, 1]) { for (let x = -32; x <= 32; x += 8) { C.add(x - 0.35, x + 0.35, 2.0, 2.7, sg * (W - 0.5), sg * (W - 0.46), 0x1d5a38, 'l'); C.add(x - 0.5, x + 0.5, 3.5, 3.9, sg * (W - 0.52), sg * (W - 0.47), 0x2f5a3a); } for (let x = -28; x <= 28; x += 8) { C.add(x - 0.12, x + 0.12, 3.7, 4.4, sg * (W - 0.85), sg * (W - 0.6), 0x2f5a3a); C.add(x - 0.28, x + 0.28, 4.4, 4.9, sg * (W - 1.0), sg * (W - 0.7), 0xffc060, 'l'); } for (const x of [-20, 4, 22]) banco(x, sg * 7.4); for (let x = -26; x <= 26; x += 26) { C.add(x - 2.4, x + 2.4, 2.9, 3.9, sg * (W - 0.54), sg * (W - 0.48), 0x1d4f9a, 'l'); C.add(x - 2.4, x + 2.4, 3.8, 3.9, sg * (W - 0.55), sg * (W - 0.47), lc, 'l'); } }
+    } else if (dis === 'moderno') {
+      lat(0xcfd3d7, 0xc4c8cc); muros(0xe8ecef); for (const sg of [-1, 1]) { for (let x = -32; x <= 32; x += 16) C.add(x - 6, x + 6, 1.2, 4.6, sg * (W - 0.55), sg * (W - 0.47), lc, 'l'); C.add(-L + 4, L - 4, 4.6, 4.7, sg * (W - 0.55), sg * (W - 0.47), 0xffffff, 'l');
+        /* mamparas de andén: paneles de cristal con hueco de puerta cada 4 m */ for (let x = -34; x < 34; x += 4) { C.add(x + 0.15, x + 1.75, 1.0, 3.2, sg * 4.5 - 0.02, sg * 4.5 + 0.02, 0xbfe0ea, 'v'); C.add(x + 2.25, x + 3.85, 1.0, 3.2, sg * 4.5 - 0.02, sg * 4.5 + 0.02, 0xbfe0ea, 'v'); C.add(x + 1.75, x + 2.25, 1.0, 3.2, sg * 4.5 - 0.03, sg * 4.5 + 0.03, 0x9aa0a6); C.add(x + 1.8, x + 2.2, 3.2, 3.5, sg * 4.5 - 0.04, sg * 4.5 + 0.04, 0x55f08a, 'l'); }
+        C.add(-L + 3, L - 3, 3.2, 3.3, sg * 4.5 - 0.05, sg * 4.5 + 0.05, 0x9aa0a6); for (const x of [-20, 6, 24]) banco(x, sg * 7.4); for (let x = -30; x <= 30; x += 20) { C.add(x - 1.0, x + 1.0, 3.2, 3.9, sg * 7.9 - 0.08, sg * 7.9 + 0.08, 0x101418); C.add(x - 0.9, x + 0.9, 3.35, 3.8, sg * 7.9 - 0.1, sg * 7.9 + 0.1, 0xffb040, 'l'); } }
+      C.add(-L, L, 7.6, 7.9, -W, W, 0xc9ccd0); for (let x = -L + 3; x < L - 3; x += 5) for (const z of [-6.4, -2.2, 2.2, 6.4]) C.add(x, x + 3.8, 7.55, 7.6, z - 0.12, z + 0.12, 0xf4f8ff, 'l');
+    } else if (dis === 'isla') {
+      C.add(-L, L, 0, 1.0, -1.5, 1.5, 0xb4b0a6); for (const sg of [-1, 1]) { C.add(-L, L, 1.0, 1.02, sg * 1.5 - (sg > 0 ? 0.4 : 0), sg * 1.5 + (sg > 0 ? 0 : 0.4), 0xe0c030); for (let x = -34; x <= 34; x += 2) C.add(x, x + 0.5, 0.99, 1.04, sg * 1.55 - 0.05, sg * 1.55 + 0.05, 0x55f08a, 'l'); }
+      muros(0xd9d6cc); for (const sg of [-1, 1]) { C.add(-L, L, 1.0, 1.6, sg * (W - 0.46), sg * (W - 0.4), lc); for (let x = -30; x <= 30; x += 12) { C.add(x - 2.4, x + 2.4, 2.6, 3.4, sg * (W - 0.5), sg * (W - 0.45), 0x1d4f9a, 'l'); C.add(x - 2.4, x + 2.4, 3.3, 3.4, sg * (W - 0.52), sg * (W - 0.44), lc, 'l'); } C.add(-L, L, 4.2, 4.5, sg * (W - 0.9), sg * (W - 0.4), 0x4a525a); }
+      for (let x = -32; x <= 32; x += 8) { C.pil(x, 0, 1.0, 4.6, 0.28, 0xbec3c8); C.add(x - 0.9, x + 0.9, 4.5, 4.7, -2.2, 2.2, 0x6a727a); C.add(x - 0.5, x + 0.5, 3.0, 3.8, -0.34, 0.34, 0x1d4f9a, 'l'); }
+      C.add(-L, L, 4.7, 5.0, -3.6, 3.6, 0x555d66); C.add(-L, L, 5.0, 7.6, -W, W, 0x6a727a); for (let x = -34; x <= 34; x += 5) for (const z of [-5.2, 0, 5.2]) C.add(x, x + 2.4, 4.95, 5.0, z - 0.12, z + 0.12, 0xfff1c8, 'l'); for (const x of [-18, 0, 18]) { banco(x, 0.9); } for (let x = -32; x <= 32; x += 16) for (const z of [-3.9, 3.9]) C.add(x - 0.3, x + 0.3, 5.0, 5.4, z - 0.02, z + 0.02, 0x7bd96d, 'l');
+    } else if (dis === 'palacio') {
+      lat(0xd8cfb8, null); for (const sg of [-1, 1]) for (let x = -L + 2; x < L - 2; x += 2) for (let z = 4.8; z < W - 1; z += 2) if (((x + L) / 2 + (z - 4.8) / 2) % 2 < 1) C.add(x, x + 2, 1.0, 1.015, sg * z - (sg > 0 ? 0 : 2), sg * z + (sg > 0 ? 2 : 0), 0x6a5a48);
+      muros(0xe4d9bf); for (const sg of [-1, 1]) { for (let x = -34; x <= 34; x += 6.8) { C.add(x - 0.5, x + 0.5, 0, 5.4, sg * (W - 3.4) - 0.5, sg * (W - 3.4) + 0.5, 0xe4d9bf); C.add(x - 0.6, x + 0.6, 5.4, 5.7, sg * (W - 3.4) - 0.6, sg * (W - 3.4) + 0.6, 0xd9b44a); C.add(x - 0.6, x + 0.6, 0, 0.5, sg * (W - 3.4) - 0.6, sg * (W - 3.4) + 0.6, 0xb8aa88); C.add(x + 0.5, x + 6.3, 4.6, 5.4, sg * (W - 3.4) - 0.5, sg * (W - 3.4) + 0.5, 0xe4d9bf); C.add(x - 0.3, x + 0.3, 2.4, 3.4, sg * (W - 3.4) - 0.52, sg * (W - 3.4) - 0.5, 0xffd890, 'l'); } C.add(-L, L, 5.7, 5.85, sg * (W - 3.9), sg * (W - 0.4), 0xd9b44a); for (const x of [-20, 4, 22]) banco(x, sg * 5.6); for (let x = -30; x <= 30; x += 20) { C.add(x - 2.2, x + 2.2, 2.3, 3.6, sg * (W - 0.5), sg * (W - 0.45), 0x5a1c1c, 'l'); C.add(x - 2.2, x + 2.2, 3.5, 3.6, sg * (W - 0.52), sg * (W - 0.44), 0xd9b44a, 'l'); } }
+      boveda(5.9, 2.0, 0xe4d9bf, 0xd2c4a2); for (let x = -30; x <= 30; x += 12) { C.add(x - 0.04, x + 0.04, 6.4, 7.4, -0.04, 0.04, 0xd9b44a); C.add(x - 1.0, x + 1.0, 5.7, 6.2, -1.0, 1.0, 0xffd890, 'l'); C.add(x - 1.2, x + 1.2, 6.2, 6.3, -1.2, 1.2, 0xd9b44a); for (const [a, b] of [[-1.4, 0], [1.4, 0], [0, -1.4], [0, 1.4]]) C.add(x + a - 0.2, x + a + 0.2, 5.9, 6.3, b - 0.2, b + 0.2, 0xffd890, 'l'); }
+    } else { /* roca */
+      lat(0x9a948a, null); muros(0x3a352f); for (const sg of [-1, 1]) { for (let x = -L + 1; x < L - 1; x += 1.9) { const r = Math.random(), r2 = Math.random(), r3 = Math.random(); C.add(x, x + 1.9, 1.0, 1.9 + r * 4.0, sg * (W - 0.5 - r2 * 1.1), sg * (W - 0.4), r3 > 0.5 ? 0x4a443c : 0x5a5249); if (r > 0.3) C.add(x + 0.3, x + 1.6, 1.9 + r * 4.0, 2.3 + r * 4.0 + r2, sg * (W - 0.4 - r2 * 1.3), sg * (W - 0.4), 0x4a443c); } for (let x = -L + 1; x < L - 1; x += 5.5) { C.add(x, x + 4.6, 1.2, 1.6 + Math.random() * 0.7, sg * (W - 1.3), sg * (W - 0.9), 0x2a5fb0); C.add(x + 0.4, x + 3.4, 1.7, 3.2, sg * (W - 1.5), sg * (W - 1.0), 0x2a5fb0); C.add(x + 0.9, x + 2.6, 3.0, 4.6 + Math.random(), sg * (W - 1.8), sg * (W - 1.3), 0x3a74c8); C.add(x + 1.3, x + 2.3, 4.6, 5.2, sg * (W - 1.0), sg * (W - 0.6), 0xe6ecf5); } for (const x of [-20, 4, 22]) banco(x, sg * 7.5); }
+      for (let x = -L + 1; x < L - 1; x += 2.4) C.add(x, x + 2.4, 6.0 + Math.random() * 1.1, 7.8, -W, W, Math.random() > 0.5 ? 0x4a443c : 0x39342e); C.add(-L, L, 5.6, 6.0, -W, W, 0x3a352f);
+      for (let x = -32; x <= 32; x += 8) { C.add(x - 0.5, x + 0.5, 5.4, 5.6, -0.3, 0.3, 0xffe0a0, 'l'); C.add(x - 0.04, x + 0.04, 5.6, 6.0, -0.04, 0.04, 0x222222); }
+    }
+    for (const sg of [-1, 1]) for (let x = -L + 3; x <= L - 3; x += 10) if (dis !== 'moderno' && dis !== 'palacio') C.add(x - 0.4, x + 0.4, 5.0, 5.04, sg * 3.6 - 0.1, sg * 3.6 + 0.1, 0xfff1c8, 'l');
+    return { W, L };
+  }
   /* ---------- metro bajo tierra: estación, túnel y tren (solo se ve con la vista bajo tierra) ---------- */
   const PROF = 9;
   /* estación: andenes laterales (de 4,4 a 8,4 m del eje), dos vías a ±3 m, columnas, luces, carteles; más escaleras desde cada entrada de la acera */
-  function estacionSub(j, sx, sz, tx, tz, col, ents) {
-    const lc = hexOf(col), C = new Cajas(), g = j.mundo.heightAt(sx, sz) - PROF, W = 10;
+  function estacionSub(j, sx, sz, tx, tz, col, ents, dis) {
+    const lc = hexOf(col), C = new Cajas(), g = j.mundo.heightAt(sx, sz) - PROF, alt = dis && dis !== 'clasico' && DIS[dis]; let W = 10;
+    if (alt) salaDiseno(C, dis, lc); else {
     C.add(-38, 38, -1.2, 0, -W, W, 0x5f646b); C.add(-38, 38, 0, 0.22, -4.4, 4.4, 0x3a3d42);
     for (const sg of [-1, 1]) { const a = sg * 4.4, b = sg * 8.4; C.add(-38, 38, 0, 1.0, Math.min(a, b), Math.max(a, b), 0xb4b0a6); C.add(-38, 38, 1.0, 1.02, sg > 0 ? 4.4 : -4.8, sg > 0 ? 4.8 : -4.4, 0xe0c030); for (let x = -36; x < 36; x += 1.5) C.add(x, x + 0.7, 1.0, 1.01, sg * 5.0 - 0.2, sg * 5.0 + 0.2, 0x8a867c); }
-    for (const sg of [-1, 1]) for (const o of [-0.72, 0.72]) C.add(-38, 38, 0.22, 0.32, sg * 2.6 + o - 0.06, sg * 2.6 + o + 0.06, 0xa0a6ac);
+    for (const sg of [-1, 1]) for (const o of [-0.72, 0.72]) C.add(-38, 38, 0.22, 0.32, sg * 3 + o - 0.06, sg * 3 + o + 0.06, 0xa0a6ac);
     for (let x = -37; x < 37; x += 1.2) C.add(x, x + 0.3, 0.2, 0.24, -4.0, 4.0, 0x2a2420);
     C.add(-38, 38, 0, 7, -W, -W + 0.4, 0x8a8f96); C.add(-38, 38, 0, 7, W - 0.4, W, 0x8a8f96); C.add(-38, -37.6, 0, 7, -W, W, 0x7a7f86); C.add(37.6, 38, 0, 7, -W, W, 0x7a7f86);
     C.add(-38, 38, 7, 7.4, -W, W, 0xbfc6cc, 'v');
@@ -14209,6 +14294,7 @@ three/build/three.module.js:
     for (let x = -33; x <= 33; x += 6.6) for (const z of [-5.8, 0, 5.8]) C.add(x + 0.6, x + 2.6, 6.85, 6.92, z - 0.15, z + 0.15, 0xfff1c8, 'l');
     for (const x of [-12, 12]) for (const sg of [-1, 1]) { C.add(x - 0.8, x + 0.8, 1.0, 1.9, sg * (W - 1.0), sg * (W - 0.6), 0x2e4d6a); C.add(x - 0.7, x + 0.7, 1.1, 1.8, sg * (W - 1.02), sg * (W - 0.98), 0x9ac6e6, 'l'); }
     for (let x = -36; x < 36; x += 12) for (const sg of [-1, 1]) C.add(x, x + 12, 5.2, 5.32, sg * (W - 0.7), sg * (W - 0.5), 0x2a2e32); /* bandeja de cables */
+    }
     const sta = armar(C, true), o = new T.Group(); sta.rotation.y = Math.atan2(-tz, tx); o.add(sta); o.position.set(sx, g, sz); o.userData.y = g; o.userData.sta = sta;
     /* escaleras: de cada entrada baja un graderío hasta el andén */
     for (const e of ents || []) { const dx = sx - e[0], dz = sz - e[1], D = Math.max(6, Math.hypot(dx, dz) - 7), K = new Cajas(), n = 18; for (let i = 0; i < n; i++) { const h = PROF - 0.5 * (i + 1); K.add(i * D / n, (i + 1) * D / n + 0.02, h, h + 0.14, -1.1, 1.1, 0x9a9890); } K.add(0, D, 0, 0.12, -1.1, 1.1, 0x6a6f75); for (const z of [-1.2, 1.2]) K.add(0, D, 0, PROF + 1, z - 0.06, z + 0.06, 0xbfc6cc, 'v');
@@ -14305,11 +14391,11 @@ three/build/three.module.js:
     } else if (tipo === 'metro' && q.sup) {
       est.sx = q.x; est.sz = q.z; est.tx = 1; est.tz = 0; est.sup = estacionSup(j, q.x, q.z, col); j.transporte.g.add(est.sup);
     } else if (tipo === 'metro') {
-      const c = j.calles.cercano(q.x, q.z, 40, (ch) => ch.cls === 'via'); let tx = 1, tz = 0, sx = q.x, sz = q.z;
+      DISACT = q.dis || 'clasico'; const c = j.calles.cercano(q.x, q.z, 40, (ch) => ch.cls === 'via'); let tx = 1, tz = 0, sx = q.x, sz = q.z;
       if (c) { const p = c.p, tp = c.ch.tp, n0 = [-p.tz, p.tx], s0 = ((q.x - p.x) * n0[0] + (q.z - p.z) * n0[1]) >= 0 ? 1 : -1; tx = p.tx; tz = p.tz; sx = p.x; sz = p.z;
         for (const s of [s0, -s0]) { const ac = (tp.franjas || []).filter((f) => (f.t === 'acera' || f.t === 'paseo') && Math.sign(f.c) === s).sort((a, b) => Math.abs(b.c) - Math.abs(a.c))[0]; if (!ac && s !== s0) continue; const inner = ac ? Math.min(Math.abs(ac.o1), Math.abs(ac.o2)) : Math.max(1.5, tp.hw - 1.5), sw = ac ? ac.w : 2.4, Nx = n0[0] * s, Nz = n0[1] * s, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.28; est.partes.push(parteEntrada(j, p, col, sw, inner, Nx, Nz, p.x + Nx * inner + (s === s0 ? 0 : 6) * Nz, y, p.z + Nz * inner - (s === s0 ? 0 : 6) * Nx)); } }
       else { const C = new Cajas(); /* caseta suelta en una plaza, sin calle cerca */ const P = parteEntrada(j, { x: q.x, z: q.z }, col, 3, 0, q.nx || 0, q.nz || 1, q.x, j.mundo.heightAt(q.x, q.z) + 0.05, q.z); est.partes.push(P); }
-      est.sub = estacionSub(j, sx, sz, tx, tz, col, est.partes.map((P) => [P.ox, P.oz])); est.sx = sx; est.sz = sz; est.tx = tx; est.tz = tz;
+      est.sub = estacionSub(j, sx, sz, tx, tz, col, est.partes.map((P) => [P.ox, P.oz]), q.dis); est.sx = sx; est.sz = sz; est.tx = tx; est.tz = tz;
     }
     for (const P of est.partes) G.add(P.g); q.est = est; q.mesh = G; j.transporte.g.add(G); if (est.sub) j.transporte.gSub.add(est.sub);
     return G;
@@ -14360,7 +14446,7 @@ three/build/three.module.js:
   function gente(G, cam) {
     for (const q of VIVOS) for (const P of q.est.partes) { if ((P.ox - cam.x) ** 2 + (P.oz - cam.z) ** 2 > 90000) continue; for (let i = 0; i < P.n; i++) { const s = P.slots[i].p; s.ph += 0.02; s.mv = 0; G.fig(s); } for (const w of P.w) if (w.p.y > -900) G.fig(w.p); }
   }
-  V3.Estaciones = { construir, marcador, quitar, update, gente, tunel, trenMetro, orientar, fantasma, PROF, hexOf, viaSup, portal };
+  V3.Estaciones = { DIS, disDef: 'clasico', construir, marcador, quitar, update, gente, tunel, trenMetro, orientar, fantasma, PROF, hexOf, viaSup, portal };
 })();
 
 /* Vallesol v3 — transporte: líneas de autobús con paradas y buses que recorren la ruta por las calles, cobertura peatonal,
@@ -14402,7 +14488,7 @@ three/build/three.module.js:
       if (l.paradas.some((q) => Math.hypot(q.x - px, q.z - pz) < 30)) { J.aviso('Las paradas de una línea van separadas al menos 30 m'); return false; }
       const costo = TP.costoP + (TP.costoM && last && !J._sinTramo ? Math.round(TP.costoM * Math.hypot(last.x - px, last.z - pz)) : 0); if (!J.sim.puede(costo)) { J.aviso('No tienes § suficiente (' + V3.fmtMoney(costo) + ')'); return false; }
       if (tipo === 'tele') { const p = J.manz.parcelaEn(px, pz); if (p && p.zona) J._quitarZona(px, pz, 9); }
-      J.sim.gasto(costo); l.paradas.push({ pago: costo, x: px, z: pz, node, ch: chId, ci, nx, nz, ...(tipo === 'metro' && J.tool && J.tool.sup ? { sup: true } : null) }); this._parada(l, l.paradas[l.paradas.length - 1]);
+      J.sim.gasto(costo); l.paradas.push({ pago: costo, x: px, z: pz, node, ch: chId, ci, nx, nz, ...(tipo === 'metro' && J.tool && J.tool.sup ? { sup: true } : null), ...(tipo === 'metro' && V3.Estaciones.disDef !== 'clasico' ? { dis: V3.Estaciones.disDef } : null) }); this._parada(l, l.paradas[l.paradas.length - 1]);
       J.aviso(TP.n + ': ' + (tipo === 'ferry' ? 'muelle ' : tipo === 'metro' || tipo === 'tren' || tipo === 'carga' || V3.Elev.es(tipo) ? 'estación ' : 'parada ') + l.paradas.length + ' (Enter, doble clic en la última o «Terminar línea» en Líneas)'); return true;
     }
     _parada(l, q) {
@@ -14432,6 +14518,7 @@ three/build/three.module.js:
       for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += Math.round(TP.costoP * 0.5); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); this.j.aviso('Línea eliminada (se devolvió la mitad del costo de las paradas)'); this._cambio();
     }
     /* cambia una estación de metro entre subterránea y de superficie: se reconstruye la estación y se recalcula la ruta */
+    cambiarDis(l, q, d) { if ((l.tipo || 'bus') !== 'metro' || !V3.Estaciones.DIS[d]) return; this._quitaVeh(l); V3.Estaciones.quitar(this.j, q); q.dis = d === 'clasico' ? undefined : d; this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); }
     cambiarSup(l, q) { if ((l.tipo || 'bus') !== 'metro') return; this._quitaVeh(l); V3.Estaciones.quitar(this.j, q); q.sup = q.sup ? undefined : true; this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); }
     setEspera(q, n) { q.espera = Math.max(2, Math.min(30, +n || 4)); }
     quitarParadaDe(l, k) { const q = l.paradas[k]; if (!q) return; this.demolerParada(q.x, q.z, 3); }
@@ -14642,8 +14729,8 @@ three/build/three.module.js:
     problemas() { if (!this.j.servicios.G) return []; return (this.corredores.lista() || []).slice(0, 3).map((c) => ({ ic: '🚗', t: 'Atasco en ' + c.nombre + ' (' + Math.round(c.max * 100) + ' % de su capacidad)', x: c.x, z: c.z, g: c.max > 1.3 ? 2 : 1, traf: true })); }
     /* cada pocos segundos: el cable del teleférico sube si creció un edificio debajo */
     revisarCables(dt) { if ((this._rc = (this._rc || 0) + dt) < 8) return; this._rc = 0; const L = this.lineas.filter((l) => l.tipo === 'tele'); if (!L.length) return; const l = L[(this._ri = ((this._ri || 0) + 1) % L.length)]; if (V3.Elev.revisar(this.j, l)) this._ruta(l); }
-    toSave() { return this.lineas.map((l) => ({ t: l.tipo && l.tipo !== 'bus' ? l.tipo : undefined, c: l.c, n: l.nombre, nv: l.nv, p: l.paradas.map((q) => [+q.x.toFixed(1), +q.z.toFixed(1), q.node, q.ch, +q.nx.toFixed(3), +q.nz.toFixed(3), q.nombre, q.espera, q.sup ? 1 : 0]) })); }
-    fromSave(a) { if (!Array.isArray(a)) return; const S = this.j.servicios, G = S._grafo(); for (const s of a) { if (!s || !Array.isArray(s.p) || s.p.length < 2) continue; const tipo = s.t || 'bus', l = { id: this.nid++, tipo, c: s.c, paradas: [], nombre: s.n, nv: s.nv }; for (const [x, z, node, ch, nx, nz, nom, esp, sup] of s.p) { let q; if (tipo === 'bus' || tipo === 'tranvia') { const c = this.j.calles.cercano(x, z, 30, (q2) => q2.cls === 'via' && (tipo === 'bus' || q2.tp.tranvia)); const ix = c && G.ids.get(c.ch.id); if (!ix) continue; const n = this._fueraCruce(c); q = { x, z, node: ix[n.i], ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (n !== c) { const cp = c.p, np = n.p, dd = Math.hypot(np.x - cp.x, np.z - cp.z), sg = (x - cp.x) * -cp.tz + (z - cp.z) * cp.tx; if (dd < 40) { q.x = np.x - np.tz * sg; q.z = np.z + np.tx * sg; if (tipo === 'bus') { const o = sg >= 0 ? 1 : -1; q.nx = -np.tz * o; q.nz = np.tx * o; } } else q.node = ix[c.i]; } } else if ((tipo === 'tren' || tipo === 'carga')) { const c = this.j.calles.cercano(x, z, 60, (q2) => q2.cls === 'rail'); if (!c) continue; q = { x, z, node: null, ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; } else { q = { x, z, node: null, ch: null, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (sup) q.sup = true; } l.paradas.push(q); this._parada(l, q); } if (l.paradas.length >= 2) { this.lineas.push(l); this._ruta(l); } else for (const q of l.paradas) V3.Estaciones.quitar(this.j, q); } }
+    toSave() { return this.lineas.map((l) => ({ t: l.tipo && l.tipo !== 'bus' ? l.tipo : undefined, c: l.c, n: l.nombre, nv: l.nv, p: l.paradas.map((q) => [+q.x.toFixed(1), +q.z.toFixed(1), q.node, q.ch, +q.nx.toFixed(3), +q.nz.toFixed(3), q.nombre, q.espera, q.sup ? 1 : 0, q.dis]) })); }
+    fromSave(a) { if (!Array.isArray(a)) return; const S = this.j.servicios, G = S._grafo(); for (const s of a) { if (!s || !Array.isArray(s.p) || s.p.length < 2) continue; const tipo = s.t || 'bus', l = { id: this.nid++, tipo, c: s.c, paradas: [], nombre: s.n, nv: s.nv }; for (const [x, z, node, ch, nx, nz, nom, esp, sup, dis] of s.p) { let q; if (tipo === 'bus' || tipo === 'tranvia') { const c = this.j.calles.cercano(x, z, 30, (q2) => q2.cls === 'via' && (tipo === 'bus' || q2.tp.tranvia)); const ix = c && G.ids.get(c.ch.id); if (!ix) continue; const n = this._fueraCruce(c); q = { x, z, node: ix[n.i], ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (n !== c) { const cp = c.p, np = n.p, dd = Math.hypot(np.x - cp.x, np.z - cp.z), sg = (x - cp.x) * -cp.tz + (z - cp.z) * cp.tx; if (dd < 40) { q.x = np.x - np.tz * sg; q.z = np.z + np.tx * sg; if (tipo === 'bus') { const o = sg >= 0 ? 1 : -1; q.nx = -np.tz * o; q.nz = np.tx * o; } } else q.node = ix[c.i]; } } else if ((tipo === 'tren' || tipo === 'carga')) { const c = this.j.calles.cercano(x, z, 60, (q2) => q2.cls === 'rail'); if (!c) continue; q = { x, z, node: null, ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; } else { q = { x, z, node: null, ch: null, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (sup) q.sup = true; if (dis && V3.Estaciones.DIS[dis]) q.dis = dis; } l.paradas.push(q); this._parada(l, q); } if (l.paradas.length >= 2) { this.lineas.push(l); this._ruta(l); } else for (const q of l.paradas) V3.Estaciones.quitar(this.j, q); } }
   }
   V3.Transporte = Transporte;
   /* ---------- vida urbana: camiones de basura que recorren las calles e incendios que apagan los bomberos ---------- */
@@ -14919,21 +15006,22 @@ three/build/three.module.js:
     _firma() { const T = this.j.transporte; if (!T) return ''; return T.lineas.concat(T.cur ? [T.cur] : []).map((l) => l.id + ':' + l.c + ':' + (l.nombre || '') + ':' + l.paradas.length + ':' + T.nVeh(l) + (l === T.cur ? 'e' : '') + l.paradas.map((q) => q.nombre).join(',')).join('|') + '#' + (T.vista || '') + (T.cur ? 'c' : ''); }
     cerrar() { if (this._iv) clearInterval(this._iv); this._iv = null; if (this.el) this.el.remove(); this.el = null; }
     alternar() { if (this.el) this.cerrar(); else this.abrir(); }
+    _selDef() { const D = V3.Estaciones.DIS; return '<div class="fila"><small>Diseño de las nuevas estaciones de metro:</small><select data-dd>' + Object.keys(D).map((k) => '<option value="' + k + '"' + (V3.Estaciones.disDef === k ? ' selected' : '') + '>' + D[k].ic + ' ' + D[k].n + '</option>').join('') + '</select></div>'; }
     pintar() {
       const J = this.j, T = J.transporte, d = this.el; if (!d || !T) return; this._sig = this._firma(); const todas = T.lineas.concat(T.cur ? [T.cur] : []);
       const vb = (k, t) => `<button class="b" data-v="${k}">${T.vista === k ? '✔ ' : ''}${t}</button>`;
-      d.innerHTML = '<h3>Líneas de transporte <button class="x">×</button></h3><div class="nue">' + Object.keys(TIPO).map((k) => `<button class="b" data-n="${k}">${TIPO[k][0]} ${['bus', 'tren', 'carga', 'metro', 'tranvia', 'ferry', 'mono', 'tele'].includes(k) ? 'Línea de ' : ''}${TIPO[k][1].toLowerCase()}</button>`).join('') + '</div><div class="nue">' + vb('transporte', '🚏 Vista de transporte (T)') + vb('subte', '🚇 Vista subterránea (X)') + '</div><small>Elige un tipo y haz clic en el mapa para poner paradas o estaciones.</small>' + (T.cur ? '<div class="fila"><button class="b" data-g="fin">✔ Terminar línea</button><button class="b" data-g="cancel">✖ Cancelar</button></div>' : '') + (todas.length ? '' : '<p><small>Aún no tienes líneas.</small></p>') +
+      d.innerHTML = '<h3>Líneas de transporte <button class="x">×</button></h3><div class="nue">' + Object.keys(TIPO).map((k) => `<button class="b" data-n="${k}">${TIPO[k][0]} ${['bus', 'tren', 'carga', 'metro', 'tranvia', 'ferry', 'mono', 'tele'].includes(k) ? 'Línea de ' : ''}${TIPO[k][1].toLowerCase()}</button>`).join('') + '</div><div class="nue">' + vb('transporte', '🚏 Vista de transporte (T)') + vb('subte', '🚇 Vista subterránea (X)') + '</div>' + this._selDef() + '<small>Elige un tipo y haz clic en el mapa para poner paradas o estaciones.</small>' + (T.cur ? '<div class="fila"><button class="b" data-g="fin">✔ Terminar línea</button><button class="b" data-g="cancel">✖ Cancelar</button></div>' : '') + (todas.length ? '' : '<p><small>Aún no tienes líneas.</small></p>') +
         todas.map((l, i) => { const tp = TIPO[l.tipo || 'bus'], c = '#' + (l.c >>> 0).toString(16).padStart(6, '0'), ab = this.abierto[l.id] !== false, nv = T.nVeh(l), edit = l === T.cur;
           return `<div class="ln" data-i="${i}"><div class="fila"><span>${tp[0]}</span><input type="color" value="${c}" data-a="color"><input type="text" value="${(l.nombre || tp[1]).replace(/"/g, '&quot;')}" data-a="nombre"></div>
           <div class="fila"><small title="El número es la espera en segundos de cada parada">${l.paradas.length} ${NP[l.tipo || 'bus'] || 'estaciones'}${edit ? ' · editando' : ''} · ${nv} ${NVH[l.tipo || 'bus'] || 'trenes'}</small> <button class="b" data-a="menos">−</button><button class="b" data-a="mas">+</button></div>
           <div class="fila"><button class="b" data-a="ir">👁 Ver</button><button class="b" data-a="ext">➕ Añadir</button><button class="b" data-a="lista">${ab ? '▾' : '▸'} Paradas</button><button class="b" data-a="borrar">🗑 Borrar</button></div>
-          ${ab ? l.paradas.map((q, k) => `<div class="par" data-k="${k}"><input type="text" value="${(q.nombre || '').replace(/"/g, '&quot;')}" data-a="pnombre"><input type="number" min="2" max="30" value="${q.espera || (l.tipo === 'tren' || l.tipo === 'carga' ? 7 : l.tipo === 'metro' ? 6 : V3.Elev.es(l.tipo) ? Math.max(2, Math.round(V3.Elev.X[l.tipo].espera)) : 4)}" data-a="pesp" title="Segundos que espera el vehículo en esta parada" style="width:44px;background:#0e1a23;color:#fff;border:1px solid #2c4658;border-radius:6px">${l.tipo === 'metro' ? `<button class="b" data-a="psup" title="Cambiar entre estación subterránea y de superficie">${q.sup ? '⛰ sup.' : '⬇ sub.'}</button>` : ''}<button class="b" data-a="pir">ir</button><button class="b" data-a="pdel">×</button></div>`).join('') : ''}</div>`; }).join('');
-      d.querySelector('.x').onclick = () => this.cerrar();
+          ${ab ? l.paradas.map((q, k) => `<div class="par" data-k="${k}"><input type="text" value="${(q.nombre || '').replace(/"/g, '&quot;')}" data-a="pnombre"><input type="number" min="2" max="30" value="${q.espera || (l.tipo === 'tren' || l.tipo === 'carga' ? 7 : l.tipo === 'metro' ? 6 : V3.Elev.es(l.tipo) ? Math.max(2, Math.round(V3.Elev.X[l.tipo].espera)) : 4)}" data-a="pesp" title="Segundos que espera el vehículo en esta parada" style="width:44px;background:#0e1a23;color:#fff;border:1px solid #2c4658;border-radius:6px">${l.tipo === 'metro' ? `<select data-a="pdis" title="Diseño de la estación">${Object.keys(V3.Estaciones.DIS).map((k) => `<option value="${k}"${(q.dis || 'clasico') === k ? ' selected' : ''}>${V3.Estaciones.DIS[k].ic} ${V3.Estaciones.DIS[k].n}</option>`).join('')}</select><button class="b" data-a="psup" title="Cambiar entre estación subterránea y de superficie">${q.sup ? '⛰ sup.' : '⬇ sub.'}</button>` : ''}<button class="b" data-a="pir">ir</button><button class="b" data-a="pdel">×</button></div>`).join('') : ''}</div>`; }).join('');
+      d.querySelector('.x').onclick = () => this.cerrar(); const dd = d.querySelector('[data-dd]'); if (dd) dd.onchange = () => { V3.Estaciones.disDef = dd.value; J.aviso('Nuevas estaciones de metro: ' + V3.Estaciones.DIS[dd.value].d); };
       d.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { T.setVista(b.dataset.v); this.pintar(); }; });
       d.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { if (b.dataset.g === 'fin') T.terminar(); else T.quitarLinea(T.cur); this.pintar(); }; });
       d.querySelectorAll('[data-n]').forEach((b) => { b.onclick = () => { const k = b.dataset.n; J.setTool({ k: 'bus', tipo: k === 'bus' ? undefined : k }); J.aviso(TIPO[k][1] + ': haz clic en el mapa para poner ' + (NP[k] || 'estaciones') + ' (Enter termina)'); }; });
       d.querySelectorAll('.ln').forEach((e) => { const l = todas[+e.dataset.i]; e.querySelectorAll('[data-a]').forEach((c) => { const a = c.dataset.a, par = c.closest('.par'), q = par ? l.paradas[+par.dataset.k] : null;
-        if (a === 'color') c.onchange = () => T.setColor(l, parseInt(c.value.slice(1), 16)); else if (a === 'nombre') c.onchange = () => T.renombrar(l, c.value); else if (a === 'pnombre') c.onchange = () => T.renombrarParada(l, q, c.value); else if (a === 'pesp') c.onchange = () => T.setEspera(q, c.value);
+        if (a === 'color') c.onchange = () => T.setColor(l, parseInt(c.value.slice(1), 16)); else if (a === 'nombre') c.onchange = () => T.renombrar(l, c.value); else if (a === 'pnombre') c.onchange = () => T.renombrarParada(l, q, c.value); else if (a === 'pesp') c.onchange = () => T.setEspera(q, c.value); else if (a === 'pdis') c.onchange = () => { T.cambiarDis(l, q, c.value); this.pintar(); };
         else c.onclick = () => { if (a === 'menos') { T.setVeh(l, T.nVeh(l) - 1); this.pintar(); } else if (a === 'mas') { T.setVeh(l, T.nVeh(l) + 1); this.pintar(); } else if (a === 'ir') { const q0 = l.paradas[0]; if (q0) J.irA(q0.x, q0.z); } else if (a === 'ext') { T.editar(l); this.pintar(); } else if (a === 'lista') { this.abierto[l.id] = this.abierto[l.id] === false; this.pintar(); } else if (a === 'borrar') { if (confirm('¿Borrar la línea «' + (l.nombre || '') + '»?')) { T.quitarLinea(l); this.pintar(); } } else if (a === 'psup') { T.cambiarSup(l, q); this.pintar(); } else if (a === 'pir') J.irA(q.x, q.z); else if (a === 'pdel') { T.quitarParadaDe(l, +par.dataset.k); this.pintar(); } }; }); });
     }
   }
