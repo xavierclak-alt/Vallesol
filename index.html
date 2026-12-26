@@ -646,7 +646,7 @@ html body:has(#hud):has(#hud) #nivelVia,html body:has(#hud):has(#hud) #reglasZon
 #globo{left:auto!important;right:84px!important;top:auto!important;bottom:12px!important;width:340px;border-radius:20px;background:var(--p);border:1px solid var(--b);backdrop-filter:blur(12px);animation:transforma .35s var(--e);z-index:61}
 @keyframes transforma{from{opacity:0;transform:translateY(16px) scale(.9) rotateX(25deg)}to{opacity:1;transform:none}}
 #globo .bs button{background:rgba(255,255,255,.1);border:0;color:var(--tx);border-radius:99px}#globo .bs button:hover{background:var(--ac);color:#10141c}
-html body:has(#hud):has(#hud):has(#consejo.on) :is(#nivelVia,#reglasZona),html body:has(#hud):has(#hud):has(#globo) :is(#nivelVia,#reglasZona){display:none!important}
+html body:has(#hud):has(#hud):has(#consejo.on) :is(#nivelVia,#reglasZona)
 html body:has(#hud):has(#hud) #panelVistas,html body:has(#hud):has(#hud) #inspector{top:60px}
 /* ② para todo lo demás (servicios, parques, terreno, demoler…): ficha de la herramienta + cambio rápido entre las de su grupo */
 #opcGen{position:absolute;right:84px;bottom:12px;width:340px;max-height:46vh;overflow-y:auto;padding:14px;border-radius:20px;background:var(--p);border:1px solid var(--b);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:11;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
@@ -661,12 +661,12 @@ html body:has(#hud):has(#hud) #panelVistas,html body:has(#hud):has(#hud) #inspec
 #opcGen .og button.act{background:color-mix(in srgb,var(--ac) 24%,transparent);border-color:var(--ac)}
 #opcGen small{color:var(--mu);font-size:11.5px}
 #toolChip{display:none!important}
-html body:has(#hud):has(#hud):has(#consejo.on) #opcGen,html body:has(#hud):has(#hud):has(#globo) #opcGen{display:none!important}
+html body:has(#hud):has(#hud):has(#consejo.on) #opcGen
 body:has(#opcGen:not(.oculto)) :is(#panelVistas,#inspector,#ficha,#panelEco,#panelTraf,#panelNombres,#panelDemanda){max-height:calc(54vh - 84px)!important;overflow-y:auto}
 @media (max-width:760px){#opcGen{right:70px;width:min(320px,calc(100vw - 80px))}}
 /* la vista subterránea también usa el hueco ②: cede el sitio a las opciones/avisos y los esconde mientras está abierta */
 #panelSubte{right:84px!important;bottom:12px!important;width:340px!important;max-height:46vh;overflow-y:auto;border-radius:20px!important;animation:transforma .35s var(--e)}
-html body:has(#hud):has(#hud):has(#panelSubte:not([style*="none"])) :is(#nivelVia,#reglasZona,#opcGen,#consejo,#globo){display:none!important}
+html body:has(#hud):has(#hud):has(#panelSubte:not([style*="none"])) :is(#nivelVia,#reglasZona,#opcGen,#consejo){display:none!important}
 @media (max-width:760px){#panelSubte{right:70px!important;width:min(320px,calc(100vw - 80px))!important}}
 #caja .cj#consBtn:not([data-n])::after,#caja .cj#consBtn[data-n='0']::after{display:none}
 /* ===== Estadísticas: botón de salud + tablero ===== */
@@ -778,6 +778,14 @@ body.maneja #etqNombres *,body.foto #etqNombres *{visibility:hidden!important}bo
 #auBo{display:flex;gap:6px;flex:none}#auBo button{min-width:42px;height:42px;padding:0 12px;border-radius:21px;border:0;background:rgba(255,255,255,.1);color:var(--tx);font-size:13.5px;cursor:pointer;white-space:nowrap}#auBo button:hover{background:rgba(255,255,255,.18)}#auBo button.on{background:#2a8f86;color:#fff}
 body.auto #etqNombres,body.auto #etqNombres *{visibility:hidden!important}@media (max-width:640px){#autoV{flex-wrap:wrap;justify-content:center;gap:8px}}
 body.auto #ciudPin{display:none!important}@media (max-height:560px){body.auto #panelCiud{display:none!important}}
+
+/* Notificaciones: caen desde arriba y NUNCA tapan el panel de opciones abierto */
+html body:has(#hud) #globo{left:50%!important;right:auto!important;bottom:auto!important;top:64px!important;width:min(420px,calc(100vw - 180px));translate:-50% 0;animation:cae .4s var(--e);z-index:62;box-shadow:0 12px 36px rgba(0,0,0,.45)}
+@keyframes cae{from{opacity:0;transform:translateY(-38px)}to{opacity:1;transform:none}}
+
+/* UI fuera de la vista mientras se dibuja; vuelve sola al terminar el trazo */
+#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte{transition:opacity .22s ease,filter .22s ease}
+body.dibujando :is(#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte){opacity:0!important;pointer-events:none!important}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -20224,7 +20232,8 @@ three/build/three.module.js:
   };
 })();
 
-// UI que se oculta sola: barra superior, aviso inferior, botón Menú y riel de menús salen solo al acercar el puntero (o tocar) al borde.
+// Nueva regla (26 dic): la UI se desvanece SOLO mientras dibujas (trazo de vía, zonificar, pintar, colocar) y vuelve al terminar. Sin ocultar por inactividad.
+// (Antes) UI que se oculta sola: barra superior, aviso inferior, botón Menú y riel de menús salen solo al acercar el puntero (o tocar) al borde.
 // Tecla U = alternar el modo (se recuerda). No toca los paneles de lote/inspector.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -20278,6 +20287,13 @@ three/build/three.module.js:
   const mo2 = new MutationObserver(() => { if (!activo) return; let c = 0; ['nivelVia', 'reglasZona'].concat(der).forEach((id) => { const e = $(id); if (!e) return; const v = !e.classList.contains('oculto') && e.style.display !== 'none'; if (vis[id] !== v) { vis[id] = v; if (v) c = 1; } }); if (c) { mostrarArr(); mostrarDer(); } });
   ['nivelVia', 'reglasZona'].forEach((id) => $(id) && mo2.observe($(id), { attributes: true, attributeFilter: ['class'] }));
   der.forEach((id) => $(id) && mo2.observe($(id), { attributes: true, attributeFilter: ['style'] }));
+  /* ===== desvanecer mientras se dibuja ===== */
+  let pulsado = false;
+  addEventListener('pointerdown', (e) => { const j = window.vallesol; pulsado = !!(e.button === 0 && e.target && e.target.tagName === 'CANVAS' && j && j.tool && j.tool.k !== 'inspeccionar'); }, true);
+  addEventListener('pointerup', () => { pulsado = false; }, true); addEventListener('pointercancel', () => { pulsado = false; }, true); addEventListener('blur', () => { pulsado = false; });
+  function dibujando() { const j = window.vallesol; if (!j || !j.tool) return false; return !!(pulsado || (j.viaPts && j.viaPts.length) || (j.lotePts && j.lotePts.length) || j._pin); }
+  let dibAntes = false;
+  setInterval(() => { const d = dibujando(); if (d !== dibAntes) { dibAntes = d; document.body.classList.toggle('dibujando', d); } }, 60);
   // un aviso del juego muestra la barra superior un instante
   setInterval(revisar, 120);
   window.V3 = window.V3 || {}; V3.uiAuto = { get activo() { return activo; }, mostrar() { mostrarArr(); mostrarAba(); } };
