@@ -767,6 +767,11 @@ body.maneja #etqNombres *,body.foto #etqNombres *{visibility:hidden!important}bo
 #foAy,#foDi{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);margin:0;padding:8px 15px;border-radius:99px;background:rgba(19,23,31,.8);font-size:13px;transition:opacity .6s;max-width:80vw}#foDi{bottom:62px}.foFl{position:absolute;inset:0;background:#fff;animation:foF .45s forwards}@keyframes foF{to{opacity:0}}
 #foVer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,9,14,.82);pointer-events:auto}#foVer img{max-width:86vw;max-height:calc(100vh - 110px);border:7px solid #fff;border-radius:4px;box-shadow:0 18px 60px rgba(0,0,0,.6)}#foVer div{display:flex;gap:10px}#foVer .gbP{width:auto;margin:0;padding:11px 22px}
 .uiTab{display:none!important}.uiOculta{translate:none!important;opacity:1!important;pointer-events:auto!important}
+
+#tablero[data-tab=hit] #tbRes,#tablero[data-tab=hit] #tbEco,#tablero[data-tab=eco] #tbHit,#tablero[data-tab=res] #tbHit{display:none}
+#tbHit #panelHitos{position:static!important;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;width:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;color:var(--tx);font-size:13px}
+#tbHit #panelHitos .x,#tbHit #panelHitos h3{display:none}#tbHit #panelHitos>p.peAyuda,#tbHit #panelHitos>label{grid-column:1/-1;margin:0;color:var(--mu)}
+#tbHit .hit{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px}#tbHit .hit.ok{background:rgba(111,217,154,.14)}#tbHit .hit small{color:var(--ac)}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -6695,7 +6700,7 @@ three/build/three.module.js:
   const RELIEVES = { auto: { nombre: 'Según el mundo', a: 1, r: 1 }, plano: { nombre: 'Plano', a: 0.22, r: 0.3 }, colinas: { nombre: 'Con colinas', a: 0.75, r: 1.35 }, montanoso: { nombre: 'Montañoso', a: 1.55, r: 1.5 } };
   const limp = (v, a, b, d) => (Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d);
   /* ajustes avanzados con valores por omisión que dejan el terreno igual que antes */
-  function normGen(g) { g = g || {}; return { relieve: RELIEVES[g.relieve] ? g.relieve : 'auto', montanas: limp(g.montanas, 0.3, 2, 1), rios: limp(g.rios, 0, 3, 1), anchoRio: limp(g.anchoRio, 0.4, 2.5, 1), v: g.v === 3 ? 3 : g.v === 2 ? 2 : 1, ...(g.real && typeof g.real.h === 'string' ? { real: g.real } : {}) }; } /* v 2 = generación realista (hidrología); v 3 = lo mismo con la red de trazado.js; las regiones guardadas sin v siguen con el terreno de siempre */
+  function normGen(g) { g = g || {}; return { relieve: RELIEVES[g.relieve] ? g.relieve : 'auto', montanas: limp(g.montanas, 0.3, 2, 1), rios: limp(g.rios, 0, 3, 1), anchoRio: limp(g.anchoRio, 0.4, 2.5, 1), v: g.v === 4 ? 4 : g.v === 3 ? 3 : g.v === 2 ? 2 : 1, ...(g.real && typeof g.real.h === 'string' ? { real: g.real } : {}) }; } /* v 2 = generación realista (hidrología); v 3 y 4 = lo mismo con la red de trazado.js (4: bajadas de puente más largas en ladera); las regiones guardadas sin v siguen con el terreno de siempre */
   const ESTILOS_REG = { norte: 'Norteamericano', caribe: 'Caribeño', europa: 'Europeo', asia: 'Asiático', mediterraneo: 'Mediterráneo', latino: 'Latinoamericano', desierto: 'Medio Oriente' };
   const hashSemilla = (s) => { let h = (s | 0) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
   const mundoDeSemilla = (s) => { const k = ['llanura', 'valle', 'costa', 'isla', 'llanura', 'istmo', 'valle', 'archipielago']; /* automático: solo mundos de poca altura; 'montana' hay que elegirlo */ return k[hashSemilla(s) % k.length]; };
@@ -19220,7 +19225,7 @@ three/build/three.module.js:
           <button class="btn p" id="rEmpezar" disabled>Aceptar y empezar</button>
           <button class="btn" id="rVolver">Volver</button></div></div>`);
       const mejor = (reg) => { let best = { sx: 1, sy: 1, l: -1 }; const pb = {}; for (const p of reg.pueblos || []) { const k = Math.floor(p.x / V3.CFG.PSZ) + ',' + Math.floor(p.z / V3.CFG.PSZ); pb[k] = 1; } for (let sx = 0; sx < RN; sx++) for (let sy = 0; sy < RN; sy++) { let l = 0; for (let i = 0; i < 10; i++) for (let k = 0; k < 10; k++) if (V3.Region.height(reg, sx * V3.CFG.PSZ + i * 128 + 64, sy * V3.CFG.PSZ + k * 128 + 64) > WL + 1) l++; const sc = l + (pb[sx + ',' + sy] ? 25 : 0); if (sc > best.l) best = { sx, sy, l: sc }; } return best; };
-      const leerGen = () => ({ relieve: $('rRelieve').value, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, v: 4 }); /* v 4 (3 = igual, con bajadas de puente más cortas) = terreno realista con ríos y pueblos, y vías con cruces resueltos (trazado.js) */
+      const leerGen = () => ({ relieve: $('rRelieve').value, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, v: 4 }); /* v 4 (3 = igual, con bajadas de puente cortas) = terreno realista con ríos y pueblos, y vías con cruces resueltos (trazado.js) */
       const rotulos = () => { $('rMonV').textContent = $('rMon').value + '%'; $('rRiosV').textContent = $('rRios').value > 0 ? $('rRios').value + '%' : 'ninguno'; $('rAnchoV').textContent = $('rAncho').value + '%'; $('rMarV').textContent = ($('rMar').value > 0 ? '+' : '') + $('rMar').value; };
       /* estadísticas de la vista previa: tierra y tierra construible (poca pendiente) */
       const stats = (reg) => { let t = 0, c = 0, n = 0; const P = V3.CFG.PSZ * RN, st = P / 60; for (let i = 0; i < 60; i++) for (let k = 0; k < 60; k++) { n++; const X = i * st + st / 2, Z = k * st + st / 2, h = V3.Region.height(reg, X, Z); if (h > WL) { t++; const hx = V3.Region.height(reg, X + 40, Z), hz = V3.Region.height(reg, X, Z + 40); if (h > WL + 1 && Math.hypot(hx - h, hz - h) < 8) c++; } } return `Tierra ${Math.round(100 * t / n)}% · construible ${Math.round(100 * c / n)}%`; };
@@ -20308,7 +20313,7 @@ three/build/three.module.js:
   function tablero() {
     let t = $('tablero'); if (!t) {
       t = document.createElement('div'); t.id = 'tablero'; t.className = 'oculto'; $('hud').appendChild(t);
-      t.innerHTML = '<h4><span class="tbTit">📊 Tablero de la ciudad</span><nav id="tbTabs"><button data-t="res">Resumen</button><button data-t="eco">💰 Economía</button></nav><button class="tx" title="Cerrar">×</button></h4><div id="tbRes"></div><div id="tbEco"></div>';
+      t.innerHTML = '<h4><span class="tbTit">📊 Tablero de la ciudad</span><nav id="tbTabs"><button data-t="res">Resumen</button><button data-t="eco">💰 Economía</button><button data-t="hit">🏆 Hitos</button></nav><button class="tx" title="Cerrar">×</button></h4><div id="tbRes"></div><div id="tbEco"></div><div id="tbHit"></div>';
       t.querySelector('.tx').onclick = () => alternar(false);
       t.querySelectorAll('#tbTabs button').forEach((x) => { x.onclick = () => pestana(x.dataset.t); });
     } return t;
@@ -20318,7 +20323,10 @@ three/build/three.module.js:
     t.querySelectorAll('#tbTabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === k));
     const P = $('panelEco');
     if (k === 'eco') { if (P.parentNode !== $('tbEco')) $('tbEco').appendChild(P); if (j) j._eco0(true); P.classList.remove('oculto'); }
-    else { if (j && !P.classList.contains('oculto')) j._eco0(false); P.classList.add('oculto'); pintar(true); }
+    else { if (j && !P.classList.contains('oculto')) j._eco0(false); P.classList.add('oculto'); if (k === 'res') pintar(true); }
+    const Hh = V3.Hitos, el = $('panelHitos');
+    if (k === 'hit' && Hh && j) { if (el) el.classList.remove('on'); Hh._p0.call(Hh, j); const e2 = $('panelHitos'); if (e2.parentNode !== $('tbHit')) $('tbHit').appendChild(e2); Hh._refrescar(); }
+    else if (el) el.classList.remove('on');
   }
   function pintar(f) {
     const t = tablero(); if (t.classList.contains('oculto') || tab !== 'res') return; const d = datos(), { sim, r, E } = d, S = d.S;
@@ -20344,10 +20352,11 @@ three/build/three.module.js:
   function alternar(v, k) {
     const t = tablero(); abierto = v == null ? !abierto : v; t.classList.toggle('oculto', !abierto);
     if (abierto) { pestana(k || tab || 'res'); t.classList.remove('anim'); void t.offsetWidth; t.classList.add('anim'); }
-    else { const P = $('panelEco'), j = J(); if (j && j._eco0 && !P.classList.contains('oculto')) j._eco0(false); P.classList.add('oculto'); }
+    else { const hp = $('panelHitos'); if (hp) hp.classList.remove('on'); const P = $('panelEco'), j = J(); if (j && j._eco0 && !P.classList.contains('oculto')) j._eco0(false); P.classList.add('oculto'); }
   }
   /* el botón/menú de Economía del juego abre esta pestaña en vez de otro panel */
   function enlazar() {
+    const H0 = V3.Hitos; if (H0 && !H0._tb) { H0._tb = 1; H0._p0 = H0.panel; H0.panel = function () { if (abierto && tab === 'hit') alternar(false); else { abierto = true; tablero().classList.remove('oculto'); pestana('hit'); } }; }
     const j = J(); if (!j || j._eco0) return; j._eco0 = j.panelEco.bind(j);
     j.panelEco = function (ver) {
       const en = abierto && tab === 'eco';
