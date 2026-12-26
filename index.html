@@ -7588,6 +7588,25 @@ three/build/three.module.js:
       }
     }
     /* al abrir una partida: las vías con escalones imposibles (de versiones anteriores) se vuelven a perfilar */
+    /* un final de calle que cae dentro de otra calle sin tocarla (mapas importados, trazos viejos): se une a su eje con un cruce de verdad, en vez de dejar un cabo redondo encima */
+    uneCabos() {
+      let n = 0;
+      for (const nd of [...this.nodes.values()]) {
+        if (nd.segs.size !== 1 || !this.nodes.has(nd.id)) continue; const s0 = this.segs.get([...nd.segs][0]), t0 = TIPOS[s0.tipo]; if (!s0 || t0.cls !== 'via' || (s0.nivel | 0) || s0.fijo) continue;
+        let best = null;
+        for (const s of this.segs.values()) {
+          if (s === s0 || s.a === nd.id || s.b === nd.id || TIPOS[s.tipo].cls !== 'via' || (s.nivel | 0)) continue;
+          const a = this.nodes.get(s.a), b = this.nodes.get(s.b), q = V3.ptSeg(nd.x, nd.z, a.x, a.z, b.x, b.z);
+          if (q.d < TIPOS[s.tipo].hw + 1.5 && (!best || q.d < best.q.d)) best = { s, a, b, q };
+        }
+        if (!best) continue; const { s, a, b, q } = best;
+        const da = Math.hypot(q.x - a.x, q.z - a.z), db = Math.hypot(q.x - b.x, q.z - b.z); let T;
+        if (da < 5 || db < 5) T = da < db ? a : b; else { T = this._newNode(q.x, q.z); this._partir(s, T); }
+        if (T.segs.has(s0.id)) continue;
+        if (s0.a === nd.id) s0.a = T.id; else s0.b = T.id; T.segs.add(s0.id); nd.segs.clear(); this.nodes.delete(nd.id); n++;
+      }
+      if (n) this.rebuild(); return n;
+    }
     reparar() { let n = 0, k = 0; do { k = this._repararUna(); n += k; } while (k && ++this._vr < 3); this._vr = 0; this.reparada = n > 0; return n; }
     _repararUna() { this._vr = this._vr || 0;
       const nod = new Set(); let n = 0; for (const c of this.chains) { if (c.nivel || c.pts.some((q) => q.tunel)) continue; const lim = V3.pendiente(c.tipo) * 1.6 + 0.08; let mal = false; for (let i = 1; i < c.pts.length && !mal; i++) if (Math.abs(c.pts[i].y - c.pts[i - 1].y) > lim * Math.max(1.5, c.pts[i].s - c.pts[i - 1].s)) mal = true; if (mal) { nod.add(c.na).add(c.nb); n++; } }
@@ -13832,7 +13851,9 @@ three/build/three.module.js:
     }
   }
 
-  V3.Gente = { nuevo, avanza, ini, fin, fig, vida, dentro, PERF, NOMBRE, put: () => 0, olvidar() { idx = null; } }; /* olvidar: suelta la ciudad anterior al cambiar de mapa */
+  /* vista subterránea: las figuras se dibujan por encima del terreno */
+  function xray(on) { if (lam.depthTest === !on) return; lam.depthTest = !on; lam.needsUpdate = true; if (S) for (const k in S) S[k].m.renderOrder = on ? 11 : 0; }
+  V3.Gente = { xray, nuevo, avanza, ini, fin, fig, vida, dentro, PERF, NOMBRE, put: () => 0, olvidar() { idx = null; } }; /* olvidar: suelta la ciudad anterior al cambiar de mapa */
 })();
 
 /* Vallesol v3 — fases de construcción. Cada obra pasa por: terreno (excavadora y volquetes), cimientos (losa, armadura, mezcladora), estructura
@@ -14351,7 +14372,7 @@ three/build/three.module.js:
     const e = q.est; if (!e || !e.sup || e.niv) return; e.niv = 1; const y = j.mundo.heightAt(e.sx, e.sz); j.mundo.levelObb({ x: e.sx, z: e.sz, rot: Math.atan2(dz, dx), w: 108, d: 28 }, y, 4); e.sup.position.y = y; e.sup.userData.y = y; if (j.arboles) { j.arboles.removeIf((x, z) => Math.abs((x - e.sx) * dx + (z - e.sz) * dz) < 56 && Math.abs(-(x - e.sx) * dz + (z - e.sz) * dx) < 15); j.arboles.dirty = true; }
   }
   const mu = (a) => a;
-  function orientar(q, dx, dz, j) { const e = q.est; if (!e) return; if (e.sup) { if (j) nivelar(j, q, dx / (Math.hypot(dx, dz) || 1), dz / (Math.hypot(dx, dz) || 1)); e.sup.userData.sta.rotation.y = Math.atan2(-dz, dx); const L = Math.hypot(dx, dz) || 1; for (const P of e.partes) if (P.sup) { const sg = P.sg; P.nx = -dz / L * sg; P.nz = dx / L * sg; P.tx = P.nz; P.tz = -P.nx; if (j) P.oy = j.mundo.heightAt(e.sx, e.sz) + 1.0; for (const s of P.slots) { const w = mundoA(P, s.lx, s.lz); s.p.x = w[0]; s.p.z = w[1]; s.p.y = P.oy; s.p.hx = -P.nx; s.p.hz = -P.nz; } } return; } if (!e.sub || !e.sub.userData.sta) return; e.sub.userData.sta.rotation.y = Math.atan2(-dz, dx); }
+  function orientar(q, dx, dz, j) { const e = q.est; if (!e) return; if (e.sup) { if (j) nivelar(j, q, dx / (Math.hypot(dx, dz) || 1), dz / (Math.hypot(dx, dz) || 1)); e.sup.userData.sta.rotation.y = Math.atan2(-dz, dx); const L = Math.hypot(dx, dz) || 1; for (const P of e.partes) if (P.sup) { const sg = P.sg; P.nx = -dz / L * sg; P.nz = dx / L * sg; P.tx = P.nz; P.tz = -P.nx; if (j) P.oy = j.mundo.heightAt(e.sx, e.sz) + 1.0; for (const s of P.slots) { const w = mundoA(P, s.lx, s.lz); s.p.x = w[0]; s.p.z = w[1]; s.p.y = P.oy; s.p.hx = -P.nx; s.p.hz = -P.nz; } } return; } if (!e.sub || !e.sub.userData.sta) return; e.sub.userData.sta.rotation.y = Math.atan2(-dz, dx); const L = Math.hypot(dx, dz) || 1; for (const P of e.partes) if (P.sub) { const sg = P.sg; P.nx = -dz / L * sg; P.nz = dx / L * sg; P.tx = P.nz; P.tz = -P.nx; for (const s of P.slots) { const w = mundoA(P, s.lx, s.lz); s.p.x = w[0]; s.p.z = w[1]; s.p.hx = -P.nx; s.p.hz = -P.nz; } } }
   function trenMetro(col, normal) {
     const C = new Cajas(), lc = hexOf(col);
     for (let k = 0; k < 3; k++) { const z0 = (k - 1.5) * 18.4 + 0.2, z1 = z0 + 18; C.add(-1.3, 1.3, 0.4, 3.2, z0, z1, 0xdadcde); C.add(-1.31, 1.31, 0.9, 1.4, z0, z1, lc); C.add(-1.32, 1.32, 1.6, 2.6, z0 + 0.4, z1 - 0.4, 0x232c36); for (let d = 0; d < 3; d++) { const zz = z0 + 2 + d * 5.6; C.add(-1.34, 1.34, 0.45, 2.8, zz, zz + 1.5, 0x9aa4ac); } C.add(-1.33, 1.33, 1.7, 2.55, z0 + 0.6, z1 - 0.6, 0xfff1c8, 'l'); C.add(-1.2, 1.2, 0.2, 0.4, z0 + 1, z1 - 1, 0x2a2d31); C.add(-0.5, 0.5, 3.2, 3.5, z0 + 3, z1 - 3, 0x8a929a); }
@@ -14400,6 +14421,9 @@ three/build/three.module.js:
         for (const s of [s0, -s0]) { const ac = (tp.franjas || []).filter((f) => (f.t === 'acera' || f.t === 'paseo') && Math.sign(f.c) === s).sort((a, b) => Math.abs(b.c) - Math.abs(a.c))[0]; if (!ac && s !== s0) continue; const inner = ac ? Math.min(Math.abs(ac.o1), Math.abs(ac.o2)) : Math.max(1.5, tp.hw - 1.5), sw = ac ? ac.w : 2.4, Nx = n0[0] * s, Nz = n0[1] * s, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.28; est.partes.push(parteEntrada(j, p, col, sw, inner, Nx, Nz, p.x + Nx * inner + (s === s0 ? 0 : 6) * Nz, y, p.z + Nz * inner - (s === s0 ? 0 : 6) * Nx)); } }
       else { const C = new Cajas(); /* caseta suelta en una plaza, sin calle cerca */ const P = parteEntrada(j, { x: q.x, z: q.z }, col, 3, 0, q.nx || 0, q.nz || 1, q.x, j.mundo.heightAt(q.x, q.z) + 0.05, q.z); est.partes.push(P); }
       est.sub = estacionSub(j, sx, sz, tx, tz, col, est.partes.map((P) => [P.ox, P.oz]), q.dis); est.sx = sx; est.sz = sz; est.tx = tx; est.tz = tz;
+      /* andenes subterráneos con pasajeros (solo se ven con la vista bajo tierra) */
+      const isla = q.dis === 'isla', yS = j.mundo.heightAt(sx, sz) - PROF + 1.0, Wd = q.dis === 'palacio' ? 6.5 : isla ? 0.7 : 6.0, nT = Math.hypot(tx, tz) || 1;
+      for (const sg of [1, -1]) { const nx = -tz / nT * sg, nz = tx / nT * sg, P = parte('and', sx, yS, sz, nx, nz, new Cajas(), { puerta: isla ? 1.7 : 4.3, lado: 1, doorZ: () => (isla ? 1.7 : 4.3), alto: 1.0 }); P.sub = 1; P.sg = sg; P.ent = [-34, Wd]; P.sal = [-34, Wd]; for (const x of [-28, -22, -16, -10, -4, 4, 10, 16, 22, 28]) slot(P, x, Wd - 0.5 + rnd() * 1.0, 0, -1); est.partes.push(P); }
     }
     for (const P of est.partes) G.add(P.g); q.est = est; q.mesh = G; j.transporte.g.add(G); if (est.sub) j.transporte.gSub.add(est.sub);
     return G;
@@ -14450,11 +14474,11 @@ three/build/three.module.js:
   }
   function update(j, dt) {
     const T0 = j.transporte; if (!T0) return; const cam = j.camTarget; VIVOS.length = 0; pines(j);
-    for (const l of T0.lineas) for (const q of l.paradas) { const e = q.est; if (!e) continue; const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > 420) continue; VIVOS.push(q); if (d > 220 && Math.random() < 0.6) continue; const R = hora(j); for (const P of e.partes) actualizarParte(j, l, q, P, Math.min(dt, 0.2) * (d > 220 ? 2 : 1), R); }
+    for (const l of T0.lineas) for (const q of l.paradas) { const e = q.est; if (!e) continue; const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > 420) continue; VIVOS.push(q); if (d > 220 && Math.random() < 0.6) continue; const R = hora(j); const sv = T0.vista === 'subte'; for (const P of e.partes) { if (!!P.sub !== sv) continue; actualizarParte(j, l, q, P, Math.min(dt, 0.2) * (d > 220 ? 2 : 1), R); } }
   }
   /* dibuja la gente (la llama Trafico._dibujar entre ini() y fin() de V3.Gente) */
   function gente(G, cam) {
-    for (const q of VIVOS) for (const P of q.est.partes) { if ((P.ox - cam.x) ** 2 + (P.oz - cam.z) ** 2 > 90000) continue; for (let i = 0; i < P.n; i++) { const s = P.slots[i].p; s.ph += 0.02; s.mv = 0; G.fig(s); } for (const w of P.w) if (w.p.y > -900) G.fig(w.p); }
+    for (const q of VIVOS) { const sv = !!(V3.Transporte && 0) || (window.vallesol && window.vallesol.transporte && window.vallesol.transporte.vista === 'subte'); for (const P of q.est.partes) { if (!!P.sub !== sv) continue; if ((P.ox - cam.x) ** 2 + (P.oz - cam.z) ** 2 > 90000) continue; for (let i = 0; i < P.n; i++) { const s = P.slots[i].p; s.ph += 0.02; s.mv = 0; G.fig(s); } for (const w of P.w) if (w.p.y > -900) G.fig(w.p); } }
   }
   V3.Estaciones = { DIS, disDef: 'clasico', construir, marcador, quitar, update, gente, tunel, trenMetro, orientar, fantasma, PROF, hexOf, viaSup, portal };
 })();
@@ -15933,11 +15957,11 @@ three/build/three.module.js:
       if (V3.Parqueo) V3.Parqueo.dibujar(this, cnt, cam, fx, M, A); /* autos que entran y salen de los parqueos */
       fx.sueltos(); fx.fin(); this._aparcar(0.05);
       this.mod.forEach((m, i) => [m.cerca, m.lejos].forEach((o, q) => { o.count = cnt[i][q]; o.visible = o.count > 0; o.instanceMatrix.needsUpdate = true; if (o.instanceColor) o.instanceColor.needsUpdate = true; }));
-      const G = V3.Gente; G.ini(this.scene);
-      for (const p of this.peds) { if (p.tun) continue; const dx = p.x - cam.x, dz = p.z - cam.z; if (dx * dx + dz * dz > 640000) continue; G.fig(p); }
+      const G = V3.Gente, sub = !!(this.j.transporte && this.j.transporte.vista === 'subte'); G.ini(this.scene); G.xray(sub);
+      if (!sub) for (const p of this.peds) { if (p.tun) continue; const dx = p.x - cam.x, dz = p.z - cam.z; if (dx * dx + dz * dz > 640000) continue; G.fig(p); }
       if (V3.Estaciones && V3.Estaciones.gente) V3.Estaciones.gente(G, cam); /* pasajeros en paradas y estaciones */
-      if (V3.Obras && V3.Obras.gente) V3.Obras.gente(G, cam); /* obreros de las obras */
-      V3.Ciud.gente(G); /* la persona que se sigue */
+      if (!sub && V3.Obras && V3.Obras.gente) V3.Obras.gente(G, cam); /* obreros de las obras */
+      if (!sub) V3.Ciud.gente(G); /* la persona que se sigue */
       G.fin();
       let s = 0; for (const sm of this.sems) {
         const nd = this.nodes.get(sm.nid); if (!nd) continue; const st = this._luz(nd, sm.chid + ':' + sm.end), dy = st === 0 ? 5.075 : st === 1 ? 4.745 : 4.415;
@@ -20586,7 +20610,7 @@ three/build/three.module.js:
       await L.paso('Calles', 0.2);
       if (d.nueva) { this._sembrarRegion(); this.mundo.harmonize(); }
       else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegionNueva(ex); }
-      if (d.nueva) this.calles.rebuild(); else if (!d.calles || !d.calles.rep) { this.manz.fijarTerreno(); this.calles.reparar(); this.manz._turno = this.mundo.turno; } /* partidas anteriores al límite de pendiente: se corrigen una sola vez, sin mover los lotes */ await L.paso('Manzanas y parcelas', 0.4); this.servicios.fromSave(d.servicios); this.manz.recalc(); this.nombres = new V3.Nombres(this); this.nombres.fromSave(d.nombres, d.real ? this.calles.sid : 0); if (this.transporte) this.transporte.fromSave(d.transporte); if (this.ambiente) this.ambiente.fromSave(d.ambiente);
+      if (d.nueva) this.calles.rebuild(); else if (!d.calles || !d.calles.rep) { this.manz.fijarTerreno(); this.calles.reparar(); this.manz._turno = this.mundo.turno; } /* partidas anteriores al límite de pendiente: se corrigen una sola vez, sin mover los lotes */ if (!d.nueva) this.calles.uneCabos(); /* finales de calle sueltos sobre otra calle */ await L.paso('Manzanas y parcelas', 0.4); this.servicios.fromSave(d.servicios); this.manz.recalc(); this.nombres = new V3.Nombres(this); this.nombres.fromSave(d.nombres, d.real ? this.calles.sid : 0); if (this.transporte) this.transporte.fromSave(d.transporte); if (this.ambiente) this.ambiente.fromSave(d.ambiente);
       await L.paso('Árboles', 0.55);
       /* árboles naturales */
       if (Array.isArray(d.arboles) && d.arboles.length) { this.arboles.removeOwner(0); for (const [x, z, k, s, r] of d.arboles) this.arboles.add(x, z, k, s, 0, r); this.arboles.dirty = true; if (ex) this._sembrarArboles(ex); } else this._sembrarArboles();
