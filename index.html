@@ -6934,7 +6934,7 @@ three/build/three.module.js:
   TIPOS.carretera.estac = []; TIPOS.carretera.franjas.forEach((f) => { if (f.t === 'estac') f.t = 'hombro'; });
   Object.assign(TIPOS, {
     autopista: { id: 'autopista', nombre: 'Autopista', hw: 11.5, radio: 80, costo: 30, mant: 0.04, vel: 24, cls: 'auto', carriles: 4, lotes: false, carrilesF: [-6, -9.2], carrilesB: [6, 9.2], estac: [] },
-    rail: { id: 'rail', nombre: 'Vía de tren', hw: 3, radio: 90, costo: 18, mant: 0.02, vel: 20, cls: 'rail', carriles: 0, lotes: false, carrilesF: [], carrilesB: [], estac: [] },
+    rail: { id: 'rail', nombre: 'Vía de tren (doble vía)', hw: 5.4, radio: 90, costo: 18, mant: 0.02, vel: 20, cls: 'rail', carriles: 0, lotes: false, carrilesF: [], carrilesB: [], estac: [] },
   });
   /* perfil a partir de opciones del diseñador: {carriles 1-3, estac 'ninguno|izq|der|ambos', ciclo, acera 'ninguna|normal|ancha|paseo', arbolado, tranvia, mediana} */
   V3.perfilDeOpciones = function (o) {
@@ -7793,9 +7793,13 @@ three/build/three.module.js:
       for (const ch of chT) {
         const hw = ch.hw, lf = LIFT[ch.tipo] || 0.1, p = ch.pts; let pc = ch.cp || p;
         if (ch.tipo === 'rail') {
+          /* doble vía: dos lechos de balasto independientes (a ±2,6 m del eje), cada uno con sus durmientes y sus dos rieles */
           strip(ch, -hw, hw, lf, grava);
-          for (let i = 0; i < p.length - 1; i += 1) { const q = p[i], a = P3(q, -hw * 0.72, lf + 0.04), b = P3(q, hw * 0.72, lf + 0.04), c = P3({ ...q, x: q.x + q.tx * 0.5, z: q.z + q.tz * 0.5 }, hw * 0.72, lf + 0.04), d = P3({ ...q, x: q.x + q.tx * 0.5, z: q.z + q.tz * 0.5 }, -hw * 0.72, lf + 0.04); mb.quad(a, b, c, d, mad, 1, 1); }
-          strip(ch, -1.0, -0.8, lf + 0.12, met); strip(ch, 0.8, 1.0, lf + 0.12, met);
+          for (const sg of [-2.6, 2.6]) {
+            strip(ch, sg - 1.9, sg + 1.9, lf + 0.02, new T.Color(0x6b665e));
+            for (let i = 0; i < p.length - 1; i += 1) { const q = p[i], q2 = { ...q, x: q.x + q.tx * 0.5, z: q.z + q.tz * 0.5 }, y = lf + 0.05; mb.quad(P3(q, sg - 1.35, y), P3(q, sg + 1.35, y), P3(q2, sg + 1.35, y), P3(q2, sg - 1.35, y), mad, 1, 1); }
+            strip(ch, sg - 0.86, sg - 0.58, lf + 0.13, new T.Color(0xc9ced3)); strip(ch, sg + 0.58, sg + 0.86, lf + 0.13, new T.Color(0xc9ced3));
+          }
         } else {
           if (ch.tipo === 'autopista') {
             strip(ch, -hw, hw, lf, asf);
@@ -14091,13 +14095,18 @@ three/build/three.module.js:
     const P = parte('ent', ox, oy, oz, nx, nz, C, { sw, zf, zb, inner, sinkea: 1 }); P.ent = [-8, zf + 0.9]; P.puerta = zf + 0.5; return P;
   }
   /* ---------- estación de tren: andén con marquesina larga, edificio de la estación, relojes y bancos ---------- */
-  function parteAnden(j, q, c, col) {
-    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 1.95, W = 5.5, nl = 46;
+  function parteAnden(j, q, c, col, lado2) {
+    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, W = 5.5, nl = 46; /* doble vía: el andén empieza pasado el lecho de la vía exterior (a 2,6 + 1,9 m del eje) */
     C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + W, 0x9d9a92); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.4, 0xe0c030); for (let x = -nl; x < nl; x += 1.6) C.add(x, x + 0.8, H, H + 0.018, z0 + 0.4, z0 + 0.8, 0x6a6a68);
     C.add(-nl, nl, H, H + 0.008, z0 + 0.8, z0 + W, 0xaaa69c);
     /* marquesina: columnas cada 8 m, viga y cubierta */
     const zc = z0 + 3.6; for (let x = -30; x <= 30; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, 0x3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, 0x3b424a); }
     C.add(-32, 32, 4.6, 4.75, z0 - 0.2, zc + 2.0, 0x555d66); C.add(-32, 32, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-32, 32, 4.4, 4.55, zc + 1.5, zc + 1.6, 0x585f66);
+    if (lado2) { /* andén del otro lado: solo losa, marquesina y bancos, para los trenes que llegan por la otra vía */
+      C.add(-nl, -nl + 3, -2.2, H * 0.5, z0 - 0.6, z0 + W, 0x9d9a92); C.add(nl - 3, nl, -2.2, H * 0.5, z0 - 0.6, z0 + W, 0x9d9a92);
+      for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); }
+      const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? -1 : 1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
+      const P = parte('and', p.x, y, p.z, nx * s, nz * s, C, { puerta: z0 - 0.3, alto: H }); for (const x of [-26, -20, -15, -9, -4, 4, 9, 15, 20, 26]) slot(P, x, z0 + 1.1 + rnd() * 0.6, 0, -1); P.ent = [0, z0 + 2]; P.sal = [0, z0 + 2]; return P; }
     for (let x = -28; x <= 28; x += 14) C.add(x - 0.5, x + 0.5, 4.0, 4.15, z0 + 0.3, z0 + 0.34, 0xfff1c8, 'l');
     /* edificio de la estación al fondo: cuerpo, tejado a cuatro aguas escalonado, ventanales, puerta y cartel */
     const bz0 = z0 + W + 2.2, bz1 = bz0 + 8, bx = 11, ladr = 0x9a5a44;
@@ -14110,7 +14119,7 @@ three/build/three.module.js:
     for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); }
     for (const x of [-34, 34]) { C.pil(x, z0 + 4.5, H, H + 3.4, 0.04, 0x4a5058); C.add(x - 0.9, x + 0.9, H + 3.0, H + 3.8, z0 + 4.45, z0 + 4.55, 0x1d4f9a, 'l'); C.add(x - 0.9, x + 0.9, H + 3.7, H + 3.8, z0 + 4.44, z0 + 4.56, lc, 'l'); }
     /* pasarela peatonal sobre las vías, con torre de escaleras en el andén, barandas y cartel de la estación */
-    { const px = 36, zA = -9, zB = z0 + W - 0.3, hy = H + 5.6; C.add(px - 1.1, px + 1.1, hy, hy + 0.3, zA, zB, 0x6a727a); for (const sx of [-1.1, 1.1]) C.add(px + sx - 0.04, px + sx + 0.04, hy + 0.3, hy + 1.3, zA, zB, 0x9aa0a6);
+    { const px = 36, zA = -(z0 + W) + 0.3, zB = z0 + W - 0.3, hy = H + 5.6; C.add(px - 1.1, px + 1.1, hy, hy + 0.3, zA, zB, 0x6a727a); for (const sx of [-1.1, 1.1]) C.add(px + sx - 0.04, px + sx + 0.04, hy + 0.3, hy + 1.3, zA, zB, 0x9aa0a6);
       C.add(px - 1.1, px + 1.1, hy + 1.9, hy + 2.05, zA, zB, 0x555d66); for (const z of [zA + 0.2, zB - 0.2]) for (const sx of [-1.1, 1.1]) C.pil(px + sx, z, -2.2, hy + 1.9, 0.07, 0x4a525a); for (let z = zA + 4; z < zB - 2; z += 7) for (const sx of [-1.1, 1.1]) C.pil(px + sx, z, -2.2, hy, 0.06, 0x4a525a);
       C.add(px - 1.4, px + 1.4, H, hy, zB - 2.2, zB + 1.0, 0xbfe0ea, 'v'); C.add(px - 1.5, px + 1.5, hy, hy + 0.3, zB - 2.3, zB + 1.1, 0x6a727a); for (let i = 0; i < 12; i++) C.add(px - 0.9, px + 0.9, H + i * 0.4, H + i * 0.4 + 0.4, zB - 2.1 + i * 0.15, zB - 1.95 + i * 0.15, 0x7a828a);
       C.add(px - 2.8, px + 2.8, hy + 2.4, hy + 3.4, zA + 0.4, zA + 0.6, 0x1d4f9a, 'l'); C.add(px - 2.8, px + 2.8, hy + 3.3, hy + 3.4, zA + 0.38, zA + 0.62, lc, 'l'); }
@@ -14150,7 +14159,7 @@ three/build/three.module.js:
     const lc = hexOf(col), C = new Cajas(), g = j.mundo.heightAt(sx, sz) - PROF, W = 10;
     C.add(-38, 38, -1.2, 0, -W, W, 0x5f646b); C.add(-38, 38, 0, 0.22, -4.4, 4.4, 0x3a3d42);
     for (const sg of [-1, 1]) { const a = sg * 4.4, b = sg * 8.4; C.add(-38, 38, 0, 1.0, Math.min(a, b), Math.max(a, b), 0xb4b0a6); C.add(-38, 38, 1.0, 1.02, sg > 0 ? 4.4 : -4.8, sg > 0 ? 4.8 : -4.4, 0xe0c030); for (let x = -36; x < 36; x += 1.5) C.add(x, x + 0.7, 1.0, 1.01, sg * 5.0 - 0.2, sg * 5.0 + 0.2, 0x8a867c); }
-    for (const sg of [-1, 1]) for (const o of [-0.72, 0.72]) C.add(-38, 38, 0.22, 0.32, sg * 3 + o - 0.06, sg * 3 + o + 0.06, 0xa0a6ac);
+    for (const sg of [-1, 1]) for (const o of [-0.72, 0.72]) C.add(-38, 38, 0.22, 0.32, sg * 2.6 + o - 0.06, sg * 2.6 + o + 0.06, 0xa0a6ac);
     for (let x = -37; x < 37; x += 1.2) C.add(x, x + 0.3, 0.2, 0.24, -4.0, 4.0, 0x2a2420);
     C.add(-38, 38, 0, 7, -W, -W + 0.4, 0x8a8f96); C.add(-38, 38, 0, 7, W - 0.4, W, 0x8a8f96); C.add(-38, -37.6, 0, 7, -W, W, 0x7a7f86); C.add(37.6, 38, 0, 7, -W, W, 0x7a7f86);
     C.add(-38, 38, 7, 7.4, -W, W, 0xbfc6cc, 'v');
@@ -14259,7 +14268,7 @@ three/build/three.module.js:
     } else if (tipo === 'carga') {
       const c = j.calles.cercano(q.x, q.z, 60, (ch) => ch.cls === 'rail'); if (c) est.partes.push(parteCarga(j, q, c, col));
     } else if (tipo === 'tren') {
-      const c = j.calles.cercano(q.x, q.z, 60, (ch) => ch.cls === 'rail'); if (c) est.partes.push(parteAnden(j, q, c, col));
+      const c = j.calles.cercano(q.x, q.z, 60, (ch) => ch.cls === 'rail'); if (c) { est.partes.push(parteAnden(j, q, c, col)); est.partes.push(parteAnden(j, q, c, col, true)); }
     } else if (tipo === 'metro' && q.sup) {
       est.sx = q.x; est.sz = q.z; est.tx = 1; est.tz = 0; est.sup = estacionSup(j, q.x, q.z, col); j.transporte.g.add(est.sup);
     } else if (tipo === 'metro') {
@@ -14495,7 +14504,7 @@ three/build/three.module.js:
     /* punto del carril a la distancia s: las esquinas se unen en inglete para que el carril no dé saltos de un tramo a otro */
     _carril(l, s, lat) {
       const sp = l.sp, P = l.pts, n = P.length; let i = 1; if (s > 0) { let a = 1, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (sp[m] < s) a = m + 1; else b = m; } i = a; } const A = P[i - 1], C = P[i], dir = (u, v) => { const x = v.x - u.x, z = v.z - u.z, L = Math.hypot(x, z); return L > 0.01 ? [x / L, z / L] : null; }, d = dir(A, C) || [0, 1];
-      const la = lat == null ? 0 : lat * (l.tipo === 'metro' ? 3 : C.ce || A.ce || 2.4), nor = (e) => { if (!e) return [-d[1], d[0]]; const c = d[0] * e[0] + d[1] * e[1]; return c < -0.2 ? [-d[1], d[0]] : [-(d[1] + e[1]) / (1 + c), (d[0] + e[0]) / (1 + c)]; };
+      const la = lat == null ? 0 : lat * (l.tipo === 'metro' ? 3 : (l.tipo === 'tren' || l.tipo === 'carga') ? 2.6 : C.ce || A.ce || 2.4), nor = (e) => { if (!e) return [-d[1], d[0]]; const c = d[0] * e[0] + d[1] * e[1]; return c < -0.2 ? [-d[1], d[0]] : [-(d[1] + e[1]) / (1 + c), (d[0] + e[0]) / (1 + c)]; };
       const n0 = nor(i > 1 && dir(P[i - 2], A)), n1 = nor(i < n - 1 && dir(C, P[i + 1])), t = (s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]), tc = Math.max(0, Math.min(1, t)); /* fuera de la ruta sigue recto */
       return { x: A.x + (C.x - A.x) * t + (n0[0] + (n1[0] - n0[0]) * tc) * la, y: A.y + (C.y - A.y) * tc, z: A.z + (C.z - A.z) * t + (n0[1] + (n1[1] - n0[1]) * tc) * la, dx: d[0], dz: d[1], cr: C.cr };
     }
@@ -14505,7 +14514,7 @@ three/build/three.module.js:
       if (tipo === 'tele') { const g = V3.Elev.cabina(l, b, this); me.position.set(g.x, g.y, g.z); me.rotation.set(0, g.ry, 0); return; }
       const c = tipo === 'mono' ? b.s + b.dir * V3.Elev.COCHE * (k === 0 ? 0 : k === 1 ? 1 : -1) : b.s - b.dir * (b.off ? b.off[k] : 0), e = b.ln ? b.ln[k] * 0.34 : ej;
       if (tipo === 'mono') { p = V3.Elev.punto(l, c - b.dir * e, b.dir); q = V3.Elev.punto(l, c + b.dir * e, b.dir); y0 = 0; }
-      else { const la = tr ? null : b.dir; p = this._carril(l, c - b.dir * e, la); q = this._carril(l, c + b.dir * e, la); if (k === 0) b.cr = q.cr; }
+      else { const la = b.dir; p = this._carril(l, c - b.dir * e, la); q = this._carril(l, c + b.dir * e, la); if (k === 0) b.cr = q.cr; }
       let x = (p.x + q.x) / 2, z = (p.z + q.z) / 2; const y = (p.y + q.y) / 2 + y0, h = Math.hypot(q.x - p.x, q.z - p.z); if (h > 0.6) ry = Math.atan2(q.x - p.x, q.z - p.z); else ry = me.userData.ry != null ? me.userData.ry : Math.atan2(p.dx * b.dir, p.dz * b.dir);
       if (tipo === 'ferry' && b.dir < 0) ry += Math.PI; /* el barco tiene dos proas: no da la vuelta */
       if (!tr && tipo !== 'mono') {
