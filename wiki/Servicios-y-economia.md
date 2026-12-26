@@ -17,11 +17,11 @@ En el menú de servicios hay 25 o más: policía, bomberos, salud, educación (e
 Cada servicio tiene una **cobertura** que se ve en las [vistas](Vistas-y-herramientas.md).
 
 ## Economía
-El símbolo § de arriba abre el **panel de balance**: ingresos, gastos y flujo.
+El símbolo Ⓥ de arriba abre el **panel de balance**: ingresos, gastos y flujo.
 - **Impuestos y tarifas:** energía, agua, basura y estacionamiento.
 - **Presupuesto** de cada servicio.
 - **Mantenimiento** de calles y edificios.
-- **Préstamos:** pedir y pagar, con un tope de 600.000 §.
+- **Préstamos:** pedir y pagar, con un tope de 600.000 Ⓥ.
 - **Cuentas en rojo:** si la deuda crece demasiado hay quiebra.
 - Una **historia** del dinero y de la población.
 
