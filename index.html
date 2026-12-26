@@ -9250,7 +9250,7 @@ three/build/three.module.js:
       for (let j = Math.floor(z0 / ZC); j <= Math.ceil(z1 / ZC); j++) for (let i = Math.floor(x0 / ZC); i <= Math.ceil(x1 / ZC); i++) { if (i < 0 || j < 0 || i >= ZW || j >= ZW) continue; if (insidePoly(p.poly, (i + 0.5) * ZC, (j + 0.5) * ZC)) { const kk = j * ZW + i; this.zon[kk] = zona ? (zona << 2) | dens : 0; this.est[kk] = zona ? estilo || 0 : 0; } }
       if (p.estado !== 'vacio') return;
       if (zona && V3.paletaLote != null) p.pers = { ...(p.pers || {}), p: V3.paletaLote }; /* color elegido en el panel */
-      if (zona && V3.movLote && V3.MOV[V3.movLote]) p.pers = { ...(p.pers || {}), m: V3.movLote, ...(V3.sinHilera ? { nh: 1 } : {}) }; /* estilo de manzana elegido en el panel */
+      if (zona && (V3.tpLote || V3.movLote && V3.MOV[V3.movLote])) p.pers = { ...(p.pers || {}), ...(V3.movLote && V3.MOV[V3.movLote] ? { m: V3.movLote } : {}), ...(V3.sinHilera ? { nh: 1 } : {}), ...(V3.tpLote ? { tp: V3.tpLote } : {}) }; /* estilo de manzana elegido en el panel */
       const q = this._zonaDe(p), v = q.v;
       if (p.zona !== v >> 2 || p.dens !== (v & 3) || p.estilo !== (q.est & 3) || p.reg !== (q.est >> 2)) { p.zona = v >> 2; p.dens = v & 3; p.estilo = q.est & 3; p.reg = q.est >> 2; cambiadas.push(p); }
     }
@@ -10715,7 +10715,7 @@ three/build/three.module.js:
     },
   };
   const rectLocal = (f, u0, u1, v0, v1) => f.rect(u0, u1, v0, v1);
-  function variedad(E, lote, R, o, tabla, base) { const pool = tabla.concat((MV && MV.tipos && MV.tipos[lote.zona * 10 + lote.dens]) || []); let tot = pool.reduce((a, p) => a + p[1], 0);
+  function variedad(E, lote, R, o, tabla, base) { const qp = V3.persDe(lote), pool = qp && qp.tp ? qp.tp.map((x) => x.slice()).concat([['base', 1]]) : tabla.concat((MV && MV.tipos && MV.tipos[lote.zona * 10 + lote.dens]) || []); let tot = pool.reduce((a, p) => a + p[1], 0);
     while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
     return base(); }
   const PUERTAS = [0x6b4a2f, 0x2f4f6b, 0x7a2e2e, 0x2f6b4a, 0x3a3a3a, 0xb8862b, 0x4a3a6b];
@@ -19069,8 +19069,34 @@ three/build/three.module.js:
       t: 4, dd: 3, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 1, mn: 3, mx: 5, an: 7, fo: 26, ll: 'media', mov: 'tiendaCasa' },
     { id: 'torresparque', ic: '🏢', n: 'Torres en parque', d: 'Bloques altos de vivienda separados entre sí, con mucha área verde y parqueo subterráneo.',
       t: 1, dd: 3, pi: 3, pa: 3, ve: 3, re: 3, hu: 3, so: 2, mn: 8, mx: 14, an: 40, fo: 50, ll: 'fijo', mov: 'brutalista' },
-    { id: 'centro', ic: '🌆', n: 'Centro de oficinas', d: 'Torres de vidrio de oficinas pegadas a la calle, para el centro de negocios.',
+    /* ---- comercial y oficinas (z: 2) ---- */
+    { id: 'comercio', z: 2, ic: '🏪', n: 'Comercio de barrio', d: 'Tiendas de esquina, cafés, bares y restaurantes pequeños pegados a la acera, de una a dos plantas.',
+      t: 2, dd: 1, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 12, fo: 28, ll: 'media', mov: null, tp: [['esquina', 4], ['cafe', 2], ['bar', 1], ['restaurante', 2]] },
+    { id: 'strip', z: 2, ic: '🛍️', n: 'Strip mall', d: 'Locales en hilera con toldos, supermercado y gasolinera, con gran parqueo al frente.',
+      t: 2, dd: 1, pi: 0, pa: 2, ve: 2, re: 3, hu: 2, so: 2, mn: 1, mx: 1, an: 40, fo: 44, ll: 'fijo', mov: 'tradicional', tp: [['stripmall', 5], ['supermercado', 2], ['gasolinera', 1], ['cafe', 1]] },
+    { id: 'centrocom', z: 2, ic: '🏬', n: 'Centro comercial', d: 'Centro comercial bajo con techo de dientes de sierra, hipermercado, restaurantes y una gran playa de parqueo.',
+      t: 2, dd: 2, pi: 0, pa: 2, ve: 2, re: 2, hu: 2, so: 2, mn: 1, mx: 2, an: 60, fo: 60, ll: 'fijo', mov: 'tradicional', tp: [['mall', 5], ['supermercado', 2], ['restaurante', 1]] },
+    { id: 'autoave', z: 2, ic: '🚗', n: 'Avenida de autos', d: 'Concesionarios con autos expuestos, talleres y gasolineras a lo largo de una avenida.',
+      t: 2, dd: 1, pi: 0, pa: 2, ve: 1, re: 2, hu: 1, so: 2, mn: 1, mx: 1, an: 36, fo: 40, ll: 'fijo', mov: 'tradicional', tp: [['concesionario', 5], ['gasolinera', 2], ['taller', 2]] },
+    { id: 'hoteles', z: 2, ic: '🏨', n: 'Zona hotelera', d: 'Hoteles con zócalo y torre, restaurantes con terraza y mercados para el turista.',
+      t: 2, dd: 2, pi: 2, pa: 3, ve: 2, re: 1, hu: 0, so: 3, mn: 3, mx: 10, an: 40, fo: 44, ll: 'media', mov: 'decoTropical', tp: [['hotel', 5], ['restaurante', 2], ['mercado', 1], ['cafe', 1]] },
+    { id: 'parqueof', z: 2, ic: '🏢', n: 'Parque de oficinas', d: 'Edificios de oficinas de tres a seis plantas rodeados de jardín y parqueo.',
+      t: 2, dd: 2, pi: 0, pa: 2, ve: 3, re: 2, hu: 2, so: 3, mn: 3, mx: 6, an: 40, fo: 44, ll: 'fijo', mov: 'contemporaneo', tp: [['oficinasL', 5]] },
+    { id: 'centro', z: 2, ic: '🌆', n: 'Centro de negocios', d: 'Torres de vidrio de oficinas pegadas a la calle, para el centro de negocios.',
       t: 10, dd: 3, pi: 3, pa: 3, ve: 1, re: 0, hu: 0, so: 3, mn: 10, mx: 30, an: 36, fo: 44, ll: 'media', mov: 'moderno' },
+    /* ---- industrial (z: 3) ---- */
+    { id: 'parqueind', z: 3, ic: '🏭', n: 'Parque industrial', d: 'Naves ligeras y fábricas textiles con jardín al frente, muelles de carga atrás y camiones.',
+      t: 3, dd: 2, pi: 0, pa: 2, ve: 2, re: 2, hu: 2, so: 2, mn: 0, mx: 0, an: 40, fo: 50, ll: 'fijo', mov: null, tp: [['dientes', 3], ['muelles', 2], ['almacenL', 2], ['taller', 1]] },
+    { id: 'logistica', z: 3, ic: '📦', n: 'Centro logístico', d: 'Grandes almacenes con muelles de carga en fila, camiones y mucha playa de maniobra.',
+      t: 3, dd: 3, pi: 0, pa: 2, ve: 1, re: 2, hu: 1, so: 2, mn: 0, mx: 0, an: 60, fo: 60, ll: 'fijo', mov: null, tp: [['muelles', 5], ['almacenL', 3]] },
+    { id: 'talleres', z: 3, ic: '🛠️', n: 'Distrito de talleres', d: 'Talleres mecánicos y aserraderos pequeños, pegados unos a otros, con patio de autos.',
+      t: 3, dd: 1, pi: 0, pa: 2, ve: 1, re: 0, hu: 1, so: 1, mn: 0, mx: 0, an: 18, fo: 30, ll: 'media', mov: null, tp: [['taller', 5], ['aserradero', 1]] },
+    { id: 'pesada', z: 3, ic: '⚗️', n: 'Industria pesada', d: 'Plantas químicas con torres y antorcha, depósitos de combustible y chimeneas. Contamina mucho: aléjala de las casas.',
+      t: 3, dd: 3, pi: 0, pa: 2, ve: 1, re: 1, hu: 2, so: 1, mn: 0, mx: 0, an: 60, fo: 60, ll: 'fijo', mov: null, tp: [['quimica', 4], ['tanques', 3], ['almacenL', 1]] },
+    { id: 'fabril', z: 3, ic: '🧱', n: 'Distrito fabril', d: 'Fábricas textiles con techo de dientes de sierra y almacenes, pegadas a la calle y sin retiro.',
+      t: 3, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 1, mn: 0, mx: 0, an: 36, fo: 40, ll: 'media', mov: null, tp: [['dientes', 4], ['almacenL', 2], ['muelles', 1]] },
+    { id: 'agro', z: 3, ic: '🌾', n: 'Zona agrícola', d: 'Invernaderos, graneros con silos, granjas ganaderas y avícolas en lotes enormes y verdes.',
+      t: 3, dd: 1, pi: 0, pa: 2, ve: 3, re: 2, hu: 2, so: 1, mn: 0, mx: 0, an: 60, fo: 60, ll: 'fijo', mov: null, tp: [['invernadero', 2], ['ganado', 2], ['avicola', 2], ['silos', 1]] },
   ];
 })();
 
@@ -19317,13 +19343,18 @@ three/build/three.module.js:
       const PRE = [['Baja', { rzDens: 1, rzPisos: 1, rzParq: 2, rzVerde: 3, rzRetr: 2, rzHuella: 2 }], ['Media', { rzDens: 2, rzPisos: 0, rzParq: 2, rzVerde: 2, rzRetr: 0, rzHuella: 0 }], ['Alta', { rzDens: 3, rzPisos: 3, rzParq: 3, rzVerde: 1, rzRetr: 0, rzHuella: 0 }]];
       $('rzGota').onclick = () => { this._cuentagotas = !this._cuentagotas; $('rzGota').classList.toggle('act', this._cuentagotas); if (this._cuentagotas) this.aviso('Haz clic en un lote para copiar sus ajustes'); };
       /* estilos de manzana (manzanasestilo.js): rellenan todo el panel y fijan el estilo de arquitectura de los lotes que se creen */
-      V3.movLote = null; const estB = () => $('rzEst').querySelectorAll('button'), limpiaEst = () => { V3.movLote = null; V3.sinHilera = false; estB().forEach((x) => x.classList.remove('act')); $('rzEstD').textContent = ''; };
-      $('rzEst').innerHTML = V3.ESTILOS_MANZANA.map((q, i) => `<button type="button" data-i="${i}" title="${q.d}">${q.ic} ${q.n}</button>`).join('');
-      estB().forEach((b) => b.onclick = () => { const q = V3.ESTILOS_MANZANA[+b.dataset.i]; this.setTool({ k: 'lote', tipo: q.t });
+      V3.movLote = null; V3.tpLote = null; this._estAct = null;
+      const estB = () => $('rzEst').querySelectorAll('button'), limpiaEst = () => { V3.movLote = null; V3.sinHilera = false; V3.tpLote = null; this._estAct = null; estB().forEach((x) => x.classList.remove('act')); $('rzEstD').textContent = ''; };
+      /* solo se muestran los estilos del uso que se está zonificando (residencial, comercial u oficinas, industrial) */
+      this._pintaEst = (t) => { const z = (t && t.zona) || 1, L = V3.ESTILOS_MANZANA.filter((q) => (q.z || 1) === z), act = this._estAct; $('rzEst').innerHTML = L.map((q) => `<button type="button" data-id="${q.id}" class="${act === q.id ? 'act' : ''}" title="${q.d}">${q.ic} ${q.n}</button>`).join('');
+        estB().forEach((b) => b.onclick = () => this._estilo(V3.ESTILOS_MANZANA.find((q) => q.id === b.dataset.id)));
+        const q0 = V3.ESTILOS_MANZANA.find((q) => q.id === act); $('rzEstD').textContent = q0 && (q0.z || 1) === z ? q0.d + (q0.mov ? ' · Arquitectura: ' + V3.MOV[q0.mov].n : '') : ''; };
+      this._estilo = (q) => { this.setTool({ k: 'lote', tipo: q.t });
         set('rzDens', q.dd); set('rzPisos', q.pi); set('rzParq', q.pa); set('rzVerde', q.ve); set('rzRetr', q.re); set('rzHuella', q.hu); set('rzSocio', q.so); set('rzPmin', q.mn); set('rzPmax', q.mx); set('rzAncho', q.an); set('rzFondo', q.fo); set('rzLlenar', q.ll); $('rzLlenar').dispatchEvent(new Event('change', { bubbles: true })); if (q.sec != null) { set('rzSec', q.sec); set('rzPct', q.pct); }
         $('rzIng').querySelectorAll('button').forEach((x) => x.classList.toggle('act', x.dataset.i === String(q.so)));
-        $('rzPre').querySelectorAll('button').forEach((x) => x.classList.remove('act')); estB().forEach((x) => x.classList.toggle('act', x === b)); V3.movLote = q.mov; V3.sinHilera = !!q.nh; $('rzEstD').textContent = q.d + (q.mov ? ' · Arquitectura: ' + V3.MOV[q.mov].n : '');
-        $('reglasZona').dispatchEvent(new Event('change')); this.aviso(q.n + ': ahora crea lotes con Varios lotes o Un lote'); });
+        $('rzPre').querySelectorAll('button').forEach((x) => x.classList.remove('act')); this._estAct = q.id; V3.movLote = q.mov; V3.sinHilera = !!q.nh; V3.tpLote = q.tp || null; this._pintaEst(this.tool);
+        $('reglasZona').dispatchEvent(new Event('change')); this.aviso(q.n + ': ahora crea lotes con Varios lotes o Un lote'); };
+      this._pintaEst(this.tool);
       $('rzPre').innerHTML = PRE.map((q, i) => `<button type="button" data-i="${i}" title="${['Casas con jardín, pocos pisos','Edificios medianos, mezcla de usos','Torres y mucha gente'][i]}">${q[0]}</button>`).join('');
       $('rzPre').querySelectorAll('button').forEach((b) => b.onclick = () => { limpiaEst(); const q = PRE[+b.dataset.i][1]; for (const k in q) set(k, q[k]); $('rzPre').querySelectorAll('button').forEach((x) => x.classList.toggle('act', x === b)); $('reglasZona').dispatchEvent(new Event('change')); });
       const ING = [['Auto', '#7d8b93'], ['Económico', '#d9823b'], ['Estándar', '#4aa3d8'], ['Lujoso', '#a05ad8']];
@@ -19349,7 +19380,7 @@ three/build/three.module.js:
     _mostrarReglas(t) {
       const el = $('reglasZona'); if (!el) return; const on = !!t && t.k === 'lote' && t.m !== 'quitar';
       if (!el._ini) { el._ini = 1; this._panelLote(); const fill = (id, arr) => { $(id).innerHTML = arr.map((a, i) => `<option value="${i}">${Array.isArray(a) ? a[0] : a}</option>`).join(''); }; fill('rzPisos', V3.REGLAS.pisos); fill('rzParq', V3.REGLAS.parqueo); fill('rzVerde', V3.REGLAS.verde); fill('rzRetr', V3.REGLAS.retr); fill('rzHuella', V3.REGLAS.huella); fill('rzSocio', V3.REGLAS.socio); if ($('rzAplicar')) $('rzAplicar').onclick = () => this._aplicarPendientes(); fill('rzSec', V3.REGLAS.sec); fill('rzPct', V3.REGLAS.mezcla); $('rzPct').value = 1; el.addEventListener('change', () => { if (this.tool && this.tool.k === 'lote') this._cursor(); }); addEventListener('keydown', (e) => { if (!this.tool || this.tool.k !== 'lote') return; if (e.key === 'Escape') { this.lotePts = []; this._cursor(); } else if (e.key === 'Enter' && this.tool.m === 'poly' && this.lotePts.length >= 3) this._loteCerrar(); }); }
-      el.classList.toggle('oculto', !on); { const sz = $('rzZona'), ed = !!t && t.k === 'lote' && t.m === 'editar'; let o0 = sz.querySelector('option[value="0"]'); if (ed && !o0) { o0 = document.createElement('option'); o0.value = '0'; o0.textContent = 'Mantener el uso del lote'; sz.insertBefore(o0, sz.firstChild); } if (ed) { if (this._edPrev !== 1) sz.value = '0'; } else { if (o0) { if (sz.value === '0') sz.value = '1'; o0.remove(); } } this._edPrev = ed ? 1 : 0; } $('rzTipo').classList.toggle('oculto', !(t && t.k === 'lote' && t.m !== 'quitar')); $('rzZonaL').classList.toggle('oculto', !!(t && t.zona)); $('rzAnchoL').classList.toggle('oculto', !(t && t.k === 'lote' && t.m === 'hilera')); { const v = !(t && t.k === 'lote' && t.m === 'hilera'), ll = $('rzLlenar'); $('rzLlenarL').classList.toggle('oculto', v); $('rzFondoL').classList.toggle('oculto', v || ll.value !== 'fijo'); if (!ll._ini) { ll._ini = 1; ll.addEventListener('change', () => { $('rzFondoL').classList.toggle('oculto', ll.value !== 'fijo'); this.lotePts = []; if (this.tool) this._mostrarReglas(this.tool); }); } } $('rzAplicar').classList.toggle('oculto', !on); $('rzMixL').classList.toggle('oculto', !(t && t.k === 'lote' && t.m !== 'quitar') || t.tipoN === 11);
+      el.classList.toggle('oculto', !on); if (on && this._pintaEst) this._pintaEst(t); { const sz = $('rzZona'), ed = !!t && t.k === 'lote' && t.m === 'editar'; let o0 = sz.querySelector('option[value="0"]'); if (ed && !o0) { o0 = document.createElement('option'); o0.value = '0'; o0.textContent = 'Mantener el uso del lote'; sz.insertBefore(o0, sz.firstChild); } if (ed) { if (this._edPrev !== 1) sz.value = '0'; } else { if (o0) { if (sz.value === '0') sz.value = '1'; o0.remove(); } } this._edPrev = ed ? 1 : 0; } $('rzTipo').classList.toggle('oculto', !(t && t.k === 'lote' && t.m !== 'quitar')); $('rzZonaL').classList.toggle('oculto', !!(t && t.zona)); $('rzAnchoL').classList.toggle('oculto', !(t && t.k === 'lote' && t.m === 'hilera')); { const v = !(t && t.k === 'lote' && t.m === 'hilera'), ll = $('rzLlenar'); $('rzLlenarL').classList.toggle('oculto', v); $('rzFondoL').classList.toggle('oculto', v || ll.value !== 'fijo'); if (!ll._ini) { ll._ini = 1; ll.addEventListener('change', () => { $('rzFondoL').classList.toggle('oculto', ll.value !== 'fijo'); this.lotePts = []; if (this.tool) this._mostrarReglas(this.tool); }); } } $('rzAplicar').classList.toggle('oculto', !on); $('rzMixL').classList.toggle('oculto', !(t && t.k === 'lote' && t.m !== 'quitar') || t.tipoN === 11);
       $('rzAyuda').textContent = t && t.k === 'lote' ? (t.nombre ? t.nombre + ' · ' : '') + ({ rect: 'Clic en dos puntos junto a la calle (el frente) y un tercero para el fondo. Clic derecho: deshacer.', hilera: this._entera(t) ? 'Un clic dentro de una manzana cerrada por calles la reparte entera en lotes, con sus esquinas.' : 'Clic al inicio y al final del frente, junto a la calle: se crea una franja de lotes. Con «Llenar cuadra» el fondo llega hasta la mitad de la manzana y los extremos se ajustan a la esquina.', poly: 'Clic en cada esquina; Enter o clic en el primer punto cierra. Un lado debe dar a la calle.' }[t.m] || '') : 'Las reglas valen para lo que zonifiques a partir de ahora y para parcelas aún vacías.';
       this._rzBase = $('rzAyuda').textContent; $('rzAyuda').textContent = this._rzBase ? '💡 ' + this._rzBase : ''; $('rzAyuda').classList.remove('mal'); $('rzAyuda').style.display = this._rzBase ? '' : 'none';
     }
