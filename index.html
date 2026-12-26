@@ -14455,7 +14455,7 @@ three/build/three.module.js:
       const parado = b.wait > 0.6 && q && bd < 14; b.door += ((parado ? 1 : 0) - b.door) * Math.min(1, dt * 4); const lx = Math.cos(hd), lz = -Math.sin(hd), lado = q ? ((q.x - p.x) * lx + (q.z - p.z) * lz >= 0 ? 1 : -1) : 1;
       for (const [s, g] of b.pu) { g.visible = b.door > 0.08 && s === lado; g.scale.z = Math.max(0.05, b.door); }
     }
-    _quitaVeh(l) { for (const b of l.buses || []) for (const m of b.cars || [b.mesh]) if (m.parent) m.parent.remove(m); for (const b of l.buses || []) if (b.mx && b.mx.parent) b.mx.parent.remove(b.mx); l.buses = []; if (l.tun) { if (l.tun.parent) l.tun.parent.remove(l.tun); if (l.tun.userData.dispose) l.tun.userData.dispose(); l.tun = null; } if (l.via) { if (l.via.parent) l.via.parent.remove(l.via); if (l.via.userData.dispose) l.via.userData.dispose(); l.via = null; } for (const o of l.portales || []) if (o.parent) o.parent.remove(o); l.portales = []; this._descavar(l); }
+    _quitaVeh(l) { this._quitaCruce(l); for (const b of l.buses || []) for (const m of b.cars || [b.mesh]) if (m.parent) m.parent.remove(m); for (const b of l.buses || []) if (b.mx && b.mx.parent) b.mx.parent.remove(b.mx); l.buses = []; if (l.tun) { if (l.tun.parent) l.tun.parent.remove(l.tun); if (l.tun.userData.dispose) l.tun.userData.dispose(); l.tun = null; } if (l.via) { if (l.via.parent) l.via.parent.remove(l.via); if (l.via.userData.dispose) l.via.userData.dispose(); l.via = null; } for (const o of l.portales || []) if (o.parent) o.parent.remove(o); l.portales = []; this._descavar(l); }
     /* trinchera de las rampas del metro: se baja el terreno (se recuerda lo cambiado para devolverlo al borrar o recalcular la línea) */
     _cavar(l, pts) {
       const J = this.j, m = J.mundo, H0 = Float32Array.from(m.H), E = V3.Estaciones; let n = 0;
@@ -14508,13 +14508,40 @@ three/build/three.module.js:
       const n0 = nor(i > 1 && dir(P[i - 2], A)), n1 = nor(i < n - 1 && dir(C, P[i + 1])), t = (s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]), tc = Math.max(0, Math.min(1, t)); /* fuera de la ruta sigue recto */
       return { x: A.x + (C.x - A.x) * t + (n0[0] + (n1[0] - n0[0]) * tc) * la, y: A.y + (C.y - A.y) * tc, z: A.z + (C.z - A.z) * t + (n0[1] + (n1[1] - n0[1]) * tc) * la, dx: d[0], dz: d[1], cr: C.cr };
     }
+    /* ---------- cambio de vía (desvío) en los extremos de las líneas de tren y metro ----------
+       El tren que llega a la terminal pasa en diagonal de su vía a la otra antes de la estación; al salir de nuevo ya va por la suya, así no hay saltos. */
+    _zonaCruce(l) { const A = Math.min(130, l.len * 0.28), B = A + Math.min(80, l.len * 0.2); return [A, B]; }
+    _lat(l, c, dir) { /* fracción de carril (−1…1) del vehículo con sentido dir a la distancia c */
+      const [A, B] = this._zonaCruce(l), sm = (u) => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); };
+      if (dir < 0 && c < B) return 1 - 2 * sm((c - A) / (B - A));
+      if (dir > 0 && l.len - c < B) return -1 + 2 * sm((l.len - c - A) / (B - A));
+      return dir;
+    }
+    _cruce(l) {
+      this._quitaCruce(l); const tipo = l.tipo, metro = tipo === 'metro', W = metro ? 3 : 2.6, [A, B] = this._zonaCruce(l); if (l.len < 160) return;
+      const pos = [], col = [], idx = []; let nv = 0, k0;
+      const cinta = (pts, lat, w, y, c) => { k0 = nv; pts.forEach((c0, i) => { const e = this._carril(l, c0, lat(c0)); const nx = -e.dz, nz = e.dx; for (const o of [-w / 2, w / 2]) { pos.push(e.x + nx * o, e.y + y, e.z + nz * o); col.push(c.r, c.g, c.b); nv++; } if (i) { const q2 = k0 + (i - 1) * 2; idx.push(q2, q2 + 2, q2 + 1, q2 + 1, q2 + 2, q2 + 3); } }); };
+      const bal = new T.Color(metro ? 0x3a3d42 : 0x6b665e), ri = new T.Color(metro ? 0xa0a6ac : 0xc9ced3);
+      for (const fin of [0, 1]) {
+        const cs = []; for (let c = A; c <= B + 0.01; c += 3) cs.push(fin ? l.len - c : c);
+        const f = (c) => { const d = fin ? l.len - c : c, t = Math.max(0, Math.min(1, (d - A) / (B - A))), m = t * t * (3 - 2 * t); return fin ? (-1 + 2 * m) : (1 - 2 * m); };
+        if (!cs.length) continue; /* tiene que ir de un extremo de la zona al otro, ya ordenado de la estación hacia dentro */
+        const oy = metro ? 0.01 : -0.7, ry = metro ? 0.1 : -0.54;
+        cinta(cs, f, 3.6, oy, bal); /* lecho; luego los dos rieles, desplazados ±0,72 m */
+        for (const o of [-0.72, 0.72]) { k0 = nv; cs.forEach((c0, i) => { const e = this._carril(l, c0, f(c0)), nx = -e.dz, nz = e.dx; for (const w of [o - 0.14, o + 0.14]) { pos.push(e.x + nx * w, e.y + ry, e.z + nz * w); col.push(ri.r, ri.g, ri.b); nv++; } if (i) { const q2 = k0 + (i - 1) * 2; idx.push(q2, q2 + 2, q2 + 1, q2 + 1, q2 + 2, q2 + 3); } }); }
+      }
+      if (!idx.length) return; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx);
+      const mat = metro ? new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, transparent: true, opacity: 0.92, depthTest: false, depthWrite: false }) : new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -6 });
+      const m = new T.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = metro ? 9 : 3; (metro ? this.gSub : this.g).add(m); l.xo = m;
+    }
+    _quitaCruce(l) { if (l.xo) { if (l.xo.parent) l.xo.parent.remove(l.xo); l.xo.geometry.dispose(); l.xo.material.dispose(); l.xo = null; } }
     /* cada vehículo se apoya en dos ejes sobre su carril; lo que queda de salto se reparte en el tiempo y el morro gira poco a poco */
     _coloca(l, b, me, k, tipo, dt) {
       const tr = tipo === 'tren' || tipo === 'carga', ej = EJES[tipo] || 3; let p, q, y0 = tr ? -0.4 : tipo === 'tranvia' ? 0.1 : 0.14, ry;
       if (tipo === 'tele') { const g = V3.Elev.cabina(l, b, this); me.position.set(g.x, g.y, g.z); me.rotation.set(0, g.ry, 0); return; }
       const c = tipo === 'mono' ? b.s + b.dir * V3.Elev.COCHE * (k === 0 ? 0 : k === 1 ? 1 : -1) : b.s - b.dir * (b.off ? b.off[k] : 0), e = b.ln ? b.ln[k] * 0.34 : ej;
       if (tipo === 'mono') { p = V3.Elev.punto(l, c - b.dir * e, b.dir); q = V3.Elev.punto(l, c + b.dir * e, b.dir); y0 = 0; }
-      else { const la = b.dir; p = this._carril(l, c - b.dir * e, la); q = this._carril(l, c + b.dir * e, la); if (k === 0) b.cr = q.cr; }
+      else { const ac = tr || tipo === 'metro'; p = this._carril(l, c - b.dir * e, ac ? this._lat(l, c - b.dir * e, b.dir) : b.dir); q = this._carril(l, c + b.dir * e, ac ? this._lat(l, c + b.dir * e, b.dir) : b.dir); if (k === 0) b.cr = q.cr; }
       let x = (p.x + q.x) / 2, z = (p.z + q.z) / 2; const y = (p.y + q.y) / 2 + y0, h = Math.hypot(q.x - p.x, q.z - p.z); if (h > 0.6) ry = Math.atan2(q.x - p.x, q.z - p.z); else ry = me.userData.ry != null ? me.userData.ry : Math.atan2(p.dx * b.dir, p.dz * b.dir);
       if (tipo === 'ferry' && b.dir < 0) ry += Math.PI; /* el barco tiene dos proas: no da la vuelta */
       if (!tr && tipo !== 'mono') {
@@ -14527,7 +14554,7 @@ three/build/three.module.js:
     /* el tren sale del final con la otra locomotora delante, sin cambiar de sitio */
     _invierte(l, b) { if (!b.off) return; const T0 = b.off[b.off.length - 1]; b.cars.reverse(); b.ln.reverse(); b.off = b.off.map((o) => T0 - o).reverse(); b.mesh = b.cars[0]; b.s = b.dir < 0 ? Math.max(0, l.len - T0) : Math.min(l.len, T0); }
     update(dt) {
-      const J = this.j, G = J.servicios && J.servicios.G; for (const l of this.lineas) { if (G && l._v !== G.v) this._ruta(l); if (!l.pts || l.len < 5) continue;
+      const J = this.j, G = J.servicios && J.servicios.G; for (const l of this.lineas) { if (G && l._v !== G.v) this._ruta(l); if (!l.pts || l.len < 5) continue; if (!l.xo && (l.tipo === 'tren' || l.tipo === 'carga' || l.tipo === 'metro') && !l.sinRuta) { if (l._xl !== l.len) { l._xl = l.len; this._cruce(l); } }
         const tipo = l.tipo || 'bus', EL = V3.Elev.es(tipo), V0 = EL ? EL.v : (tipo === 'tren' || tipo === 'carga') ? 20 : tipo === 'metro' ? 14 : tipo === 'tranvia' ? 8 : 9, espera = EL ? EL.espera : (tipo === 'tren' || tipo === 'carga') ? 7 : tipo === 'metro' ? 6 : 4;
         const tr = tipo === 'tren' || tipo === 'carga', s0 = tipo === 'mono' ? l.sParadas[0] : 0, s1 = tipo === 'mono' ? l.sParadas[l.sParadas.length - 1] : l.len;
         for (const b of l.buses) { const V = tipo === 'bus' ? V0 * velBus(b.cr) : V0;
