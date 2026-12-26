@@ -1,5 +1,7 @@
 # Vallesol
 
+![Vallesol](wiki/img/ui-vias.jpg)
+
 > 🚧 **Work in progress / En construcción.** El juego cambia casi a diario: puede haber errores y partidas guardadas que dejen de funcionar entre versiones.
 
 Un constructor de ciudades en 3D que se juega en el navegador y en el teléfono. Trazas calles, zonificas, levantas servicios y ves crecer tu ciudad.
