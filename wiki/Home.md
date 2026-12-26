@@ -22,4 +22,5 @@ Vallesol es un constructor de ciudades en 3D que se juega en el navegador y en A
 10. [Vistas y herramientas](Vistas-y-herramientas.md): vistas de cobertura, distritos, inspector y más.
 11. [Android y actualizaciones](Android.md): el APK y la actualización automática.
 12. [Ciudades de ejemplo](Ciudades-de-ejemplo.md): mapas reales que se pueden importar.
-13. [Preguntas frecuentes](Preguntas-frecuentes.md).
+13. [El sistema procedural a fondo](Sistema-procedural.md): cómo se genera cada cosa.
+14. [Preguntas frecuentes](Preguntas-frecuentes.md).
