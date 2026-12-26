@@ -766,6 +766,7 @@ body.maneja #etqNombres *,body.foto #etqNombres *{visibility:hidden!important}bo
 #foBar{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:16px;pointer-events:auto}#foBar button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(19,23,31,.78);color:#fff;font-size:19px;cursor:pointer}#foBar .dis{width:70px;height:70px;background:#fff;border:5px solid rgba(19,23,31,.6);box-shadow:0 0 0 3px #fff}#foBar .dis:active{background:#cfd6dc}
 #foAy,#foDi{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);margin:0;padding:8px 15px;border-radius:99px;background:rgba(19,23,31,.8);font-size:13px;transition:opacity .6s;max-width:80vw}#foDi{bottom:62px}.foFl{position:absolute;inset:0;background:#fff;animation:foF .45s forwards}@keyframes foF{to{opacity:0}}
 #foVer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,9,14,.82);pointer-events:auto}#foVer img{max-width:86vw;max-height:calc(100vh - 110px);border:7px solid #fff;border-radius:4px;box-shadow:0 18px 60px rgba(0,0,0,.6)}#foVer div{display:flex;gap:10px}#foVer .gbP{width:auto;margin:0;padding:11px 22px}
+.uiTab{display:none!important}.uiOculta{translate:none!important;opacity:1!important;pointer-events:auto!important}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -6307,7 +6308,7 @@ three/build/three.module.js:
   V3.Arboles = Arboles;
 })();
 
-/* Vallesol v3 — trazado de la red regional (gen.v 3): una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
+/* Vallesol v3 — trazado de la red regional (gen.v 3 y 4; la 4 alarga las bajadas de puente en ladera): una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
    1) cada vía busca su ruta por la rejilla gruesa y paga por ir pegada a otra, por la orilla y por el centro de los pueblos;
    2) la ruta se alisa (curvas amplias, sin el zigzag de la rejilla);
    3) los cruces se enderezan y se resuelven: carretera × tren = paso a nivel; autopista × tren y carretera × autopista = puente (nivel 1);
@@ -6490,23 +6491,26 @@ three/build/three.module.js:
       Cn.sort((a, b) => a.v - b.v); const pr2 = []; for (const q2 of Cn) if (pr2.length < 7 && pr2.every((o) => Math.abs(o.s - q2.s) > 200)) pr2.push(q2);
       for (const { c, sd } of pr2) { const en = (w) => P2(c.x - c.tz * sd * w, c.z + c.tx * sd * w, 1), n = en(230), cc = ((n.z / CC) | 0) * GC + ((n.x / CC) | 0), r = busca(cc, cel(q), ok).ruta(cel(q)); if (!r) continue; let k = r.findIndex((m) => propia[m]); if (k < 0) k = r.length - 1; const nx = -c.tz * sd, nz = c.tx * sd; let p = [en(-200), en(-110), en(0), en(110), ...arranca(n, nx, nz, r.slice(1, k + 1).map(xz))]; engancha(p, 1); p = remuestrea(p, PASO); alisa(p, 50, 120, agua); if (rl) { desenreda(p, rl.p, 46, 500); endereza(p, rl.p, 55, 330, 60, agua); } remata(p); if (cruces(p, hw.p).length !== 1 || p.some((_, i) => i && i < p.length - 1 && giro(p, i) > 0.7)) continue; car.push(p); pisa(p); break; }
     }
-    return acabar(hw && hw.p, rl ? [rl.p] : [], car, agua, T, orden);
+    const alt = (x, z) => { const i = Math.max(0, Math.min(GC - 1.001, x / CC - 0.5)), j = Math.max(0, Math.min(GC - 1.001, z / CC - 0.5)), a = i | 0, b = j | 0, u = i - a, v = j - b, c = b * GC + a; return Math.max(WL, (H[c] * (1 - u) + H[c + 1] * u) * (1 - v) + (H[c + GC] * (1 - u) + H[c + GC + 1] * u) * v); };
+    return acabar(hw && hw.p, rl ? [rl.p] : [], car, agua, T, orden, h.gv >= 4 ? alt : null);
   }
 
   /* ---------- niveles, rampas y salida ---------- */
-  function acabar(hw, rails, car, agua, T, orden) {
+  function acabar(hw, rails, car, agua, T, orden, alt) {
     const out = [], ALTO = 7, RAMPA = 66, une = (L) => { L.sort((a, b) => a[0] - b[0]); const o = []; for (const r of L) { const u = o[o.length - 1]; if (u && r[0] < u[1] + 70) u[1] = Math.max(u[1], r[1]); else o.push(r.slice()); } return o; };
     const medio = (c, hwo, hwm) => RAMPA + (hwo + hwm * Math.abs(c.cos)) / Math.max(0.4, Math.abs(c.sin)) + 8;
     const sale = (p, tipo, rangos) => { /* parte la polilínea en tramos a nivel y elevados */
       const L = largo(p), M = une(rangos.map((r) => [Math.max(0, r[0]), Math.min(L, r[1])]).filter((r) => r[1] - r[0] > 40)); for (const r of M) { if (r[0] < 60) r[0] = 0; if (r[1] > L - 60) r[1] = L; } const I = M.map((r) => [p[vertice(p, r[0])], null, r]); for (const q of I) q[1] = p[vertice(p, q[2][1])];
       let k = 0; const mete = (a, b, nv) => { if (b > a) out.push({ tipo, d: 1, pts: p.slice(a, b + 1).map((q) => [q.x, q.z]), ...(nv ? { nivel: 1, alt: ALTO } : {}), ...(p[a].une ? { une: 1 } : {}) }); }; for (const q of I) { const a = p.indexOf(q[0]), b = p.indexOf(q[1]); mete(k, a, 0); mete(a, b, 1); k = b; } mete(k, p.length - 1, 0); };
     const alta = []; if (hw) for (const r of rails) for (const c of cruces(hw, r)) alta.push([c.s - medio(c, HW.rail, HW.autopista), c.s + medio(c, HW.rail, HW.autopista)]);
+    /* en ladera la bajada del puente se alarga hasta que la pendiente sea llevadera, sin pasarse de otro cruce */
+    const tiende = (p, c, m) => { const r = [c.s - m, c.s + m]; if (!alt) return r; const S = arco(p), L = S[S.length - 1], y = alt(c.x, c.z) + ALTO, ll = m - RAMPA; for (const e of [0, 1]) { const g = e ? 1 : -1; let mj = 1e9; for (let w = m; w <= m + 150; w += 10) { const s = c.s + g * w; if (s < 70 || s > L - 70 || p.some((q, i) => q.f && uneOtra(q, p, car) && Math.abs(S[i] - s) < 45)) break; const q = enS(p, s), k = Math.abs(y - alt(q.x, q.z)) / (w - ll); if (k < mj - 0.004) { mj = k; r[e] = s; } if (k < 0.11) break; } } return r; };
     let AH = une(alta); const rampas = [], subeC = car.map(() => []), usados = [];
     if (hw) {
       const Lh = largo(hw), X = []; car.forEach((p, k) => { const L = largo(p), S = arco(p); for (const c of cruces(p, hw)) { const m = medio(c, HW.autopista, HW.carretera), nudo = p.some((q, i) => q.f && i > 0 && i < p.length - 1 && Math.abs(S[i] - c.s) < m + 20 && uneOtra(q, p, car)) || c.s < m + 25 || c.s > L - m - 25; X.push({ c, k, m, nudo }); } });
       for (const x of X) if (x.nudo || AH.some((r) => x.c.r > r[0] - 60 && x.c.r < r[1] + 60)) { const m = medio(x.c, HW.carretera, HW.autopista); AH.push([x.c.r - m, x.c.r + m]); x.baja = 1; } AH = une(AH);
       for (const x of X) if (!x.baja) { if (AH.some((r) => x.c.r > r[0] - 40 && x.c.r < r[1] + 40)) { const m = medio(x.c, HW.carretera, HW.autopista); AH = une(AH.concat([[x.c.r - m, x.c.r + m]])); x.baja = 1; } }
-      for (const x of X) if (!x.baja) { let a = x.c.s - x.m, b = x.c.s + x.m; for (const r of rails) for (const q of cruces(car[x.k], r)) if (q.s > a - 45 && q.s < b + 45) { a = Math.min(a, q.s - 85); b = Math.max(b, q.s + 85); x.mas = 1; } subeC[x.k].push([a, b]); x.a = a; x.b = b; }
+      for (const x of X) if (!x.baja) { let [a, b] = tiende(car[x.k], x.c, x.m); for (const r of rails) for (const q of cruces(car[x.k], r)) if (q.s > a - 45 && q.s < b + 45) { a = Math.min(a, q.s - 85); b = Math.max(b, q.s + 85); x.mas = 1; } subeC[x.k].push([a, b]); x.a = a; x.b = b; }
       /* rampas: una salida por pueblo grande, donde la autopista va recta y a ras de suelo */
       const libre = X.filter((x) => !x.baja && !x.mas && x.c.r > 300 && x.c.r < Lh - 300 && !AH.some((r) => r[1] > x.c.r - 330 && r[0] < x.c.r + 330));
       for (const t of orden) {
@@ -6614,7 +6618,7 @@ three/build/three.module.js:
     hidro.alt = (x, z) => { const fx = Math.min(FN - 1.001, Math.max(0, x / FC - 0.5)), fz = Math.min(FN - 1.001, Math.max(0, z / FC - 0.5)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; return (F[j * FN + i] * (1 - u) + F[j * FN + i + 1] * u) * (1 - v) + (F[(j + 1) * FN + i] * (1 - u) + F[(j + 1) * FN + i + 1] * u) * v; };
     hidro.humedad = (x, z) => { const fx = Math.min(GC - 1.001, Math.max(0, x / CC - 0.5)), fz = Math.min(GC - 1.001, Math.max(0, z / CC - 0.5)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; return (hum[j * GC + i] * (1 - u) + hum[j * GC + i + 1] * u) * (1 - v) + (hum[(j + 1) * GC + i] * (1 - u) + hum[(j + 1) * GC + i + 1] * u) * v; };
     hidro.pueblos = pueblos(hidro, H, hum, rio, R, WL);
-    hidro.arterias = reg.gen.v >= 3 ? V3.Trazado.vias(hidro, H, rio, R, WL, RS, Heap) : carreteras(hidro, H, rio, R, WL);
+    hidro.arterias = reg.gen.v >= 3 ? V3.Trazado.vias(Object.assign(Object.create(hidro), { gv: reg.gen.v }), H, rio, R, WL, RS, Heap) : carreteras(hidro, H, rio, R, WL);
     return hidro;
   }
 
@@ -7247,10 +7251,9 @@ three/build/three.module.js:
     en(ch, s, m) { if (ch.pasos) for (const p of ch.pasos) if (s > p.a - (m || 0) && s < p.b + (m || 0)) return p; return null; },
     detectar(C) {
       const nue = C._pasosNue; C._pasosNue = null; this._viejos = this.lista; const L = this.lista = []; this.C = C; for (const ch of C.chains) ch.pasos = null;
-      const rails = C.chains.filter((c) => c.cls === 'rail' && c.pts.length > 1); this.galibo(C); if (!rails.length) { this._montar(); return; }
+      const rails = C.chains.filter((c) => c.cls === 'rail' && c.pts.length > 1); this.orillas(C); this.galibo(C); if (!rails.length) { this._montar(); return; }
       this._buscar(C, rails, 1.6, (ch, hall) => { ch.pasos = hall; L.push(...hall); });
       if (nue && L.length && this.aplanar(C, nue)) { C.mundo.redondear(); for (const q of L) for (const c of [q.ch, q.rail]) for (const v of c.pts) if (!v.bridge && !v.sb && !v.tunel && !v.fijo && !c.nivel && Math.hypot(v.x - q.x, v.z - q.z) < q.ch.hw + 40) v.y = C.mundo.heightAt(v.x, v.z); }
-      for (const r of rails) if (r.pts.some((q) => q.sb)) { const p = r.pts; for (let i = 1; i < p.length; i++) p[i].y = Math.max(p[i].y, p[i - 1].y - 0.05 * (p[i].s - p[i - 1].s) * (p[i].bridge || p[i].sb || p[i - 1].sb ? 1 : 4)); for (let i = p.length - 2; i >= 0; i--) p[i].y = Math.max(p[i].y, p[i + 1].y - 0.05 * (p[i + 1].s - p[i].s) * (p[i].bridge || p[i].sb || p[i + 1].sb ? 1 : 4)); } /* sin lomo donde el tren baja del puente hacia el cruce */
       for (const ch of C.chains) if (ch.pasos) this._alturas(ch);
       this._montar();
     },
@@ -7263,7 +7266,7 @@ three/build/three.module.js:
       }
       for (let i = 0; i < n; i++) {
         let w = 0, d = 0; for (const q of ch.pasos) { const f = p[i].s < q.a ? q.a - p[i].s : p[i].s > q.b ? p[i].s - q.b : 0; if (f >= ACERCA) continue; const k = 1 - sm(f / ACERCA), sr = cl(p[i].s, q.a, q.b) - q.s, yr = samp(q.rail, q.rs + sr * q.cos).y + ALTO - lf; if (k > w) { w = k; d = yr; } }
-        if (w > 0) { const y = y0[i] + (d - y0[i]) * w; p[i].y = w >= 0.999 ? y : Math.max(y, y0[i]); } /* fuera del cruce la calle nunca se hunde bajo su terreno */
+        if (w > 0) { const y = y0[i] + (d - y0[i]) * w; if (w >= 0.999) p[i].y = y; else { let e = 0; if (!p[i].bridge) for (const o of [-ch.hw, ch.hw]) e = Math.max(e, this.C.mundo.heightAt(p[i].x - p[i].tz * o, p[i].z + p[i].tx * o) - lf + 0.05 - Math.max(y, y0[i])); p[i].y = Math.max(y, y0[i]) + Math.min(e, 0.6) * Math.min(1, w * 3); } } /* fuera del cruce la calle nunca se hunde bajo su terreno */
       }
     },
     _buscar(C, rails, dy, fn) {
@@ -7292,10 +7295,24 @@ three/build/three.module.js:
     },
     /* antes de cortar el terreno: la vía nueva llega al cruce a la altura de la otra (si las dos son nuevas manda el tren) */
     previo(C, nue) {
+      /* rampas de enlace: pendiente pareja de punta a punta (el terreno se corta o se rellena), no la del cerro con un salto al final */
+      for (const c of nue) if (c.tipo === 'rampa' && !c.nivel && c.len > 60 && !c.pts.some((q) => q.bridge)) { const p = c.pts, a = p[0].y, b = p[p.length - 1].y; for (const q of p) { const u = q.s / c.len, l = a + (b - a) * (u * 0.8 + sm(u) * 0.2); q.y += (l - q.y) * 0.9; } }
       const rails = C.chains.filter((c) => c.cls === 'rail' && c.pts.length > 1 && !c.nivel); if (!rails.length) return; for (const c of C.chains) for (let i = 0, p = c.pts, n = p.length; i < n; i++) if (p[i].tx == null) { const a = p[Math.max(0, i - 1)], b = p[Math.min(n - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; p[i].tx = (b.x - a.x) / l; p[i].tz = (b.z - a.z) / l; }
-      this._buscar(C, rails, 14, (ch, H) => { if (ch.nivel) return; for (const q of H) {
-        const m = nue.has(ch) ? ch : nue.has(q.rail) ? q.rail : null; if (!m) continue; const o = m === ch ? q.rail : ch, s = m === ch ? q.s : q.rs, so = m === ch ? q.rs : q.s, d = samp(o, so).y - samp(m, s).y, LL = Math.max(45, Math.abs(d) / 0.05), pl = m === ch ? (q.b - q.a) / 2 + 6 : ch.hw + 8;
-        for (const v of m.pts) { if (v.bridge) continue; const f = Math.max(0, Math.abs(v.s - s) - pl); if (f < LL) v.y += d * (1 - sm(f / LL)); } } });
+      this._buscar(C, rails, 30, (ch, H) => { if (ch.nivel) return; for (const q of H) {
+        /* con mucho desnivel se reparte: la calle hace lo que le permite su pendiente y el tren baja o sube el resto; las puntas de cada vía no se mueven */
+        const mueve = (m, s, d, pl, g) => { if (Math.abs(d) < 0.01) return; const L = Math.max(45, Math.abs(d) * 1.6 / g), LA = Math.max(8, Math.min(L, s - pl)), LB = Math.max(8, Math.min(L, m.len - s - pl)); for (const v of m.pts) { if (v.bridge) continue; const f = Math.max(0, Math.abs(v.s - s) - pl), l = v.s < s ? LA : LB; if (f < l) v.y += d * (1 - sm(f / l)); } };
+        const D = samp(q.rail, q.rs).y - samp(ch, q.s).y, nc = nue.has(ch), nr = nue.has(q.rail); if (!nc && !nr) continue; const ps = (q.b - q.a) / 2 + 6, pr = ch.hw + 8, cabe = Math.max(1, Math.min(q.s, ch.len - q.s) - ps) * 0.07 / 1.6, dc = !nr ? D : !nc ? 0 : cl(D, -cabe, cabe);
+        mueve(ch, q.s, dc, ps, 0.07); mueve(q.rail, q.rs, dc - D, pr, 0.04); } });
+    },
+    /* salida de los puentes: el tablero iba más bajo que la orilla y la vía subía de golpe (un lomo). Se levanta el tablero hasta una pendiente pareja */
+    orillas(C) {
+      const G = { rail: 0.035, autopista: 0.05, carretera: 0.08 };
+      for (const c of C.chains) {
+        const g = G[c.tipo], p = c.pts, n = p.length; if (!g || c.nivel || n < 6 || !p.some((q) => q.bridge)) continue;
+        const cerca = new Uint8Array(n); for (let i = 0; i < n; i++) if (p[i].bridge) for (let k = Math.max(0, i - 8); k <= Math.min(n - 1, i + 8); k++) cerca[k] = 1;
+        const y = p.map((q) => q.y); for (let i = 1; i < n; i++) if (cerca[i]) y[i] = Math.max(y[i], y[i - 1] - g * (p[i].s - p[i - 1].s)); for (let i = n - 2; i >= 0; i--) if (cerca[i]) y[i] = Math.max(y[i], y[i + 1] - g * (p[i + 1].s - p[i].s));
+        for (let i = 1; i < n - 1; i++) { const d = (y[i] - p[i].y) * sm(Math.min(p[i].s, c.len - p[i].s) / 24); if (d < 0.02) continue; p[i].y += d; if (!p[i].tunel && p[i].y > C.mundo.heightAt(p[i].x, p[i].z) + 0.35) p[i].bridge = 1; }
+      }
     },
     /* gálibo: en una ladera la vía elevada podía quedar casi pegada a la que pasa por debajo; se levanta lo que falte y se reparte hasta sus puntas */
     galibo(C) {
@@ -19203,7 +19220,7 @@ three/build/three.module.js:
           <button class="btn p" id="rEmpezar" disabled>Aceptar y empezar</button>
           <button class="btn" id="rVolver">Volver</button></div></div>`);
       const mejor = (reg) => { let best = { sx: 1, sy: 1, l: -1 }; const pb = {}; for (const p of reg.pueblos || []) { const k = Math.floor(p.x / V3.CFG.PSZ) + ',' + Math.floor(p.z / V3.CFG.PSZ); pb[k] = 1; } for (let sx = 0; sx < RN; sx++) for (let sy = 0; sy < RN; sy++) { let l = 0; for (let i = 0; i < 10; i++) for (let k = 0; k < 10; k++) if (V3.Region.height(reg, sx * V3.CFG.PSZ + i * 128 + 64, sy * V3.CFG.PSZ + k * 128 + 64) > WL + 1) l++; const sc = l + (pb[sx + ',' + sy] ? 25 : 0); if (sc > best.l) best = { sx, sy, l: sc }; } return best; };
-      const leerGen = () => ({ relieve: $('rRelieve').value, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, v: 3 }); /* v 3 = terreno realista con ríos y pueblos, y vías con cruces resueltos (trazado.js) */
+      const leerGen = () => ({ relieve: $('rRelieve').value, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, v: 4 }); /* v 4 (3 = igual, con bajadas de puente más cortas) = terreno realista con ríos y pueblos, y vías con cruces resueltos (trazado.js) */
       const rotulos = () => { $('rMonV').textContent = $('rMon').value + '%'; $('rRiosV').textContent = $('rRios').value > 0 ? $('rRios').value + '%' : 'ninguno'; $('rAnchoV').textContent = $('rAncho').value + '%'; $('rMarV').textContent = ($('rMar').value > 0 ? '+' : '') + $('rMar').value; };
       /* estadísticas de la vista previa: tierra y tierra construible (poca pendiente) */
       const stats = (reg) => { let t = 0, c = 0, n = 0; const P = V3.CFG.PSZ * RN, st = P / 60; for (let i = 0; i < 60; i++) for (let k = 0; k < 60; k++) { n++; const X = i * st + st / 2, Z = k * st + st / 2, h = V3.Region.height(reg, X, Z); if (h > WL) { t++; const hx = V3.Region.height(reg, X + 40, Z), hz = V3.Region.height(reg, X, Z + 40); if (h > WL + 1 && Math.hypot(hx - h, hz - h) < 8) c++; } } return `Tierra ${Math.round(100 * t / n)}% · construible ${Math.round(100 * c / n)}%`; };
@@ -20130,7 +20147,8 @@ three/build/three.module.js:
 (function () {
   const $ = (id) => document.getElementById(id);
   const LS = 'vallesol3.uiAuto';
-  let activo = true; try { activo = localStorage.getItem(LS) !== '0'; } catch (e) { /* sin almacenamiento */ }
+  /* Ocultamiento automático QUITADO (pedido del usuario, 26 dic): los paneles se quedan visibles hasta que se cierren. */
+  const activo = false; try { localStorage.setItem(LS, '0'); } catch (e) { /* sin almacenamiento */ }
   const arriba = ['barraSup', 'barraInf', 'menuBtn'], der = ['inspector', 'ficha', 'consejo', 'panelNombres'], abajo = ['riel', 'fly'];
   let tArr = 0, tAba = 0, tDer = 0, mx = -1, my = -1, mantenArr = 0, mantenAba = 0;
   const T_OCULTAR = 2200;
@@ -20166,7 +20184,7 @@ three/build/three.module.js:
   addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
     const k = e.key.toLowerCase();
-    if (k === 'u') { activo = !activo; try { localStorage.setItem(LS, activo ? '1' : '0'); } catch (e2) { /* sin almacenamiento */ } mostrarArr(); mostrarAba(); mostrarDer(); const j = window.vallesol; if (j && j.aviso) j.aviso(activo ? 'Interfaz automática: se oculta sola (U para fijarla)' : 'Interfaz fija (U para ocultarla sola)'); }
+    if (k === 'u') return;
     else if (k === 'escape' || k === 'enter') return;
     else if (activo && (k === ' ' || /^[0-9]$/.test(k))) { mostrarArr(); }
   });
