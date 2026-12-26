@@ -717,6 +717,12 @@ html body:has(#hud):has(#hud) #panelEco{position:absolute;right:84px;left:auto;t
 #panelEco table{width:100%;border-collapse:collapse}#panelEco td{padding:3px 0}
 #panelEco .pol{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px}#panelEco .pol label{flex-direction:row;align-items:center;gap:4px;color:var(--tx);font-size:12px}
 #reglasZona .rzEstD{display:block;font-size:11px;opacity:.85;margin:2px 0 6px;line-height:1.25}
+
+/* emergencias e invierno */
+#desBanner{position:fixed;left:50%;top:64px;transform:translate(-50%,-14px);opacity:0;pointer-events:none;z-index:30;max-width:min(560px,calc(100vw - 150px));padding:10px 18px;border:0;border-radius:99px;background:rgba(150,38,28,.94);color:#fff;font:500 14px system-ui,sans-serif;box-shadow:0 8px 26px rgba(0,0,0,.4);cursor:pointer;transition:opacity .25s,transform .25s}
+#desBanner.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#desBanner.va{background:rgba(28,33,42,.94)}
+.desG{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.desG button{border:0;border-radius:12px;padding:9px 4px;background:rgba(255,255,255,.07);color:var(--tx);font-size:12.5px;cursor:pointer}.desG button:hover{background:rgba(255,120,90,.28)}.desG i{display:block;font-style:normal;font-size:22px;line-height:1.3}
+.invA{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;align-items:end}.invA div{text-align:center;padding-bottom:3px;border-bottom:2px solid transparent}.invA div.on{border-color:var(--tx)}.invA i{display:block;border-radius:4px 4px 0 0}.invA small{color:var(--mu);font-size:11px}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -5310,13 +5316,17 @@ three/build/three.module.js:
   M.tree.onBeforeCompile = (sh) => {
     sh.vertexShader = 'varying vec3 vHp; varying float vHo;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vHo = uv.x; vHp = transformed;\n#ifdef USE_INSTANCING\n vHp = mat3(instanceMatrix) * transformed + vec3(instanceMatrix[3][0], 0.0, instanceMatrix[3][2]) * 0.37;\n#endif');
     sh.fragmentShader = 'varying vec3 vHp; varying float vHo;\n float hh(vec3 p){ p = fract(p * vec3(0.1031, 0.1130, 0.1377)); p += dot(p, p.yzx + 33.33); return fract((p.x + p.y) * p.z); }\n float hn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(hh(i), hh(i + vec3(1,0,0)), f.x), mix(hh(i + vec3(0,1,0)), hh(i + vec3(1,1,0)), f.x), f.y), mix(mix(hh(i + vec3(0,0,1)), hh(i + vec3(1,0,1)), f.x), mix(hh(i + vec3(0,1,1)), hh(i + vec3(1,1,1)), f.x), f.y), f.z); }\n'
-      + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (vHo > 0.5) { float px = length(fwidth(vHp)), a = 1.0 - smoothstep(0.35, 1.1, px), b = 1.0 - smoothstep(0.12, 0.4, px); float n1 = hn(vHp * 1.5), n2 = hn(vHp * 4.6 + 7.0); diffuseColor.rgb *= 1.0 + (n1 - 0.5) * 0.5 * a + (n2 - 0.5) * 0.75 * b; diffuseColor.rgb *= mix(vec3(1.0), vec3(1.1, 1.04, 0.8), smoothstep(0.55, 0.85, n2) * b); float bo = abs(dot(normalize(vNormal), normalize(vViewPosition))); if (n2 * 0.7 + n1 * 0.3 > 0.42 + bo * 2.2 + (1.0 - b)) discard; }');
+      + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n if (vHo > 0.5) { float px = length(fwidth(vHp)), a = 1.0 - smoothstep(0.35, 1.1, px), b = 1.0 - smoothstep(0.12, 0.4, px); float n1 = hn(vHp * 1.5), n2 = hn(vHp * 4.6 + 7.0); diffuseColor.rgb *= 1.0 + (n1 - 0.5) * 0.5 * a + (n2 - 0.5) * 0.75 * b; diffuseColor.rgb *= mix(vec3(1.0), vec3(1.1, 1.04, 0.8), smoothstep(0.55, 0.85, n2) * b); float bo = abs(dot(normalize(vNormal), normalize(vViewPosition))); if (n2 * 0.7 + n1 * 0.3 > 0.42 + bo * 2.2 + (1.0 - b)) discard; }' + V3.glslNieve('uNv.w', '0.85', 'hn(vHp * 0.9)', 'step(0.5, vHo)'));
+    sh.uniforms.uNv = V3.UR.uNv; sh.fragmentShader = 'uniform vec4 uNv;\n' + sh.fragmentShader;
   };
   M.techo = M.facade.techo = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide });
   /* ---- detalle de superficie por shader: grano y manchas en coordenadas de mundo (no hay texturas que subir) ---- */
   V3.uTime = { value: 0 };
   /* uniformes comunes del realismo: se actualizan cada cuadro en V3.Calidad.luz */
-  V3.UR = { uUpV: { value: new T.Vector3(0, 1, 0) }, uSunV: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color(1, 0.9, 0.7) }, uSkyT: { value: new T.Color(0x5f9ee6) }, uSkyH: { value: new T.Color(0xaecbe0) }, uDia: { value: 1 }, uQ: { value: 2 }, uRoca: { value: 0 } }; /* uRoca: cuánto domina la piedra sobre la arena en la costa */
+  V3.UR = { uUpV: { value: new T.Vector3(0, 1, 0) }, uSunV: { value: new T.Vector3(0, 1, 0) }, uSunC: { value: new T.Color(1, 0.9, 0.7) }, uSkyT: { value: new T.Color(0x5f9ee6) }, uSkyH: { value: new T.Color(0xaecbe0) }, uDia: { value: 1 }, uQ: { value: 2 }, uRoca: { value: 0 }, uNv: { value: { x: 0, y: 1, z: 0, w: 0 } }, uNvC: { value: 0 } }; /* uNv: hacia arriba (vista) y nieve 0-1; uNvC: nieve en la calzada */
+  /* capa de nieve sobre lo que mira al cielo; vn/ruido = función de manchas de cada sombreador */
+  V3.glslNieve = (am, ma, ruido, mas) => ' if (' + am + ' > 0.001) { float nq = ' + ruido + '; float ns = smoothstep(0.45, 0.8, dot(normalize(vNormal), uNv.xyz)) * smoothstep(nq * 0.7, nq * 0.7 + 0.32, ' + am + ') * ' + ma + (mas ? ' * ' + mas : '') + '; diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.90, 0.96) * (0.94 + 0.1 * nq), ns); }';
+ /* uRoca: cuánto domina la piedra sobre la arena en la costa */
   V3.detalle = function (mat, o) {
     o = o || {}; const prev = mat.onBeforeCompile;
     mat.onBeforeCompile = function (sh, r) {
@@ -5335,7 +5345,8 @@ three/build/three.module.js:
       if (o.techo) code += ' vec2 tq = vTe / vec2(2.2, 9.0); tq.y += 0.37 * mod(floor(tq.x), 3.0); float tf = max(length(dFdx(vTe)), length(dFdy(vTe))), tv = 1.0 - smoothstep(0.25, 1.1, tf); vec2 td = min(fract(tq), 1.0 - fract(tq)) * vec2(2.2, 9.0); diffuseColor.rgb *= 1.0 + ((h21(floor(tq)) - 0.5) * 0.06 - (1.0 - smoothstep(0.02, 0.06 + tf, min(td.x, td.y))) * 0.15) * tv; float ch = fb(vTe * 0.11 + 7.3); diffuseColor.rgb *= 1.0 - 0.26 * smoothstep(0.52, 0.66, ch) + 0.10 * smoothstep(0.42, 0.30, ch);';
       if (o.nubes) code += ' float nb = fb(vWP.xz*0.0035 + vec2(uT*0.006, uT*0.004)); diffuseColor.rgb *= 1.0 - 0.18*smoothstep(0.52, 0.72, nb);'; /* sombras de nubes que pasan */
       if (o.agua) code = ' float w1 = vn(vWP.xz*0.09 + vec2(uT*0.05, uT*0.03)), w2 = vn(vWP.xz*0.23 - vec2(uT*0.07, -uT*0.04)); float ol = w1*0.6 + w2*0.4; diffuseColor.rgb *= 0.86 + ol*0.34; float br = smoothstep(0.80, 0.93, vn(vWP.xz*0.55 + vec2(uT*0.18, uT*0.11))); diffuseColor.rgb += br*0.16; diffuseColor.a = ' + (o.alfa || 0.78).toFixed(2) + ' + ol*0.1;';
-      let fs = (o.techo ? 'varying vec2 vTe;\n' : '') + (o.orilla ? 'uniform float uRoca;\n' : '') + fn + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
+      if (!o.agua) { code += V3.glslNieve(o.via ? 'uNvC' : 'uNv.w', o.via ? '0.55' : '0.96', '(vn(vWP.xz * 0.55) * 0.5 + vn(vWP.xz * 0.09) * 0.5)', 'step(' + (V3.CFG.WL + 0.15).toFixed(2) + ', vWP.y)'); sh.uniforms.uNv = V3.UR.uNv; sh.uniforms.uNvC = V3.UR.uNvC; }
+      let fs = (o.agua ? '' : 'uniform vec4 uNv; uniform float uNvC;\n') + (o.techo ? 'varying vec2 vTe;\n' : '') + (o.orilla ? 'uniform float uRoca;\n' : '') + fn + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
       if (o.real) { /* reflejo del cielo con fresnel y brillo del sol (sin mapa de entorno: barato) */
         const R = o.real, br = (R.brillo || 0).toFixed(3), rug = (R.rug || 40).toFixed(1);
         sh.uniforms.uUpV = V3.UR.uUpV; sh.uniforms.uSunV = V3.UR.uSunV; sh.uniforms.uSunC = V3.UR.uSunC; sh.uniforms.uSkyT = V3.UR.uSkyT; sh.uniforms.uSkyH = V3.UR.uSkyH; sh.uniforms.uDia = V3.UR.uDia;
@@ -5381,8 +5392,8 @@ three/build/three.module.js:
   };
   for (const k in REL) V3.fachada(M.facade[k], REL[k], { vidrio: k === 'vidrio', local: k === 'local', hondo: k === 'vidrio' ? 0.12 : k === 'metal' ? 0.16 : 0.34, mugre: k === 'vidrio' ? 0.02 : 0.08, reflejo: k === 'vidrio' ? 0.42 : k === 'cinta' ? 0.34 : k === 'local' ? 0.12 : 0.2, brillo: k === 'metal' ? 0.3 : 0.04 });
   V3.detalle(M.techo, { techo: true, amp: 0.05, sc: 0.4, grano: 0.09, real: { brillo: 0.03, rug: 10, mugre: 0.0, sat: 0.95 } });
-  V3.detalle(M.road, { amp: 0.10, sc: 0.5, grano: 0.14, real: { brillo: 0.07, rug: 18, mugre: 0.0, sat: 1 } });
-  V3.detalle(M.roadV, { amp: 0.10, sc: 0.5, grano: 0.14, real: { brillo: 0.07, rug: 18, mugre: 0.0, sat: 1 } });
+  V3.detalle(M.road, { via: 1, amp: 0.10, sc: 0.5, grano: 0.14, real: { brillo: 0.07, rug: 18, mugre: 0.0, sat: 1 } });
+  V3.detalle(M.roadV, { via: 1, amp: 0.10, sc: 0.5, grano: 0.14, real: { brillo: 0.07, rug: 18, mugre: 0.0, sat: 1 } });
   V3.detalle(M.plain, { amp: 0.06, sc: 0.4, grano: 0.07, real: { brillo: 0.05, rug: 14, mugre: 0.05, sat: 0.93 } });
   V3.detalle(M.water, { agua: true, alfa: 0.78 }); M.water.opacity = 1; M.water.transparent = true;
   (function tic() { V3.uTime.value = performance.now() / 1000; requestAnimationFrame(tic); })();
@@ -5996,8 +6007,8 @@ three/build/three.module.js:
       const bg = j.scene.background; this._cz.setRGB(0.22, 0.42, 0.72).multiplyScalar(0.35 + 0.65 * day).lerp(this._cn.setRGB(0.01, 0.02, 0.06), night).lerp(this._col.setRGB(0.35, 0.3, 0.5), V3.clamp(1 - Math.abs(el) * 4, 0, 1) * 0.35);
       const pa = this.domoG.attributes.position, ca = this.domoG.attributes.color, tc = this._col; for (let q = 0; q < pa.count; q++) { const hh = V3.clamp(pa.getY(q) / 20000, 0, 1), k = Math.pow(hh, 0.55); ca.setXYZ(q, bg.r + (this._cz.r - bg.r) * k, bg.g + (this._cz.g - bg.g) * k, bg.b + (this._cz.b - bg.b) * k); } ca.needsUpdate = true;
       /* clima: nublado o lluvia → más nubes y oscuras */
-      const cl = j.ambiente ? j.ambiente.clima : 0, obj = cl === 1 ? 0.85 : cl === 2 ? 1 : cl === 3 ? 0.1 : 0.4 + 0.15 * Math.sin(h * 0.37 + (j.reg ? j.reg.seed % 7 : 0)); this.cobertura += (obj - this.cobertura) * Math.min(1, dt * 0.2);
-      const tint = this._col.setRGB(1, 1, 1).lerp(this._cn.setRGB(0.12, 0.15, 0.24), night).lerp(this._cz.setRGB(1, 0.62, 0.4), V3.clamp(1 - Math.abs(el) * 5, 0, 1) * 0.55 * (1 - night)); const gris = cl === 2 ? 0.55 : 1; tint.multiplyScalar(gris);
+      const cl = j.ambiente ? j.ambiente.clima : 0, obj = cl === 1 ? 0.85 : cl === 2 || cl === 5 ? 1 : cl === 3 ? 0.1 : 0.4 + 0.15 * Math.sin(h * 0.37 + (j.reg ? j.reg.seed % 7 : 0)); this.cobertura += (obj - this.cobertura) * Math.min(1, dt * 0.2);
+      const tint = this._col.setRGB(1, 1, 1).lerp(this._cn.setRGB(0.12, 0.15, 0.24), night).lerp(this._cz.setRGB(1, 0.62, 0.4), V3.clamp(1 - Math.abs(el) * 5, 0, 1) * 0.55 * (1 - night)); const gris = cl === 2 ? 0.55 : cl === 5 ? 0.85 : 1; tint.multiplyScalar(gris);
       const w = this.wrap, vx = this.viento[0] * dt * 14 * (j.vel || 1), vz = this.viento[1] * dt * 14 * (j.vel || 1), cx = j.camTarget.x, cz = j.camTarget.z;
       for (const n of this.nubes) {
         const p = n.cl.position; p.x += vx * n.v; p.z += vz * n.v; if (p.x - cx > w / 2) p.x -= w; else if (p.x - cx < -w / 2) p.x += w; if (p.z - cz > w / 2) p.z -= w; else if (p.z - cz < -w / 2) p.z += w;
@@ -9420,8 +9431,9 @@ three/build/three.module.js:
       + ' else if (sT < 2.5) { vec2 q = sP / vec2(0.8, 0.4); q.x += 0.5 * mod(floor(q.y), 2.0); float v = 1.0 - smoothstep(0.06, 0.3, sF); sK += ((sh2(floor(q)) - 0.5) * 0.24 - junta(fract(q), 0.04, 0.05 + sF * 2.0) * 0.2) * v; }'
       + ' else if (sT < 3.5) { vec2 q = sP / 4.0; float v = 1.0 - smoothstep(0.5, 2.2, sF); sK += ((sh2(floor(q)) - 0.5) * 0.1 - junta(fract(q), 0.008, 0.012 + sF * 0.25) * 0.3) * v - smoothstep(0.62, 0.8, svn(vSw * 0.22)) * 0.13; }'
       + ' else { sK += (svn(vSw * 1.7) - 0.5) * 0.14 + (sh2(floor(vSw * 6.0)) - 0.5) * 0.1; }'
-      + ' diffuseColor.rgb *= sK;';
-    sh.fragmentShader = fn + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
+      + ' diffuseColor.rgb *= sK;' + V3.glslNieve('uNv.w', '0.95', '(svn(vSw * 0.55) * 0.5 + svn(vSw * 0.09) * 0.5)');
+    sh.uniforms.uNv = V3.UR.uNv;
+    sh.fragmentShader = 'uniform vec4 uNv;\n' + fn + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
   };
   mat.customProgramCacheKey = () => 'suelo1';
   V3.mat.facade.suelo = mat; /* los edificios, servicios y módulos buscan su material aquí por nombre */
@@ -11411,6 +11423,7 @@ three/build/three.module.js:
    cuestan dinero, tienen mantenimiento y producen o cubren: la ciudad consume energía, agua y basura, y los servicios cubren a los vecinos por distancia. */
 (function () {
   'use strict';
+  const SIN_VAL = { fun: 1, cor: 1, net: 1, ref: 1, cal: 1, qn: 1 }; /* coberturas que no suben por sí solas el valor del suelo */
   const T = THREE, V3 = window.V3, { WL } = V3.CFG;
   const C = (h) => new T.Color(h);
   const DEFS = [
@@ -11656,7 +11669,7 @@ three/build/three.module.js:
       this.ghost.geometry.dispose(); this.ghost.geometry = mb.geometry(); this.ghost.visible = true;
     }
     /* vista de cobertura: manchas con degradado por las vías alcanzadas (alcance real por calle, cae con la distancia y la saturación) */
-    vistaSiguiente() { const ORD = [null, 'pol', 'bom', 'edu', 'sal', 'par', 'cul', 'gob', 'fun', 'cor', 'net', 'en', 'ag', 'al', 'tr', 'cont', 'ruido', 'val', 'soc', 'cri', 'rec', 'desg', 'lim']; this.vista = ORD[(ORD.indexOf(this.vista || null) + 1) % ORD.length]; this._vistaMalla(); return this.vista; }
+    vistaSiguiente() { const ORD = [null, 'pol', 'bom', 'edu', 'sal', 'par', 'cul', 'gob', 'fun', 'cor', 'net', 'ref', 'cal', 'qn', 'en', 'ag', 'al', 'tr', 'cont', 'ruido', 'val', 'soc', 'cri', 'rec', 'desg', 'lim']; this.vista = ORD[(ORD.indexOf(this.vista || null) + 1) % ORD.length]; this._vistaMalla(); return this.vista; }
     _vistaMalla() {
       const J = this.j; if (this.vistaMesh) { J.scene.remove(this.vistaMesh); this.vistaMesh.geometry.dispose(); this.vistaMesh = null; }
       if (!this.vista) return; this._grafo();
@@ -11681,7 +11694,7 @@ three/build/three.module.js:
         this.vistaMesh = new T.Mesh(g, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false })); this.vistaMesh.renderOrder = 5; this.vistaMesh.frustumCulled = false; J.scene.add(this.vistaMesh); return;
       }
       if (this.vista === 'cont' || this.vista === 'ruido' || this.vista === 'rec') { const am = J.ambiente, ge = this.vista === 'rec' ? V3.Ind.capa(J, V3.Ind.ver) : am && am.malla(this.vista); if (!ge) return; this.vistaMesh = new T.Mesh(ge, new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3, side: T.DoubleSide, fog: false })); this.vistaMesh.renderOrder = 5; this.vistaMesh.frustumCulled = false; J.scene.add(this.vistaMesh); return; }
-      const COL = { pol: [0.29, 0.5, 0.88], bom: [0.88, 0.33, 0.23], edu: [0.88, 0.76, 0.23], sal: [0.88, 0.29, 0.6], par: [0.29, 0.82, 0.42], cul: [0.72, 0.36, 0.86], gob: [0.9, 0.66, 0.24], fun: [0.62, 0.62, 0.78], cor: [0.95, 0.76, 0.12], net: [0.18, 0.72, 0.9] }[this.vista], pos = [], col = [], idx = [], m = J.mundo, NS = 8, RD = 30;
+      const COL = { pol: [0.29, 0.5, 0.88], bom: [0.88, 0.33, 0.23], edu: [0.88, 0.76, 0.23], sal: [0.88, 0.29, 0.6], par: [0.29, 0.82, 0.42], cul: [0.72, 0.36, 0.86], gob: [0.9, 0.66, 0.24], fun: [0.62, 0.62, 0.78], cor: [0.95, 0.76, 0.12], net: [0.18, 0.72, 0.9], ref: [0.35, 0.6, 0.95], cal: [0.95, 0.5, 0.2], qn: [0.6, 0.85, 1] }[this.vista], pos = [], col = [], idx = [], m = J.mundo, NS = 8, RD = 30;
       const acc = new Map(); /* nodo -> mejor intensidad */
       for (const it of this.items) { if (it.def.cob !== this.vista) continue; const dist = this._alcance(it), R = this._R(it), sat = this._sat(it); if (!dist) continue; const dz = V3.Distr.de(J, it); for (const [n, d] of dist) { if (dz && J.ambiente.distritoEn(this.G.pt[n].x, this.G.pt[n].z) !== dz) continue; const w = this._caida(d, R) * sat; if (w > (acc.get(n) || 0)) acc.set(n, w); } }
       for (const [n, w] of acc) { const q = this.G.pt[n], b = pos.length / 3; if (w < 0.03) continue;
@@ -11754,7 +11767,7 @@ three/build/three.module.js:
     /* red de calle (componente conexa) de un punto: sin calle conectada a una central no hay servicio */
     _compDe(x, z, l) { this._grafo(); let e; if (l) { if (!l._cn || l._cn.v !== this.G.v) l._cn = { v: this.G.v, e: this._nodoDe(x, z) }; e = l._cn.e; } else e = this._nodoDe(x, z); return e ? this.G.comp[e.n] : -2; }
     /* valor vivo del lote (0-1) según los servicios que realmente le llegan */
-    valorLote(l) { const sr = l.srv; if (!sr) return l.valor == null ? 0.5 : l.valor; const so = ((V3.SOCIO_VAL || [])[l.estilo | 0] || 0) + (l.info && l.info.mezcla && V3.mezclaEfectos ? V3.mezclaEfectos(l.info).dv : 0); let n = 0; for (const k of Object.keys(COB)) if (k !== 'fun' && k !== 'cor' && k !== 'net' && sr[k] > 0.25) n++; let v = 0.45 + 0.11 * n + 0.05 * (sr.net || 0) + V3.Distr.valor(V3.Distr.politica(this.j, l.cx, l.cz)) - 0.2 * (1 - sr.luz) - 0.15 * (1 - sr.agua) - 0.08 * (1 - sr.alc) - 0.18 * (l.poll || 0) - 0.1 * (l.ruido || 0); if (this.j.sim.pop > 150) { if (!(sr.pol > 0.25)) v -= 0.07; if (!(sr.sal > 0.25)) v -= 0.05; } v += so; { const mal = 0.12 * (l.cri || 0) + 0.05 * (l.muK || 0); if (mal) v = Math.max(Math.min(v, 0.2), v - mal); } /* el crimen y los difuntos sin recoger abaratan el barrio, pero por sí solos no lo dejan abandonado */ return Math.max(0, Math.min(1, v)); }
+    valorLote(l) { const sr = l.srv; if (!sr) return l.valor == null ? 0.5 : l.valor; const so = ((V3.SOCIO_VAL || [])[l.estilo | 0] || 0) + (l.info && l.info.mezcla && V3.mezclaEfectos ? V3.mezclaEfectos(l.info).dv : 0); let n = 0; for (const k of Object.keys(COB)) if (!SIN_VAL[k] && sr[k] > 0.25) n++; let v = 0.45 + 0.11 * n + 0.05 * (sr.net || 0) + V3.Distr.valor(V3.Distr.politica(this.j, l.cx, l.cz)) - 0.2 * (1 - sr.luz) - 0.15 * (1 - sr.agua) - 0.08 * (1 - sr.alc) - 0.18 * (l.poll || 0) - 0.1 * (l.ruido || 0); if (this.j.sim.pop > 150) { if (!(sr.pol > 0.25)) v -= 0.07; if (!(sr.sal > 0.25)) v -= 0.05; } v += so; { const mal = 0.12 * (l.cri || 0) + 0.05 * (l.muK || 0); if (mal) v = Math.max(Math.min(v, 0.2), v - mal); } /* el crimen y los difuntos sin recoger abaratan el barrio, pero por sí solos no lo dejan abandonado */ return Math.max(0, Math.min(1, v)); }
     srvLocal(x, z) { const o = this.CS && this.CS.get(this._compDe(x, z, null)), rt = (k) => (!o || o[k].dem <= 0 ? (o ? 1 : 1) : o[k].ratio); return { luz: rt('en'), agua: rt('ag'), alc: rt('al') }; }
     /* peso (0-1) con que un servicio llega a un punto, por distancia de calle; sin calle cae a línea recta */
     _llega(it, x, z, l) {
@@ -11787,12 +11800,12 @@ three/build/three.module.js:
       for (const o of CS.values()) for (const k of K) { const q = o[k]; if (q.dem <= 0) { q.ratio = 1; continue; } const falta = Math.max(0, q.dem - q.prod); q.imp = Math.min(falta, (this.j.red ? 1 : 0.4) * q.dem); q.ratio = Math.min(1, (q.prod + q.imp) / q.dem); r.compra[k] += q.imp; r.cobCompra += q.imp * PREC[k]; }
       r.mant += r.cobCompra; this.CS = CS;
       let fw = 0, ft = 0; const sr = { luz: 1, agua: 1, alc: 1 };
-      for (const l of L) { const o = CS.get(l._c) || get(l._c), lu = (o.en.dem > 0 ? o.en.ratio : 1) * (this.apagon > 0 ? 0.3 : 1), ag = o.ag.dem > 0 ? o.ag.ratio : 1, al = o.al.dem > 0 ? o.al.ratio : 1; l.srv = { luz: lu, agua: ag, alc: al, pol: 0, bom: 0, edu: 0, sal: 0, par: 0, cul: 0, gob: 0, fun: 0, cor: 0, net: 0 }; const w = (l.info.pop || 0) + 0.5 * (l.info.emp || 0) || 1; fw += w * (0.4 + 0.6 * Math.min(lu, ag)) * (al < 0.5 ? 0.9 : 1); ft += w; }
+      for (const l of L) { const o = CS.get(l._c) || get(l._c), lu = (o.en.dem > 0 ? o.en.ratio : 1) * (this.apagon > 0 ? 0.3 : 1), ag = o.ag.dem > 0 ? o.ag.ratio : 1, al = o.al.dem > 0 ? o.al.ratio : 1; l.srv = { luz: lu, agua: ag, alc: al, pol: 0, bom: 0, edu: 0, sal: 0, par: 0, cul: 0, gob: 0, fun: 0, cor: 0, net: 0, ref: 0, cal: 0, qn: 0 }; const w = (l.info.pop || 0) + 0.5 * (l.info.emp || 0) || 1; fw += w * (0.4 + 0.6 * Math.min(lu, ag)) * (al < 0.5 ? 0.9 : 1); ft += w; }
       const tp = this.j.transporte; if (tp) { for (const l of L) l.srv.bus = tp.cobBus(l.cx, l.cz); const te = tp.economia(L, pb); r.transporte = { riders: te.rider, lineas: tp.lineas.length }; r.mant += te.mant; r.mantTr = te.mant; r.ingTr = te.ing; r.pasajesPleno = te.pleno; this._L = L; }
       { let mc = 0; for (const ch of this.G.chs) mc += (ch.tp.mant || 0) * ch.len * 3; mc *= (pb.cl == null ? 1 : pb.cl); r.mant += mc; r.mantCalles = mc; }
       this.factorIng = ft ? fw / ft : 1; r.ingreso = (this.j.sim && this.j.sim.ingreso ? this.j.sim.ingreso() : pop * 1.1 + emp * 0.9) + (r.ingTr || 0) + this.items.reduce((a, i) => a + (i.def.ing || 0) * (i.conTren ? 1.6 : 1), 0);
       { const t = this.tarifas || (this.tarifas = { en: 100, ag: 100, ba: 100, pk: 100 }); let pk = 0; for (const l of L) pk += Array.isArray(l.info.plazas) ? l.info.plazas.length : 0; const sv = (g) => Math.min(1, g); const tr = { en: r.en.dem * 60 * t.en / 100 * this.factorIng, ag: r.ag.dem * 0.7 * t.ag / 100, ba: r.ba.dem * 0.04 * t.ba / 100, pk: pk * 0.5 * t.pk / 100 }; r.tarifa = tr; r.ingTar = tr.en + tr.ag + tr.ba + tr.pk; r.ingreso += r.ingTar; const sm = this.j.sim; r.deuda = sm.deudaPago ? sm.deudaPago() : 0; r.mant += r.deuda; }
-      const DEM = { pol: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), bom: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), edu: (i) => 0.2 * (i.pop || 0), sal: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), par: (i) => i.pop || 0, cul: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), gob: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), fun: (i) => i.pop || 0, cor: (i) => (i.pop || 0) + (i.emp || 0), net: (i) => (i.pop || 0) + (i.emp || 0) };
+      const DEM = { pol: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), bom: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), edu: (i) => 0.2 * (i.pop || 0), sal: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), par: (i) => i.pop || 0, cul: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), gob: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), fun: (i) => i.pop || 0, cor: (i) => (i.pop || 0) + (i.emp || 0), net: (i) => (i.pop || 0) + (i.emp || 0), ref: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), cal: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), qn: (i) => (i.pop || 0) + 0.5 * (i.emp || 0) };
       const kw = this.G.v + ':' + this.nid + ':' + this.items.length + ':' + (this.modV || 0) + ':' + (this.disV || 0) + ':' + ((am && am.distV) || 0);
       for (const k of Object.keys(COB)) {
         const sv = this.items.filter((i) => i.def.cob === k); if (!sv.length) continue; const W = L.map(() => []), usado = new Map(sv.map((s) => [s, 0]));
@@ -11804,7 +11817,7 @@ three/build/three.module.js:
       }
       this.calcularNegocios(L, r, kw);
       if (am) am.calcular(L, r, pop);
-      V3.Muertes.calcular(this.j, L, r, pop); V3.Ind.calcular(this.j, r, pop); V3.Calzada.calcular(this.j, L, r, pop); V3.Com.calcular(this.j, L, r, pop); V3.Plantas.calcular(this.j, r); V3.Distr.calcular(this.j, L, r);
+      V3.Muertes.calcular(this.j, L, r, pop); V3.Ind.calcular(this.j, r, pop); V3.Calzada.calcular(this.j, L, r, pop); V3.Com.calcular(this.j, L, r, pop); V3.Plantas.calcular(this.j, r); V3.Distr.calcular(this.j, L, r); V3.Des.calcular(this.j, L, r, pop); V3.Inv.calcular(this.j, L, r, pop);
       V3.Crimen.calcular(this.j, L, pop, emp); /* antes del valor del suelo, la felicidad y el turismo, que lo usan */
       { const q = V3.Ord.cuentas(sO, pop); r.ordG = q.gasto; r.ordI = q.ingreso; r.mant += q.gasto; r.ingreso += q.ingreso + r.tratos.ing; const t = V3.Turismo.calcular(this.j, r); r.tur = t; r.ingreso += t.ing; }
       const hg = [0, 0, 0]; for (const l of L) { l.vivo = this.valorLote(l); if (l.v0 == null) l.v0 = l.valor == null ? l.vivo : l.valor; if ((l.info.zona === 1) && l.info.pop) hg[l.vivo < 0.4 ? 0 : l.vivo < 0.6 ? 1 : 2] += l.info.pop; } r.hogares = hg;
@@ -11831,7 +11844,7 @@ three/build/three.module.js:
       { const am = this.j.ambiente; if (am) { add('Contaminación', -am.mp * 15); add('Ruido', -am.mr * 8); if (am.acuK != null && am.acuK < 0.2) add('Agua subterránea agotada', -8); } }
       if (pop > 300 && r.cobCom != null) add('Comercios cerca', (r.cobCom - 0.3) * 10);
       add('Autobuses', 8 * bu); add('Riqueza de los barrios', (va - 0.45) * 20);
-      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add);
+      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add);
       if (V3.Etapas) V3.Etapas.felicidad(add);
       let f = 50; for (const x of c) f += x[1]; this.felicidad = Math.max(0, Math.min(100, Math.round(f))); this.felCausas = c.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     }
@@ -11845,7 +11858,7 @@ three/build/three.module.js:
       if (r.ba.dem > r.ba.prod * 1.02) P.push({ ic: '🗑️', t: 'La basura supera la capacidad', g: 1 });
       { const am = this.j.ambiente; if (am && am.acuK != null && am.acuK < 0.25) P.push({ ic: '🌊', t: 'El acuífero está al ' + Math.round(am.acuK * 100) + '%: las bombas rinden menos', g: 2 }); if (am && am.mp > 0.5) P.push({ ic: '🏭', t: 'Contaminación alta en los barrios (' + Math.round(am.mp * 100) + '%)', g: 1 }); }
       { const c = V3.Crimen.res; if (c && c.indice >= 0.4 && pop > 150) { let m = null; for (const l of L) if (l.delitos && (!m || l.delitos > m.delitos)) m = l; if (m) P.push({ ic: '🚨', t: 'Crimen alto (' + Math.round(c.indice * 100) + ' de 100): mira ⚖️ Gobierno → Crimen', x: m.cx, z: m.cz, g: c.indice > 0.55 ? 2 : 1 }); } if (c && c.llena > 0.1) P.push({ ic: '⛓️', t: 'Las celdas están llenas: añade una cárcel a una comisaría', g: 1 }); }
-      P.push(...V3.Muertes.problemas(this.j), ...V3.Ind.problemas(this.j), ...V3.Tratos.problemas(this.j), ...V3.Calzada.problemas(this.j), ...V3.Com.problemas(this.j));
+      P.push(...V3.Muertes.problemas(this.j), ...V3.Ind.problemas(this.j), ...V3.Tratos.problemas(this.j), ...V3.Calzada.problemas(this.j), ...V3.Com.problemas(this.j), ...V3.Des.problemas(this.j), ...V3.Inv.problemas(this.j));
       if (r.cobCompra > 0) P.push({ ic: '💸', t: 'Comprando a la red vecina: § ' + fmt(r.cobCompra) + '/día', g: 1 });
       if (this.j.transporte) P.push(...this.j.transporte.problemas());
       return P.sort((a, b) => b.g - a.g).slice(0, 14);
@@ -11860,8 +11873,8 @@ three/build/three.module.js:
         `<span class="chip${f(r.ag.prod, r.ag.dem)}" title="Agua: producción ${fmt(r.ag.prod)} m³/día, consumo ${fmt(r.ag.dem)}">💧 ${fmt(r.ag.prod)}/${fmt(r.ag.dem)} m³</span>`,
         `<span class="chip${f(r.al.prod, r.al.dem)}" title="Alcantarillado: la depuradora trata ${fmt(r.al.prod)} de ${fmt(r.al.dem)} m³/día de aguas negras">🚰 ${fmt(r.al.prod)}/${fmt(r.al.dem)}</span>`,
         `<span class="chip${f(r.ba.prod, r.ba.dem)}" title="Basura: capacidad ${fmt(r.ba.prod)} kg/día, generada ${fmt(r.ba.dem)}">🗑️ ${fmt(r.ba.prod)}/${fmt(r.ba.dem)} kg</span>`);
-      const ic = { pol: '👮', bom: '🚒', edu: '🎓', sal: '🏥', par: '🌳', cul: '🎭', gob: '🏛️', fun: '⚰️', cor: '📮', net: '📡' };
-      for (const k of Object.keys(COB)) { if (k === 'fun' && r.cob.fun === undefined && !(r.mue && !r.mue.fuera)) continue; /* hasta 500 habitantes no hace falta */ if ((k === 'cor' || k === 'net') && r.cob[k] === undefined) continue; const v = r.cob[k]; p.push(`<span class="chip${v !== undefined && v >= 60 ? '' : ' mal'}" title="Cobertura de ${COB[k].toLowerCase()}${v === undefined ? ': sin servicios construidos' : ''}">${ic[k]} ${v === undefined ? '0' : v}%</span>`); }
+      const ic = { pol: '👮', bom: '🚒', edu: '🎓', sal: '🏥', par: '🌳', cul: '🎭', gob: '🏛️', fun: '⚰️', cor: '📮', net: '📡', ref: '🛡️', cal: '♨️', qn: '🚜' };
+      for (const k of Object.keys(COB)) { if (k === 'fun' && r.cob.fun === undefined && !(r.mue && !r.mue.fuera)) continue; /* hasta 500 habitantes no hace falta */ if (SIN_VAL[k] && k !== 'fun' && r.cob[k] === undefined) continue; const v = r.cob[k]; p.push(`<span class="chip${v !== undefined && v >= 60 ? '' : ' mal'}" title="Cobertura de ${COB[k].toLowerCase()}${v === undefined ? ': sin servicios construidos' : ''}">${ic[k]} ${v === undefined ? '0' : v}%</span>`); }
       const bal = r.ingreso - r.mant; p.push(`<span class="chip${bal >= 0 ? '' : ' mal'}" title="Balance diario: ingresos ${fmt(r.ingreso)} − mantenimiento ${fmt(r.mant)}">${bal >= 0 ? '+' : '−'}§ ${fmt(Math.abs(bal))}/día</span>`);
       if (this.j.ambiente) p.push(this.j.ambiente.chip());
       if (r.merc) { const d = r.merc.prod - r.merc.dem; p.push(`<span class="chip" title="Mercancías: producción ${fmt(r.merc.prod)}, consumo ${fmt(r.merc.dem)} (la diferencia se exporta o importa)">📦 ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d))}</span>`); }
@@ -12675,7 +12688,7 @@ three/build/three.module.js:
   const VEH = { primaria: bus, secundaria: bus, universidad: { ...bus, r: 20 }, policia: { n: 'Patrullas', uno: 'patrulla', ic: '🚓', base: 2, costo: 1500, mant: 15, r: 12, col: 0x22406e, t: 'pol' }, bomberos: { n: 'Camiones', uno: 'camión de bomberos', ic: '🚒', base: 2, costo: 4000, mant: 30, r: 12, col: 0xc8281e, t: 'bom' }, consultorio: amb, clinica: amb, hospital: { ...amb, base: 2, r: 20 } };
   VEH.cementerio = VEH.crematorio = { n: 'Carros fúnebres', uno: 'carro fúnebre', ic: '⚰️', base: 1, costo: 1500, mant: 12, r: 15, col: 0x1c1d20, t: 'fun' };
   VEH.taller = { n: 'Camiones de obra', uno: 'camión de obra', ic: '🚚', base: 2, costo: 2600, mant: 22, r: 25, col: 0xe8842a, t: 'obra' };
-  const UNI = { fun: 'habitantes', edu: 'alumnos', sal: 'pacientes', pol: 'habitantes', bom: 'habitantes', par: 'visitantes', cul: 'visitantes', gob: 'ciudadanos', cor: 'personas', net: 'usuarios' };
+  const UNI = { fun: 'habitantes', edu: 'alumnos', sal: 'pacientes', pol: 'habitantes', bom: 'habitantes', par: 'visitantes', cul: 'visitantes', gob: 'ciudadanos', cor: 'personas', net: 'usuarios', ref: 'personas', cal: 'personas', qn: 'personas' };
 
   /* ---------- modelos ---------- */
   function modelar(E, id, o, it, nveh) {
@@ -12731,7 +12744,7 @@ three/build/three.module.js:
   /* vehículo aparcado: morro hacia la calle */
   function vehiculo(E, P, u, v, y, it, giro) {
     /* el modelo real se añade en _mallaMod; aquí solo se anota dónde va y hacia dónde mira */
-    const ve = VEH[it.id]; if (!ve) return; const a = P(u, v), b = giro ? P(u - 1, v) : P(u, v - 1); (E.info.veh = E.info.veh || []).push({ id: { bus: 'escolar', pol: 'patrulla', bom: 'bomberos', amb: 'ambulancia', fun: 'funebre', obra: 'camion', cor: 'furgon' }[ve.t], x: a[0], z: a[1], y, r: Math.atan2(b[0] - a[0], b[1] - a[1]) });
+    const ve = VEH[it.id]; if (!ve) return; const a = P(u, v), b = giro ? P(u - 1, v) : P(u, v - 1); (E.info.veh = E.info.veh || []).push({ id: { bus: 'escolar', pol: 'patrulla', bom: 'bomberos', amb: 'ambulancia', fun: 'funebre', obra: 'camion', cor: 'furgon', qn: 'camion' }[ve.t], x: a[0], z: a[1], y, r: Math.atan2(b[0] - a[0], b[1] - a[1]) });
   }
 
   /* ---------- cuentas ---------- */
@@ -13476,6 +13489,8 @@ three/build/three.module.js:
         for (let i = 0; i < n; i++) { const v = hd + (i + 0.5) * paso, g = ancla(14, v, wl), an = paso - 2.6, c = mesh(new T.PlaneGeometry(an, 4.6, 1, 1), ma); c.rotation.set(0, Math.PI / 2, 0); c.rotation.order = 'YXZ'; c.rotation.x = -0.95; c.position.set(2.1, 1.35, 0); g.add(c);
           const es = []; for (let k = 0; k < 5; k++) { const o = mesh(new T.CircleGeometry(1.5, 8), me); o.rotation.x = -Math.PI / 2; g.add(o); es.push([o, k / 5, (((i * 7 + k * 5) % 9) / 9 - 0.5) * an * 0.8]); } rec.tareas.push((tt) => { c.position.y = 1.35 + 0.06 * Math.sin(tt * 9 + i); for (const [o, f, z] of es) { const q = (tt * 0.16 + f) % 1; o.position.set(4 + q * 26, 0.12, z); const e = (0.7 + q * 1.5) * (1 - V3.smoothstep(0.55, 1, q)); o.scale.setScalar(Math.max(0.01, e)); } }); }
       } else if (m === 'correo') { for (let i = 0; i < 2; i++) { const g = ancla(hw - 5, -1 - i * 0 + (i ? 8 : -5), y0 + 0.1), c = V3.Veh.suelto('furgon', 0xf0bd1e); c.rotation.y = i ? 0 : Math.PI; g.add(c); }
+      } else if (m === 'calor') { for (const u of [-hw + 8, -hw + 15]) { const p = W(u, hd - 6); A.em.push({ rec, x: p[0], y: y0 + 30.2, z: p[1], vy: 2.4, color: 0xf2f2f0, r0: 1.3, tasa: 1 }); }
+      } else if (m === 'sirena') { const l = ancla(0, 0, y0 + 23.6), lz = mesh(new T.SphereGeometry(0.45, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { const on = V3.Des.act.length || V3.Des.alarma(); lz.visible = on ? (tt % 0.6) < 0.3 : (tt % 3) < 0.3; });
       } else if (m === 'antena') { const l = ancla(0, 1.5, y0 + 49.6), lz = mesh(new T.SphereGeometry(0.4, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = (tt % 1.6) < 0.5; });
       } else if (m === 'depuradora') {
         const tanques = []; for (let i = 0; i < 3; i++) tanques.push([-hw * 0.1 + i * 9.5 - 4, hd - 9.5]); for (let i = 0; i < 2; i++) tanques.push([-hw + 8 + i * 9.5, hd - 9]);
@@ -14552,7 +14567,7 @@ three/build/three.module.js:
   }
   V3.Transporte = Transporte;
   /* ---------- vida urbana: camiones de basura que recorren las calles e incendios que apagan los bomberos ---------- */
-  const MODELO = { bus: 'escolar', pol: 'patrulla', amb: 'ambulancia', bom: 'bomberos', fun: 'funebre', obra: 'camion', cor: 'furgon' };
+  const MODELO = { bus: 'escolar', pol: 'patrulla', amb: 'ambulancia', bom: 'bomberos', fun: 'funebre', obra: 'camion', cor: 'furgon', qn: 'camion' };
   class Vida {
     constructor(j) { this.j = j; this.g = new T.Group(); j.scene.add(this.g); this.movs = []; this.fuegos = []; this.t = 0; this.te = 0; this.fgeo = new T.ConeGeometry(2.2, 6, 6); this.fm = [new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85 }), new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.85 })]; this.quemados = 0; }
     _pts(a, b) { const S = this.j.servicios, G = S._grafo(), cam = this.j.transporte._camino(G, a, b); if (!cam || cam.length < 2) return null; return cam.map((n, i) => { const q = G.pt[n]; return { x: q.x, z: q.z, y: q.y == null ? this.j.mundo.heightAt(q.x, q.z) : q.y, ...carril(G, cam[i - 1], n) }; }); }
@@ -14571,9 +14586,9 @@ three/build/three.module.js:
     /* patrullas, ambulancias y autobuses escolares recorren el alcance de su servicio (solo cerca de la cámara; el bus, en horario de clase) */
     _rondas() {
       const J = this.j, S = J.servicios, c = J.camTarget, hr = J.hora, lleno = this.movs.length > 40;
-      for (const it of S.items) { const v = S.vehDe(it); if (!v || v.t === 'bom' || (lleno && (v.t !== 'obra' || this.movs.length > 60)) /* con muchos vehículos fuera solo salen los de obra */ || Math.hypot(it.x - c.x, it.z - c.z) > 700) continue; if (v.t === 'bus' && (hr < 6 || hr > 17)) continue;
+      for (const it of S.items) { const v = S.vehDe(it); if (!v || v.t === 'bom' || (lleno && (v.t !== 'obra' || this.movs.length > 60)) /* con muchos vehículos fuera solo salen los de obra */ || Math.hypot(it.x - c.x, it.z - c.z) > 700) continue; if (v.t === 'bus' && (hr < 6 || hr > 17)) continue; if (v.t === 'qn' && V3.Inv.nieve < 0.08) continue;
         const n = Math.min(4, Math.ceil(it.veh / 2)); if (this.movs.filter((m) => m.tipo === 'ronda' && m.it === it).length >= n || Math.random() < 0.5) continue; const dist = S._alcance(it); if (!dist) continue; if (it._ne === undefined) it._ne = S._nodoDe(it.x, it.z); if (!it._ne) continue;
-        const dz = V3.Distr.de(J, it), ks = dz ? [...dist.keys()].filter((n) => J.ambiente.distritoEn(S.G.pt[n].x, S.G.pt[n].z) === dz) : [...dist.keys()]; if (ks.length < 3) continue; const ob = v.t === 'obra' ? V3.Calzada.destino(J, it) : null; if (v.t === 'obra' && ob == null) continue; const pts = this._pts(it._ne.n, ob != null ? ob : ks[(Math.random() * ks.length) | 0]); if (!pts) continue; const m = this._mov(MODELO[v.t], pts, { tipo: 'ronda', it, espera: ob != null ? 14 : 3, v: 9.5, ...((v.t === 'amb' ? Math.random() < 0.5 : v.t === 'pol' && Math.random() < 0.3) ? { sirena: 1, v: 14, espera: 7 } : null) }); if (!m) continue; if (ob != null) m.mesh.userData.col.set(0xe8842a); else if (v.t === 'cor') m.mesh.userData.col.set(0xf0bd1e);
+        const dz = V3.Distr.de(J, it), ks = dz ? [...dist.keys()].filter((n) => J.ambiente.distritoEn(S.G.pt[n].x, S.G.pt[n].z) === dz) : [...dist.keys()]; if (ks.length < 3) continue; const ob = v.t === 'obra' ? V3.Calzada.destino(J, it) : null; if (v.t === 'obra' && ob == null) continue; const pts = this._pts(it._ne.n, ob != null ? ob : ks[(Math.random() * ks.length) | 0]); if (!pts) continue; const m = this._mov(MODELO[v.t], pts, { tipo: 'ronda', it, espera: ob != null ? 14 : 3, v: 9.5, ...((v.t === 'amb' ? Math.random() < 0.5 : v.t === 'pol' && Math.random() < 0.3) ? { sirena: 1, v: 14, espera: 7 } : null) }); if (!m) continue; if (ob != null) m.mesh.userData.col.set(0xe8842a); else if (v.t === 'cor') m.mesh.userData.col.set(0xf0bd1e); else if (v.t === 'qn') m.mesh.userData.col.set(0xf09a1e);
       }
     }
     incendio(l) {
@@ -15154,7 +15169,7 @@ three/build/three.module.js:
   V3.RegionVista = RegionVista;
 })();
 
-/* Vallesol v3 — hitos (objetivos con premio) y desastres (apagón, terremoto). Panel 🏆. Todo se guarda en sim.toSave().hitos */
+/* Vallesol v3 — hitos (objetivos con premio) y apagones; los demás desastres están en desastres.js. Panel 🏆. Todo se guarda en sim.toSave().hitos */
 (function () {
   'use strict';
   const V3 = window.V3;
@@ -15189,15 +15204,7 @@ three/build/three.module.js:
       const j = S.j, sv = j.servicios;
       /* apagón: tormenta sobre la red; la luz cae al 30 % unos 60 s (un apagón cada ~10 días de media) */
       if (!sv.apagon && Math.random() < dt / 2000) { sv.apagon = 60; j.aviso('⚡ Apagón por tormenta: la luz cae unos segundos. Las baterías y una red mayor lo suavizan.'); }
-      /* terremoto: tumba edificios en un radio (uno cada ~30 días de media); antiguos y altos sufren más */
-      if (Math.random() < dt / 6000) this.terremoto(S);
-    },
-    terremoto(S, x, z, r) {
-      const j = S.j, ed = j.edificios, L = [...ed.lotes.values()].filter((l) => l.estado === 'listo' && !l.especial); if (!L.length) return 0;
-      const c = x != null ? { cx: x, cz: z } : L[(Math.random() * L.length) | 0]; r = r || 140 + Math.random() * 160; let n = 0;
-      for (const l of L) { const d = Math.hypot(l.cx - c.cx, l.cz - c.cz); if (d > r) continue; const p = (1 - d / r) * 0.5 * (1 + Math.min(1, ((l.info && l.info.pisos) || 3) / 30)); if (Math.random() < p) { try { ed.demoler(l); n++; } catch (e) { /* ya no está */ } } }
-      if (n) { j.aviso('🌋 Terremoto: ' + n + ' edificios caídos. Volverán a construirse si la zona sigue marcada.'); j.irA(c.cx, c.cz); }
-      return n;
+      V3.Des.azar(S, dt); /* tornado, inundación, terremoto e incendio grande */
     },
     panel(j) {
       let el = document.getElementById('panelHitos'); if (!el) { el = document.createElement('div'); el.id = 'panelHitos'; document.body.appendChild(el); }
@@ -15206,7 +15213,7 @@ three/build/three.module.js:
     _refrescar() {
       const el = this._el; if (!el || !el.classList.contains('on')) return; const S = this._j.sim, hs = S.hitos || [];
       el.innerHTML = '<button class="x">×</button><h3>🏆 Hitos</h3>' + `<p class="peAyuda">${hs.length} de ${HITOS.length} cumplidos</p>` + HITOS.map((h) => `<div class="hit${hs.includes(h.id) ? ' ok' : ''}"><span>${hs.includes(h.id) ? '✅' : h.ic} ${h.t}</span><small>§ ${F(h.premio)}</small>${V3.Desbloqueo && V3.Desbloqueo.abre(h.id) ? `<div class="hitA">🔓 ${V3.Desbloqueo.resumen(h.id)}</div>` : ''}</div>`).join('') +
-        `<label class="hitD"><input type="checkbox" id="hitDes" ${S.desastres === 0 ? '' : 'checked'}> Desastres (apagones y terremotos)</label>`;
+        `<label class="hitD"><input type="checkbox" id="hitDes" ${S.desastres === 0 ? '' : 'checked'}> Que lleguen desastres solos (se ven en ⚖️ Gobierno → Emergencias)</label>`;
       el.querySelector('.x').onclick = () => el.classList.remove('on'); el.querySelector('#hitDes').onchange = (e) => { S.desastres = e.target.checked ? 1 : 0; };
     },
   };
@@ -15219,7 +15226,7 @@ three/build/three.module.js:
   const T = THREE, V3 = window.V3, CELL = 32;
   const POL = [['limpia', '🏭 Industria limpia', 'La industria del distrito contamina la mitad'], ['ahorro', '💡 Ahorro de energía', 'Los edificios del distrito gastan 15 % menos luz'], ['recicla', '♻️ Reciclaje obligatorio', 'Genera 30 % menos basura'], ['tranquilo', '🤫 Zona tranquila', 'El ruido del distrito baja a la mitad']];
   const DCOL = [0xe0553a, 0x3a8fe0, 0xe0b43a, 0x4ad06a, 0xb05ae0, 0x3ad0c8];
-  const CLIMAS = [['sol', '☀️', 'Soleado'], ['nube', '⛅', 'Nublado'], ['lluvia', '🌧️', 'Lluvia'], ['calor', '🥵', 'Ola de calor'], ['frio', '🥶', 'Ola de frío']];
+  const CLIMAS = [['sol', '☀️', 'Soleado'], ['nube', '⛅', 'Nublado'], ['lluvia', '🌧️', 'Lluvia'], ['calor', '🥵', 'Ola de calor'], ['frio', '🥶', 'Ola de frío'], ['nieve', '🌨️', 'Nieve']];
   class Ambiente {
     constructor(j) {
       this.j = j; const SZ = V3.CFG.SZ; this.N = Math.ceil(SZ / CELL) + 1; this.poll = new Float32Array(this.N * this.N); this.ruido = new Float32Array(this.N * this.N);
@@ -15263,12 +15270,12 @@ three/build/three.module.js:
     }
     /* ---------- clima ---------- */
     update(dt) {
-      const J = this.j; this.climaT += dt; if (this.climaT > 90) { this.climaT = 0; const r = Math.random(); this.clima = r < 0.4 ? 0 : r < 0.7 ? 1 : r < 0.85 ? 2 : r < 0.93 ? 3 : 4; J.aviso('Clima: ' + CLIMAS[this.clima][2]); }
-      this.kEn = this.clima === 3 ? 1.15 : this.clima === 4 ? 1.12 : 1; this.kAg = this.clima === 3 ? 1.2 : this.clima === 2 ? 0.9 : 1;
+      const J = this.j; this.climaT += dt; if (this.climaT > 90) { this.climaT = 0; this.clima = V3.Inv.elige(J, Math.random()); J.aviso('Clima: ' + CLIMAS[this.clima][2]); }
+      this.kEn = (this.clima === 3 ? 1.15 : 1) * V3.Inv.k(J); this.kAg = this.clima === 3 ? 1.2 : this.clima === 2 ? 0.9 : 1;
       const ll = this.clima === 2; if (ll && !this.lluvia) this._lluvia(); if (this.lluvia) { this.lluvia.visible = ll; if (ll) { const c = J.camTarget, P = this.lluvia.geometry.attributes.position, A = P.array, h = 120; this.llT += dt; const sp = 220 * dt; for (let i = 0; i < A.length; i += 6) { A[i + 1] -= sp; A[i + 4] -= sp; if (A[i + 1] < c.y - 5) { const dx = (Math.random() - 0.5) * 420, dz = (Math.random() - 0.5) * 420, y = c.y + h * (0.5 + Math.random()); A[i] = A[i + 3] = c.x + dx; A[i + 2] = A[i + 5] = c.z + dz; A[i + 1] = y; A[i + 4] = y + 6; } } P.needsUpdate = true; } }
     }
     _lluvia() { const n = 900, A = new Float32Array(n * 6), c = this.j.camTarget; for (let i = 0; i < n; i++) { const x = c.x + (Math.random() - 0.5) * 420, z = c.z + (Math.random() - 0.5) * 420, y = c.y + Math.random() * 140; A.set([x, y, z, x, y + 6, z], i * 6); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(A, 3)); this.lluvia = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x9fbfd8, transparent: true, opacity: 0.55 })); this.lluvia.frustumCulled = false; this.dg.add(this.lluvia); }
-    chip() { const c = CLIMAS[this.clima], a = this.acuK == null ? 1 : this.acuK; return `<span class="chip" title="Clima: ${c[2]}">${c[1]}</span><span class="chip${a < 0.25 ? ' mal' : ''}" title="Acuífero: ${Math.round(a * 100)} % (las bombas lo vacían, la lluvia y el agua tratada lo recargan)">🌊 ${Math.round(a * 100)}%</span><span class="chip${this.mp > 0.5 ? ' mal' : ''}" title="Contaminación media ${Math.round(this.mp * 100)} % · ruido medio ${Math.round(this.mr * 100)} %">🏭 ${Math.round(this.mp * 100)}%</span>`; }
+    chip() { const c = CLIMAS[this.clima], a = this.acuK == null ? 1 : this.acuK; return `<span class="chip" title="Clima: ${c[2]}">${c[1]}</span>${V3.Inv.chip(this.j)}<span class="chip${a < 0.25 ? ' mal' : ''}" title="Acuífero: ${Math.round(a * 100)} % (las bombas lo vacían, la lluvia y el agua tratada lo recargan)">🌊 ${Math.round(a * 100)}%</span><span class="chip${this.mp > 0.5 ? ' mal' : ''}" title="Contaminación media ${Math.round(this.mp * 100)} % · ruido medio ${Math.round(this.mr * 100)} %">🏭 ${Math.round(this.mp * 100)}%</span>`; }
     /* vista de contaminación o ruido por casillas */
     malla(tipo) { const g = tipo === 'cont' ? this.poll : this.ruido, pos = [], col = [], idx = [], N = this.N, m = this.j.mundo, C = tipo === 'cont' ? [0.55, 0.35, 0.1] : [0.6, 0.3, 0.8];
       for (let b = 0; b < N - 1; b++) for (let a = 0; a < N - 1; a++) { const v = Math.min(1, g[b * N + a] / 4); if (v < 0.04) continue; const v0 = pos.length / 3; for (const [i, jj] of [[a, b], [a + 1, b], [a + 1, b + 1], [a, b + 1]]) { const x = i * CELL, z = jj * CELL; pos.push(x, Math.max(m.heightAt(x, z), V3.CFG.WL) + 1.2, z); col.push(C[0], C[1], C[2], 0.6 * v); } idx.push(v0, v0 + 2, v0 + 1, v0, v0 + 3, v0 + 2); }
@@ -16234,7 +16241,7 @@ three/build/three.module.js:
     /* ---------- cuentas (cada vez que se calculan los servicios) ---------- */
     calcular(j, L, r, pop) {
       const S = j.servicios, C = j.calles, sim = j.sim, pb = S.presupuesto, cp = pb.cl == null ? 1 : pb.cl; this.enganchar(j); let dt = this.fecha == null ? 0 : cl((sim.fecha - this.fecha) / 200, 0, 1); this.fecha = sim.fecha;
-      const am = j.ambiente, ll = am && am.clima === 2, G = j.transporte && j.transporte.grafoVias ? j.transporte.grafoVias() : null, X = V3.flujoCruce, V = []; let km = 0, malo = 0, w = 0, wd = 0, vk = 0, vt = 0, acc = 0, busKm = 0, limKm = 0, pide = 0, molestia = 0; const ca = [0, 0, 0, 0, 0];
+      const am = j.ambiente, ll = am && am.clima === 2, kc = (ll ? 1.4 : 1) * V3.Inv.accidentes(), G = j.transporte && j.transporte.grafoVias ? j.transporte.grafoVias() : null, X = V3.flujoCruce, V = []; let km = 0, malo = 0, w = 0, wd = 0, vk = 0, vt = 0, acc = 0, busKm = 0, limKm = 0, pide = 0, molestia = 0; const ca = [0, 0, 0, 0, 0];
       for (const ch of C.chains) {
         if ((ch.cls !== 'via' && ch.cls !== 'auto') || !(ch.tp.carriles > 0)) continue; V.push(ch); const ra = Math.min(1.4, ch._rat || 0), u = 0.012 + 0.06 * Math.pow(ra, 0.7), d0 = ch.ds == null ? 0.12 + 0.12 * hash(ch.pts[0].x, ch.pts[0].z) : ch.ds; let d = d0;
         if (dt > 0) { d = cl(d + (u * (ll ? 1.2 : 1) - 0.07 * cp * d) * dt, 0, 1); } ch.ds = d; if (ch._dg == null || Math.abs(ch._dg - d) > 0.01) { ch._dg = d; for (const q of ch.segs) { const s = C.segs.get(q); if (s) s.ds = d; } }
@@ -16242,7 +16249,7 @@ three/build/three.module.js:
         const kmv = q * ch.len / 1000, v = V3.velVia(ch) / (1 + Math.max(0, ra - 0.7) * 1.2); vk += kmv; vt += kmv / v; molestia += kmv * (1 - Math.min(1, fLim(ch)));
         /* accidentes esperados al día */
         const fv = Math.pow(fLim(ch), 2.4), fd = 1 + 1.6 * mal(ch), fc = 1 + 0.5 * Math.max(0, ra - 0.6); let fx = 1; if (G && ch.cls === 'via') { const p = G.de.get(ch.id); if (p) { let t = 0, n = 0; for (const e of p) if (e) { const a = G.nod[e.b].t; t += a === X.ALTO ? 1.35 : a === X.ROT ? 0.75 : 1; n++; } if (n) fx = t / n; } }
-        const a = K_ACC * kmv * HORAS * (ch.cls === 'auto' ? 0.55 : 1) * fv * fd * fc * fx * (ll ? 1.4 : 1); ch.ac = a; acc += a; ca[1] += a * (1 - 1 / fd); ca[2] += a * (1 - 1 / fc); ca[3] += a * Math.max(0, 1 - 1 / fx); if (ll) ca[4] += a * (1 - 1 / 1.4);
+        const a = K_ACC * kmv * HORAS * (ch.cls === 'auto' ? 0.55 : 1) * fv * fd * fc * fx * kc; ch.ac = a; acc += a; ca[1] += a * (1 - 1 / fd); ca[2] += a * (1 - 1 / fc); ca[3] += a * Math.max(0, 1 - 1 / fx); if (kc > 1) ca[4] += a * (1 - 1 / kc);
       }
       ca[0] = Math.max(0, acc - ca[1] - ca[2] - ca[3] - ca[4]); acc *= V3.Ord.k(sim, 'choques'); if (pop < 60) acc = 0;
       const cob = (r.cob.sal || 0) / 100, her = acc * 0.45, mue = acc * 0.035 * (1.5 - 0.9 * cob);
@@ -16250,7 +16257,7 @@ three/build/three.module.js:
       const hecho = this._talleres(j, dt, cp);
       /* peajes */
       let ing = 0, autos = 0; const Pj = C.peajes || []; for (const p of Pj) { p.au = p.ch ? (p.ch._fl || 0) * HORAS : 0; p.ing = p.au * TARIFA[p.t].p; ing += p.ing; autos += p.au; } const mp = Pj.length * MANT_PEAJE; r.ingreso += ing; r.mant += mp; r.peaje = { ing, mant: mp, n: Pj.length };
-      this.res = { acc, her, mue, ca, km: km / 1000, malo: km ? malo / km : 0, ds: w ? wd / w : 0, kmh: vt ? vk / vt * 5.3 : 0, busKm: busKm / 1000, limKm: limKm / 1000, ing, mp, autos, pide, hecho, lento: vk ? molestia / vk : 0, viajes: vk, V };
+      this.res = { acc, her, mue, ca, km: km / 1000, malo: km ? malo / km : 0, ds: w ? wd / w : 0, kmh: vt ? vk / vt * 5.3 * V3.Inv.lento() : 0, busKm: busKm / 1000, limKm: limKm / 1000, ing, mp, autos, pide, hecho, lento: vk ? molestia / vk : 0, viajes: vk, V };
     },
     /* los talleres reasfaltan de peor a mejor lo que tienen a su alcance */
     _talleres(j, dt, cp) {
@@ -16803,11 +16810,291 @@ three/build/three.module.js:
   V3.Distr = D;
 })();
 
-/* Vallesol v3 — panel ⚖️ con diez pestañas: leyes, distritos, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito. Mientras está abierto marca sobre el mapa los lugares de los que habla. */
+/* Vallesol v3 — emergencias: tornado, inundación, terremoto, gran incendio, meteorito y apagón. Los lanza el jugador (modo dios o Gobierno → Emergencias)
+   o llegan solos. Antes del golpe hay un aviso: corto sin sirenas, largo con ellas; quien tiene un refugio cerca se salva. */
+(function () {
+  'use strict';
+  const V3 = window.V3, T = THREE, S = V3.Servicios, C = (h) => new T.Color(h), F = (n) => V3.fmtNum(Math.round(n)), cl = V3.clamp, $ = (i) => document.getElementById(i);
+  const AVISO = 6, AVISO_SIRENA = 24, R_SIRENA = 900, R_BOMBEO = 480, BAJA = 2.2, LIMPIEZA = 400; /* s de aviso sin y con sirena · alcance de una sirena y de un bombeo (m) · m que baja el agua cerca de un bombeo · § por edificio caído, ya descontada la ayuda del Estado */
+  S.COB.ref = 'Refugios'; S.CAP.e_refugio = 6000;
+  S.registrar({ id: 'e_refugio', cat: 'em', n: 'Refugio', ic: '🛡️', w: 30, d: 26, costo: 12000, mant: 60, cob: 'ref', r: 380, m: 'refugio' });
+  S.registrar({ id: 'e_sirena', cat: 'em', n: 'Torre de sirena', ic: '📢', w: 10, d: 10, costo: 4000, mant: 25, m: 'sirena', desc: 'Avisa con mucho más tiempo en 900 m a la redonda: la gente alcanza a llegar al refugio.' });
+  S.registrar({ id: 'e_bombeo', cat: 'em', n: 'Estación de bombeo', ic: '🌀', w: 26, d: 22, costo: 16000, mant: 110, m: 'bombeo', desc: 'Saca el agua de las inundaciones: baja 2 metros el nivel en 480 m a la redonda.' });
+  { const o = { id: 'antisismo', g: 'Barrios', ic: '🧱', n: 'Código antisísmico', d: 'Las obras se refuerzan: los terremotos derriban la mitad de edificios.', c: 0.05, e: { sismo: 0.5 } }; V3.Ord.LISTA.push(o); V3.Ord.X[o.id] = o; }
+  const pl = (n, a, b) => F(n) + ' ' + (Math.round(n) === 1 ? a : b);
+  const TIPOS = {
+    tornado: { ic: '🌪️', n: 'Tornado', d: 'Cruza la ciudad y arranca lo que encuentra. Los edificios bajos sufren más.', dur: 44, lluvia: 1 },
+    inundacion: { ic: '🌊', n: 'Inundación', d: 'El río o el mar suben y entran en las calles bajas.', dur: 80, lluvia: 1 },
+    terremoto: { ic: '🌋', n: 'Terremoto', d: 'Tiembla el suelo, caen edificios y se agrietan las calles.', dur: 9 },
+    incendio: { ic: '🔥', n: 'Gran incendio', d: 'Arden varios edificios a la vez. Los bomberos tienen que llegar.', dur: 60 },
+    meteorito: { ic: '☄️', n: 'Meteorito', d: 'Cae del cielo y arrasa una manzana.', dur: 9 },
+    apagon: { ic: '⚡', n: 'Apagón', d: 'Una tormenta corta la luz un minuto.', dur: 60, lluvia: 1 },
+  };
+  /* ---------- polvo, humo, agua y escombros: un solo dibujo para todos ---------- */
+  class Polvo {
+    constructor(esc) {
+      /* el paquete de three no trae puntos: cada partícula es un cuadro que mira a la cámara (cuatro vértices con los mismos datos) */
+      const n = (this.n = 1400), cor = new Float32Array(n * 8), idx = []; this.L = []; this.P = new Float32Array(n * 12); this.K = new Float32Array(n * 16); this.Z = new Float32Array(n * 4);
+      for (let i = 0; i < n; i++) { cor.set([-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5], i * 8); const v = i * 4; idx.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.P, 3)); g.setAttribute('kol', new T.BufferAttribute(this.K, 4)); g.setAttribute('tam', new T.BufferAttribute(this.Z, 1)); g.setAttribute('cor', new T.BufferAttribute(cor, 2)); g.setIndex(idx); g.setDrawRange(0, 0);
+      this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uL: { value: 1 } }, vertexShader: 'attribute vec4 kol; attribute float tam; attribute vec2 cor; varying vec4 vK; varying vec2 vC; void main(){ vK = kol; vC = cor; vec4 p = modelViewMatrix * vec4(position, 1.0); p.xy += cor * tam; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec4 vK; varying vec2 vC; uniform float uL; void main(){ float d = length(vC); float a = vK.a * smoothstep(0.5, 0.12, d); if (a < 0.01) discard; gl_FragColor = vec4(vK.rgb * uL * (0.8 + 0.4 * (0.5 + vC.y)), a); }' }));
+      this.m.frustumCulled = false; this.m.renderOrder = 9; esc.add(this.m);
+    }
+    /* vida (s), tamaño inicial y final (m), color, opacidad, gravedad */
+    echa(x, y, z, vx, vy, vz, o) { if (this.L.length >= this.n) this.L.shift(); this.L.push({ x, y, z, vx, vy, vz, t: 0, v: o.v || 2, a: o.a || 3, b: o.b || 8, c: o.c, op: o.op == null ? 0.5 : o.op, g: o.g || 0, piso: o.g ? y - 200 : -1e9 }); }
+    nube(x, y, z, r, n, c, o) { o = o || {}; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * r, k = 2 + Math.random() * (o.k || 5); this.echa(x + Math.cos(a) * q, y + Math.random() * (o.h || 3), z + Math.sin(a) * q, Math.cos(a) * k, 1 + Math.random() * (o.s || 3), Math.sin(a) * k, { v: 2 + Math.random() * 3, a: 4 + Math.random() * 4, b: 12 + Math.random() * 12, c, op: 0.45, ...o }); } }
+    paso(dt, luz) {
+      const L = this.L; let k = 0; for (let i = 0; i < L.length; i++) { const p = L[i]; p.t += dt; if (p.t >= p.v) continue; p.vy -= p.g * dt; const f = Math.exp(-dt * (p.g ? 0.1 : 0.7)); p.vx *= f; p.vz *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; L[k++] = p; } L.length = k;
+      for (let i = 0; i < k; i++) { const p = L[i], u = p.t / p.v, a = p.op * Math.min(1, u * 8) * (1 - u); const z = p.a + (p.b - p.a) * u; for (let q = i * 4; q < i * 4 + 4; q++) { this.P[q * 3] = p.x; this.P[q * 3 + 1] = p.y; this.P[q * 3 + 2] = p.z; this.K[q * 4] = p.c.r; this.K[q * 4 + 1] = p.c.g; this.K[q * 4 + 2] = p.c.b; this.K[q * 4 + 3] = a; this.Z[q] = z; } }
+      const g = this.m.geometry; g.setDrawRange(0, k * 6); this.m.visible = k > 0; if (k) { g.attributes.position.needsUpdate = g.attributes.kol.needsUpdate = g.attributes.tam.needsUpdate = true; } this.m.material.uniforms.uL.value = luz;
+    }
+  }
+  /* embudo del tornado: tubo que se tuerce y gira en el sombreador */
+  function embudo() {
+    const g = new T.Group(), H = 230, mk = (k, op) => {
+      const ge = new T.CylinderGeometry(1, 1, 1, 40, 36, true); ge.translate(0, 0.5, 0);
+      const m = new T.Mesh(ge, new T.ShaderMaterial({ transparent: true, depthWrite: false, side: T.DoubleSide, uniforms: { uT: { value: 0 }, uF: { value: 0 }, uL: { value: 1 }, uK: { value: k }, uO: { value: op } },
+        vertexShader: 'uniform float uT, uF, uK; varying vec3 vQ; varying vec3 vN2; varying vec3 vV; void main(){ float h = position.y; float r = (5.0 + pow(h, 2.2) * 62.0 + 5.0 * exp(-h * 22.0)) * uK * (0.35 + 0.65 * uF); vec3 p = vec3(position.x * r, h * ' + H.toFixed(1) + ', position.z * r); p.x += sin(h * 5.0 + uT * 1.3) * 16.0 * h; p.z += cos(h * 4.0 + uT * 1.05) * 14.0 * h; vQ = vec3(atan(position.z, position.x), h, 0.0); vN2 = normalize(normalMatrix * vec3(position.x, -0.35 * h, position.z)); vec4 q = modelViewMatrix * vec4(p, 1.0); vV = normalize(-q.xyz); gl_Position = projectionMatrix * q; }',
+        fragmentShader: 'uniform float uT, uF, uL, uK, uO; varying vec3 vQ; varying vec3 vN2; varying vec3 vV; float h1(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); } float n2(vec2 p, float w){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); float x0 = mod(i.x, w), x1 = mod(i.x + 1.0, w); return mix(mix(h1(vec2(x0, i.y)), h1(vec2(x1, i.y)), f.x), mix(h1(vec2(x0, i.y + 1.0)), h1(vec2(x1, i.y + 1.0)), f.x), f.y); } void main(){ float a = vQ.x / 6.2832 + 0.5; float g = uT * 0.55 / (0.35 + vQ.y); float s = n2(vec2((a + g + vQ.y * 0.9) * 8.0, vQ.y * 16.0 - uT * 2.0), 8.0) * 0.6 + n2(vec2((a + g * 1.4 + vQ.y * 1.6) * 20.0, vQ.y * 34.0 - uT * 3.0), 20.0) * 0.4; float bo = pow(abs(dot(normalize(vN2), vV)), 0.7); float al = uO * uF * (0.35 + 0.85 * s) * (0.25 + 0.75 * bo) * smoothstep(1.0, 0.72, vQ.y) * smoothstep(0.0, 0.03, vQ.y + 0.01); vec3 c = mix(vec3(0.09, 0.085, 0.08), vec3(0.42, 0.40, 0.38), s * 0.85 + vQ.y * 0.2); gl_FragColor = vec4(c * uL, clamp(al, 0.0, 0.97)); }' }));
+      m.frustumCulled = false; m.renderOrder = 8; g.add(m); return m; };
+    g.capas = [mk(0.62, 1.25), mk(1, 0.75)]; const n = 46, me = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshLambertMaterial({ color: 0xffffff }), n), col = [0x7a4a34, 0x8f8a80, 0x4b5a3a, 0xb8b0a0, 0x5a4636]; for (let i = 0; i < n; i++) me.setColorAt(i, C(col[i % 5])); me.frustumCulled = false; g.add(me); g.trozos = me; return g;
+  }
+  const Des = {
+    TIPOS, act: [], hist: [], pena: 0, alarmaT: 0, res: null,
+    reset() { for (const a of this.act) this._quita(a); this.act = []; this.hist = []; this.pena = 0; this.alarmaT = 0; this._sac = 0; this._f = null; this.res = null; if (this.g && this.g.parent) this.g.parent.remove(this.g); this.g = null; this.po = null; this._banner(); },
+    toSave() { return this.hist.length || this.pena > 0.3 ? { h: this.hist.slice(0, 8), p: +this.pena.toFixed(1) } : undefined; },
+    fromSave(d) { this.hist = []; this.pena = 0; if (!d || typeof d !== 'object') return; if (Array.isArray(d.h)) this.hist = d.h.filter((h) => h && TIPOS[h.t]).slice(0, 8).map((h) => ({ t: h.t, f: +h.f || 0, x: +h.x || 0, z: +h.z || 0, n: +h.n || 0, s: +h.s || 0, h: +h.h || 0, m: +h.m || 0, g: +h.g || 0, w: +h.w || undefined })); this.pena = cl(+d.p || 0, 0, 12); },
+    _grupo(j) { if (!this.g) { this.g = new T.Group(); j.scene.add(this.g); this.po = new Polvo(this.g); } return this.g; },
+    sirena(j, x, z) { return j.servicios.items.some((i) => i.id === 'e_sirena' && Math.hypot(i.x - x, i.z - z) < R_SIRENA); },
+    alarma() { return this.alarmaT > 0; },
+    /* parte de la gente de un edificio que llega a un refugio */
+    protegida(l, avisada) { const v = (l.srv && l.srv.ref) || 0; return v * (this.alarma() ? 0.95 : avisada ? 0.85 : 0.3); },
+    /* ---------- lanzar ---------- */
+    lanzar(j, t, x, z, solo) {
+      const D = TIPOS[t]; if (!D || !j.mundo) return false; if (this.act.length >= 3) { j.aviso('Ya hay tres desastres a la vez'); return false; }
+      const a = { t, x, z, e: 0, f: 0, n: 0, sin: 0, her: 0, mue: 0, salv: 0, gasto: 0, hechos: new Set(), solo };
+      if (t === 'tornado') { const an = Math.random() * 6.283, lg = 560 + Math.random() * 260; a.dx = Math.cos(an); a.dz = Math.sin(an); a.lg = lg; a.gi = Math.random() * 6; a.x0 = x - a.dx * lg * 0.5; a.z0 = z - a.dz * lg * 0.5; }
+      if (t === 'terremoto') a.r = 170 + Math.random() * 150; if (t === 'inundacion' && !this._cuenca(j, a)) { if (!solo) j.aviso('Aquí no hay agua cerca que pueda llegar a los edificios: toca más cerca de un río o del mar'); return false; }
+      a.sir = this.sirena(j, a.x, a.z); a.espera = t === 'apagon' ? 0.1 : t === 'terremoto' ? (a.sir ? 9 : 2) : a.sir ? AVISO_SIRENA : AVISO; this._grupo(j); this.act.push(a); this.j = j;
+      if (D.lluvia && j.ambiente) { j.ambiente.clima = 2; j.ambiente.climaT = 0; } if (a.sir && V3.Audio && V3.Audio.sirenaCiudad) V3.Audio.sirenaCiudad(Math.min(14, a.espera)); else if (V3.Audio) V3.Audio.sfx('alerta');
+      if (solo) j.aviso(D.ic + ' ' + D.n + ' en camino: ' + Math.round(a.espera) + ' s'); this._banner(); return true;
+    },
+    /* desastres que llegan solos: cada clase una vez cada 70 días de media; el tornado, fuera del frío; la inundación, con lluvia */
+    azar(sim, dt) {
+      const j = sim.j; if (this.act.length) return; const p = dt / 14000, L = [...j.edificios.lotes.values()].filter((l) => l.estado === 'listo' && l.info); if (!L.length) return; const q = () => L[(Math.random() * L.length) | 0], fr = V3.Inv ? V3.Inv.temp(j) : 20;
+      for (const [t, k] of [['terremoto', 1.3], ['tornado', fr > 12 ? 1.4 : 0], ['incendio', 1.2], ['inundacion', j.ambiente && j.ambiente.clima === 2 ? 5 : 0]]) if (k && Math.random() < p * k) { const l = q(); if (this.lanzar(j, t, l.cx, l.cz, true)) j.irA(this.act[0].x, this.act[0].z); return; }
+    },
+    darAlarma(j) { if (this.alarma()) { this.alarmaT = 0; j.aviso('Fin de la alarma: la gente vuelve a casa'); return; } this.alarmaT = 60; if (V3.Audio && V3.Audio.sirenaCiudad) V3.Audio.sirenaCiudad(10); j.aviso('📢 Alarma: la gente va a los refugios. Mientras dura, la ciudad cobra la mitad de impuestos.'); },
+    /* ---------- daños ---------- */
+    _cae(j, l, a, k) {
+      if (a.hechos.has(l.id) || !l.info || !j.edificios.lotes.has(l.id)) return false; a.hechos.add(l.id); if (Math.random() > k) return false; const p = l.info.pop || 0, e = (l.info.emp || 0) * 0.5, g = p + e, pr = this.protegida(l, a.sir), x = l.cx, z = l.cz, y = l.y0 == null ? j.mundo.heightAt(x, z) : l.y0, h = l.info.h || 8;
+      try { j.edificios.demoler(l); } catch (er) { return false; } a.n++; a.sin += p; a.salv += g * pr; const he = g * (1 - pr) * 0.3; a.her += he; a.mue += he * 0.06; this.po.nube(x, y, z, 9, Math.min(26, 10 + h * 0.4), C(0xa89c8c), { h: Math.min(40, h), k: 9 }); for (let i = 0; i < 6; i++) this.po.echa(x, y + h * 0.5, z, (Math.random() - 0.5) * 18, 6 + Math.random() * 10, (Math.random() - 0.5) * 18, { v: 1.6, a: 1.6, b: 1.2, c: C(0x6a5a4c), op: 1, g: 18 }); return true;
+    },
+    _lotes(j) { return [...j.edificios.lotes.values()].filter((l) => l.info && !l.especial && l.estado !== 'obra'); },
+    _tiembla(k) { this._sac = Math.max(this._sac || 0, k); },
+    /* zonas bajas unidas al agua: hasta dónde llegaría la crecida y qué edificios moja */
+    _cuenca(j, a) {
+      const m = j.mundo, WL = V3.CFG.WL, Q = 10, N = Math.floor(V3.CFG.SZ / Q), H = new Float32Array(N * N), est = this._lotes(j), bom = j.servicios.items.filter((i) => i.id === 'e_bombeo');
+      const cx = a.x / Q, cz = a.z / Q, R2 = 90 * 90, ini = [], cer = new Uint8Array(N * N); /* solo el agua y las casillas a menos de 900 m de donde se toca */ for (let b = 0; b < N; b++) for (let c = 0; c < N; c++) { const h = m.heightAt((c + 0.5) * Q, (b + 0.5) * Q), i = b * N + c; H[i] = h; if ((c - cx) * (c - cx) + (b - cz) * (b - cz) > R2) continue; cer[i] = 1; if (h < WL - 0.3) ini.push(i); } if (!ini.length) return false;
+      const llena = (al) => { const V = new Uint8Array(N * N), P = ini.slice(); for (const i of P) V[i] = 1; while (P.length) { const i = P.pop(), c = i % N; for (const o of [c > 0 ? i - 1 : -1, c < N - 1 ? i + 1 : -1, i - N, i + N]) if (o >= 0 && o < N * N && cer[o] && !V[o] && H[o] < WL + al) { V[o] = 1; P.push(o); } } return V; };
+      let V = null, al = 0, M = []; for (al = 1.6; al <= 6.5; al += 0.8) { V = llena(al); M = est.filter((l) => { const c = Math.floor(l.cx / Q), b = Math.floor(l.cz / Q); return c >= 0 && b >= 0 && c < N && b < N && V[b * N + c]; }); if (M.length >= Math.max(12, Math.min(60, est.length * 0.02))) break; } if (M.length < 3) return false; al = Math.min(al, 6.5);
+      const seca = (x, z) => bom.some((q) => Math.hypot(q.x - x, q.z - z) < R_BOMBEO); a.al = al; a.moj = M.map((l) => ({ l, p: WL + al - (l.y0 == null ? m.heightAt(l.cx, l.cz) : l.y0) - (seca(l.cx, l.cz) ? BAJA : 0) })).filter((q) => q.p > 0.2);
+      let sx = 0, sz = 0; for (const q of a.moj) { sx += q.l.cx; sz += q.l.cz; } if (a.moj.length) { const mx = sx / a.moj.length, mz = sz / a.moj.length, c = a.moj.reduce((o, q) => (Math.hypot(q.l.cx - mx, q.l.cz - mz) < Math.hypot(o.l.cx - mx, o.l.cz - mz) ? q : o)).l; a.x = c.cx; a.z = c.cz; }
+      /* lámina de agua: tiras de casillas seguidas */
+      const pos = [], idx = [], W = new Uint8Array(N * N); for (let b = 0; b < N; b++) for (let c = 0; c < N; c++) { const i = b * N + c; if (!V[i] || (H[i] > WL && H[i] > WL + al - BAJA && seca((c + 0.5) * Q, (b + 0.5) * Q))) continue; for (let p = -1; p <= 1; p++) for (let q = -1; q <= 1; q++) { const o = (b + p) * N + c + q; if (b + p >= 0 && b + p < N && c + q >= 0 && c + q < N) W[o] = 1; } }
+      for (let b = 0; b < N; b++) for (let c = 0; c < N; c++) if (W[b * N + c]) { let e = c; while (e < N && W[b * N + e]) e++; const v = pos.length / 3; pos.push(c * Q, 0, b * Q, e * Q, 0, b * Q, e * Q, 0, (b + 1) * Q, c * Q, 0, (b + 1) * Q); idx.push(v, v + 2, v + 1, v, v + 3, v + 2); c = e; }
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setIndex(idx);
+      const mt = this._mAgua || (this._mAgua = V3.detalle(new T.MeshLambertMaterial({ color: 0x6f7f74, transparent: true, depthWrite: false, side: T.DoubleSide }), { agua: true, alfa: 0.84 })); a.agua = new T.Mesh(g, mt); a.agua.frustumCulled = false; a.agua.renderOrder = 4; a.agua.position.y = WL - 0.4; this._grupo(j).add(a.agua); return true;
+    },
+    _quita(a) { for (const k of ['fun', 'agua', 'bola']) if (a[k]) { if (a[k].parent) a[k].parent.remove(a[k]); a[k].traverse((o) => { if (o.geometry) o.geometry.dispose(); }); a[k] = null; } },
+    /* ---------- cada paso de simulación ---------- */
+    update(j, dt) {
+      this.j = j; if (this.alarmaT > 0) { this.alarmaT = Math.max(0, this.alarmaT - dt); if (!this.alarmaT) j.aviso('Fin de la alarma: la gente vuelve a casa'); }
+      if (!this.act.length) { if (this.po && (this.po.L.length || this.po.m.visible)) this.po.paso(dt, this._luz()); if (this._ban && !this.alarmaT) this._banner(); return; }
+      for (const a of [...this.act]) { if (a.e < a.espera) { a.e += dt; if (a.e >= a.espera) this._empieza(j, a); } else { a.f += dt; this['_' + a.t](j, a, dt); if (a.f >= TIPOS[a.t].dur) this._acaba(j, a); } }
+      this.po.paso(dt, this._luz()); if ((this._bT = (this._bT || 0) + dt) > 0.4) { this._bT = 0; this._banner(); }
+    },
+    _luz() { return 1 - 0.72 * (V3.nightK || 0); },
+    _empieza(j, a) {
+      if (a.t === 'terremoto') { a.L = this._lotes(j).map((l) => ({ l, d: Math.hypot(l.cx - a.x, l.cz - a.z) })).filter((q) => q.d < a.r).sort((p, q) => p.d - q.d); for (const ch of j.calles.chains) { const p = ch.pts[ch.pts.length >> 1], d = Math.hypot(p.x - a.x, p.z - a.z); if (d < a.r && ch.tp && ch.tp.carriles > 0) { ch.ds = Math.min(1, (ch.ds == null ? 0.15 : ch.ds) + 0.65 * (1 - d / a.r)); ch._dg = null; a.vias = 1; } } if (V3.Audio) V3.Audio.sfx('demoler'); }
+      if (a.t === 'incendio') { const L = this._lotes(j).filter((l) => l.estado === 'listo' && !l.fuego).map((l) => [Math.hypot(l.cx - a.x, l.cz - a.z), l]).sort((p, q) => p[0] - q[0]).slice(0, 7).filter((q) => q[0] < 170); const av = j.aviso; j.aviso = () => {}; try { for (const q of L) if (j.vida.incendio(q[1])) a.n0 = (a.n0 || 0) + 1; } finally { j.aviso = av; } a.fu = L.map((q) => q[1]); }
+      if (a.t === 'apagon') j.servicios.apagon = TIPOS.apagon.dur; if (a.t === 'meteorito') { const g = new T.Group(), r = new T.Mesh(new T.SphereGeometry(7, 7, 5), new T.MeshBasicMaterial({ color: 0xffb060 })), h = new T.Mesh(new T.SphereGeometry(11, 16, 12), new T.MeshBasicMaterial({ color: 0xff6a1e, transparent: true, opacity: 0.45, depthWrite: false })); g.add(r, h); a.bola = g; this.g.add(g); }
+    },
+    _tornado(j, a, dt) {
+      const D = TIPOS.tornado.dur, u = a.f / D, s = a.lg * u, on = Math.sin(u * 9 + a.gi) * 42; a.px = a.x0 + a.dx * s - a.dz * on; a.pz = a.z0 + a.dz * s + a.dx * on; const y = Math.max(j.mundo.heightAt(a.px, a.pz), V3.CFG.WL), fz = cl(Math.min(a.f / 5, (D - a.f) / 6), 0, 1); a.x = a.px; a.z = a.pz;
+      if (!a.fun) { a.fun = embudo(); this.g.add(a.fun); } a.fun.position.set(a.px, y - 1, a.pz); for (const c of a.fun.capas) { c.material.uniforms.uT.value = a.f; c.material.uniforms.uF.value = fz; c.material.uniforms.uL.value = this._luz(); }
+      const M = this._mx || (this._mx = new T.Matrix4()), Eu = this._eu || (this._eu = new T.Euler()), q = this._q || (this._q = new T.Quaternion()), p = this._p || (this._p = new T.Vector3()), e = this._e || (this._e = new T.Vector3()); for (let i = 0; i < 46; i++) { const h = ((i * 0.137 + a.f * (0.10 + (i % 7) * 0.012)) % 1), an = i * 2.4 + a.f * (4.6 - h * 2.4), r = 9 + Math.pow(h, 1.6) * 52 + (i % 5) * 2.4; p.set(Math.cos(an) * r, 2 + h * 120, Math.sin(an) * r); q.setFromEuler(Eu.set(a.f * 3 + i, a.f * 2.2 + i * 2, i)); const z = (0.7 + (i % 4) * 0.55) * fz * (1 - h * 0.6); e.set(z * (1 + (i % 3)), z * 0.4, z * 1.3); a.fun.trozos.setMatrixAt(i, M.compose(p, q, e)); } a.fun.trozos.instanceMatrix.needsUpdate = true;
+      a.pv = (a.pv || 0) + dt * 60 * fz; while (a.pv > 1) { a.pv--; const an = Math.random() * 6.283, r = 6 + Math.random() * 16, k = 16 + Math.random() * 12; this.po.echa(a.px + Math.cos(an) * r, y + Math.random() * 4, a.pz + Math.sin(an) * r, -Math.sin(an) * k, 2 + Math.random() * 7, Math.cos(an) * k, { v: 1.4 + Math.random() * 1.6, a: 6, b: 16 + Math.random() * 10, c: C(0x9a8a74), op: 0.42 }); }
+      if (fz > 0.5) { for (const l of j.edificios.lotes.values()) { if (Math.abs(l.cx - a.px) > 30 || Math.abs(l.cz - a.pz) > 30 || a.hechos.has(l.id) || !l.info || l.especial) continue; const pi = l.info.pisos || 3; this._cae(j, l, a, pi <= 4 ? 0.8 : pi <= 10 ? 0.5 : 0.22); } a.ar = (a.ar || 0) + dt; if (a.ar > 2.2) { a.ar = 0; if (j.arboles.removeInCircle(a.px, a.pz, 24, false)) j.arboles.dirty = true; } }
+      const cd = Math.hypot(j.camTarget.x - a.px, j.camTarget.z - a.pz); if (cd < 260) this._tiembla(0.35 * fz * (1 - cd / 260)); a.vi = (a.vi || 0) - dt; if (a.vi < 0 && V3.Audio && V3.Audio.en3d) { a.vi = 0.9; V3.Audio.en3d(a.px, y + 20, a.pz, (d, t) => V3.Audio._rafaga(d, t, 1.4, 'lowpass', 420, 260, 1.1 * fz + 0.01, 0.6)); }
+    },
+    _inundacion(j, a, dt) {
+      const D = TIPOS.inundacion.dur, WL = V3.CFG.WL, u = a.f < 26 ? V3.smoothstep(0, 26, a.f) : a.f < 54 ? 1 : 1 - V3.smoothstep(54, D, a.f); a.niv = u * a.al; a.agua.position.y = WL - 0.4 + (a.al + 0.4) * u + Math.sin(a.f * 0.9) * 0.05 * u;
+      if (!a.golpe && a.f > 24) { a.golpe = 1; for (const q of a.moj) { a.mojados = (a.mojados || 0) + 1; const pi = (q.l.info && q.l.info.pisos) || 3, k = cl((q.p - 0.5) * 0.17, 0, 0.62) * (pi <= 3 ? 1 : pi <= 8 ? 0.35 : 0.06); this._cae(j, q.l, a, k); a.gasto += q.p * 60; } }
+      a.sp = (a.sp || 0) + dt * 14 * u; while (a.sp > 1 && a.moj.length) { a.sp--; const q = a.moj[(Math.random() * a.moj.length) | 0].l; this.po.echa(q.cx + (Math.random() - 0.5) * 30, a.agua.position.y + 0.4, q.cz + (Math.random() - 0.5) * 30, 2, 0.4, 1, { v: 2.4, a: 1.5, b: 5, c: C(0xe6eeea), op: 0.4 }); }
+    },
+    _terremoto(j, a, dt) {
+      const u = a.f / TIPOS.terremoto.dur, on = a.f * 60, k = V3.Ord.k(j.sim, 'sismo'); this._tiembla(3.2 * Math.sin(Math.min(1, u * 1.3) * Math.PI)); a.i = a.i || 0;
+      while (a.i < a.L.length && a.L[a.i].d < on) { const q = a.L[a.i++], pi = (q.l.info && q.l.info.pisos) || 3, p = (1 - q.d / a.r) * 0.42 * (1 + Math.min(0.8, pi / 30)) * k; this._cae(j, q.l, a, p); if (Math.random() < 0.3) this.po.nube(q.l.cx, q.l.y0 || 0, q.l.cz, 8, 3, C(0xa89c8c)); }
+      a.so = (a.so || 0) - dt; if (a.so < 0 && V3.Audio && V3.Audio.ctx) { a.so = 0.7; try { V3.Audio._rafaga(V3.Audio.bSfx, V3.Audio.ctx.currentTime + 0.01, 1.1, 'lowpass', 160, 60, 1.2, 0.7); } catch (e) { /* sin sonido */ } }
+    },
+    _incendio() {},
+    _apagon() {},
+    _meteorito(j, a, dt) {
+      const y = j.mundo.heightAt(a.x, a.z), CA = 3.2, u = a.f / CA; if (a.f < CA) { const q = 1 - u; a.bola.position.set(a.x + q * 520, y + q * 760, a.z - q * 300); a.bola.rotation.x += dt * 4; a.hu = (a.hu || 0) + dt * 130; const b = a.bola.position; while (a.hu > 1) { a.hu--; const f = Math.random() * dt / CA; this.po.echa(b.x + f * 520 + (Math.random() - 0.5) * 6, b.y + f * 760 + (Math.random() - 0.5) * 6, b.z - f * 300, 0, 3, 0, { v: 1.3 + Math.random(), a: 13, b: 26, c: C(Math.random() < 0.5 ? 0xff9a3a : 0x6a5f58), op: 0.6 }); } return; }
+      if (!a.imp) { a.imp = 1; this._quita(a); this._tiembla(5); if (V3.Audio) V3.Audio.sfx('demoler'); for (let i = 0; i < 150; i++) { const an = Math.random() * 6.283, k = 10 + Math.random() * 45; this.po.echa(a.x, y + 3, a.z, Math.cos(an) * k, 6 + Math.random() * 40, Math.sin(an) * k, { v: 1.6 + Math.random() * 2.6, a: 9, b: 28, c: C([0xff8a2a, 0xffc050, 0x5e544c, 0x8a7a68][i % 4]), op: 0.75, g: i % 4 < 2 ? 6 : 0 }); }
+        const L = this._lotes(j).map((l) => [Math.hypot(l.cx - a.x, l.cz - a.z), l]).filter((q) => q[0] < 95).sort((p, q) => p[0] - q[0]); for (const [d, l] of L) this._cae(j, l, a, d < 45 ? 1 : 0.75 * (1 - (d - 45) / 60)); const av = j.aviso; j.aviso = () => {}; let n = 0; try { for (const [, l] of L) if (n < 3 && j.edificios.lotes.has(l.id) && l.estado === 'listo' && j.vida.incendio(l)) n++; } finally { j.aviso = av; } if (j.arboles.removeInCircle(a.x, a.z, 60, false)) j.arboles.dirty = true; }
+      if (a.f < 7.5 && Math.random() < dt * 14) this.po.nube(a.x, y, a.z, 18, 2, C(0x4e4640), { s: 7, k: 2 });
+    },
+    _acaba(j, a) {
+      const D = TIPOS[a.t]; this._quita(a); this.act = this.act.filter((q) => q !== a); const sim = j.sim; if (a.t === 'incendio') a.n = (a.fu || []).filter((l) => !j.edificios.lotes.has(l.id) || l.estado === 'abandonado').length, a.ar = (a.fu || []).filter((l) => l.fuego).length;
+      a.gasto += a.n * LIMPIEZA; if (a.gasto) sim.gasto(Math.round(a.gasto)); a.mue = Math.round(a.mue); const pop = Math.max(500, sim.pop || 0), afe = a.sin + a.her * 2; this.pena = Math.min(12, this.pena + cl(afe / pop * 90, a.n ? 0.4 : 0, 8));
+      if (a.mue && V3.Muertes) { const L = this._lotes(j).filter((l) => l.info.pop > 0 && Math.hypot(l.cx - a.x, l.cz - a.z) < 500); for (let i = 0; i < Math.min(40, a.mue) && L.length; i++) { const l = L[(Math.random() * L.length) | 0]; l.mu = (l.mu || 0) + a.mue / Math.min(40, a.mue); } }
+      if (a.t !== 'apagon') { const r = { t: a.t, f: Math.round(sim.fecha), x: Math.round(a.x), z: Math.round(a.z), n: a.n, s: Math.round(a.salv), h: Math.round(a.her), m: a.mue, g: Math.round(a.gasto), w: a.mojados || undefined, k: a.t === 'incendio' ? a.ar : undefined }; this.hist.unshift(r); this.hist.length = Math.min(8, this.hist.length); j.aviso(D.ic + ' ' + this.resumen(r)); } j.edificios.dirtyOverlay = true; this._banner(); if (V3.Gob) V3.Gob.refrescar();
+    },
+    resumen(r) { const D = TIPOS[r.t]; if (r.t === 'incendio') return 'Gran incendio: ' + (r.n ? pl(r.n, 'edificio perdido', 'edificios perdidos') + (r.k ? ' y ' + r.k + ' en llamas' : '') : r.k ? pl(r.k, 'edificio sigue', 'edificios siguen') + ' en llamas' : 'los bomberos lo apagaron'); return D.n + ': ' + (r.n ? pl(r.n, 'edificio caído', 'edificios caídos') + (r.w ? ', ' + pl(r.w, 'inundado', 'inundados') : '') + (r.h ? ', ' + pl(r.h, 'herido', 'heridos') : '') + (r.m ? ', ' + pl(r.m, 'muerto', 'muertos') : '') + (r.s ? ' y ' + F(r.s) + ' a salvo en refugios' : '') : r.w ? pl(r.w, 'edificio inundado', 'edificios inundados') + ', ninguno se cayó' : 'no cayó ningún edificio'); },
+    /* la cámara tiembla (se llama tras colocarla) */
+    camara(j, dt) { const k = this._sac || 0; if (k < 0.02) return; this._sac = k * Math.exp(-dt * 3); if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t = performance.now() / 1000, e = Math.min(1.4, j.camDist / 320) * k; j.cam.position.x += Math.sin(t * 47) * e; j.cam.position.y += Math.sin(t * 61 + 2) * e * 0.7; j.cam.position.z += Math.cos(t * 53) * e; },
+    /* ---------- cuentas ---------- */
+    calcular(j, L, r, pop) {
+      const f = j.sim.fecha, dd = this._f == null ? 0 : cl((f - this._f) / 200, 0, 1); this._f = f; this.pena *= Math.exp(-dd / 4); if (this.pena < 0.15) this.pena = 0; if (this.alarma()) r.ingreso *= 0.5;
+      let g = 0, s = 0, av = 0; const si = j.servicios.items.filter((i) => i.id === 'e_sirena'); for (const l of L) { const q = (l.info.pop || 0) + (l.info.emp || 0) * 0.5; if (!q) continue; g += q; s += q * ((l.srv && l.srv.ref) || 0); if (si.some((i) => Math.hypot(i.x - l.cx, i.z - l.cz) < R_SIRENA)) av += q; } this.res = { ref: g ? s / g : 0, av: g ? av / g : 0, gente: g, sir: si.length, refs: j.servicios.items.filter((i) => i.id === 'e_refugio').length, bom: j.servicios.items.filter((i) => i.id === 'e_bombeo').length }; return this.res;
+    },
+    felicidad(add) { if (this.pena > 0.2) add('Desastre reciente', -this.pena); const r = this.res; if (r && r.refs) add('Refugios', r.ref * 1.2); },
+    /* ---------- aviso en pantalla ---------- */
+    _banner() {
+      let e = $('desBanner'); const a = this.act[0]; if (!a && !(this.alarmaT > 0)) { this._ban = 0; if (e) e.classList.remove('on'); return; } this._ban = 1; if (!e) { e = document.createElement('button'); e.id = 'desBanner'; document.body.appendChild(e); e.onclick = () => { const q = this.act[0]; if (q && this.j) this.j.irA(q.x, q.z); }; } e.classList.add('on');
+      const f = Math.max(0, a ? Math.ceil(a.espera - a.e) : 0), D = a && TIPOS[a.t], t = !a ? `📢 <b>Alarma</b> · la gente está en los refugios · ${Math.ceil(this.alarmaT)} s` : f > 0 ? `${D.ic} <b>${D.n} en ${f} s</b>${this.res ? ` · ${Math.round(100 * this.res.ref)} % con refugio` : ''}${a.sir ? '' : ' · sin sirena'}` : `${D.ic} <b>${D.n}</b>${a.t === 'inundacion' ? ` · el agua sube ${(a.niv || 0).toFixed(1).replace('.', ',')} m` : ''}${a.n ? ` · ${pl(a.n, 'edificio caído', 'edificios caídos')}` : ''}`; if (this._bt !== t) { this._bt = t; e.innerHTML = t; } e.classList.toggle('va', !!a && f <= 0);
+    },
+    problemas() { const r = this.res, P = []; if (r && r.gente > 12000 && !r.refs && this.hist.some((h) => h.n > 0)) P.push({ ic: '🛡️', t: 'Tras el último desastre los vecinos piden refugios', g: 1 }); return P; },
+    filas(it, fila) { if (it.id === 'e_sirena') return fila('Avisa a', R_SIRENA + ' m a la redonda') + fila('Aviso antes del golpe', AVISO_SIRENA + ' s en vez de ' + AVISO); if (it.id === 'e_bombeo') return fila('Baja el agua', '2,2 m en ' + R_BOMBEO + ' m a la redonda'); const r = this.res; return r ? fila('Gente con refugio cerca', Math.round(100 * r.ref) + ' %') : ''; },
+    /* ---------- pestaña de Gobierno ---------- */
+    panel(j, G) {
+      const r = this.res || { ref: 0, av: 0, sir: 0, refs: 0 }, si = j.servicios.items.filter((i) => i.def.cat === 'em'); G._pines(si.slice(0, 14).map((i) => ({ x: i.x, z: i.z, h: i.id === 'e_sirena' ? 26 : 12, t: `${i.def.ic} ${i.def.n}` })));
+      const k = (v, t, c) => `<div><b class="${c || ''}">${v}</b><small>${t}</small></div>`; let h = `<div class="gbK">${k(Math.round(100 * r.ref) + ' %', 'con refugio cerca', r.ref > 0.6 ? 'pos' : r.ref < 0.2 ? 'neg' : '')}${k(Math.round(100 * r.av) + ' %', 'oye la sirena', r.av > 0.6 ? 'pos' : r.av < 0.2 ? 'neg' : '')}${k(r.av > 0.5 ? AVISO_SIRENA + ' s' : AVISO + ' s', 'de aviso')}</div>`;
+      h += `<div class="gbBs"><button class="gbP" data-pon="e_refugio">🛡️ Refugio</button><button class="gbP seg" data-pon="e_sirena">📢 Sirena</button><button class="gbP seg" data-pon="e_bombeo">🌀 Bombeo</button></div>`;
+      h += `<button class="gbP seg" id="desAl">${this.alarma() ? 'Quitar la alarma' : '📢 Dar la alarma ahora'}</button><h4>Provocar un desastre</h4><div class="desG">${Object.keys(TIPOS).map((t) => `<button data-des="${t}" title="${TIPOS[t].d}"><i>${TIPOS[t].ic}</i>${TIPOS[t].n}</button>`).join('')}</div><p class="gbA">Elige uno y toca el mapa donde quieres que empiece. No se puede deshacer: guarda antes si te importa la ciudad.</p>`;
+      h += `<label class="hitD"><input type="checkbox" id="desAuto" ${j.sim.desastres === 0 ? '' : 'checked'}> Que también lleguen solos</label>`; if (this.hist.length) h += `<h4>Los últimos</h4>${this.hist.map((q) => `<button class="gbB" data-ir="${q.x},${q.z}"><span>${TIPOS[q.t].ic} ${this.resumen(q)}</span><b class="${q.g ? 'neg' : ''}">${q.g ? '−§ ' + F(q.g) : ''}</b></button>`).join('')}`; return h;
+    },
+    enlazar(j, G, el) {
+      el.querySelectorAll('[data-des]').forEach((b) => { b.onclick = () => { V3.UI.cerrar(); this.elegir(j, b.dataset.des); }; }); const a = el.querySelector('#desAl'), c = el.querySelector('#desAuto'); if (a) a.onclick = () => { this.darAlarma(j); this._banner(); G.pintar(); }; if (c) c.onchange = () => { j.sim.desastres = c.checked ? 1 : 0; };
+    },
+    elegir(j, t) { if (t === 'apagon') { this.lanzar(j, t, j.camTarget.x, j.camTarget.z); return; } j.setTool({ k: 'desastre', t }); j.aviso(TIPOS[t].ic + ' Toca el mapa donde quieres el ' + TIPOS[t].n.toLowerCase().replace('inundación', 'desborde')); },
+    clic(j, t, x, z) { if (this.lanzar(j, t, x, z)) setTimeout(() => { if (j.tool && j.tool.k === 'desastre') j.setTool(null); }, 0); /* al terminar el toque, que aún usa la herramienta */ },
+    menu() { return [{ icon: '🌪️', nombre: 'Desastres', items: Object.keys(TIPOS).map((t) => ({ id: 'x_' + t, icon: TIPOS[t].ic, nombre: TIPOS[t].n, desc: TIPOS[t].d + ' No se puede deshacer.', tool: { k: 'desastre', t } })) }]; },
+  };
+  V3.Des = Des;
+  if (V3.Audio) V3.Audio.sirenaCiudad = function (s) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + 0.02, g = c.createGain(), f = c.createBiquadFilter(), o = c.createOscillator(), p = c.createOscillator(); o.type = 'sawtooth'; p.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 1300; for (const q of [o, p]) { const k = q === p ? 1.5 : 1; q.frequency.setValueAtTime(150 * k, t); for (let i = 0; i * 5 < s; i++) { q.frequency.linearRampToValueAtTime(470 * k, t + i * 5 + 2.2); q.frequency.linearRampToValueAtTime(230 * k, t + i * 5 + 5); } q.connect(f); q.start(t); q.stop(t + s + 0.6); } g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1, t + 1.2); g.gain.setValueAtTime(0.1, t + s - 0.8); g.gain.linearRampToValueAtTime(0.0001, t + s + 0.5); f.connect(g); g.connect(this.bSfx); };
+
+  /* ---------- modelos ---------- */
+  const M = (V3.ModelosServ = V3.ModelosServ || {}), HO = () => V3.tint('concreto', 0.05), AM = C(0xf2b71e), NE = C(0x23272b);
+  M.refugio = (E, def, SV, H) => { /* búnker bajo tierra vegetal, rampa y puerta blindada */
+    const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('concreto', 0.18));
+    for (let i = 0; i < 5; i++) W.caja(-hw + 3 + i * 0.9, hw - 3 - i * 0.9, -hd + 9 + i * 0.35, hd - 2 - i * 0.9, i * 0.95, (i + 1) * 0.95, V3.tint('hojaClara', -0.12 + i * 0.03)); W.caja(-7, 7, -hd + 6.4, -hd + 10.4, 0, 5.2, HO()); W.caja(-7.5, 7.5, -hd + 6, -hd + 10.6, 5.2, 5.7, V3.tint('concreto', -0.08));
+    for (const u of [-4, 4]) { W.caja(u - 2, u + 2, -hd + 6.2, -hd + 6.42, 0, 3.5, C(0x4d5a52)); for (let k = 0; k < 4; k++) W.caja(u - 2, u + 2, -hd + 6.12, -hd + 6.22, 0.3 + k * 0.85, 0.5 + k * 0.85, k % 2 ? AM : NE); W.caja(u - 0.12, u + 0.12, -hd + 6, -hd + 6.2, 1.6, 2.1, AM); }
+    W.caja(-1.3, 1.3, -hd + 6.15, -hd + 6.42, 1.9, 4.5, C(0x1f6fb5)); W.caja(-0.8, 0.8, -hd + 6.05, -hd + 6.16, 2.3, 3.3, C(0xffffff)); W.tubo([-1, -hd + 6.08, 3.3], [0, -hd + 6.08, 4.15], 0.12, C(0xffffff)); W.tubo([1, -hd + 6.08, 3.3], [0, -hd + 6.08, 4.15], 0.12, C(0xffffff));
+    for (const [u, v] of [[-6, 4], [6, 4], [0, 7]]) { W.cil(u, v, 0.5, 4.2, 2.4, C(0xb8bec4)); W.cil(u, v, 0.9, 6.4, 0.35, C(0x8a9097)); } for (let i = 0; i < 6; i++) W.caja(-hw + 2 + i * 1.1, -hw + 2.9 + i * 1.1, -hd + 2, -hd + 3, 0, 0.6 + (i % 2) * 0.35, C(0xc4ad7c)); W.caja(hw - 5.4, hw - 2.2, -hd + 2, -hd + 4.2, 0, 2.1, C(0x5a7a68)); W.arbol(-hw + 2, hd - 2, 0.7); W.arbol(hw - 2, -hd + 7, 0.7);
+  };
+  M.sirena = (E, def, SV, H) => {
+    const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('grava', 0)); W.caja(-1.1, 1.1, -1.1, 1.1, 0, 0.5, HO()); W.cil(0, 0, 0.32, 0.5, 19.5, C(0xb8bec4), 0.2); for (let i = 0; i < 9; i++) W.caja(0.3, 0.8, -0.05, 0.05, 2 + i * 1.8, 2.08 + i * 1.8, C(0x8a9097));
+    W.cil(0, 0, 1.3, 19.6, 0.25, C(0x8a9097)); for (let k = 0; k < 2; k++) for (let i = 0; i < 4; i++) { const a = i * 1.5708 + k * 0.785, y = 20.6 + k * 1.5; W.tubo([Math.cos(a) * 0.3, Math.sin(a) * 0.3, y], [Math.cos(a) * 1.1, Math.sin(a) * 1.1, y], 0.3, AM); W.tubo([Math.cos(a) * 1.1, Math.sin(a) * 1.1, y], [Math.cos(a) * 1.7, Math.sin(a) * 1.7, y], 0.58, AM); W.tubo([Math.cos(a) * 1.7, Math.sin(a) * 1.7, y], [Math.cos(a) * 1.74, Math.sin(a) * 1.74, y], 0.48, NE); } W.cil(0, 0, 0.9, 22.9, 0.3, C(0xd23a2c)); W.caja(-0.7, 0.7, 1.3, 2.1, 0.1, 1.9, C(0x6a8a78)); W.tubo([0, 1.4, 1.9], [0, 0.3, 3], 0.05, NE);
+  };
+  M.bombeo = (E, def, SV, H) => {
+    const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H), AZ = C(0x2c6fa8); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('concreto', 0.12)); const a = H.R(-hw + 2, 1, -hd + 5, hd - 2); E.block(a, H.y0, H.y0 + 6.5, { fac: 'ladrillo', tint: C(0xe9dcc8), floorH: 6.5, roof: C(0x6a7a84) }); E.base(a, H.y0); W.puerta(a, 0.5, { w: 3, h: 3.4 }); W.caja(-hw + 1.8, 1.2, -hd + 4.8, -hd + 5.02, 4.6, 5.5, AZ);
+    W.caja(3, hw - 1.4, 1.5, hd - 1.6, 0, 1.4, HO()); W.caja(3.5, hw - 1.9, 2, hd - 2.1, 1.38, 1.46, C(0x3f7f96)); for (let i = 0; i < 3; i++) { const u = 4 + i * 3; W.tubo([u, -hd + 6, 1], [u, 2.6, 1], 0.55, AZ); W.tubo([u, 2.6, 1], [u, 2.6, 2.6], 0.55, AZ); W.tubo([u, 2.6, 2.4], [u, 4.2, 2.4], 0.55, AZ); W.cil(u, -hd + 5.4, 0.95, 0, 2.5, C(0x3f8f5a)); W.cil(u, -hd + 5.4, 0.5, 2.5, 0.7, C(0x2a3038)); W.cil(u, -1, 0.75, 0.2, 1.7, C(0xd23a2c)); } W.tubo([1, -hd + 7.2, 1], [hw - 2, -hd + 7.2, 1], 0.4, AZ); W.arbol(-hw + 1.8, -hd + 2.2, 0.7); W.arbol(-hw + 7, -hd + 2.2, 0.65);
+  };
+})();
+
+/* Vallesol v3 — invierno: temperatura según la fecha y el estilo de la región, nevadas que cubren suelos, techos y árboles, calefacción (con luz o con una central de calor)
+   y quitanieves. Donde nunca hiela (Caribe) no cambia nada. */
+(function () {
+  'use strict';
+  const V3 = window.V3, T = THREE, S = V3.Servicios, C = (h) => new T.Color(h), F = (n) => V3.fmtNum(Math.round(n)), cl = V3.clamp;
+  /* media del año y cuánto sube o baja (°C). El mes más frío es enero */
+  const TEMP = { norte: [11, 14], europa: [10, 10], asia: [13, 12], mediterraneo: [16, 8], latino: [20, 4], desierto: [24, 9], caribe: [27, 2] };
+  S.COB.cal = 'Calefacción'; S.COB.qn = 'Quitanieves'; Object.assign(S.CAP, { v_calor: 32000, v_nieve: 24000 });
+  S.registrar({ id: 'v_calor', cat: 'en', n: 'Central de calor', ic: '♨️', w: 46, d: 34, costo: 26000, mant: 230, cob: 'cal', r: 620, m: 'calor', hum: 0.8, desc: 'Manda agua caliente por tuberías: en los días fríos los edificios no gastan luz en calentarse.' });
+  S.registrar({ id: 'v_nieve', cat: 'cl', n: 'Base de quitanieves', ic: '🚜', w: 38, d: 30, costo: 11000, mant: 70, cob: 'qn', r: 620, m: 'nieve', desc: 'Sus camiones limpian las calles cuando nieva: menos accidentes y viajes normales.' });
+  const Inv = {
+    nieve: 0, modo: 'auto', res: null,
+    reset() { this.nieve = 0; this.modo = 'auto'; this.res = null; this._av = {}; if (this.co && this.co.parent) this.co.parent.remove(this.co); this.co = null; },
+    toSave() { return this.nieve > 0.02 || this.modo !== 'auto' ? { n: +this.nieve.toFixed(2), m: this.modo === 'auto' ? undefined : this.modo } : undefined; },
+    fromSave(d) { this.nieve = 0; this.modo = 'auto'; if (!d || typeof d !== 'object') return; this.nieve = cl(+d.n || 0, 0, 1); if (d.m === 'no' || d.m === 'si') this.modo = d.m; },
+    clima(j) { return TEMP[(j.reg && j.reg.estilo) || 'norte'] || TEMP.norte; },
+    dia(j) { return ((j.sim ? j.sim.fecha : 0) / 200 + 14 / 24) % 360; },
+    base(j) { const q = this.clima(j); return q[0] - q[1] * Math.cos((this.dia(j) - 15) / 360 * Math.PI * 2); },
+    temp(j) { const c = j.ambiente ? j.ambiente.clima : 0; let t = this.base(j) + [1, -0.5, -1.5, 8, -8, -4][c] - 2.5 * Math.cos((j.hora - 14) / 24 * Math.PI * 2 + Math.PI) - 2.5; if (this.modo === 'si') t = Math.min(t, c === 4 ? -9 : -2); if (this.modo === 'no') t = Math.max(t, 3); return c === 5 ? Math.min(t, 0) : t; },
+    /* ¿puede nevar en esta fecha? */
+    puede(j) { return this.modo === 'si' || (this.modo === 'auto' && this.base(j) < 4); },
+    /* clima siguiente: más frío y nieve en invierno, calor en verano */
+    elige(j, r) { const b = this.modo === 'si' ? -2 : this.base(j); if (this.puede(j)) return r < 0.28 ? 0 : r < 0.52 ? 1 : r < 0.82 ? 5 : r < 0.92 ? 4 : 2; if (b < 9) return r < 0.36 ? 0 : r < 0.68 ? 1 : r < 0.88 ? 2 : 4; if (b > 19) return r < 0.42 ? 0 : r < 0.68 ? 1 : r < 0.84 ? 2 : 3; return r < 0.42 ? 0 : r < 0.72 ? 1 : r < 0.92 ? 2 : r < 0.96 ? 3 : 4; },
+    /* 0-1: cuánta calefacción hace falta */
+    pide(j) { return cl((15 - this.temp(j)) / 22, 0, 1); },
+    k(j) { const r = this.res; return 1 + 0.2 * this.pide(j) * (1 - ((r && r.cal) || 0)); },
+    /* nieve que queda en la calzada, 0-1 */
+    calle() { const r = this.res; return this.nieve * (1 - 0.92 * ((r && r.qn) || 0)); },
+    update(j, dt) {
+      const c = j.ambiente ? j.ambiente.clima : 0, t = this.temp(j), n0 = this.nieve; if (c === 5) this.nieve = Math.min(1, this.nieve + dt / 55); else if (this.nieve > 0) this.nieve = Math.max(0, this.nieve - dt * (t > 6 ? 1 / 60 : t > 0 ? 1 / 170 : 1 / 700) * (c === 0 ? 1.5 : 1)); if (this.modo === 'si') this.nieve = Math.max(this.nieve, Math.min(1, n0 + dt / 30)); if (this.modo === 'no') this.nieve = Math.max(0, n0 - dt / 12);
+    },
+    /* cada cuadro: uniformes y copos */
+    cuadro(j, dt) {
+      const U = V3.UR, u = U.uUpV.value; const w = U.uNv.value; w.x = u.x; w.y = u.y; w.z = u.z; w.w = this.nieve; U.uNvC.value = this.calle(); const on = j.ambiente && j.ambiente.clima === 5; if (!on) { if (this.co) this.co.visible = false; return; }
+      const c = j.camTarget, R = cl(j.camDist * 0.9, 120, 620);
+      if (!this.co) { /* 1.600 copos: cuadros que mueve el propio sombreador */
+        const n = 1600, A = new Float32Array(n * 12), K = new Float32Array(n * 8), Q = new Float32Array(n * 8), idx = []; for (let i = 0; i < n; i++) { const p = [Math.random(), Math.random(), Math.random()], a = Math.random(), b = Math.random(); for (let q = 0; q < 4; q++) { A.set(p, (i * 4 + q) * 3); Q.set([a, b], (i * 4 + q) * 2); } K.set([-1, -1, 1, -1, 1, 1, -1, 1], i * 8); const v = i * 4; idx.push(v, v + 1, v + 2, v, v + 2, v + 3); }
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(A, 3)); g.setAttribute('cor', new T.BufferAttribute(K, 2)); g.setAttribute('az', new T.BufferAttribute(Q, 2)); g.setIndex(idx);
+        this.co = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uT: V3.uTime, uR: { value: 300 }, uO: { value: 0 }, uP: { value: 0.003 }, uA: { value: 1.6 }, uL: { value: 1 }, uC: { value: { x: 0, y: 0 } } }, vertexShader: 'attribute vec2 cor, az; uniform float uT, uR, uP, uA; uniform vec2 uC; varying vec2 vC; void main(){ vC = cor; vec3 q = position; q.y = fract(q.y - uT * (9.0 + 8.0 * az.x) / (uR * 0.8)); q.x += sin(uT * 0.8 + az.y * 6.28) * 0.012 + uT * 5.0 / (uR * 1.7); q.x = fract(q.x - uC.x) - 0.5; q.z = fract(q.z - uC.y) - 0.5; vec4 p = projectionMatrix * modelViewMatrix * vec4(q.x * uR * 1.7, q.y * uR * 0.8, q.z * uR * 1.7, 1.0); float s = uP * (0.6 + az.x); p.xy += cor * vec2(s / uA, s) * p.w; gl_Position = p; }', fragmentShader: 'varying vec2 vC; uniform float uO, uL; void main(){ float a = uO * smoothstep(1.0, 0.45, length(vC)); if (a < 0.02) discard; gl_FragColor = vec4(vec3(uL), a); }' })); this.co.frustumCulled = false; this.co.renderOrder = 10; }
+      if (this.co.parent !== j.scene) j.scene.add(this.co); this.co.visible = true; this.co.position.set(c.x, c.y - 4, c.z); const M = this.co.material.uniforms; M.uR.value = R; M.uO.value = Math.min(0.9, M.uO.value + dt); M.uA.value = j.cam.aspect; M.uL.value = 1 - 0.55 * (V3.nightK || 0); M.uC.value.x = c.x / (R * 1.7); M.uC.value.y = c.z / (R * 1.7);
+    },
+    /* ---------- cuentas ---------- */
+    calcular(j, L, r, pop) {
+      let g = 0, c = 0, q = 0; for (const l of L) { const n = (l.info.pop || 0) + (l.info.emp || 0); if (!n || !l.srv) continue; g += n; c += n * (l.srv.cal || 0); q += n * (l.srv.qn || 0); } const cal = g ? c / g : 0, qn = g ? q / g : 0, P = this.pide(j), luz = r.en && r.en.dem > 0 ? Math.min(1, r.en.prod / r.en.dem) : 1;
+      this.res = r.inv = { cal, qn, gente: g, pide: P, luz, mw: r.en ? r.en.dem * 0.2 * P * (1 - cal) / (1 + 0.2 * P * (1 - cal)) : 0, frio: pop > 200 ? P * (1 - cal) * (1 - (j.red ? 1 : luz)) : 0, pop }; const av = this._av || (this._av = {});
+      if (this.nieve > 0.5 && pop > 3000 && qn < 0.05 && !av.q && j.aviso) { av.q = 1; j.aviso('❄️ La nieve tapa las calles: una base de quitanieves las limpia (Transporte → Reparar)'); } return this.res;
+    },
+    accidentes() { return 1 + 0.9 * this.calle(); },
+    lento() { return 1 - 0.3 * this.calle(); },
+    felicidad(add) { const r = this.res; if (!r) return; if (r.frio > 0.03) add('Frío en casa', -Math.min(7, r.frio * 9)); if (r.pide > 0.35 && r.cal > 0.02) add('Calefacción', 1.6 * r.cal); const n = this.calle(); if (n > 0.15 && r.pop > 1500) add('Nieve en las calles', -2.6 * n); },
+    problemas() { const r = this.res, P = []; if (!r) return P; if (r.frio > 0.12) P.push({ ic: '🥶', t: 'Hay casas sin calefacción: falta luz o una central de calor', g: 2 }); if (this.calle() > 0.55 && r.pop > 3000) P.push({ ic: '❄️', t: 'Las calles están tapadas de nieve: faltan quitanieves', g: 1 }); return P; },
+    filas(it, fila, j) { const r = this.res; if (!r) return ''; return it.id === 'v_calor' ? fila('Temperatura', Math.round(this.temp(j)) + ' °C') + fila('Gente con calor por tubería', Math.round(100 * r.cal) + ' %') : fila('Nieve en el suelo', Math.round(this.nieve * 25) + ' cm') + fila('Calles que limpia', Math.round(100 * r.qn) + ' % de la ciudad'); },
+    chip(j) { const t = Math.round(this.temp(j)); return `<span class="chip${t < -4 ? ' mal' : ''}" title="Temperatura${this.nieve > 0.05 ? ' · nieve en el suelo: ' + Math.round(this.nieve * 25) + ' cm' : ''}">🌡️ ${t}°</span>`; },
+    panel(j, G) {
+      const r = this.res || { cal: 0, qn: 0, pide: 0, mw: 0 }, M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], t = this.temp(j), its = j.servicios.items.filter((i) => i.id === 'v_calor' || i.id === 'v_nieve'), k = (v, a, c) => `<div><b class="${c || ''}">${v}</b><small>${a}</small></div>`;
+      G._pines(its.slice(0, 12).map((i) => ({ x: i.x, z: i.z, h: 18, t: `${i.def.ic} ${Math.round(100 * (i.usado || 0) / Math.max(1, i.cap || 1))} % ocupada` })));
+      let h = `<div class="gbK">${k(Math.round(t) + ' °C', M[Math.floor(this.dia(j) / 30) % 12], t < 0 ? 'neg' : '')}${k(Math.round(this.nieve * 25) + ' cm', 'de nieve en el suelo')}${k(Math.round(100 * this.calle()) + ' %', 'de calle con nieve', this.calle() > 0.4 ? 'neg' : '')}</div>`;
+      const fi = (n, v, c) => `<div class="gbF"><span>${n}</span><em><u style="width:${Math.round(100 * v)}%;background:${c}"></u></em><b>${Math.round(100 * v)} %</b></div>`; h += `<h4>Preparada para el frío</h4>${fi('♨️ Calor por tubería', r.cal, '#e8894a')}${fi('🚜 Quitanieves', r.qn, '#6cc3e8')}`;
+      if (r.mw >= 1) h += `<div class="gbR"><span>Luz que se va en calentar casas</span><b>${F(r.mw)} MW</b></div>`; const co = [...Array(12)].map((_, i) => { const q = this.clima(j); return q[0] - q[1] * Math.cos((i * 30) / 360 * Math.PI * 2); }), lo = Math.min(...co) - 2, hi = Math.max(...co, 12) + 2;
+      h += `<h4>El año aquí</h4><div class="invA">${co.map((v, i) => `<div class="${i === Math.floor(this.dia(j) / 30) % 12 ? 'on' : ''}" title="${M[i]}: ${Math.round(v)} °C"><i style="height:${Math.round(8 + 44 * (v - lo) / (hi - lo))}px;background:${v < 4 ? '#8fd0f0' : v < 14 ? '#8fc98a' : '#e8a04a'}"></i><small>${M[i][0].toUpperCase()}</small></div>`).join('')}</div><p class="gbA">${co[0] < 4 ? 'Los meses celestes traen nevadas. Los edificios gastan más luz en calentarse, salvo que les llegue una central de calor.' : 'En esta región no nieva. Puedes activar la nieve igualmente.'}</p>`;
+      h += `<h4>Nieve</h4><div class="gbT sub">${[['auto', 'Según el mes'], ['si', 'Siempre'], ['no', 'Nunca']].map((m) => `<button class="pest${this.modo === m[0] ? ' on' : ''}" data-nie="${m[0]}">${m[1]}</button>`).join('')}</div><div class="gbBs"><button class="gbP" data-pon="v_calor">♨️ Central de calor</button><button class="gbP seg" data-pon="v_nieve">🚜 Quitanieves</button></div>`; return h;
+    },
+    enlazar(j, G, el) { el.querySelectorAll('[data-nie]').forEach((b) => { b.onclick = () => { this.modo = b.dataset.nie; if (j.ambiente) { if (this.modo === 'si') { j.ambiente.clima = 5; j.ambiente.climaT = 0; } else if (j.ambiente.clima === 5 && !this.puede(j)) j.ambiente.clima = 1; } G.pintar(); }; }); },
+  };
+  V3.Inv = Inv;
+  { const m = S.MODULOS, P = S.PLAN_MOD, V = S.VEHICULOS; P.v_calor = [{ ...m.caldera, prod: 0, cap: 12000, n: 'Más calderas', ic: '♨️', costo: 9000, mant: 70 }]; P.v_nieve = [m.cochera]; V.v_nieve = { n: 'Quitanieves', uno: 'quitanieves', ic: '🚜', base: 3, costo: 2400, mant: 16, r: 25, col: 0xf09a1e, t: 'qn' }; }
+
+  /* ---------- modelos ---------- */
+  const M = (V3.ModelosServ = V3.ModelosServ || {}), NA = C(0xe8742a), GR = C(0x8a9097), NE = C(0x23272b);
+  M.calor = (E, def, SV, H) => { /* nave de calderas, dos chimeneas, acumulador grande y tuberías de ida y vuelta */
+    const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('concreto', 0.12)); const a = H.R(-hw + 2, 3, -hd + 9, hd - 2), b = H.R(-hw + 2, -hw + 14, -hd + 4, -hd + 9.2); E.block(a, H.y0, H.y0 + 13, { fac: 'ladrillo', tint: C(0xe6c9b4), floorH: 6.5, roof: C(0x6f6a64) }); E.base(a, H.y0); E.block(b, H.y0, H.y0 + 5, { fac: 'vidrio', tint: C(0xcfe2e8), floorH: 5, roof: C(0x8a857c) }); E.base(b, H.y0); W.puerta(b, 0.5, { w: 2.6, h: 2.8, vidrio: true, marquesina: true, techo: NA });
+    W.caja(-hw + 1.8, 3.2, -hd + 8.8, -hd + 9.02, 10.6, 11.6, NA); W.caja(-4, 0, -hd + 8.75, -hd + 9.02, 0, 5.4, C(0x4d565c)); for (let y = 0.7; y < 5.4; y += 0.8) W.caja(-4, 0, -hd + 8.7, -hd + 8.8, y, y + 0.1, GR);
+    for (const u of [-hw + 8, -hw + 15]) { W.cil(u, hd - 6, 1.5, 13, 17, C(0xd9d4c8), 1.15); W.cil(u, hd - 6, 1.32, 25, 1.4, NA, 1.28); W.cil(u, hd - 6, 1.22, 28.4, 1.2, NA, 1.18); }
+    W.cil(13, 6.5, 6.4, 0, 14, C(0xeef0ee)); W.cil(13, 6.5, 6.5, 9.4, 1.3, NA); W.cil(13, 6.5, 6.4, 14, 1.5, C(0xd6dad8), 1.2); for (let i = 0; i < 12; i++) { const an = -2.4 + i * 0.16; W.tubo([13 + Math.cos(an) * 6.9, 6.5 + Math.sin(an) * 6.9, i * 1.15], [13 + Math.cos(an + 0.16) * 6.9, 6.5 + Math.sin(an + 0.16) * 6.9, (i + 1) * 1.15], 0.16, GR); }
+    for (const [v, k] of [[-3.4, C(0xd23a2c)], [-5, C(0x2c6fa8)]]) { W.tubo([3, v, 2.2], [hw - 2, v, 2.2], 0.45, k); W.tubo([hw - 2, v, 2.65], [hw - 2, v, 0], 0.45, k); for (const u of [6, 11, 16]) W.caja(u - 0.15, u + 0.15, v - 0.3, v + 0.3, 0, 1.8, GR); } W.tubo([13, -3.4, 2.2], [13, 0.4, 2.2], 0.4, C(0xd23a2c)); for (let i = 0; i < 3; i++) W.caja(-hw + 5 + i * 6, -hw + 8.4 + i * 6, -1, 3, 13, 14.6, V3.tint('metal', 0.1)); W.arbol(hw - 3, -hd + 4, 0.8); W.arbol(hw - 9, -hd + 3.4, 0.7);
+  };
+  M.nieve = (E, def, SV, H) => { /* cochera de cuatro puertas, domo de sal y camiones con pala */
+    const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('asfalto', 0.06)); const a = H.R(-hw + 2, 5, 1, hd - 2); E.block(a, H.y0, H.y0 + 7, { fac: 'metal', tint: C(0x5f8fb0), floorH: 7, roof: C(0xd6dde0) }); E.base(a, H.y0); W.caja(-hw + 1.8, 5.2, 0.78, 1.02, 5.7, 6.5, C(0xf09a1e));
+    for (let i = 0; i < 4; i++) { const u = -hw + 5 + i * 5; W.caja(u - 1.9, u + 1.9, 0.7, 1, 0, 4.8, C(0xeceee9)); for (let y = 0.9; y < 4.8; y += 0.9) W.caja(u - 1.9, u + 1.9, 0.62, 0.72, y, y + 0.08, GR); }
+    W.cil(12, 7, 5.6, 0, 2.6, V3.tint('concreto', 0)); W.cil(12, 7, 5.9, 2.6, 2.2, C(0x8a5a3a), 4.6); W.cil(12, 7, 4.6, 4.8, 2, C(0x8a5a3a), 2.4); W.cil(12, 7, 2.4, 6.8, 1.1, C(0x8a5a3a), 0.2); W.caja(10.2, 13.8, 1.1, 1.8, 0, 3.4, NE); W.cil(6.4, -5, 2.1, 0.05, 1.5, C(0xf4f4f0), 0.2);
+    for (const u of [-13, -7]) { W.caja(u - 1.2, u + 1.2, -9, -4.2, 1, 3, C(0xf09a1e)); W.caja(u - 1.15, u + 1.15, -12, -9.2, 0.7, 3.1, C(0xf2f0ea)); W.caja(u - 1, u + 1, -12.1, -11.9, 1.9, 2.8, C(0x2b3a4a)); W.caja(u - 1.7, u + 1.7, -13.1, -12.7, 0.15, 1.35, C(0xf09a1e)); W.caja(u - 1.72, u + 1.72, -13.15, -12.65, 0.1, 0.35, NE); W.caja(u - 0.25, u + 0.25, -10.8, -10.4, 3.1, 3.4, C(0xffb020)); for (const v of [-11, -7.4, -5.4]) for (const s of [-1.15, 1.15]) W.caja(u + s - 0.18, u + s + 0.18, v - 0.5, v + 0.5, 0, 1, NE); }
+    W.caja(hw - 7, hw - 2, -hd + 3, -hd + 8, 0, 3.4, C(0xdfe3e2)); W.caja(hw - 7.2, hw - 1.8, -hd + 2.8, -hd + 8.2, 3.4, 3.7, C(0x5f8fb0)); W.caja(hw - 5.4, hw - 3.6, -hd + 2.9, -hd + 3.02, 1.2, 2.5, C(0x2b3a4a)); W.arbol(hw - 2, -1, 0.65);
+  };
+})();
+
+/* Vallesol v3 — panel ⚖️ con doce pestañas: emergencias, invierno, leyes, distritos, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito. Mientras está abierto marca sobre el mapa los lugares de los que habla. */
 (function () {
   'use strict';
   const V3 = window.V3, F = (n) => V3.fmtNum(Math.round(n)), $ = (i) => document.getElementById(i);
-  const TABS = [['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet']];
+  const TABS = [['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno']];
   const plata = (v) => (Math.abs(v) < 0.5 ? '<span>gratis</span>' : v > 0 ? `<span class="pos">+§ ${F(v)}</span>` : `<span class="neg">−§ ${F(-v)}</span>`);
   const barras = (L, col) => { const mx = Math.max(...L.map((a) => a[1]), 1e-9); return L.map((a) => `<div class="gbF"><span>${a[0]}</span><em><u style="width:${Math.round(100 * a[1] / mx)}%;background:${col}"></u></em><b>${F(a[1])}</b></div>`).join(''); };
   const kpi = (L) => `<div class="gbK">${L.map((a) => `<div><b class="${a[2] || ''}">${a[0]}</b><small>${a[1]}</small></div>`).join('')}</div>`;
@@ -16817,7 +17104,7 @@ three/build/three.module.js:
     abrir(j, tab) {
       let el = $('panelGob'); if (!el) { el = document.createElement('div'); el.id = 'panelGob'; el.className = 'oculto'; $('hud').appendChild(el); addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.abierto()) V3.UI.cerrar(); }); }
       if (!this.abierto()) { j.setTool(null); const n = $('riel') && [...$('riel').children][V3.UI.menu.findIndex((m) => m.id === 'gestion')]; if (n) n.classList.add('act'); }
-      this.j = j; this.tab = tab; el.classList.remove('oculto'); this._vista(tab === 'crimen' ? 'cri' : tab === 'industria' ? 'rec' : tab === 'calles' ? 'desg' : tab === 'transito' ? 'lim' : tab === 'correo' ? 'net' : null); j.ambiente.mostrarDistritos(tab === 'distritos'); if (tab === 'vecinos') V3.Tratos.nombres(j).then(() => { if (this.abierto() && this.tab === 'vecinos') this.pintar(); }); this.pintar(); el.scrollTop = 0; if (!this._raf) this._mover();
+      this.j = j; this.tab = tab; el.classList.remove('oculto'); this._vista(tab === 'crimen' ? 'cri' : tab === 'industria' ? 'rec' : tab === 'calles' ? 'desg' : tab === 'transito' ? 'lim' : tab === 'correo' ? 'net' : tab === 'emerg' && j.servicios.items.some((i) => i.id === 'e_refugio') ? 'ref' : null); j.ambiente.mostrarDistritos(tab === 'distritos'); if (tab === 'vecinos') V3.Tratos.nombres(j).then(() => { if (this.abierto() && this.tab === 'vecinos') this.pintar(); }); this.pintar(); el.scrollTop = 0; if (!this._raf) this._mover();
     },
     cerrar() { if (!this.abierto()) return; $('panelGob').classList.add('oculto'); this._vista(null); if (this.j.ambiente && !(this.j.tool && this.j.tool.k === 'distrito')) this.j.ambiente.mostrarDistritos(false); this._pines([]); },
     /* crimen pinta los edificios e industria los recursos del terreno; al salir deja la vista que había */
@@ -16841,7 +17128,7 @@ three/build/three.module.js:
       el.querySelectorAll('[data-asf]').forEach((b) => { b.onclick = () => { const c = V3.Calzada, ch = j.calles.chains.find((q) => q.id === +b.dataset.asf); if (ch && c.reasfaltar(j, ch, true)) { j.servicios.calcular(j.sim.pop, j.sim.empleos); j.servicios._vistaMalla(); } }; });
       el.querySelectorAll('[data-nor]').forEach((b) => { b.onclick = () => { const it = V3.UI.menu.find((m) => m.id === 'transporte').subs.flatMap((s) => s.items).find((q) => q.id === b.dataset.nor), no = V3.Desbloqueo.bloqueo(j, it); if (no) { j.aviso(no); return; } V3.UI.cerrar(); j.setTool(it.tool); if (V3.UI._chip) V3.UI._chip(it); j.aviso(it.nombre + ': toca una calle'); }; });
       el.querySelectorAll('[data-tar]').forEach((b) => { b.onclick = () => { const [i, t] = b.dataset.tar.split(',').map(Number), p = (j.calles.peajes || [])[i]; if (!p) return; if (t) V3.Calzada.tarifa(j, p, t); else V3.Calzada.quitarPeaje(j, p); j.servicios.calcular(j.sim.pop, j.sim.empleos); this.pintar(); }; });
-      if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
+      if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); if (this.tab === 'emerg') V3.Des.enlazar(j, this, el); if (this.tab === 'invierno') V3.Inv.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
       el.querySelectorAll('[data-ren]').forEach((b) => { b.onclick = () => { const t = V3.Tratos.L[+b.dataset.ren]; if (t) t.a = !t.a; this.pintar(); }; });
     },
     /* cierra el panel y deja la herramienta lista; si está bloqueada por un hito, lo dice */
@@ -16894,7 +17181,7 @@ three/build/three.module.js:
       const T = j.servicios.items.filter((i) => i.id === 'taller'), A = C.peores(4), B = C.rotas(4), dec = (v) => (v < 10 ? (Math.round(v * 10) / 10).toLocaleString('es') : F(v)), ir = (ch) => { const m = C.medio(ch); return `data-ir="${m.x.toFixed(0)},${m.z.toFixed(0)}"`; };
       this._pines([...A.slice(0, 3).map((ch) => ({ ...C.medio(ch), h: 12, t: `💥 <b>${C.nombre(j, ch)}</b>`, mal: true })), ...T.slice(0, 6).map((i) => ({ x: i.x, z: i.z, h: 14, t: `🚧 ${F(i.capO || 0)} m al día` }))].map((p) => ({ x: p.x, z: p.z, h: p.h, t: p.t, mal: p.mal })));
       let h = kpi([[dec(r.acc), 'accidentes al día', r.acc / j.sim.pop * 10000 > 7 ? 'neg' : ''], [dec(r.her), 'heridos al día'], [Math.round(100 * r.malo) + ' %', 'calles rotas', r.malo > 0.15 ? 'neg' : r.malo < 0.05 ? 'pos' : '']]);
-      const tot = r.ca.reduce((a, b) => a + b, 0) || 1, L = [['Descuidos y velocidad', r.ca[0]], ['Baches', r.ca[1]], ['Atascos', r.ca[2]], ['Cruces sin semáforo', r.ca[3]], ['Lluvia', r.ca[4]]].map((a) => [a[0], 100 * a[1] / tot]).filter((a) => a[1] >= 1);
+      const tot = r.ca.reduce((a, b) => a + b, 0) || 1, L = [['Descuidos y velocidad', r.ca[0]], ['Baches', r.ca[1]], ['Atascos', r.ca[2]], ['Cruces sin semáforo', r.ca[3]], ['Lluvia y nieve', r.ca[4]]].map((a) => [a[0], 100 * a[1] / tot]).filter((a) => a[1] >= 1);
       h += `<h4>Por qué chocan (%)</h4>${barras(L, '#e8905f')}`; if (A.length) h += `<h4>Dónde hay más choques</h4>${A.map((ch) => `<button class="gbB" ${ir(ch)}><span>${C.nombre(j, ch)}</span><small>límite ${ch.vl || C.nominal(ch)}</small><b class="neg">${ch.ac >= 0.1 ? dec(ch.ac) + ' al día' : dec(ch.ac * 30) + ' al mes'}</b></button>`).join('')}`;
       if (B.length) h += `<h4>Las calles más rotas</h4>${B.map((ch) => `<div class="gbO"><span>${C.nombre(j, ch)}<small>${C.estado(ch.ds)} · ${F(ch.len)} m</small></span><span class="bt"><button ${ir(ch)}>Ver</button><button class="si" data-asf="${ch.id}">§ ${F(C.costoAsf(ch))}</button></span></div>`).join('')}`;
       if (T.length) h += `<h4>Talleres</h4>${T.slice(0, 6).map((i) => `<button class="gbB" data-ir="${i.x.toFixed(0)},${i.z.toFixed(0)}"><span>🚧 ${F(i.capO || 0)} m al día</span><small>${i.va ? 'va a ' + C.nombre(j, i.va) : 'sin trabajo'}</small><b>${Math.round(100 * (i.usoO || 0))} %</b></button>`).join('')}`;
@@ -16908,6 +17195,8 @@ three/build/three.module.js:
       const nb = tr.lineas.filter((l) => (l.tipo || 'bus') === 'bus'), pr = tr.prioBus(); h += `<h4>Carril bus</h4>${nb.length ? nb.slice(0, 5).map((l) => `<div class="gbF"><span>🚌 ${l.nombre || 'Autobús'}</span><em><u style="width:${Math.round(100 * (l.prio || 0))}%;background:#d8705a"></u></em><b>${Math.round(100 * (l.prio || 0))} %</b></div>`).join('') : ''}<p class="gbA">${nb.length ? (pr > 1.005 ? 'Los autobuses llevan ' + Math.round((pr - 1) * 100) + ' % más viajeros gracias a sus carriles.' : 'Ninguna línea va por carril propio. Con él llevarían hasta 40 % más viajeros.') : 'Primero crea una línea de autobús; después dale su propio carril.'}</p><button class="gbP seg" data-nor="carrilbus">🚌 Pintar carril bus</button>`;
       h += `<h4>Peajes</h4>${P.map((p, i) => (p.ch ? `<div class="gbO on"><span>${C.nombre(j, p.ch)}<small>${F(p.au || 0)} autos al día</small></span><span class="de"><span class="pos">+§ ${F(p.ing || 0)}</span></span><span class="bt">${[1, 2, 3].map((t) => `<button data-tar="${i},${t}" class="${p.t === t ? 'si' : ''}">${C.TARIFA[t].n}</button>`).join('')}<button data-tar="${i},0">Quitar</button></span></div>` : '')).join('')}${P.length ? '' : '<p class="gbA">Un peaje en un puente o una autopista da dinero y manda parte de los autos por otras calles.</p>'}<button class="gbP seg" data-nor="peaje">🛂 Poner un peaje</button>`; return h;
     },
+    _emerg(j) { return V3.Des.panel(j, this); },
+    _invierno(j) { return V3.Inv.panel(j, this); },
     _distritos(j) { return V3.Distr.panel(j, this); },
     _correo(j) {
       const C = V3.Com, r = C.res; if (!r || !(j.sim.pop > 0)) { this._pines([]); return '<p class="gbA">Todavía no vive nadie aquí.</p>'; }
@@ -16970,7 +17259,7 @@ three/build/three.module.js:
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
       this.fecha += dg; this.t += dg;
-      const ed = this.j.edificios; ed.avanzar(dg); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt);
+      const ed = this.j.edificios; ed.avanzar(dg); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
       if (V3.Hitos) V3.Hitos.update(this, dt);
       if (this.t > 1.1) { this.t = 0; this._crecer(); this._evolucion(); this._totales(); }
       /* economía: impuestos de habitantes y empleos menos el mantenimiento de los servicios (un día = 200 s de juego) */
@@ -17108,8 +17397,8 @@ three/build/three.module.js:
       for (const z of [1, 2, 3]) for (let i = 0; i < 3; i++) { const v = S[z][i] * W[z][i] * (T[z][i] / 9) * (z === 2 ? oC : 1); t += v; det.push([z, i, v]); }
       const fi = this.j.servicios && this.j.servicios.factorIng != null ? this.j.servicios.factorIng : 1; this.ingresoDet = det.map((d) => [d[0], d[1], d[2] * fi]); return t * fi;
     }
-    toSave() { const sv = this.j.servicios; return { dinero: this.dinero, fecha: this.fecha, impuestos: this.impuestos, presupuesto: sv && sv.presupuesto ? sv.presupuesto : undefined, tarifas: sv && sv.tarifas ? sv.tarifas : undefined, deudas: this.deudas, rojo: this.rojo ? Math.round(this.rojo) : undefined, hitos: this.hitos && this.hitos.length ? this.hitos : undefined, desastres: this.desastres === 0 ? 0 : undefined, ord: this.ord && this.ord.length ? this.ord : undefined, mu: V3.Muertes.toSave(), ig: V3.Ind.toSave(), tr: V3.Tratos.toSave(), cz: V3.Calzada.toSave(), co: V3.Com.toSave(), hist: this.hist.slice(-160) }; }
-    fromSave(d) { V3.Muertes.fromSave(d.mu); V3.Ind.fromSave(d.ig); V3.Tratos.fromSave(d.tr); V3.Calzada.fromSave(d.cz); V3.Com.fromSave(d.co); this.rojo = Number.isFinite(d.rojo) ? d.rojo : 0; this.hitos = Array.isArray(d.hitos) ? d.hitos.filter((x) => typeof x === 'string') : []; this.desastres = d.desastres === 0 ? 0 : 1; this.ord = Array.isArray(d.ord) ? d.ord.filter((x) => V3.Ord.X[x]) : []; this.nivelRojo = this.rojo > 1200 ? 2 : this.rojo > 400 ? 1 : 0; this.dinero = Number.isFinite(d.dinero) ? d.dinero : 150000; this.fecha = Number.isFinite(d.fecha) ? d.fecha : 0; if (d.impuestos && [1, 2, 3].every((z) => Array.isArray(d.impuestos[z]) && d.impuestos[z].length === 3)) this.impuestos = d.impuestos; if (Array.isArray(d.deudas)) this.deudas = d.deudas.filter((q) => q && q.p > 0 && q.r > 0); if (Array.isArray(d.hist)) this.hist = d.hist; if (d.tarifas && this.j.servicios) this.j.servicios.tarifas = Object.assign({ en: 100, ag: 100, ba: 100, pk: 100 }, d.tarifas); if (d.presupuesto && this.j.servicios) { this.j.servicios.presupuesto = Object.assign({ se: 1, ed: 1, sa: 1, pa: 1, ba: 1, cl: 1, tr: 1 }, d.presupuesto); } }
+    toSave() { const sv = this.j.servicios; return { dinero: this.dinero, fecha: this.fecha, impuestos: this.impuestos, presupuesto: sv && sv.presupuesto ? sv.presupuesto : undefined, tarifas: sv && sv.tarifas ? sv.tarifas : undefined, deudas: this.deudas, rojo: this.rojo ? Math.round(this.rojo) : undefined, hitos: this.hitos && this.hitos.length ? this.hitos : undefined, desastres: this.desastres === 0 ? 0 : undefined, ord: this.ord && this.ord.length ? this.ord : undefined, mu: V3.Muertes.toSave(), ig: V3.Ind.toSave(), tr: V3.Tratos.toSave(), cz: V3.Calzada.toSave(), co: V3.Com.toSave(), de: V3.Des.toSave(), nv: V3.Inv.toSave(), hist: this.hist.slice(-160) }; }
+    fromSave(d) { V3.Muertes.fromSave(d.mu); V3.Ind.fromSave(d.ig); V3.Tratos.fromSave(d.tr); V3.Calzada.fromSave(d.cz); V3.Com.fromSave(d.co); V3.Des.fromSave(d.de); V3.Inv.fromSave(d.nv); this.rojo = Number.isFinite(d.rojo) ? d.rojo : 0; this.hitos = Array.isArray(d.hitos) ? d.hitos.filter((x) => typeof x === 'string') : []; this.desastres = d.desastres === 0 ? 0 : 1; this.ord = Array.isArray(d.ord) ? d.ord.filter((x) => V3.Ord.X[x]) : []; this.nivelRojo = this.rojo > 1200 ? 2 : this.rojo > 400 ? 1 : 0; this.dinero = Number.isFinite(d.dinero) ? d.dinero : 150000; this.fecha = Number.isFinite(d.fecha) ? d.fecha : 0; if (d.impuestos && [1, 2, 3].every((z) => Array.isArray(d.impuestos[z]) && d.impuestos[z].length === 3)) this.impuestos = d.impuestos; if (Array.isArray(d.deudas)) this.deudas = d.deudas.filter((q) => q && q.p > 0 && q.r > 0); if (Array.isArray(d.hist)) this.hist = d.hist; if (d.tarifas && this.j.servicios) this.j.servicios.tarifas = Object.assign({ en: 100, ag: 100, ba: 100, pk: 100 }, d.tarifas); if (d.presupuesto && this.j.servicios) { this.j.servicios.presupuesto = Object.assign({ se: 1, ed: 1, sa: 1, pa: 1, ba: 1, cl: 1, tr: 1 }, d.presupuesto); } }
   }
   V3.Sim = Sim;
 })();
@@ -17193,6 +17482,7 @@ three/build/three.module.js:
     eolica: 'Luz limpia y barata, pero poca. Ideal para empezar.', solar: 'Luz limpia de día. Combínala con baterías.', gas: 'Mucha luz con contaminación media. Lejos de las casas.', petroleo: 'Mucha luz y mucho humo. Lejos de las casas.', carbon: 'Barata para lo que produce, pero es la que más contamina.', nuclear: 'Energía para una ciudad entera sin humo.', bateria: 'Guarda la luz que sobra y la entrega cuando falta.',
     bomba: 'Saca mucha agua del subsuelo. Si pones demasiadas, el acuífero se agota.', torre: 'Agua para un barrio pequeño. Buena para empezar.', transferencia: 'Junta la basura de decenas de miles de vecinos y la manda en camiones a un vertedero fuera de la ciudad. Para ciudades grandes.', depuradora: 'Limpia las aguas negras. Sin ella los barrios valen menos.', vertedero: 'Recibe la basura. Contamina: lejos de las casas.', reciclaje: 'Trata basura sin contaminar.',
     policia: 'Sus patrullas bajan la inseguridad y sube el valor de los barrios.', bomberos: 'Apaga incendios. Solo salen los camiones que tenga la estación.', primaria: 'Educa a los niños cercanos. Se amplía con aulas y autobuses.', secundaria: 'Más alumnos y más alcance que una primaria.', universidad: 'Educa a toda la ciudad y atrae vivienda de más nivel.', consultorio: 'Atención básica para un barrio.', clinica: 'Salud para varios barrios.', hospital: 'Cubre media ciudad.', cementerio: 'Los carros fúnebres recogen a los difuntos del barrio. Cuando se llena deja de recibir: amplíalo con nichos.', crematorio: 'No se llena nunca y vacía poco a poco los cementerios. Echa algo de humo.',
+    e_refugio: 'Quien vive cerca se salva cuando llega un tornado, una inundación o un terremoto.', e_sirena: 'Avisa con 24 segundos en vez de 6. Cubre 900 metros.', e_bombeo: 'Baja 2 metros el agua de las inundaciones en 480 metros a la redonda.', v_calor: 'Calienta los edificios por tubería: en invierno gastan menos luz.', v_nieve: 'Limpia las calles cuando nieva.',
     c_correo: 'Sus furgonetas recogen y reparten las cartas y paquetes del barrio. Cobra el sello de cada envío.', c_centro: 'Clasifica el correo de toda la ciudad: cada oficina atiende a la mitad más de gente.', c_antena: 'Internet para un barrio. Barata y pequeña.', c_fibra: 'Internet para muchos barrios. Las tiendas y oficinas venden más y los vecinos pagan cuota.',
     incineradora: 'Quema la basura y la convierte en luz: cuanta más basura, más luz. Echa humo.', represa: 'Un muro de orilla a orilla de un río. Luz limpia: más ancho el río, más luz.', geotermica: 'Luz limpia día y noche con el calor del subsuelo. Solo rinde donde el mapa se ve rosado.',
     taller: 'Las calles se gastan con el tráfico: con baches los autos van más lentos y hay más accidentes. Los camiones de este taller reparan primero los tramos más rotos a su alcance.',
@@ -17201,7 +17491,7 @@ three/build/three.module.js:
   };
   Object.assign(QUE, (V3.Civicos && V3.Civicos.DESC) || {}); Object.assign(QUE, (V3.Puertos && V3.Puertos.DESC) || {});
   const barra = (v, c) => `<span class="barra"><i style="width:${Math.max(0, Math.min(100, Math.round(v)))}%;background:${c}"></i></span>`, sem = (v) => (v >= 75 ? '#4ad06a' : v >= 40 ? '#e0c13a' : '#e0553a');
-  const CONS_DE = { en: 'obras', ag: 'obras', ba: 'obras', se: 'seguridad', ed: 'social', sa: 'social', pa: 'social', co: 'comercio', un: 'urbanismo', fu: 'social', in: 'comercio', cu: 'social', go: 'urbanismo', cm: 'obras' };
+  const CONS_DE = { en: 'obras', ag: 'obras', ba: 'obras', se: 'seguridad', ed: 'social', sa: 'social', pa: 'social', co: 'comercio', un: 'urbanismo', fu: 'social', in: 'comercio', cu: 'social', go: 'urbanismo', cm: 'obras', em: 'seguridad' };
   const Ficha = {
     id: null,
     abrir(id) {
@@ -17379,6 +17669,7 @@ three/build/three.module.js:
         { icon: '🎓', nombre: 'Educación', items: V3.Servicios.items('ed') },
         { icon: '🏥', nombre: 'Salud', items: V3.Servicios.items('sa') },
         { icon: '⚰️', nombre: 'Cementerios', items: V3.Servicios.items('fu') },
+        { icon: '🛡️', nombre: 'Emergencias', items: V3.Servicios.items('em') },
         { icon: '📮', nombre: 'Correo e internet', items: V3.Servicios.items('cm') },
         { icon: '🌷', nombre: 'Parques', items: V3.Servicios.items('pa') },
         ...V3.Servicios.menuParques(),
@@ -17387,7 +17678,7 @@ three/build/three.module.js:
         { icon: '🏛️', nombre: 'Gobierno', items: V3.Servicios.items('go') },
         { icon: '🗽', nombre: 'Únicos', items: V3.Servicios.items('un') }] },
       V3.menuComercios(),
-      { id: 'gestion', icon: '⚖️', aro: '#4fc3b5', nombre: 'Gobierno', desc: 'Leyes, distritos, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito.', accion: 'gobierno' },
+      { id: 'gestion', icon: '⚖️', aro: '#4fc3b5', nombre: 'Gobierno', desc: 'Leyes, distritos, emergencias, invierno, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito.', accion: 'gobierno' },
       { id: 'demoler', icon: '🚜', aro: '#5a8fd0', nombre: 'Demoler', subs: [{ icon: '🚜', nombre: 'Demoler', items: [
         { id: 'dm_todo', icon: '🚜', nombre: 'Todo', desc: 'Demuele lo que haya bajo el cursor: calle, edificio o servicio.', tool: { k: 'demoler', m: 'todo' } },
         { id: 'dm_calle', icon: '🛣️', nombre: 'Calles', desc: 'Solo demuele calles.', tool: { k: 'demoler', m: 'calle' } },
@@ -17407,6 +17698,7 @@ three/build/three.module.js:
     const hora = (h, n, ic) => ({ id: 'h' + h, icon: ic, nombre: n, desc: 'Fija la hora del día.', accion: 'hora', arg: h });
     return [
       { id: 'd_paisaje', icon: '⛰️', aro: '#4caf50', nombre: 'Paisaje', subs: menuAlcalde().find((m) => m.id === 'paisaje').subs },
+      { id: 'd_desastres', icon: '🌪️', aro: '#7a6ad0', nombre: 'Desastres', subs: V3.Des.menu() },
       { id: 'd_destruir', icon: '💥', aro: '#c0503a', nombre: 'Destruir', tool: { k: 'destruir' }, desc: 'Pincel que arrasa calles y zonas.' },
       { id: 'd_inspeccionar', icon: '🔍', aro: '#9fd8ff', nombre: 'Inspeccionar', tool: { k: 'inspeccionar' }, desc: 'Haz clic en cualquier elemento para ver sus datos.' },
       { id: 'd_tiempo', icon: '🌗', aro: '#5a8fd0', nombre: 'Día y noche', subs: [{ icon: '🌗', nombre: 'Hora', items: [hora(7, 'Amanecer', '🌅'), hora(12, 'Mediodía', '☀️'), hora(18, 'Atardecer', '🌇'), hora(23, 'Noche', '🌙'), { id: 'cong', icon: '⏯️', nombre: 'Congelar / seguir', accion: 'congelar' }] }] },
@@ -17424,7 +17716,7 @@ three/build/three.module.js:
       this.menu = this.modo === 'dios' ? menuDios() : menuAlcalde();
       const riel = $('riel'); riel.innerHTML = ''; this.cerrar();
       this.menu.forEach((c) => riel.appendChild(this._cir(c.icon, c.aro, c.nombre + (c.desc ? ' — ' + c.desc : ''), () => this.clicCat(c))));
-      const sol = this._cir(this.modo === 'dios' ? '🏙️' : '☀️', '#4a7fd0', this.modo === 'dios' ? 'Volver al modo alcalde' : 'Modo dios: paisaje, destruir y hora del día', () => { this.modo = this.modo === 'dios' ? 'alcalde' : 'dios'; $('hModo').textContent = this.modo === 'dios' ? 'Dios' : 'Alcalde'; this.j.modoDios = this.modo === 'dios'; this.j.setTool(null); this.construir(); });
+      const sol = this._cir(this.modo === 'dios' ? '🏙️' : '☀️', '#4a7fd0', this.modo === 'dios' ? 'Volver al modo alcalde' : 'Modo dios: paisaje, desastres, destruir y hora del día', () => { this.modo = this.modo === 'dios' ? 'alcalde' : 'dios'; $('hModo').textContent = this.modo === 'dios' ? 'Dios' : 'Alcalde'; this.j.modoDios = this.modo === 'dios'; this.j.setTool(null); this.construir(); });
       sol.classList.add('modo'); riel.appendChild(sol);
     },
     _cir(icon, aro, tip, fn, chica) {
@@ -18598,7 +18890,7 @@ three/build/three.module.js:
   'use strict';
   const V3 = window.V3, $ = (id) => document.getElementById(id);
   const GRUPOS = [
-    ['Servicios', [['pol', '🚓', 'Policía'], ['bom', '🚒', 'Bomberos'], ['sal', '🏥', 'Salud'], ['edu', '🎓', 'Educación'], ['par', '🌳', 'Parques'], ['cul', '🎭', 'Cultura'], ['gob', '🏛️', 'Gobierno'], ['fun', '⚰️', 'Funerario'], ['cor', '📮', 'Correo'], ['net', '📡', 'Internet']]],
+    ['Servicios', [['pol', '🚓', 'Policía'], ['bom', '🚒', 'Bomberos'], ['sal', '🏥', 'Salud'], ['edu', '🎓', 'Educación'], ['par', '🌳', 'Parques'], ['cul', '🎭', 'Cultura'], ['gob', '🏛️', 'Gobierno'], ['fun', '⚰️', 'Funerario'], ['cor', '📮', 'Correo'], ['net', '📡', 'Internet'], ['ref', '🛡️', 'Refugios'], ['cal', '♨️', 'Calor'], ['qn', '🚜', 'Quitanieves']]],
     ['Redes', [['en', '⚡', 'Energía'], ['ag', '💧', 'Agua'], ['al', '🚰', 'Alcantarillado']]],
     ['Ciudad', [['tr', '🚗', 'Tráfico'], ['desg', '🚧', 'Estado de las calles'], ['lim', '🚦', 'Límites de velocidad'], ['cont', '🏭', 'Contaminación'], ['ruido', '🔊', 'Ruido'], ['val', '💰', 'Valor del suelo'], ['soc', '👪', 'Movilidad social'], ['cri', '🚨', 'Crimen'], ['rec', '⛏️', 'Recursos']]],
     ['Transporte', [['@transporte', '🚌', 'Rutas y paradas (T)'], ['@subte', '🚇', 'Subterránea (X)']]],
@@ -18971,7 +19263,7 @@ three/build/three.module.js:
         $('peX').onclick = () => this.panelEco(false);
       }
       const res = S.res, cat = {}; for (const it of S.items) { const k = it.def.cat; (cat[k] = cat[k] || { n: 0, m: 0 }); cat[k].n++; cat[k].m += S.mantDe(it); }
-      const NM = { en: 'Energía', ag: 'Agua', al: 'Alcantarillado', ba: 'Basura', se: 'Seguridad', ed: 'Educación', sa: 'Salud', pa: 'Parques', un: 'Únicos', co: 'Negocios', cu: 'Cultura', go: 'Gobierno', tp: 'Puertos', fu: 'Cementerios', in: 'Industria especializada', cl: 'Talleres de calles', cm: 'Correo e internet' };
+      const NM = { en: 'Energía', ag: 'Agua', al: 'Alcantarillado', ba: 'Basura', se: 'Seguridad', ed: 'Educación', sa: 'Salud', pa: 'Parques', un: 'Únicos', co: 'Negocios', cu: 'Cultura', go: 'Gobierno', tp: 'Puertos', fu: 'Cementerios', in: 'Industria especializada', cl: 'Talleres de calles', cm: 'Correo e internet', em: 'Emergencias' };
       sim.ingreso(); const bal = res.ingreso - res.mant, dias = bal < 0 ? Math.floor(sim.dinero / -bal) : null;
       { const am = this.ambiente, ids = [...new Set(am.dist.values())].sort(), dd = $('peDist'); dd.innerHTML = ids.map((id) => { const n = Object.keys(am.politicas(id)).filter((k) => am.politicas(id)[k]).length; return `<div class="prob"><span><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${V3.Distr.color(id)}"></i> ${V3.Distr.nombre(this, id).replace(/[<>&]/g, '')}</span><span>${n === 1 ? '1 política' : n + ' políticas'}</span></div>`; }).join('') + '<div class="prob"><span>Políticas, nombres y servicios propios</span><button>Abrir</button></div>'; dd.querySelector('button').onclick = () => { this.panelEco(false); V3.Gob.abrir(this, 'distritos'); }; }
       { const fe = S.felicidad == null ? 50 : S.felicidad; $('peFelV').textContent = (fe >= 65 ? '😀 ' : fe >= 40 ? '😐 ' : '😠 ') + fe + '%'; $('peFel').innerHTML = (S.felCausas || []).map((q) => `<div class="prob"><span>${q[0]}</span><span class="${q[1] < 0 ? 'neg' : 'pos'}">${q[1] > 0 ? '+' : ''}${q[1]}</span></div>`).join('') || '<p class="peAyuda">Sin causas notables.</p>'; if (S.movilidad != null) $('peFel').innerHTML += `<div class="prob"><span>Movilidad social</span><span>${Math.round(S.movilidad * 100)}%</span></div><p class="peAyuda">Sube con escuelas, salud y empleo. Cuando es alta, la gente pide vivienda de densidad media y alta, y los barrios mejoran antes.</p>`;
@@ -18983,7 +19275,7 @@ three/build/three.module.js:
     }
     /* valor del suelo: los barrios con servicios y sin cortes de energía o agua son más ricos y se construyen con más cuidado */
     _valorSuelo(x, z) {
-      const sv = this.servicios, cob = sv.cobertura(x, z), r = sv.res; let n = 0; for (const k in cob) if (cob[k] && k !== 'cor' && k !== 'net' && k !== 'fun') n++;
+      const sv = this.servicios, cob = sv.cobertura(x, z), r = sv.res; let n = 0; for (const k in cob) if (cob[k] && !/^(cor|net|fun|ref|cal|qn)$/.test(k)) n++;
       const lo = sv.srvLocal(x, z); let v = 0.45 + 0.11 * n; v -= 0.2 * (1 - lo.luz) + 0.15 * (1 - lo.agua) + 0.08 * (1 - lo.alc); if (this.sim.pop > 150) { if (sv.items.some((i) => i.def.cob === 'pol') ? !cob.pol : true) v -= 0.07; if (sv.items.some((i) => i.def.cob === 'sal') ? !cob.sal : true) v -= 0.05; }
       return Math.max(0, Math.min(1, v));
     }
@@ -19524,6 +19816,7 @@ three/build/three.module.js:
       else if (t.k === 'nombrar') { if (first && this.nombres) this.nombres.panel(x, z); }
       else if (t.k === 'inter') { if (first) { if (this._tactil) { this.hoverPt = h; this._icPend = h; this._interPrev(); this.aviso('Ajusta con ⟲ ⟳ − + y pulsa ✓ para construir'); } else this._interHacer(h); } }
       else if (t.k === 'bus') { if (first) this.transporte.clic(x, z, t.tipo); }
+      else if (t.k === 'desastre') { if (first) V3.Des.clic(this, t.t, x, z); }
       else if (t.k === 'norma') V3.Calzada.clic(this, x, z, t, first);
       else if (t.k === 'distrito') { this.ambiente.pintar(x, z, 40, t.n); }
       else if (t.k === 'modulo') { if (first) { const sv = t.it, n0 = sv.mods.length; if (this.servicios.colocarMod(sv, t.m, h) && this.servicios.vista) this.servicios._vistaMalla(); const d = this.servicios.planMod(sv).find((q) => q.id === t.m); if (sv.mods.length > n0 && sv.mods.filter((q) => q.id === t.m).length >= d.max) this.setTool({ k: 'inspeccionar' }); this._inspeccionar(sv.x, sv.z); } }
@@ -19555,7 +19848,7 @@ three/build/three.module.js:
         const d = sv.def, r = this.servicios.res; cab = d.ic + ' ' + d.n; h += d.neg ? this.servicios.negFilas(sv, fila) : fila('Mantenimiento', '§ ' + F(this.servicios.mantDe(sv)) + '/día'); const fp = this.servicios.fprod(sv), mt = this.servicios.mod(sv);
         if (d.en) h += fila('Produce', F(d.en * fp * V3.Plantas.k(this.servicios, sv)) + ' MW' + (d.quema || d.hidro || d.geo ? ' de ' + F(d.en * fp) : '')) + V3.Plantas.filas(this.servicios, sv, fila) + fila('Red eléctrica', F(r.en.prod) + ' MW de ' + F(r.en.dem) + ' MW que pide la ciudad'); if (d.ag) h += fila('Suministra', F(d.ag * fp) + ' m³/día') + fila('Red de agua', F(r.ag.prod) + ' de ' + F(r.ag.dem) + ' m³/día'); if (d.al) h += fila('Trata', F(d.al * fp) + ' m³/día') + fila('Alcantarillado', F(r.al.prod) + ' de ' + F(r.al.dem) + ' m³/día'); if (d.ba) h += fila('Recoge', F(d.ba * fp) + ' kg/día') + fila('Basura', F(r.ba.prod) + ' de ' + F(r.ba.dem) + ' kg/día');
         if (d.bat) h += fila('Carga', F(sv.carga || 0) + ' de ' + F(d.bat.cap * fp) + ' MWh') + fila('Ahora', (sv.fl || 0) > 0 ? 'entrega ' + F(sv.fl) + ' MW' : (sv.fl || 0) < 0 ? 'carga ' + F(-sv.fl) + ' MW' : 'en espera');
-        if (d.ind) h += V3.Ind.filas(sv, fila); if (d.cob === 'fun') h += V3.Muertes.filas(sv, fila); if (d.cob === 'cor' || d.cob === 'net') h += V3.Com.filas(sv, fila); if (d.id === 'taller') h += V3.Calzada.filasTaller(this, sv, fila);
+        if (d.ind) h += V3.Ind.filas(sv, fila); if (d.cob === 'fun') h += V3.Muertes.filas(sv, fila); if (d.cat === 'em') h += V3.Des.filas(sv, fila); if (d.id === 'v_calor' || d.id === 'v_nieve') h += V3.Inv.filas(sv, fila, this); if (d.cob === 'cor' || d.cob === 'net') h += V3.Com.filas(sv, fila); if (d.id === 'taller') h += V3.Calzada.filasTaller(this, sv, fila);
         if (d.cob) { h += fila('Alcance por calle', Math.round(this.servicios._R(sv)) + ' m') + (mt.cal ? fila('Calidad', '+' + Math.round(mt.cal * 100) + ' %') : '') + fila(SV.COB[d.cob] + ' en la ciudad', (r.cob[d.cob] == null ? '—' : r.cob[d.cob] + '%')) + V3.Distr.fila(this, sv, fila); if (sv.cap != null) { const oc = sv.cap > 0 ? Math.round(100 * sv.usado / sv.cap) : 0, ef = sv.ef || { luz: 1, agua: 1, pres: 1 }; h += fila('Ocupación', `<span class="barra"><i style="width:${Math.min(100, oc)}%;background:${oc > 100 ? '#e0553a' : oc > 80 ? '#e0c13a' : '#4ad06a'}"></i></span> ${F(sv.usado)} / ${F(sv.cap)} (${oc}%)`) + fila('Eficiencia', 'luz ' + Math.round(ef.luz * 100) + '% · agua ' + Math.round(ef.agua * 100) + '% · presupuesto ' + Math.round(ef.pres * 100) + '%'); } }
       } else if (l && l.info && !sobreVia) {
         const i = l.info, zn = i.zona === 3 && i.dens === 1 ? 'Agrícola' : ZN[i.zona]; cab = '🏢 Edificio';
@@ -19775,7 +20068,7 @@ three/build/three.module.js:
       }
       this.arboles.dirty = true;
     }
-    _limpiar() { V3.Turismo.res = null; V3.Crimen.res = null; V3.Gob.cerrar(); V3.Muertes.reset(); V3.Ind.reset(); V3.Tratos.reset(); V3.Calzada.reset(); V3.Com.reset(); V3.Plantas.reset(); V3.Distr.reset(); if (V3.Gente && V3.Gente.olvidar) V3.Gente.olvidar(); if (this.regVista) { this.regVista.dispose(); this.regVista = null; } V3.UR.uRoca.value = 0; if (this.calles) this.calles.monus = []; if (this.vecinos) { this.vecinos.dispose(); this.vecinos = null; } if (V3.Etapas) { V3.Etapas.res = null; const pe = document.getElementById('panelEtapas'); if (pe) pe.classList.remove('on'); } /* las etapas de vida de la ciudad anterior no pasan a la siguiente */ if (this.nombres) { this.nombres.dispose(); this.nombres = null; } this._lnM = null; this._lineasVer = -1; this.undo = []; this._alM = null; this._dpm = null; this.cur = null; this.anillos = null; this._ringVer = null; this.ghost = null; /* el aro, los anillos y la vista previa se crean de nuevo en la ciudad siguiente */ this.scene.traverse((o) => { if (o.geometry && !o.isLight) o.geometry.dispose(); }); this.servicios && this.servicios.limpiar(); for (const o of [this.edificios, this.arboles, this.calles, this.mundo]) o && o.dispose && o.dispose(); for (const m of (this.edificios ? this.edificios.batch.values() : [])) this.scene.remove(m); for (const c of [...this.scene.children]) if (!c.isLight) this.scene.remove(c); this.scene.add(this.sun.target); }
+    _limpiar() { V3.Turismo.res = null; V3.Crimen.res = null; V3.Gob.cerrar(); V3.Muertes.reset(); V3.Ind.reset(); V3.Tratos.reset(); V3.Calzada.reset(); V3.Com.reset(); V3.Plantas.reset(); V3.Distr.reset(); V3.Des.reset(); V3.Inv.reset(); if (V3.Gente && V3.Gente.olvidar) V3.Gente.olvidar(); if (this.regVista) { this.regVista.dispose(); this.regVista = null; } V3.UR.uRoca.value = 0; if (this.calles) this.calles.monus = []; if (this.vecinos) { this.vecinos.dispose(); this.vecinos = null; } if (V3.Etapas) { V3.Etapas.res = null; const pe = document.getElementById('panelEtapas'); if (pe) pe.classList.remove('on'); } /* las etapas de vida de la ciudad anterior no pasan a la siguiente */ if (this.nombres) { this.nombres.dispose(); this.nombres = null; } this._lnM = null; this._lineasVer = -1; this.undo = []; this._alM = null; this._dpm = null; this.cur = null; this.anillos = null; this._ringVer = null; this.ghost = null; /* el aro, los anillos y la vista previa se crean de nuevo en la ciudad siguiente */ this.scene.traverse((o) => { if (o.geometry && !o.isLight) o.geometry.dispose(); }); this.servicios && this.servicios.limpiar(); for (const o of [this.edificios, this.arboles, this.calles, this.mundo]) o && o.dispose && o.dispose(); for (const m of (this.edificios ? this.edificios.batch.values() : [])) this.scene.remove(m); for (const c of [...this.scene.children]) if (!c.isLight) this.scene.remove(c); this.scene.add(this.sun.target); }
     _ficha(l) { return { q: V3.persDe(l) || undefined, m: l.manzanaCompleta ? 1 : undefined, a: l.estado === 'abandonado' ? 1 : undefined, c: l.parcelas.map((p) => [+p.cx.toFixed(2), +p.cz.toFixed(2)]), s: l.semilla, v: l.valor == null ? undefined : +l.valor.toFixed(2), y: Number.isFinite(l.y0) ? +l.y0.toFixed(2) : undefined }; }
     _guardarEdificios() {
       const out = []; for (const l of this.edificios.lotes.values()) { if (l.estado !== 'listo' && l.estado !== 'obra' && l.estado !== 'abandonado') continue; out.push(this._ficha(l)); }
@@ -19804,14 +20097,14 @@ three/build/three.module.js:
       if (this.mundo && !this.cargando) {
         if (this._panelT === undefined || (this._panelT += dt) > 1) { this._panelT = 0; if (!$('panelEco').classList.contains('oculto')) this.panelEco(true); }
         if (!this.horaCongelada) this.hora = this.horaCalendario(); /* la hora sale del calendario: 1 día de juego = 200 s de simulación (pausa y velocidad la afectan igual) */
-        this._luz(); this.cielo.update(this, dt); V3.Agua.update(this, dt); V3.Orillas.update(this, dt); V3.Anim && V3.Anim.update(this, dt); if (!$('hud').classList.contains('oculto')) this.sim.update(dt * this.vel, real * this.vel); if (this.vecinos) this.vecinos.update(dt); if (this.regVista) this.regVista.update(dt); /* en la pantalla de inicio la ciudad queda en pausa */ this._alertas(dt); if (this.lineasModo && this.mundo && this._lineasVer !== this.mundo.ver) { this._lnT = (this._lnT || 0) + dt; if (this._lnT > 0.8) { this._lnT = 0; this._lineas(); } }
+        this._luz(); this.cielo.update(this, dt); V3.Agua.update(this, dt); V3.Inv.cuadro(this, dt); V3.Orillas.update(this, dt); V3.Anim && V3.Anim.update(this, dt); if (!$('hud').classList.contains('oculto')) this.sim.update(dt * this.vel, real * this.vel); if (this.vecinos) this.vecinos.update(dt); if (this.regVista) this.regVista.update(dt); /* en la pantalla de inicio la ciudad queda en pausa */ this._alertas(dt); if (this.lineasModo && this.mundo && this._lineasVer !== this.mundo.ver) { this._lnT = (this._lnT || 0) + dt; if (this._lnT > 0.8) { this._lnT = 0; this._lineas(); } }
         if ((this._auto = (this._auto || 0) + dt) > 180) { this._auto = 0; if (!$('hud').classList.contains('oculto') && V3.Inicio.guardar) V3.Inicio.guardar().catch(() => {}); }
         if (this._terrenoSucio && !this._dragActivo()) { this._terrenoSucio = false; this.alCambiarTerreno(); }
         this.edificios.refrescar(dt); this.arboles.enfocar(this.camTarget.x, this.camTarget.z, this.camDist); if (this.arboles.dirty) this.arboles.rebuild();
         this._ovT = (this._ovT || 0) + dt; if (this.edificios.dirtyOverlay && (this._ovT > 0.5 || (this.tool && ['lote', 'demoler'].includes(this.tool.k)))) { this._ovT = 0; this.edificios.dirtyOverlay = false; this.edificios.refrescarOverlay(); } /* las obras lo ensucian a cada rato: al construir con herramienta va al instante, si no, cada medio segundo */
         this._hud(); if (this.nombres) { if ((this._nmT = (this._nmT || 0) + dt) > 2) { this._nmT = 0; this.nombres.refrescar(); } this.nombres.actualizar(dt); }
       }
-      this._teclas(dt); this._updateCam(); try { V3.Calidad.dibujar(this); this._errR = 0; } catch (e) { if (!this._errR++) { console.error('[Vallesol] render', e); V3.avisoGL('Error al dibujar la escena 3D', (e && e.message) || String(e), false); } }
+      this._teclas(dt); this._updateCam(); V3.Des.camara(this, dt); try { V3.Calidad.dibujar(this); this._errR = 0; } catch (e) { if (!this._errR++) { console.error('[Vallesol] render', e); V3.avisoGL('Error al dibujar la escena 3D', (e && e.message) || String(e), false); } }
     }
     /* WASD / flechas: avanzar, retroceder y desplazarse según hacia dónde mira la cámara; Q/E giran. Mayús = más rápido */
     _teclas(dt) {
