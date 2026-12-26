@@ -5,7 +5,7 @@ Menú **Transporte**: pestañas Calles, Autopistas, Tren, Autobús, Tranvía y M
 ## Cómo se crea una línea
 1. Elige el tipo (bus, tranvía, tren, metro o tren de carga).
 2. Haz clic en el mapa para poner **paradas o estaciones**. Pulsa Enter, o el botón «Terminar línea», para cerrarla.
-3. Cada parada cuesta dinero (por ejemplo 1.200 § la de bus y 2.500 § la de tranvía).
+3. Cada parada cuesta dinero (por ejemplo 1.200 Ⓥ la de bus y 2.500 Ⓥ la de tranvía).
 4. Si las paradas no se pueden unir por calle o vía, la línea se cancela y te devuelve el costo.
 
 En **Transporte → Líneas** administras todas: nuevo, nombre, color, número de vehículos, añadir, renombrar o quitar paradas, tiempo de espera por parada y borrar (devuelve el 50 %).

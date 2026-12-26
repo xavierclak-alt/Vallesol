@@ -23,7 +23,7 @@ La región se divide en parcelas. Eliges la parcela inicial y compras las demás
 2. **Dibuja lotes** con el menú Zonas: elige un tipo de zona (residencial, comercial, industrial u oficinas) y dibuja el lote junto a la calle. Ver [Zonas y lotes](Zonas-y-lotes.md).
 3. **Conecta servicios**: la energía, el agua y el alcantarillado llegan por las calles conectadas. Coloca una planta de energía y una de agua. Ver [Servicios y economía](Servicios-y-economia.md).
 4. Pon **la simulación en marcha** con los botones de velocidad de arriba.
-5. Mira el **panel de balance** (el símbolo § de arriba) y las [vistas](Vistas-y-herramientas.md) para ver qué falta.
+5. Mira el **panel de balance** (el símbolo Ⓥ de arriba) y las [vistas](Vistas-y-herramientas.md) para ver qué falta.
 
 ![Menú de zonas](img/ui-zonas.jpg)
 
