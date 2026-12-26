@@ -19178,7 +19178,11 @@ three/build/three.module.js:
         const accion = (e) => { if (!lado(e)) return; const tg = e.target; if (tg && /INPUT|TEXTAREA|SELECT/.test(tg.tagName || '')) return;
           const ev = e.button === 3 ? new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }) : new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }); window.dispatchEvent(ev); };
         addEventListener('mouseup', accion, true); addEventListener('pointerup', (e) => { lado(e); }, true);
-        try { history.pushState({ v3: 1 }, ''); addEventListener('popstate', () => history.pushState({ v3: 1 }, '')); } catch (_) {} }
+        /* en Android (y en Chrome con el botón de atrás) el botón lateral llega como «retroceder en el historial» o como la tecla Atrás: se trata como Esc */
+        window.vallesolEsc = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        window.vallesolDeshacer = () => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true }));
+        try { history.pushState({ v3: 1 }, ''); addEventListener('popstate', () => { history.pushState({ v3: 1 }, ''); window.vallesolEsc(); }); } catch (_) {}
+        addEventListener('keydown', (e) => { if (e.key === 'BrowserBack') { e.preventDefault(); window.vallesolEsc(); } else if (e.key === 'BrowserForward') { e.preventDefault(); window.vallesolDeshacer(); } }, true); }
       const mov = { w: 1, s: 1, a: 1, d: 1, q: 1, e: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1 };
       addEventListener('blur', () => { this.keys = {}; this.shift = false; });
       addEventListener('keyup', (e) => { delete this.keys[e.key.toLowerCase()]; });
