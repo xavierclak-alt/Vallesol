@@ -1,3 +1,29 @@
 # Vallesol
-Vallesol 3: constructor de ciudades en el navegador (un solo HTML, sin instalación).
-Se juega abriendo `index.html`; la app Android lee `version.json` para actualizarse sola.
+
+Un constructor de ciudades en 3D que se juega en el navegador y en el teléfono. Trazas calles, zonificas, levantas servicios y ves crecer tu ciudad.
+
+**Jugar:** https://xavierclak-alt.github.io/Vallesol/
+
+## Sobre este proyecto
+
+Vallesol lo hizo una persona que no es programadora, pero sí fan de los city builders. Es un proyecto personal de aficionado, hecho con ayuda de una IA, y sigue cambiando casi a diario.
+
+## Qué tiene
+
+- Regiones por semilla, con terreno, ríos, autopistas y tren ya trazados.
+- Calles a cualquier ángulo, con carriles, estacionamiento, ciclovías, tranvía, puentes, rotondas e intercambios.
+- Edificios que se adaptan a la forma de la manzana, con muchos estilos de arquitectura.
+- Servicios, transporte público (bus, tranvía, metro, tren), economía, desastres y estaciones del año.
+- Ciudades reales de ejemplo (Santo Domingo, Harrisburg, Nueva York).
+- Controles táctiles, de ratón y de teclado.
+
+## Cómo se usa
+
+- **En el navegador:** abre el enlace de arriba. No necesita instalación.
+- **En Android:** instala el APK. Se actualiza solo al abrirlo con internet.
+
+El juego es un solo archivo HTML (`index.html`); `version.json` solo lo usa la app de Android para saber si hay una versión nueva.
+
+## Aviso
+
+Es un juego original hecho desde cero. No usa nombres, arte ni interfaz de ningún otro juego.
