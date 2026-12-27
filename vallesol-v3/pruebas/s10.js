@@ -1,0 +1,11 @@
+module.exports=async({p,foto,tel})=>{ const M=process.argv[3], S=(n)=>p.screenshot({path:'/tmp/t/s10'+M+n+'.jpg',type:'jpeg',quality:85}), W=(t)=>p.waitForTimeout(t), E=(f,a)=>p.evaluate(f,a);
+ const P=await E(()=>{const j=vallesol,r=j.manz.añadirLotes([[[560,496],[590,496],[590,526],[560,526]]],1,2,0);const l=V3.loteDe([r.cambiadas[0]],V3.Manzanas,j.manz);j.edificios.construir(l);j.edificios.terminarYa(l);j.setTool(null);j._updateCam();j.cam.updateMatrixWorld(true);const f=(x,z)=>{const v=new THREE.Vector3(x,j.mundo.heightAt(x,z)+2,z).project(j.cam);return [(v.x*.5+.5)*innerWidth,(.5-v.y*.5)*innerHeight]};return {ed:f(l.cx,l.cz)}});
+ await foto(0); await E(()=>{window.__draw=true});
+ const cat=(i)=>p.locator('#riel .cir').nth(i).click({force:true}), st=()=>E(()=>[V3.NX.panel,vallesol.tool&&vallesol.tool.k,document.querySelector('#nxPil').innerText.replace(/\n/g,' '),V3.NX.sob].join(' | '));
+ await cat(1); await W(900); console.log('cat',await st()); await S(1); await p.locator('#nivel3 .tile').nth(1).click(); await W(400); console.log('elige',await st()); await S(2);
+ await p.locator('#nxPil [data-q=op]').click(); await W(400); await S(3); await cat(1); await W(300); console.log('misma cat',await st());
+ await p.locator('#nxPil [data-q=x]').click().catch(()=>E(()=>V3.NX.cerrar())); await W(300); console.log('cierra',await st());
+ await cat(3); await W(900); await S(4); await p.locator('#nivel3 .tile').nth(0).click(); await W(500); console.log('serv',await st()); await S(5); const q=p.locator('#nxPil [data-q=op]'); if(await q.count()){await q.click();await W(400);await S(6);} await E(()=>V3.NX.cerrar()); await W(200);
+ const t=(q)=>tel?p.evaluate(([x,y])=>{const c=vallesol.renderer.domElement,o={pointerId:1,pointerType:'touch',button:0,clientX:x,clientY:y,bubbles:true};c.setPointerCapture=()=>{};c.dispatchEvent(new PointerEvent('pointerdown',o));c.dispatchEvent(new PointerEvent('pointerup',o))},q):p.mouse.click(...q);
+ await t(P.ed); await W(500); console.log('edif',await st()); await S(7); await E(()=>[...document.querySelectorAll('.insMin button')].pop().click()); await W(400); await S(8);
+ await E(()=>V3.NX.global('menu')); await W(400); await S(9); };
