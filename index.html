@@ -16679,7 +16679,7 @@ three/build/three.module.js:
           } else if (nd && nd.ctl && front > -1.2 && !nd.lib.has(c.arm)) {
             const bloq = tail < c.L + 3;
             if (nd.sig) { if (front < 45 && !bloq) { const s = (nd.lider || nd).fs; if (s) s.q[nd.grp.get(c.arm) || 0]++; } /* quien no cabe del otro lado no pide verde: así no se gasta en una calle llena */ const l = this._luz(nd, c.arm); if (l === 0 || (l === 1 && front > c.v * c.v / 7 + 1) || bloq) stopDist = Math.min(stopDist, front); }
-            else if (!c.hasOcc) { stopDist = Math.min(stopDist, front); if (front < 2.2 && c.v < 0.6) { c.wait += dt; if (nd.espT !== this.t) { nd.espA = nd.espT > this.t - 0.2 ? nd.espB : null; nd.espB = null; nd.espT = this.t; } if (!bloq && (!nd.espB || c.wait > nd.espB.wait)) nd.espB = c; if (c.wait > 0.6 && !bloq && this._cabe(nd, c)) { nd.occ = c; nd.ocs.push(c); c.hasOcc = true; } } }
+            else if (!c.hasOcc) { stopDist = Math.min(stopDist, front); if (front < 2.2 && c.v < 0.6) { c.wait += dt; if (nd.espT !== this.t) { nd.espA = nd.espT > this.t - 0.2 ? nd.espB : null; nd.espB = null; nd.espT = this.t; } if (!bloq && (!nd.espB || c.wait > nd.espB.wait)) nd.espB = c; if (c.wait > 0.6 && !bloq && (this._cabe(nd, c) || (c.jug && c.wait > 12))) { nd.occ = c; nd.ocs.push(c); c.hasOcc = true; } } }
           }
         }
         if (c.ch.pasos) { const dp = V3.Pasos.auto(c, lead); if (dp < stopDist) stopDist = dp; if (dp < 25) c.stuck = 0; } /* paso a nivel */
