@@ -6363,7 +6363,7 @@ three/build/three.module.js:
    Devuelve arterias { tipo, pts densos, d: 1 (no se vuelven a suavizar), nivel, alt, une }. Las regiones guardadas con gen.v 1 o 2 no pasan por aquí. */
 (function () {
   'use strict';
-  const V3 = window.V3, PASO = 36, HW = { autopista: 11.5, rail: 5.4, carretera: 4.5 }, D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
+  const V3 = window.V3, PASO = 36, HW = { autopista: 13, rail: 5.4, carretera: 5.6 }, D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
   const hyp = Math.hypot, P2 = (x, z, f) => ({ x, z, f: f ? 1 : 0 });
   /* ---------- polilíneas ---------- */
   const largo = (p) => { let s = 0; for (let i = 1; i < p.length; i++) s += hyp(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z); return s; };
@@ -7210,7 +7210,7 @@ three/build/three.module.js:
     const nC = F.length + B.length, costo = franjas.reduce((a, f) => a + f.w * (PRECIO[f.t] || 1.2), 0);
     const aceras = fr.filter((f) => f.t === 'acera' || f.t === 'paseo');
     const aceraPropia = aceras.length >= 2 || fr.some((f) => f.t === 'paseo' && f.w >= 6);
-    const tp = { id, nombre, hw, franjas: fr, ancho: w, cls: 'via', carriles: nC, carrilesF: F, carrilesB: B, estac: est, costo: Math.max(5, costo), mant: 0.0016 * w, vel: nC >= 4 ? 13 : nC >= 2 ? 9.5 : 0, radio: Math.max(22, hw * 3.2), lotes: extra.lotes !== false, aceraPropia, tranvia: fr.some((f) => f.t === 'tranvia'), malecon: fr.some((f) => f.t === 'muro'), ciclo: fr.some((f) => f.t === 'ciclo'), custom: !!extra.custom, desc: extra.desc || '' };
+    const tp = { id, nombre, hw, franjas: fr, ancho: w, cls: 'via', carriles: nC, carrilesF: F, carrilesB: B, estac: est, costo: Math.max(5, costo), mant: 0.0016 * w, vel: nC >= 4 ? 13 : nC >= 2 ? 9.5 : 0, radio: nC >= 4 ? Math.max(80, hw * 3.2) : nC >= 2 ? Math.max(30, hw * 3.2) : Math.max(22, hw * 3.2), lotes: extra.lotes !== false, aceraPropia, tranvia: fr.some((f) => f.t === 'tranvia'), malecon: fr.some((f) => f.t === 'muro'), ciclo: fr.some((f) => f.t === 'ciclo'), custom: !!extra.custom, desc: extra.desc || '' };
     let hc = 0; for (const f of fr) if (!['acera', 'paseo', 'arbol', 'muro'].includes(f.t)) hc = Math.max(hc, Math.abs(f.o1), Math.abs(f.o2));
     tp.hwCalz = hc || hw;
     /* borde de la calzada a cada lado del eje [lado −, lado +]: en perfiles asimétricos (malecón, marginal) no es el mismo */
@@ -7218,7 +7218,7 @@ three/build/three.module.js:
     TIPOS[id] = tp; V3.PERFILES[id] = tp; return tp;
   };
   const car = (dir, w) => ({ t: 'carril', w: w || 3.4, dir });
-  V3.definirPerfil('calle', 'Calle', [{ t: 'acera', w: 3.0 }, car('b', 3.8), car('f', 3.8), { t: 'acera', w: 3.0 }], { desc: 'Dos carriles con aceras a ambos lados.' });
+  V3.definirPerfil('calle', 'Calle', [{ t: 'acera', w: 3.0 }, car('b', 3.3), car('f', 3.3), { t: 'acera', w: 3.0 }], { desc: 'Dos carriles con aceras a ambos lados.' });
   V3.definirPerfil('calle-estac', 'Calle con estacionamiento', [{ t: 'acera', w: 3.0 }, { t: 'estac', w: 2.3 }, car('b', 3.2), car('f', 3.2), { t: 'estac', w: 2.3 }, { t: 'acera', w: 3.0 }], { desc: 'Autos aparcados a ambos lados y aceras.' });
   V3.definirPerfil('calle-ciclo', 'Calle con ciclovía', [{ t: 'acera', w: 3.0 }, { t: 'ciclo', w: 1.8 }, car('b', 3.2), car('f', 3.2), { t: 'ciclo', w: 1.8 }, { t: 'estac', w: 2.3 }, { t: 'acera', w: 3.0 }], { desc: 'Ciclovía a ambos lados, parqueo a la derecha y aceras.' });
   V3.definirPerfil('avenida', 'Avenida', [{ t: 'acera', w: 3.0 }, car('b', 3.5), car('b', 3.5), { t: 'mediana', w: 3, arbol: true }, car('f', 3.5), car('f', 3.5), { t: 'acera', w: 3.0 }], { desc: 'Cuatro carriles con mediana arbolada y aceras.' });
@@ -7227,7 +7227,7 @@ three/build/three.module.js:
   V3.definirPerfil('paseo', 'Paseo peatonal', [{ t: 'arbol', w: 1.6 }, { t: 'paseo', w: 8 }, { t: 'arbol', w: 1.6 }], { desc: 'Solo peatones: adoquín y árboles.' });
   V3.definirPerfil('pasaje', 'Pasaje peatonal', [{ t: 'paseo', w: 4.6 }], { desc: 'Callejuela solo para peatones: adoquín fino con canal central, bolardos en las bocas, faroles y bancos.' });
   TIPOS.pasaje.aceraPropia = true;
-  V3.definirPerfil('callejon', 'Callejón', [{ t: 'hombro', w: 0.45 }, car('b', 2.3), car('f', 2.3), { t: 'hombro', w: 0.45 }], { desc: 'Callejón de servicio: asfalto remendado con canal de drenaje, tapas, postes con cables, contenedores y faroles de pared. Lento y sin aceras.' });
+  V3.definirPerfil('callejon', 'Callejón', [{ t: 'hombro', w: 0.45 }, car('b', 2.7), car('f', 2.7), { t: 'hombro', w: 0.45 }], { desc: 'Callejón de servicio: asfalto remendado con canal de drenaje, tapas, postes con cables, contenedores y faroles de pared. Lento y sin aceras.' });
   TIPOS.callejon.vel = 5;
   V3.definirPerfil('malecon', 'Malecón', [{ t: 'muro', w: 0.9 }, { t: 'paseo', w: 6.5 }, { t: 'arbol', w: 1.8 }], { desc: 'Paseo marítimo con muro de contención, farolas y palmeras. Se orienta solo: el muro queda del lado del agua.' });
   V3.definirPerfil('avenida-malecon', 'Avenida del malecón', [{ t: 'muro', w: 0.9 }, { t: 'paseo', w: 5.6 }, { t: 'arbol', w: 1.8 }, car('b', 3.5), car('b', 3.5), { t: 'mediana', w: 3, arbol: true }, car('f', 3.5), car('f', 3.5), { t: 'acera', w: 3.0 }], { desc: 'Avenida costera de cuatro carriles con paseo, palmeras y muro del lado del agua. Se orienta sola.' });
@@ -7237,11 +7237,12 @@ three/build/three.module.js:
   TIPOS.marginal.derivado = true; TIPOS.marginal.unico = TIPOS.unica.unico = true;
   /* anillos de rotonda: un solo sentido; los pone hacerRotonda, no salen en el menú */
   V3.definirPerfil('anillo1', 'Rotonda', [{ t: 'acera', w: 2.4 }, car('f', 5), { t: 'acera', w: 2.4 }]); V3.definirPerfil('anillo2', 'Rotonda de dos carriles', [{ t: 'acera', w: 2.4 }, car('f', 3.8), car('f', 3.8), { t: 'acera', w: 2.4 }]); TIPOS.anillo1.derivado = TIPOS.anillo2.derivado = true;
-  V3.definirPerfil('carretera', 'Carretera', [{ t: 'acera', w: 0, }].slice(1).concat([{ t: 'estac', w: 1.4 }, car('b', 3.6), car('f', 3.6), { t: 'estac', w: 1.4 }]), { lotes: false, desc: 'Vía rural con hombros.' });
-  TIPOS.carretera.estac = []; TIPOS.carretera.franjas.forEach((f) => { if (f.t === 'estac') f.t = 'hombro'; });
+  V3.definirPerfil('carretera', 'Carretera', [{ t: 'acera', w: 0, }].slice(1).concat([{ t: 'estac', w: 2.0 }, car('b', 3.6), car('f', 3.6), { t: 'estac', w: 2.0 }]), { lotes: false, desc: 'Vía rural con hombros.' });
+  TIPOS.carretera.radio = 150; /* vía rural a 80 km/h: curvas amplias */ TIPOS.carretera.estac = []; TIPOS.carretera.franjas.forEach((f) => { if (f.t === 'estac') f.t = 'hombro'; });
   Object.assign(TIPOS, {
-    autopista: { id: 'autopista', nombre: 'Autopista', hw: 11.5, radio: 80, costo: 30, mant: 0.04, vel: 24, cls: 'auto', carriles: 4, lotes: false, carrilesF: [-6, -9.2], carrilesB: [6, 9.2], estac: [] },
-    rail: { id: 'rail', nombre: 'Vía de tren (doble vía)', hw: 5.4, radio: 90, costo: 18, mant: 0.02, vel: 20, cls: 'rail', carriles: 0, lotes: false, carrilesF: [], carrilesB: [], estac: [] },
+    /* AASHTO: barrera central 3 m (±1,5), hombro interior 1,2, dos carriles de 3,6 y hombro exterior 3,0 → semiancho 13 m; los carriles van a ±4,5 y ±8,1 */
+    autopista: { id: 'autopista', nombre: 'Autopista', hw: 13, radio: 300, costo: 32, mant: 0.042, vel: 24, cls: 'auto', carriles: 4, lotes: false, carrilesF: [-4.5, -8.1], carrilesB: [4.5, 8.1], estac: [] },
+    rail: { id: 'rail', nombre: 'Vía de tren (doble vía)', hw: 5.4, radio: 300, costo: 18, mant: 0.02, vel: 20, cls: 'rail', carriles: 0, lotes: false, carrilesF: [], carrilesB: [], estac: [] },
   });
   /* perfil a partir de opciones del diseñador: {carriles 1-3, estac 'ninguno|izq|der|ambos', ciclo, acera 'ninguna|normal|ancha|paseo', arbolado, tranvia, mediana} */
   V3.perfilDeOpciones = function (o) {
@@ -7276,8 +7277,11 @@ three/build/three.module.js:
   };
   V3.resolverPerfil = function (id) { const m = /^(.*)-c(\d)$/.exec(id); if (m && TIPOS[m[1]]) return V3.perfilCarriles(m[1], +m[2]); return null; };
   /* pendiente máxima al trazar (metro por metro); la que se admite entre extremos es algo mayor */
+  /* pendiente de la norma (metro por metro): autopista 5 % (AASHTO), vías de 4+ carriles 8 %, carretera 8 %, tren 3 %, calle local 15 %. Es la que se exige al TRAZAR (con 35 % de holgura entre extremos). */
+  V3.pendienteNorma = (tipo) => { const t = TIPOS[tipo] || {}; return t.cls === 'rail' ? 0.03 : t.cls === 'auto' ? 0.05 : (t.carriles || 2) >= 4 ? 0.08 : tipo === 'carretera' ? 0.08 : 0.15; };
+  /* pendiente con la que el ajuste de alturas de la red admite terreno ya existente (mapas de región, ciudades guardadas): más holgada, porque con la norma el relieve de montaña no se podía resolver */
   V3.pendiente = (tipo) => { const t = TIPOS[tipo] || {}; return t.cls === 'rail' ? 0.05 : t.cls === 'auto' ? 0.08 : (t.carriles || 2) >= 4 ? 0.11 : tipo === 'carretera' ? 0.1 : 0.15; };
-  V3.pendienteTope = (tipo) => V3.pendiente(tipo) * 1.7;
+  V3.pendienteTope = (tipo) => V3.pendienteNorma(tipo) * 1.35;
 })();
 
 /* Vallesol v3 — pasos a nivel: donde una calle cruza la vía del tren.
@@ -7717,8 +7721,17 @@ three/build/three.module.js:
   const NIVEL_H = 6.5, NIVEL_D = 9, NIVEL_COSTO = { 0: 1, 1: 2.2, 2: 3.4, 3: 4.8, '-1': 3.2 };
   const TESELA = 480; /* lado (m) de los cuadros en que se dibuja la red */
 
+  /* quita los puntos que quedan casi en línea recta (error < 0,35 m): así la curva de cada esquina puede usar todo el tramo recto vecino y no solo los ~16 m hasta el siguiente nodo de 36 m, y el radio de la norma (autopista 300 m, avenida 80 m…) se cumple de verdad */
+  function sinColineales(P) {
+    const n = P.length, keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1; const st = [[0, n - 1]];
+    while (st.length) { const [a, b] = st.pop(); if (b - a < 2) continue; const ax = P[a][0], az = P[a][1], dx = P[b][0] - ax, dz = P[b][1] - az, L = Math.hypot(dx, dz) || 1e-9; let m = -1, mi = -1;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs((P[i][0] - ax) * dz - (P[i][1] - az) * dx) / L; if (d > m) { m = d; mi = i; } }
+      if (m > 0.35) { keep[mi] = 1; st.push([a, mi], [mi, b]); } }
+    return P.filter((_, i) => keep[i]);
+  }
   function smoothPath(P, r) {
     if (P.length < 3) return P.map((p) => p.slice());
+    P = sinColineales(P); if (P.length < 3) return P.map((p) => p.slice());
     const out = [P[0].slice()];
     for (let i = 1; i < P.length - 1; i++) {
       const a = P[i - 1], b = P[i], c = P[i + 1];
@@ -8394,8 +8407,8 @@ three/build/three.module.js:
           if (ch.pasos) mb = V3.Pasos.filtro(mbVia, ch); /* el tramo sobre la vía del tren lo dibuja pasos.js */
           if (ch.tipo === 'autopista') {
             strip(ch, -hw, hw, lf, asf);
-            strip(ch, -1.3, 1.3, lf + 0.35, conc); strip(ch, -hw + 0.6, -hw + 0.85, lf + 0.04, bla); strip(ch, hw - 0.85, hw - 0.6, lf + 0.04, bla);
-            strip(ch, -hw * 0.5 - 0.1, -hw * 0.5 + 0.1, lf + 0.04, bla, [6, 8]); strip(ch, hw * 0.5 - 0.1, hw * 0.5 + 0.1, lf + 0.04, bla, [6, 8]);
+            strip(ch, -1.3, 1.3, lf + 0.35, conc); /* carriles de 3,6 m: línea de borde exterior a ±9,9, hombro interior de 1,2 m (línea a ±2,7) y raya discontinua a ±6,3 */
+            for (const sd of [-1, 1]) { strip(ch, sd * 9.9 - 0.125, sd * 9.9 + 0.125, lf + 0.04, bla); strip(ch, sd * 2.7 - 0.125, sd * 2.7 + 0.125, lf + 0.04, bla); strip(ch, sd * 6.3 - 0.1, sd * 6.3 + 0.1, lf + 0.04, bla, [6, 8]); }
             strip(ch, -1.5, -1.3, lf + 0.04, amar); strip(ch, 1.3, 1.5, lf + 0.04, amar);
             this._autopistaExtras(ch, { mb, P3, strip, lf, hw, conc, SP, bla });
           } else {
@@ -8656,6 +8669,13 @@ three/build/three.module.js:
             const a = P3(q, o, ly), b = P3(q, o + 0.6, ly), c = P3(q2, o + 0.6, ly), d = P3(q2, o, ly);
             const vs = [a, b, c, d].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, bla)); upTri(vs[0], vs[1], vs[2]); upTri(vs[0], vs[2], vs[3]);
           }
+          /* línea de pare (MUTCD 3B.16): barra blanca de 0,5 m a 1,5 m antes de la cebra, solo en los carriles que llegan al cruce; en una rotonda se cede el paso y no se pinta */
+          if (!(armsDe.get(nid) || []).some((m) => m.ch.rot)) {
+            const qa = { ...q, x: q.x + q.tx * 4.1 * sg, z: q.z + q.tz * 4.1 * sg }, qb = { ...q, x: q.x + q.tx * 4.6 * sg, z: q.z + q.tz * 4.6 * sg };
+            for (const f of ch.tp.franjas) { if (f.t !== 'carril' || f.dir !== (end === 0 ? 'f' : 'b')) continue;
+              const a = P3(qa, f.o1 + 0.1, ly + 0.04), b = P3(qa, f.o2 - 0.1, ly + 0.04), c = P3(qb, f.o2 - 0.1, ly + 0.04), d = P3(qb, f.o1 + 0.1, ly + 0.04);
+              const vs = [a, b, c, d].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, bla)); upTri(vs[0], vs[1], vs[2]); upTri(vs[0], vs[2], vs[3]); }
+          }
         }
       }
       /* ---------- mobiliario urbano: farolas, semáforos y señales de alto ---------- */
@@ -8757,7 +8777,9 @@ three/build/three.module.js:
           continue;
         }
         let mx = 0; for (const m of arms) mx = Math.max(mx, m.hw);
-        const pegado = cruceN.some((o) => o !== n && Math.hypot(o.x - n.x, o.z - n.z) < 22); if (pegado && mx < 8) continue; /* nodos pegados en calles chicas: sin mobiliario suelto. En vías anchas forman un solo cruce con semáforo en los brazos de afuera (autos.js los coordina) */
+        /* semáforo solo donde llega una vía arterial (4 o más carriles) o un tranvía; las calles locales, aunque lleven parqueo o ciclovía, se cruzan con señales de alto (MUTCD: el semáforo exige volumen que lo justifique) */
+        const art = arms.some((m) => m.ch.cls === 'via' && (m.ch.tp.carriles >= 4 || m.ch.tp.tranvia));
+        const pegado = cruceN.some((o) => o !== n && Math.hypot(o.x - n.x, o.z - n.z) < 22); if (pegado && !art) continue; /* nodos pegados en calles chicas: sin mobiliario suelto. En vías anchas forman un solo cruce con semáforo en los brazos de afuera (autos.js los coordina) */
         const hy = (() => { for (const ch of extremo.get(n.id) || nada) { if (ch.na === n.id) return ch.pts[0].y; if (ch.nb === n.id) return ch.pts[ch.pts.length - 1].y; } return this.mundo.heightAt(n.x, n.z); })();
         for (const m of arms) {
           { const v = m.ch.med[m.end]; if (Math.abs(v) === 1 && v === (m.end ? -1 : 1) * -1) continue; } /* carriles que llegan por el lado sin calles: ni semáforo ni alto */
@@ -8765,7 +8787,7 @@ three/build/three.module.js:
           if (pegado && m.ch.len < 24) continue; /* el tramo corto de adentro no lleva luz */
           const d = (m.end ? m.ch.cutB : m.ch.cutA) + 0.7, dx = Math.cos(m.a), dz = Math.sin(m.a), hwc = m.hd, px = dz, pz = -dx; /* lado derecho de quien llega */
           const x = n.x + dx * d + px * (hwc + 0.8), z = n.z + dz * d + pz * (hwc + 0.8);
-          if (mx >= 8 || n.sem) { semaforo(x, z, hy + 0.28, dx, dz, -px, -pz); sems.push({ x: x - px * 3.6 + dx * 0.19, z: z - pz * 3.6 + dz * 0.19, y: hy + 0.28, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end }); }
+          if (art || n.sem) { semaforo(x, z, hy + 0.28, dx, dz, -px, -pz); sems.push({ x: x - px * 3.6 + dx * 0.19, z: z - pz * 3.6 + dz * 0.19, y: hy + 0.28, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end }); }
           else if (m.hw <= mx && m.ch.tp.carriles) alto(x, z, hy + 0.28, dx, dz);
         }
       }
@@ -9235,7 +9257,7 @@ three/build/three.module.js:
   /* rampa de un solo sentido: un carril (el sentido es el del trazo) con hombros a ambos lados */
   V3.definirPerfil('rampa', 'Rampa de enlace', [{ t: 'hombro', w: 1.6 }, { t: 'carril', w: 4.4, dir: 'b' }, { t: 'hombro', w: 1.6 }], { lotes: false, desc: 'Un carril, un solo sentido.' });
   Object.assign(TIPOS.rampa, { derivado: true, vel: 14, costo: 14, rampa: true });
-  const TH = 0.384; /* ángulo de unión con la autopista: 22° */
+  const TH = 0.2; /* ángulo de unión con la autopista: 11,5° (antes 22°; AASHTO usa 2-5° en la divergencia, pero la rampa nace en el eje y debe separarse a tiempo) */
   const bez = (p0, c1, c2, p3, n) => { const o = []; for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, d = t * t * t; o.push([a * p0[0] + b * c1[0] + c * c2[0] + d * p3[0], a * p0[1] + b * c1[1] + c * c2[1] + d * p3[1]]); } return o; };
   const largoPoli = (P) => { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); return l; };
   const rampaBez = (p0, c1, c2, p3) => { const L = largoPoli([p0, c1, c2, p3]); return bez(p0, c1, c2, p3, Math.max(4, Math.round(L / 42))); };
@@ -9245,10 +9267,10 @@ three/build/three.module.js:
     diamante(D, Vt, H) {
       const c = Math.cos(TH), s = Math.sin(TH), I = (a) => a, R = [];
       const TP = [0, Vt], TM = [0, -Vt];
-      R.push({ n: 'Salida', pts: rampaBez([-D, 0], [-D + 80 * c, 80 * s], [-100, Vt], TP) });
-      R.push({ n: 'Entrada', pts: rampaBez(TP, [100, Vt], [D - 90 * c, 90 * s], [D, 0]) });
-      R.push({ n: 'Salida', pts: rampaBez([D, 0], [D - 80 * c, -80 * s], [100, -Vt], TM) });
-      R.push({ n: 'Entrada', pts: rampaBez(TM, [-100, -Vt], [-D + 90 * c, -90 * s], [-D, 0]) });
+      R.push({ n: 'Salida', pts: rampaBez([-D, 0], [-D + 100 * c, 100 * s], [-100, Vt], TP) });
+      R.push({ n: 'Entrada', pts: rampaBez(TP, [100, Vt], [D - 115 * c, 115 * s], [D, 0]) });
+      R.push({ n: 'Salida', pts: rampaBez([D, 0], [D - 100 * c, -100 * s], [100, -Vt], TM) });
+      R.push({ n: 'Entrada', pts: rampaBez(TM, [-100, -Vt], [-D + 115 * c, -115 * s], [-D, 0]) });
       R.push({ n: 'Avenida', tipo: 'avenida', pts: [[0, -Vt - 110], TM] });
       R.push({ n: 'Avenida', tipo: 'avenida', pts: [TM, TP], nivel: 1, alt: H });
       R.push({ n: 'Avenida', tipo: 'avenida', pts: [TP, [0, Vt + 110]] });
@@ -9258,13 +9280,13 @@ three/build/three.module.js:
       const c = Math.cos(TH), s = Math.sin(TH), R = [], Vo = 175, Vm = 96, Du = 62;
       const OP = [0, Vo], OM = [0, -Vo], MP = [0, Vm], MM = [0, -Vm];
       /* rampas exteriores (giros a la derecha) */
-      R.push({ n: 'Salida', pts: rampaBez([-D - 40, 0], [-D - 40 + 80 * c, 80 * s], [-130, Vo], OP) });
-      R.push({ n: 'Entrada', pts: rampaBez(OP, [130, Vo], [D + 40 - 90 * c, 90 * s], [D + 40, 0]) });
-      R.push({ n: 'Salida', pts: rampaBez([D + 40, 0], [D + 40 - 80 * c, -80 * s], [130, -Vo], OM) });
-      R.push({ n: 'Entrada', pts: rampaBez(OM, [-130, -Vo], [-D - 40 + 90 * c, -90 * s], [-D - 40, 0]) });
+      R.push({ n: 'Salida', pts: rampaBez([-D - 40, 0], [-D - 40 + 100 * c, 100 * s], [-130, Vo], OP) });
+      R.push({ n: 'Entrada', pts: rampaBez(OP, [130, Vo], [D + 40 - 115 * c, 115 * s], [D + 40, 0]) });
+      R.push({ n: 'Salida', pts: rampaBez([D + 40, 0], [D + 40 - 100 * c, -100 * s], [130, -Vo], OM) });
+      R.push({ n: 'Entrada', pts: rampaBez(OM, [-130, -Vo], [-D - 40 + 115 * c, -115 * s], [-D - 40, 0]) });
       /* lazos (giros a la izquierda): cuadrante (+a,+b) sale de la autopista y entra en la avenida hacia el centro, etc. */
       const lazo = (sa, sb, desde) => { /* sa,sb = signos del cuadrante; la ruta se invierte si el lazo nace en la avenida */
-        const A0 = [sa * Du, 0], A1 = [sa * (Du + 80 * c), sb * 80 * s], Mn = [0, sb * Vm], tx = -sa * 0.6, tz = -sb * 0.8, A2 = [Mn[0] - tx * 95, Mn[1] - tz * 95], P = rampaBez(A0, A1, A2, Mn);
+        const A0 = [sa * Du, 0], A1 = [sa * (Du + 100 * c), sb * 100 * s], Mn = [0, sb * Vm], tx = -sa * 0.6, tz = -sb * 0.8, A2 = [Mn[0] - tx * 95, Mn[1] - tz * 95], P = rampaBez(A0, A1, A2, Mn);
         return desde ? P : P.reverse();
       };
       R.push({ n: 'Lazo', pts: lazo(1, 1, true) });
@@ -9284,9 +9306,9 @@ three/build/three.module.js:
     const { D1, Du, Vo, Vm, nL, nP, alt } = o, c = Math.cos(TH), s = Math.sin(TH), R = [];
     const OP = [0, Vo], OM = [0, -Vo], MP = [0, Vm], MM = [0, -Vm];
     /* derechas */
-    R.push({ n: 'Salida', pts: rampaBez([-D1, 0], [-D1 + 90 * c, 90 * s], [-Vo * 0.55, Vo], OP) });
+    R.push({ n: 'Salida', pts: rampaBez([-D1, 0], [-D1 + 115 * c, 115 * s], [-Vo * 0.55, Vo], OP) });
     R.push({ n: 'Entrada', pts: rampaBez(OP, [Vo * 0.55, Vo], [D1 - 100 * c, 100 * s], [D1, 0]) });
-    R.push({ n: 'Salida', pts: rampaBez([D1, 0], [D1 - 90 * c, -90 * s], [Vo * 0.55, -Vo], OM) });
+    R.push({ n: 'Salida', pts: rampaBez([D1, 0], [D1 - 115 * c, -115 * s], [Vo * 0.55, -Vo], OM) });
     R.push({ n: 'Entrada', pts: rampaBez(OM, [-Vo * 0.55, -Vo], [-D1 + 100 * c, -100 * s], [-D1, 0]) });
     /* izquierdas: salen del eje de la autopista y llegan al eje de la vía transversal por el lado de su cuadrante */
     const k = Vm * 0.7, e = 110;
@@ -9303,7 +9325,7 @@ three/build/three.module.js:
   GEOM.apilado = () => OCHO({ D1: 380, Du: 260, Vo: 330, Vm: 200, nL: 1, nP: 2, alt: 7 });
   GEOM.trompeta = (D, Vt, H) => {
     const c = Math.cos(TH), s = Math.sin(TH), Vo = 220, Vm = 120, Du = 200, D1 = 290, k = Vm * 0.7, e = 110, R = [], OP = [0, Vo], MP = [0, Vm];
-    R.push({ n: 'Salida', pts: rampaBez([-D1, 0], [-D1 + 90 * c, 90 * s], [-Vo * 0.55, Vo], OP) });
+    R.push({ n: 'Salida', pts: rampaBez([-D1, 0], [-D1 + 115 * c, 115 * s], [-Vo * 0.55, Vo], OP) });
     R.push({ n: 'Entrada', pts: rampaBez(OP, [Vo * 0.55, Vo], [D1 - 100 * c, 100 * s], [D1, 0]) });
     R.push({ n: 'Giro izq.', nivel: 1, alt: H, pts: rampaBez([Du, 0], [Du - e * c, e * s], [k, Vm], MP) });
     R.push({ n: 'Giro izq.', nivel: 1, alt: H, pts: rampaBez(MP, [-k, Vm], [-Du + e * c, e * s], [-Du, 0]) });
@@ -15693,7 +15715,7 @@ three/build/three.module.js:
       const N = this.G.nod[e.b]; if (ob && ob.rot && ob.rot.has(e.b)) return this._comoRotonda(e, N, ob.rot.get(e.b));
       let t = N.t; const ent = N.ent.map((x) => { const tp = ob && ob.tipos && ob.tipos.get(x.ch); return { e: x, q: x.fq || 0, carr: tp ? otro(x, tp).carr : x.carr, hw: tp ? TIPOS[tp].hw : x.ch.hw }; });
       if (ob && ob.sem && ob.sem.has(e.b)) t = F.SEM;
-      if (t === F.ALTO && ob && ob.tipos && ent.some((x) => x.hw >= 8)) t = F.SEM; /* al ensanchar, el cruce pasa a tener semáforo */
+      if (t === F.ALTO && ob && ob.tipos && ent.some((x) => x.carr >= 2)) t = F.SEM; /* al ensanchar, el cruce pasa a tener semáforo */
       return F.X(N, t, ent, e, t === F.ROT ? V3.saleAnillo(N, 'fq') : 0);
     }
     /* cruce convertido: lo que entra por cada brazo cede al que ya da la vuelta. El reparto de giros se estima con lo que sale por cada brazo */
@@ -16490,11 +16512,18 @@ three/build/three.module.js:
     }
     /* semáforo con detectores: 2 verde, 1 ámbar, 0 rojo. El verde dura entre 7 y 24 s según las colas; si nadie espera del otro lado, se mantiene */
     _luz(nd, key) { const s = (nd.lider || nd).fs; return !s || (nd.grp.get(key) || 0) !== s.g ? 0 : s.f === 0 ? 2 : s.f === 1 ? 1 : 0; }
+    /* ámbar = 1 s + v/6,1 (tiempo de reacción y frenado a 3 m/s²: 3,2 s a 50 km/h, 4,2 s a 70) y todo rojo = (ancho del cruce + 5 m) / v */
+    _tiempos(nd) {
+      let v = 8, w = 8; for (const a of nd.arms) { const ch = a.ch; if (ch.cls !== 'via' || !(ch.tp.carriles > 0)) continue; const kmh = ch.vl || (V3.Calzada && V3.Calzada.nominal ? V3.Calzada.nominal(ch) : 50); v = Math.max(v, kmh / 3.6); w = Math.max(w, 2 * (ch.tp.hwCalz || ch.tp.hw)); }
+      nd._amb = Math.min(5.5, Math.max(3, 1 + v / 6.1)); nd._rojo = Math.min(2.5, Math.max(1, (w + 5) / v));
+    }
     _fases(dt) {
       for (const nd of this.conSem) {
         if (nd.lider) continue; const s = nd.fs, q = s.q, o = 1 - s.g; s.t += dt;
-        if (s.f === 0) { const tope = Math.min(24, 10 + 1.6 * q[s.g]); if (s.t > 7 && q[o] > 0 && (q[s.g] === 0 || s.t > tope)) { s.f = 1; s.t = 0; } }
-        else if (s.f === 1) { if (s.t > 2) { s.f = 2; s.t = 0; } } else if (s.t > 1) { s.f = 0; s.t = 0; s.g = o; }
+        if (!nd._amb) this._tiempos(nd);
+        /* verde mínimo = lo que tarda un peatón en cruzar (s.pm lo fija cada peatón que sale a la cebra), nunca menos de 7 s; ámbar y todo rojo según la velocidad y el ancho del cruce (ITE) */
+        if (s.f === 0) { const mn = Math.max(7, s.pm || 0), tope = Math.max(mn, Math.min(24, 10 + 1.6 * q[s.g])); if (s.t > mn && q[o] > 0 && (q[s.g] === 0 || s.t > tope)) { s.f = 1; s.t = 0; s.pm = 0; } }
+        else if (s.f === 1) { if (s.t > nd._amb) { s.f = 2; s.t = 0; } } else if (s.t > nd._rojo) { s.f = 0; s.t = 0; s.g = o; s.pm = 0; }
         q[0] = q[1] = 0;
       }
     }
@@ -16685,7 +16714,7 @@ three/build/three.module.js:
         if (p.st === 'w') this._pPos(p);
       } else if (p.st === 'e') { /* espera en la cebra hasta que no vengan autos */
         p.wait += dt; let libre = true; const ni = this.nodes.get(p.dir > 0 ? p.ch.nb : p.ch.na), se = ni && ni.sig && (ni.lider || ni).fs; if (se) { /* con semáforo se cruza al empezar el rojo de esa calle, y esperar cuenta como pedir paso */ const g = ni.grp.get(p.ch.id + ':' + (p.dir > 0 ? 1 : 0)) || 0; se.q[1 - g] += 0.5; libre = se.g !== g && se.f === 0 && se.t < 5; } for (const c of this.cars) { if (c.v < 0.5) continue; const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < 18 && (p.wait < 6 || d < c.v * c.v / 12 + 5)) { libre = false; break; } }
-        if (libre && p.wait > 0.8) { p.st = 'x'; p.u = 0; const a = pose(p.ch, p.dir, p.c, p.d, 0.2), b = pose(p.ch, p.dir, p.c2, p.d, 0.2); p.ax = a.x; p.az = a.z; p.bx = b.x; p.bz = b.z; p.ay = a.y; p.by = b.y; p.cl = Math.hypot(b.x - a.x, b.z - a.z) || 1; }
+        if (libre && p.wait > 0.8) { p.st = 'x'; p.u = 0; const a = pose(p.ch, p.dir, p.c, p.d, 0.2), b = pose(p.ch, p.dir, p.c2, p.d, 0.2); p.ax = a.x; p.az = a.z; p.bx = b.x; p.bz = b.z; p.ay = a.y; p.by = b.y; p.cl = Math.hypot(b.x - a.x, b.z - a.z) || 1; if (se) se.pm = Math.max(se.pm || 0, se.t + p.cl / Math.max(0.5, v * 1.1) + 1.2); }
         else if (p.wait > (se ? 45 : 25)) p.st = 'w';
         if (p.st === 'e') this._pPos(p);
       }
@@ -21113,7 +21142,7 @@ three/build/three.module.js:
     /* herramienta 🚦: clic en un cruce para poner o quitar el semáforo */
     _semaforoClic(h) {
       const C = this.calles, n = C.nodeAt(h.x, h.z, 'via', 14); if (!n || n.segs.size < 3) { this.aviso('Haz clic en un cruce'); return; }
-      if (n.sem) { const foto = this._foto(0); C.semaforo(n.id, false); this._obraLista('semáforo', foto); this.aviso(C.semNodes.has(n.id) ? 'Este cruce lleva semáforo por ser de vías anchas' : 'Semáforo quitado: vuelve a ser cruce con altos'); return; }
+      if (n.sem) { const foto = this._foto(0); C.semaforo(n.id, false); this._obraLista('semáforo', foto); this.aviso(C.semNodes.has(n.id) ? 'Este cruce lleva semáforo porque llega una avenida (4 o más carriles) o un tranvía' : 'Semáforo quitado: vuelve a ser cruce con altos'); return; }
       const pl = C.planSemaforo(n.id); if (!pl.ok) { this.aviso(pl.razon); return; } if (!this.sim.puede(pl.costo)) { this.aviso('No tienes Ⓥ suficiente'); return; } this._semaforoHacer(pl);
     }
     _isletaClic(h) {
