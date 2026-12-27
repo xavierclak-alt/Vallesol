@@ -1,0 +1,3 @@
+const fs=require('fs');global.window={V3:{}};require('/home/user/est3/src/empaque.js');
+(async()=>{const o=JSON.parse(fs.readFileSync(process.argv[2])),t=Date.now(),r=await window.V3.Empaque.abrir(JSON.parse(fs.readFileSync(process.argv[3])));for(const k in r.ciudades)r.ciudades[k]=r.ciudades[k]();console.log(Date.now()-t,'ms');const s=JSON.stringify;
+for(const k in o)if(k!=='ciudades')console.log(k,s(o[k])===s(r[k]));for(const k in o.ciudades)console.log(k,s(o.ciudades[k])===s(r.ciudades[k]),Object.keys(o.ciudades[k]).filter(q=>s(o.ciudades[k][q])!==s(r.ciudades[k][q])));console.log(Object.keys(r).join())})()

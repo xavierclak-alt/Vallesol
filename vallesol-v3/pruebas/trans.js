@@ -1,0 +1,6 @@
+// uso: node trans.js <html> <prefijo>   (calle-ciclo → calle → calle-estac → avenida en línea)
+require('./h.js')(process.argv[2], async({p,shot})=>{
+ await p.evaluate(async()=>{ const j=vallesol; await j.cargarCiudad({reg:{seed:7,agua:0,mundo:'llanura',estilo:'norte',dinero:'inf'},sx:4,sy:4,nombre:'t',nueva:true}); j.vel=0; j.sim.ilimitado=true; j.hora=11; j.arboles.removeIf(()=>true); j.arboles.dirty=true; document.getElementById('avisoGL')?.remove();
+  let Z=600; for(let z=200;z<1500;z+=40){ let ok=true,mn=1e9,mx=-1e9; for(let x=560;x<1300;x+=20){const h=j.mundo.heightAt(x,z); if(h<3) ok=false; mn=Math.min(mn,h);mx=Math.max(mx,h);} if(ok&&mx-mn<6){Z=z;break;} } window.__Z=Z; console.log('Z',Z); const seg=[['calle-ciclo',0,140],['calle',140,260],['calle-estac',260,380],['avenida',380,520],['bulevar',520,680]]; for(const [t,a,b] of seg){ j.setTool({k:'via',tipo:t}); const ok=j._trazarMulti([{x:600+a,z:Z},{x:600+b,z:Z}]); console.log(t,ok); } j.setTool(null); });
+ const pre=process.argv[3]; const Z=await p.evaluate(()=>window.__Z); await shot(pre+'-a.jpg',{x:1000,z:Z,d:300,p:1.1,y:0.3}); await shot(pre+'-b.jpg',{x:740,z:Z,d:60,p:0.9,y:0.9}); await shot(pre+'-c.jpg',{x:860,z:Z,d:60,p:0.9,y:0.9});
+});

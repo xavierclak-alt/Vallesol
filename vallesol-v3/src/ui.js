@@ -1,0 +1,238 @@
+/* Vallesol v3 — menús de tres niveles (riel → categorías → fichas), modo alcalde / modo dios y diseñador de vías. */
+(function () {
+  'use strict';
+  const V3 = window.V3, $ = (id) => document.getElementById(id);
+  /* zonificar = dibujar lotes libres (forma) de un tipo de zona (uso principal + secundario): se eligen por separado */
+  const TIPOS = [[1, '🏠', 'Residencial', 'Casas y edificios de vivienda.'], [11, '🏘️', 'Casas en hilera', 'Casas angostas pegadas pared con pared, con patio atrás y entrada por la calle.'], [2, '🏬', 'Comercial', 'Tiendas y centros comerciales.'], [10, '🏢', 'Oficinas', 'Torres y edificios de oficinas (comercial de alta densidad; exige buen valor del suelo).'], [3, '🏭', 'Industrial', 'Granjas, naves y fábricas.'],
+    [4, '🏙️', 'Casa sobre tienda', 'Mixto: tiendas abajo y apartamentos arriba (40 % comercial).'], [5, '🏢', 'Oficina con vivienda', 'Mixto: oficinas o tiendas con apartamentos en las plantas altas (40 % vivienda).'],
+    [6, '🚜', 'Fábrica con tienda', 'Mixto: granja con su tiendita, almacén con oficinas, fábrica con showroom (25 % comercial).'], [7, '🛠️', 'Taller con casa', 'Mixto: nave o taller con la vivienda del dueño atrás (25 % vivienda).'],
+    [8, '📦', 'Tienda con bodega', 'Mixto: tienda al frente y bodega o taller atrás (25 % industrial).'], [9, '🏡', 'Casa con taller', 'Mixto: vivienda con taller artesanal atrás (25 % industrial).']];
+  const tipoItems = () => TIPOS.map(([n, ic, nom, d]) => ({ id: 'tz' + n, icon: ic, nombre: nom, desc: d + ' Puedes cambiar el uso secundario y la proporción en el panel.', tool: { k: 'lote', tipo: n } }));
+  const formaItems = () => [
+    { id: 'fm_h', icon: '▤', nombre: 'Varios lotes', desc: 'Dos clics junto a la calle (inicio y fin del frente): se crea una franja de lotes. Con «Llenar cuadra» el fondo se ajusta solo a la manzana; con «Cuadra entera» basta un clic dentro de ella.', tool: { k: 'lote', forma: 'hilera' } },
+    { id: 'fm_r', icon: '▭', nombre: 'Un lote', desc: 'Dos puntos junto a la calle (el frente) y un tercero para el fondo. Con 40 × 40 m o más y densidad media o alta crece un edificio que ocupa la cuadra.', tool: { k: 'lote', forma: 'rect' } },
+    { id: 'fm_p', icon: '⬠', nombre: 'Punto a punto', desc: 'Traza el contorno esquina por esquina (Enter o clic en el primer punto cierra). Un lado debe dar a la calle.', tool: { k: 'lote', forma: 'poly' } }];
+  function menuAlcalde() {
+    const calles = Object.values(V3.PERFILES).filter((tp) => !tp.derivado).sort((a, b) => (a.custom ? 1 : 0) - (b.custom ? 1 : 0)).map((tp) => ({ id: 'via-' + tp.id, icon: tp.id === 'paseo' || tp.id === 'pasaje' ? '🚶' : tp.id === 'callejon' ? '🧱' : tp.tranvia ? '🚋' : tp.ciclo ? '🚲' : tp.carriles >= 4 ? '🛣️' : '🛤️', nombre: tp.nombre, perfil: tp.id, desc: tp.desc || 'Vía diseñada por ti.', tool: { k: 'via', tipo: tp.id } }));
+    calles.push({ id: 'disenar', icon: '➕', nombre: 'Diseñar vía…', desc: 'Arma un perfil: carriles, parqueo por lado, ciclovía, tranvía, aceras y árboles.', accion: 'disenar' });
+    return [
+      { id: 'comprar', icon: '🗺️', aro: '#e0b84a', nombre: 'Comprar terreno', desc: 'Compra parcelas vecinas de la región para ampliar la ciudad.', accion: 'comprar' },
+      { id: 'paisaje', icon: '⛰️', aro: '#4caf50', nombre: 'Paisaje', subs: [
+        { icon: '🏔️', nombre: 'Terreno', items: [
+          { id: 'subir', icon: '⬆️', nombre: 'Subir terreno', desc: 'Mantén pulsado para levantar el suelo.', tool: { k: 'terreno', m: 'up' } },
+          { id: 'bajar', icon: '⬇️', nombre: 'Bajar terreno', desc: 'Mantén pulsado para excavar. Bajo el nivel del mar se forma agua.', tool: { k: 'terreno', m: 'down' } },
+          { id: 'nivelar', icon: '➖', nombre: 'Nivelar', desc: 'Aplana a la altura donde empiezas.', tool: { k: 'terreno', m: 'level' } },
+          { id: 'suavizar', icon: '〰️', nombre: 'Suavizar', desc: 'Suaviza las pendientes.', tool: { k: 'terreno', m: 'smooth' } }] },
+        { icon: '🌊', nombre: 'Costa', items: [
+          { id: 'playa2', icon: '🏖️', nombre: 'Playa', desc: 'Pasa el pincel por la costa: suaviza la pendiente y deja arena y aguas poco profundas.', tool: { k: 'terreno', m: 'playa' } },
+          { id: 'sombrillas', icon: '⛱️', nombre: 'Sombrillas', desc: 'Pinta sombrillas y tumbonas sobre la arena. Ⓥ 4 cada una; se quitan con Talar.', tool: { k: 'flora', m: 'sombrilla' } },
+          { id: 'malecon', icon: '🌊', nombre: 'Malecón', desc: 'Paseo marítimo con muro, farolas, bancos, palmeras y escaleras a la arena. Traza a lo largo de la orilla: el muro se pone solo del lado del agua.', perfil: 'malecon', tool: { k: 'via', tipo: 'malecon' } }] },
+        { icon: '🌳', nombre: 'Flora', items: [
+          { id: 'roble', icon: '🌳', nombre: 'Plantar árboles', desc: 'Pinta árboles.', tool: { k: 'flora', m: 'plantar', kind: 0 } },
+          { id: 'conifera', icon: '🌲', nombre: 'Plantar coníferas', desc: 'Pinta coníferas.', tool: { k: 'flora', m: 'plantar', kind: 1 } },
+          { id: 'palma', icon: '🌴', nombre: 'Plantar palmeras', desc: 'Pinta palmeras.', tool: { k: 'flora', m: 'plantar', kind: 2 } },
+          { id: 'talar', icon: '🪓', nombre: 'Talar', desc: 'Quita árboles.', tool: { k: 'flora', m: 'talar' } }] }] },
+      { id: 'zonas', icon: '🏘️', aro: '#9ccc3c', nombre: 'Zonas', subs: [
+        { icon: '🏘️', nombre: 'Tipo de zona', items: tipoItems() },
+        { icon: '📏', nombre: 'Método de lote', items: formaItems() },
+        { icon: '📐', nombre: 'Lotes', items: [
+          { id: 'lt_edit', icon: '✏️', nombre: 'Editar lote', desc: 'Haz clic en un lote: cambia su uso (Residencial, Comercial…) si eliges otro en «Uso», y aplica la densidad, el perfil, los pisos, el parqueo y el paisajismo del panel. Si tenía edificio, se reconstruye.', tool: { k: 'lote', m: 'editar' } },
+          { id: 'lt_quitar', icon: '🧹', nombre: 'Quitar lote', desc: 'Borra el lote (y su edificio) bajo el cursor.', tool: { k: 'lote', m: 'quitar' } }] },
+        { icon: '🗺️', nombre: 'Distritos', items: [1, 2, 3, 4, 5, 6].map((n) => ({ id: 'dist' + n, icon: ['🟥', '🟦', '🟨', '🟩', '🟪', '🩵'][n - 1], nombre: 'Distrito ' + n, desc: 'Pinta un distrito para darle nombre, once políticas propias y sus propias comisarías, escuelas u hospitales. Se manejan en Gobierno → Distritos.', tool: { k: 'distrito', n } })).concat([{ id: 'distQ', icon: '🧹', nombre: 'Quitar distrito', desc: 'Borra el distrito pintado.', tool: { k: 'distrito', n: 0 } }]) } ] },
+      { id: 'transporte', icon: '🛣️', aro: '#9a6fc0', nombre: 'Transporte', subs: [
+        { icon: '🛤️', nombre: 'Calles', items: calles },
+        { icon: '🛣️', nombre: 'Autopistas', items: [{ id: 'autopista', icon: '🛣️', nombre: 'Autopista', desc: 'Cuatro carriles con barrera central y barandas. No se cruza a nivel: usa un intercambio, o pásala por encima con Elevada (Re Pág). Las calles pueden terminar en ella con un enlace de entrada y salida.', tool: { k: 'via', tipo: 'autopista' } }, { id: 'ic_diamante', icon: V3.INTERCAMBIOS.diamante.icon, nombre: V3.INTERCAMBIOS.diamante.nombre, desc: V3.INTERCAMBIOS.diamante.desc + ' ', tool: { k: 'inter', tipo: 'diamante' } }, { id: 'ic_trebol', icon: V3.INTERCAMBIOS.trebol.icon, nombre: V3.INTERCAMBIOS.trebol.nombre, desc: V3.INTERCAMBIOS.trebol.desc, tool: { k: 'inter', tipo: 'trebol' } }, { id: 'ic_trompeta', icon: V3.INTERCAMBIOS.trompeta.icon, nombre: V3.INTERCAMBIOS.trompeta.nombre, desc: V3.INTERCAMBIOS.trompeta.desc, tool: { k: 'inter', tipo: 'trompeta' } }, { id: 'ic_turbina', icon: V3.INTERCAMBIOS.turbina.icon, nombre: V3.INTERCAMBIOS.turbina.nombre, desc: V3.INTERCAMBIOS.turbina.desc, tool: { k: 'inter', tipo: 'turbina' } }, { id: 'ic_apilado', icon: V3.INTERCAMBIOS.apilado.icon, nombre: V3.INTERCAMBIOS.apilado.nombre, desc: V3.INTERCAMBIOS.apilado.desc, tool: { k: 'inter', tipo: 'apilado' } }] },
+        { icon: '🚆', nombre: 'Tren', items: [{ id: 'rail', icon: '🚆', nombre: 'Vía de tren', desc: 'Traza ferrocarril. Se une a la línea de la región.', tool: { k: 'via', tipo: 'rail' } }, { id: 'tren', icon: '🚉', nombre: 'Línea de tren', desc: 'Pon estaciones (8.000 Ⓥ) junto a una vía de tren de la región. Los trenes recorren la línea y la gente a 300 m la usa.', tool: { k: 'bus', tipo: 'tren' } }, { id: 'carga', icon: '🚂', nombre: 'Tren de carga', desc: 'Estaciones de carga (10.000 Ⓥ) junto a una vía de tren: grúa pórtico, contenedores, silos y almacén. Los trenes de mercancías sirven a la industria a 300 m y a los puertos cercanos; un puerto con estación de carga rinde un 60 % más. No transportan pasajeros.', tool: { k: 'bus', tipo: 'carga' } }] },
+        { icon: '🚌', nombre: 'Autobús', items: [{ id: 'bus', icon: '🚌', nombre: 'Línea de autobús', desc: 'Haz clic junto a una calle para poner paradas. Enter o doble clic en la última parada termina la línea. Los buses recorren la ruta y las casas a 150 m de una parada la usan.', tool: { k: 'bus' } }] },
+        { icon: '🚋', nombre: 'Tranvía', items: [{ id: 'tram', icon: '🚋', nombre: 'Línea de tranvía', desc: 'Haz clic en una calle con carril de tranvía (Transporte → Calles → Calle con tranvía) para poner andenes (2.500 Ⓥ). Los tranvías recorren solo calles con tranvía. Enter o doble clic en la última termina la línea.', tool: { k: 'bus', tipo: 'tranvia' } }] },
+        { icon: '⛴️', nombre: 'Ferry y elevados', items: [{ id: 'ferry', icon: '⛴️', nombre: 'Ferry', desc: 'Toca la orilla para poner muelles (Ⓥ 7.000). El barco busca solo el camino por agua profunda y sirve a 320 m. Enter o doble toque en el último termina la línea.', tool: { k: 'bus', tipo: 'ferry' } }, { id: 'mono', icon: '🚝', nombre: 'Monorriel', desc: 'Toca calles de dos carriles o más para poner estaciones elevadas (Ⓥ 9.000, más Ⓥ 45 por metro). La viga va por encima de la calle y no quita carriles. Sirve a 270 m.', tool: { k: 'bus', tipo: 'mono' } }, { id: 'tele', icon: '🚡', nombre: 'Teleférico', desc: 'Toca terreno libre para poner estaciones (Ⓥ 5.000, más Ⓥ 15 por metro). El cable va recto y pasa por encima de edificios, ríos y lomas. Sirve a 240 m y atrae turistas.', tool: { k: 'bus', tipo: 'tele' } }] },
+        { icon: '🚦', nombre: 'Normas', items: [{ id: 'nv30', icon: '<b class="limS">30</b>', nombre: 'Límite 30', desc: 'Zona tranquila: muchos menos accidentes y ruido, pero los viajes tardan más. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 30 } }, { id: 'nv50', icon: '<b class="limS">50</b>', nombre: 'Límite 50', desc: 'El límite normal de una calle. En una avenida la hace más segura. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 50 } }, { id: 'nv70', icon: '<b class="limS">70</b>', nombre: 'Límite 70', desc: 'Avenida rápida: ahorra tiempo y suben los accidentes. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 70 } }, { id: 'nv90', icon: '<b class="limS">90</b>', nombre: 'Límite 90', desc: 'Para carreteras. En una calle con casas es peligroso. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 90 } }, { id: 'nv110', icon: '<b class="limS">110</b>', nombre: 'Límite 110', desc: 'Para autopistas. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 110 } }, { id: 'nv0', icon: '↩️', nombre: 'Quitar límite', desc: 'La calle vuelve a su límite normal.', tool: { k: 'norma', m: 'vel', v: 0 } }, { id: 'carrilbus', icon: '🚌', nombre: 'Carril bus', desc: 'Reserva el carril de afuera para los autobuses en calles de dos carriles por sentido: van más rápido y llevan más gente, pero queda un carril menos para los autos. Toca otra vez para quitarlo. Ⓥ 14 por metro.', tool: { k: 'norma', m: 'bus' } }, { id: 'peaje', icon: '🛂', nombre: 'Peaje', desc: 'Pórtico que cobra a cada auto (Ⓥ 6.000). Quien puede se desvía por otra calle. El precio se cambia en ⚖️ Gobierno → Tránsito.', tool: { k: 'norma', m: 'peaje' } }] },
+        { icon: '🚧', nombre: 'Reparar', items: V3.Servicios.items('cl').concat([{ id: 'reasfaltar', icon: '🛠️', nombre: 'Reasfaltar', desc: 'Deja como nueva la calle que toques. Cuanto más rota, más cuesta. Arrastra para varias.', tool: { k: 'norma', m: 'asfalto' } }]) },
+        { icon: '📋', nombre: 'Líneas', items: [{ id: 'lineas', icon: '📋', nombre: 'Panel de líneas', desc: 'Crea líneas de metro, tren, tranvía, autobús, ferry, monorriel y teleférico, cámbiales nombre y color, añade o quita paradas y estaciones, y elige cuántos vehículos circulan.', accion: 'lineas' }] },
+        { icon: '⚓', nombre: 'Puertos y aeropuertos', items: V3.Servicios.items('tp') },
+        { icon: '🚇', nombre: 'Metro', items: [{ id: 'met', icon: '🚇', nombre: 'Línea de metro', desc: 'Entradas en la acera (6.000 Ⓥ) y estación bajo tierra; el túnel y los trenes se ven con la tecla X. Cubren 250 m. Enter o doble clic en la última termina la línea.', tool: { k: 'bus', tipo: 'metro' } }, { id: 'met_sup', icon: '🚉', nombre: 'Metro: estación de superficie', desc: 'Estación a nivel con andenes, marquesina y pasarela (6.000 Ⓥ). Una línea puede mezclar estaciones subterráneas y de superficie: entre ellas el tren sube o baja por una rampa con portal y trinchera. Haz clic en terreno libre.', tool: { k: 'bus', tipo: 'metro', sup: true } }] } ] },
+      { id: 'publicos', icon: '⚡', aro: '#d4b43a', nombre: 'Servicios públicos', subs: [
+        { icon: '⚡', nombre: 'Energía', items: V3.Servicios.items('en') },
+        { icon: '💧', nombre: 'Agua', items: V3.Servicios.items('ag') },
+        { icon: '🗑️', nombre: 'Basura', items: V3.Servicios.items('ba') }] },
+      { id: 'ciudad', icon: '🏛️', aro: '#e08a3a', nombre: 'Servicios a la ciudad', subs: [
+        { icon: '🚓', nombre: 'Seguridad', items: V3.Servicios.items('se') },
+        { icon: '🎓', nombre: 'Educación', items: V3.Servicios.items('ed') },
+        { icon: '🏥', nombre: 'Salud', items: V3.Servicios.items('sa') },
+        { icon: '⚰️', nombre: 'Cementerios', items: V3.Servicios.items('fu') },
+        { icon: '🛡️', nombre: 'Emergencias', items: V3.Servicios.items('em') },
+        { icon: '📮', nombre: 'Correo e internet', items: V3.Servicios.items('cm') },
+        { icon: '🌷', nombre: 'Parques', items: V3.Servicios.items('pa') },
+        ...V3.Servicios.menuParques(),
+        ...V3.Servicios.menuCampus(),
+        { icon: '🎭', nombre: 'Cultura', items: V3.Servicios.items('cu') },
+        { icon: '🏛️', nombre: 'Gobierno', items: V3.Servicios.items('go') },
+        { icon: '🗽', nombre: 'Únicos', items: V3.Servicios.items('un') }] },
+      V3.menuComercios(),
+      { id: 'gestion', icon: '⚖️', aro: '#4fc3b5', nombre: 'Gobierno', desc: 'Alcalde y elecciones, leyes, distritos, emergencias, invierno, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito.', accion: 'gobierno' },
+      { id: 'demoler', icon: '🚜', aro: '#5a8fd0', nombre: 'Demoler', subs: [{ icon: '🚜', nombre: 'Demoler', items: [
+        { id: 'dm_todo', icon: '🚜', nombre: 'Todo', desc: 'Demuele lo que haya bajo el cursor: calle, edificio o servicio.', tool: { k: 'demoler', m: 'todo' } },
+        { id: 'dm_calle', icon: '🛣️', nombre: 'Calles', desc: 'Solo demuele calles.', tool: { k: 'demoler', m: 'calle' } },
+        { id: 'dm_edif', icon: '🏢', nombre: 'Edificios', desc: 'Solo demuele el edificio señalado.', tool: { k: 'demoler', m: 'edificio' } },
+        { id: 'dm_zona', icon: '▦', nombre: 'Zonas', desc: 'Quita la zona y el edificio que la ocupa. No toca las calles.', tool: { k: 'demoler', m: 'zona' } },
+        { id: 'dm_arbol', icon: '🌳', nombre: 'Árboles', desc: 'Quita los árboles bajo el cursor.', tool: { k: 'demoler', m: 'arbol' } }] }] },
+      { id: 'mover', icon: '🧲', aro: '#5a8fd0', nombre: 'Mover y girar', subs: [{ icon: '🧲', nombre: 'Mover y girar', items: [
+        { id: 'mv_mover', icon: '🧲', nombre: 'Mover', desc: 'Levanta un servicio o un edificio y suéltalo en otro sitio. Los servicios se giran con R (o ⟲ ⟳); un edificio de lote va a otra parcela libre de su zona.', tool: { k: 'mover', m: 'mover' } },
+        { id: 'mv_girar', icon: '🔄', nombre: 'Girar', desc: 'Un clic gira un servicio 90°; en un edificio de lote cambia el frente al siguiente lado que da a una calle.', tool: { k: 'mover', m: 'girar' } }] }] },
+      { id: 'nombres', icon: '🏷️', aro: '#e0b84a', nombre: 'Nombres', subs: [{ icon: '🏷️', nombre: 'Calles y barrios', items: [
+        { id: 'nm_nombrar', icon: '✏️', nombre: 'Nombrar', desc: 'Haz clic en una calle o en un barrio para ponerle el nombre que quieras (o devolverle el automático).', tool: { k: 'nombrar' } },
+        { id: 'nm_ver', icon: '👁️', nombre: 'Mostrar / ocultar etiquetas', desc: 'Nombres de calles y barrios sobre el mapa (tecla N).', accion: 'nombres' }] }] },
+      { id: 'explorar', icon: '🚘', aro: '#e08a4a', nombre: 'Explorar', subs: menuExplorar() },
+      { id: 'inspeccionar', icon: '🔍', aro: '#9fd8ff', nombre: 'Inspeccionar', tool: { k: 'inspeccionar' }, desc: 'Haz clic en un edificio, calle, parcela o terreno para ver sus datos.' },
+    ];
+  }
+  /* bajar a la calle: manejar, seguir a alguien o hacer fotos */
+  function menuExplorar() {
+    return [{ icon: '🚗', nombre: 'Manejar', items: V3.Manejo.menu() },
+      { icon: '👤', nombre: 'Vecinos', items: [
+        { id: 'ex_seguir', icon: '👤', nombre: 'Seguir a un ciudadano', desc: 'Toca una casa, un trabajo o a alguien que camine: verás quién es, dónde trabaja y su día, y la cámara irá con esa persona.', tool: { k: 'ciudadano' } },
+        { id: 'ex_azar', icon: '🎲', nombre: 'Al azar', desc: 'Conoce a un vecino cualquiera de la ciudad.', accion: 'ciudAzar' },
+        { id: 'ex_auto', icon: '🎬', nombre: 'Automático', desc: 'La cámara baja a la calle y va saltando sola de una persona a un auto, un autobús o un tren, sin interfaz. Toca la pantalla para ver los botones.', accion: 'auto' }] },
+      { icon: '📷', nombre: 'Foto', items: [{ id: 'ex_foto', icon: '📷', nombre: 'Modo foto', desc: 'Esconde la interfaz y baja la cámara hasta la calle. Elige hora, lente, clima, filtro y formato, y guarda o comparte la foto.', accion: 'foto' }] }];
+  }
+  function menuDios() {
+    const hora = (h, n, ic) => ({ id: 'h' + h, icon: ic, nombre: n, desc: 'Fija la hora del día.', accion: 'hora', arg: h });
+    return [
+      { id: 'd_paisaje', icon: '⛰️', aro: '#4caf50', nombre: 'Paisaje', subs: menuAlcalde().find((m) => m.id === 'paisaje').subs },
+      { id: 'd_desastres', icon: '🌪️', aro: '#7a6ad0', nombre: 'Desastres', subs: V3.Des.menu() },
+      { id: 'd_destruir', icon: '💥', aro: '#c0503a', nombre: 'Destruir', tool: { k: 'destruir' }, desc: 'Pincel que arrasa calles y zonas.' },
+      { id: 'd_explorar', icon: '🚘', aro: '#e08a4a', nombre: 'Explorar', subs: menuExplorar() },
+      { id: 'd_inspeccionar', icon: '🔍', aro: '#9fd8ff', nombre: 'Inspeccionar', tool: { k: 'inspeccionar' }, desc: 'Haz clic en cualquier elemento para ver sus datos.' },
+      { id: 'd_tiempo', icon: '🌗', aro: '#5a8fd0', nombre: 'Día y noche', subs: [{ icon: '🌗', nombre: 'Hora', items: [hora(7, 'Amanecer', '🌅'), hora(12, 'Mediodía', '☀️'), hora(18, 'Atardecer', '🌇'), hora(23, 'Noche', '🌙'), { id: 'cong', icon: '⏯️', nombre: 'Congelar / seguir', accion: 'congelar' }] }] },
+    ];
+  }
+
+  const UI = (V3.UI = {
+    init(juego) {
+      this.j = juego; this.modo = 'alcalde'; this.cat = null; this.sub = null; this.item = null;
+      $('menuBtn').onclick = () => V3.Inicio.menuJuego();
+      this._montarPanel(); this._fichaHerramienta();
+      this.construir();
+    },
+    construir() {
+      this.menu = this.modo === 'dios' ? menuDios() : menuAlcalde();
+      const riel = $('riel'); riel.innerHTML = ''; this.cerrar();
+      this.menu.forEach((c) => riel.appendChild(this._cir(c.icon, c.aro, c.nombre + (c.desc ? ' — ' + c.desc : ''), () => this.clicCat(c))));
+      const sol = this._cir(this.modo === 'dios' ? '🏙️' : '☀️', '#4a7fd0', this.modo === 'dios' ? 'Volver al modo alcalde' : 'Modo dios: paisaje, desastres, destruir y hora del día', () => { this.modo = this.modo === 'dios' ? 'alcalde' : 'dios'; $('hModo').textContent = this.modo === 'dios' ? 'Dios' : 'Alcalde'; this.j.modoDios = this.modo === 'dios'; this.j.setTool(null); this.construir(); });
+      sol.classList.add('modo'); riel.appendChild(sol);
+    },
+    _cir(icon, aro, tip, fn, chica) {
+      const d = document.createElement('div'); d.className = 'cir' + (chica ? ' chica' : ''); d.style.setProperty('--aro', aro || '#4a7fd0'); const ic = document.createElement('span'); ic.className = 'ci'; ic.textContent = icon; d.appendChild(ic); const nm = String(tip || '').split(' — ')[0]; if (nm) { d.dataset.n = nm; const lb = document.createElement('span'); lb.className = 'cn'; lb.textContent = nm; d.appendChild(lb); }
+      d.onclick = fn; d.onmouseenter = (e) => this.tip(tip, d); d.onmouseleave = () => this.tip(null); return d;
+    },
+    tip(t, el, img) { const e = $('tip'); if (!t) { e.classList.add('oculto'); return; } e.textContent = t; if (img) e.insertAdjacentHTML('afterbegin', img); e.classList.remove('oculto'); const r = el.getBoundingClientRect(), fl = $('fly'); if (fl && fl.contains(el)) { const fr = fl.getBoundingClientRect(); e.style.transform = 'none'; e.style.left = Math.min(fr.right + 10, innerWidth - 270) + 'px'; e.style.top = Math.max(8, Math.min(r.top, innerHeight - 140)) + 'px'; return; } e.style.transform = ''; e.style.left = Math.max(135, Math.min(innerWidth - 135, r.left + r.width / 2)) + 'px'; e.style.top = r.top - 8 + 'px'; },
+    cerrar() { this.tip(null); V3.Gob.cerrar(); $('nivel2').classList.add('oculto'); $('nivel3').classList.add('oculto'); if ($('fly')) $('fly').classList.add('oculto'); this.cat = this.sub = null; document.querySelectorAll('#riel .cir').forEach((e) => e.classList.remove('act')); },
+    clicCat(c) {
+      const idx = this.menu.indexOf(c), cir = $('riel').children[idx];
+      if (!c.subs) { if (c.accion === 'gobierno' && V3.Gob.abierto()) { this.cerrar(); return; } this.cerrar(); cir.classList.add('act'); if (c.accion) this.accion(c); else this.j.setTool(c.tool); return; }
+      if (this.cat === c) { this.cerrar(); return; }
+      this.cerrar(); this.cat = c; cir.classList.add('act');
+      const n2 = $('nivel2'); n2.innerHTML = ''; n2.classList.remove('oculto');
+      const fly = $('fly'); fly.style.setProperty('--cat', c.aro || '#7fe0d3'); fly.classList.remove('oculto'); fly.classList.remove('anim'); void fly.offsetWidth; fly.classList.add('anim');
+      $('flyTit').innerHTML = `<span>${c.icon} ${c.nombre}</span><small>Esc cierra</small>`; $('flyBus').value = '';
+      c.subs.forEach((s, i) => { const d = document.createElement('button'); d.className = 'pest'; d.textContent = s.nombre; d.onclick = () => this.clicSub(s, d); d.style.setProperty('--i', i); n2.appendChild(d); });
+      if (c.subs[0]) this.clicSub(c.subs[0], n2.firstChild);
+    },
+    /* sección transversal dibujada de la vía: cada franja con su color (carril, estacionamiento, ciclovía, acera, árboles, tranvía...) */
+    perfilCanvas(tp) {
+      const W = 150, H = 50, cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      const g = cv.getContext('2d'); g.scale(2, 2);
+      const mx = Math.max(...Object.values(V3.PERFILES).filter((p) => !p.derivado).map((p) => p.ancho)), sc = Math.min(7, (W - 8) / mx), tw = tp.ancho * sc, x0 = (W - tw) / 2, yB = 12, hB = 26;
+      g.fillStyle = '#6a8f4e'; g.fillRect(2, yB, W - 4, hB); /* terreno a los lados */
+      let x = x0;
+      for (const f of tp.franjas) {
+        const w = f.w * sc; let c = '#3a3d42';
+        if (f.t === 'acera') c = '#b9b3a6'; else if (f.t === 'paseo') c = '#d3c4a0'; else if (f.t === 'ciclo') c = '#3f9a63'; else if (f.t === 'estac') c = '#4b4f56'; else if (f.t === 'arbol') c = '#7da35a'; else if (f.t === 'mediana') c = '#7c9a62'; else if (f.t === 'tranvia') c = '#5a5e66'; else if (f.t === 'muro') c = '#8f9296';
+        g.fillStyle = c; g.fillRect(x, yB, w, hB);
+        const cx = x + w / 2, cy = yB + hB / 2;
+        if (f.t === 'carril') { g.strokeStyle = '#ecece4'; g.fillStyle = '#ecece4'; g.lineWidth = 1.4; g.beginPath(); const d = f.dir === 'f' ? 1 : -1; g.moveTo(cx - 4 * d, cy); g.lineTo(cx + 4 * d, cy); g.stroke(); g.beginPath(); g.moveTo(cx + 5.5 * d, cy); g.lineTo(cx + 1.5 * d, cy - 3); g.lineTo(cx + 1.5 * d, cy + 3); g.closePath(); g.fill(); }
+        else if (f.t === 'estac') { g.strokeStyle = '#d9d9d0'; g.lineWidth = 1; g.strokeRect(x + 1.5, yB + 4, Math.max(2, w - 3), hB - 8); g.fillStyle = '#d9d9d0'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText('P', cx, cy + 3.5); }
+        else if (f.t === 'arbol' || (f.t === 'mediana' && f.arbol)) { g.fillStyle = '#2f7a3a'; g.beginPath(); g.arc(cx, cy, Math.max(3, Math.min(6, w * 0.55)), 0, 7); g.fill(); g.fillStyle = '#4fae52'; g.beginPath(); g.arc(cx - 1, cy - 1, Math.max(2, Math.min(4, w * 0.35)), 0, 7); g.fill(); }
+        else if (f.t === 'ciclo') { g.strokeStyle = '#e8f5ec'; g.lineWidth = 1.1; g.beginPath(); g.arc(cx - 3, cy + 2, 2.2, 0, 7); g.arc(cx + 3, cy + 2, 2.2, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx - 3, cy + 2); g.lineTo(cx, cy - 2); g.lineTo(cx + 3, cy + 2); g.stroke(); }
+        else if (f.t === 'tranvia') { g.strokeStyle = '#c9ccd2'; g.lineWidth = 1.2; for (const o of [-2.5, 2.5]) { g.beginPath(); g.moveTo(cx + o, yB + 2); g.lineTo(cx + o, yB + hB - 2); g.stroke(); } }
+        else if (f.t === 'acera' || f.t === 'paseo') { g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 0.8; g.beginPath(); g.moveTo(x + w, yB); g.lineTo(x + w, yB + hB); g.moveTo(x, yB); g.lineTo(x, yB + hB); g.stroke(); }
+        x += w;
+      }
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 1; g.strokeRect(x0, yB, tw, hB);
+      return cv;
+    },
+    _centrar(el, cx) { el.style.left = cx + 'px'; const w = el.offsetWidth / 2; el.style.left = Math.max(w + 8, Math.min(innerWidth - w - 8, cx)) + 'px'; },
+    clicSub(s, el) { if (el && el.parentNode) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 60; /* la pestaña elegida queda a la vista */
+      this.sub = s; document.querySelectorAll('#nivel2 .pest').forEach((e) => e.classList.remove('on')); if (el) el.classList.add('on');
+      const n3 = $('nivel3'); n3.classList.remove('oculto'); this._tarjetas(s.items);
+    },
+    /* rellena el panel con una tarjeta por ficha: imagen (sección de la vía, vista 3D del edificio o dibujo), nombre y nota corta */
+    _tarjetas(items) {
+      this._items = items; const n3 = $('nivel3'); this.tip(null); n3.innerHTML = ''; n3.scrollTop = 0; const pend = [];
+      if (!items.length) n3.innerHTML = '<div class="vacio">Nada que coincida</div>';
+      items.forEach((it, ix) => {
+        const t = document.createElement('div'); t.className = 'tile card'; t.style.setProperty('--i', Math.min(ix, 14));
+        const ph = document.createElement('div'); ph.className = 'ph';
+        if (it.perfil && V3.PERFILES[it.perfil]) ph.appendChild(this.perfilCanvas(V3.PERFILES[it.perfil]));
+        else { ph.innerHTML = `<span class="ic">${it.icon}</span>`; if (V3.Guia && V3.Guia.imagen && it.tool) pend.push([ph, it]); }
+        const nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = `${it.nombre}${V3.Guia ? V3.Guia.marcaDemanda(it) : ''}`;
+        t.appendChild(ph); t.appendChild(nm);
+        const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, it); if (bq) { t.classList.add('bloq'); t.insertAdjacentHTML('beforeend', '<span class="cand">🔒</span>'); }
+        if (this.item === it.id) t.classList.add('act');
+        t.dataset.id = it.id; t.onclick = () => { if (bq) { this.j.aviso(it.nombre + ' — ' + bq); return; } if (it.accion) { this.accion(it); return; } this._elegir(it); };
+        t.onmouseenter = () => this.tip(bq ? '🔒 ' + bq : it.perfil ? it.nombre + ' — ' + (it.desc || '') : (it.desc || it.nombre), t, V3.Guia ? '' : ''); t.onmouseleave = () => this.tip(null);
+        n3.appendChild(t);
+      });
+      /* las vistas 3D se dibujan de a una para no congelar el juego */
+      const paso = () => { const q = pend.shift(); if (!q || !q[0].isConnected) return; try { const h = V3.Guia.imagen(q[1]); if (h && h.trim()) q[0].innerHTML = h; } catch (e) { /* queda el icono */ } setTimeout(paso, 30); };
+      setTimeout(paso, 60);
+    },
+    /* elegir una herramienta (desde una tarjeta o desde la caja de opciones) */
+    _elegir(it) {
+      document.querySelectorAll('#nivel3 .tile').forEach((e) => e.classList.toggle('act', e.dataset.id === it.id));
+      this.item = it.id; this._chip(it); this.j.setTool(it.tool); this.j.aviso(it.nombre + (it.desc ? ': ' + it.desc : ''));
+      const itm = it.id; if (this.cat && this.cat.id !== 'zonas') setTimeout(() => { this.cerrar(); this.item = itm; }, 250);
+    },
+    _montarPanel() {
+      if ($('fly')) return; const f = document.createElement('div'); f.id = 'fly'; f.className = 'oculto';
+      f.innerHTML = '<h3 id="flyTit"></h3><input id="flyBus" type="text" placeholder="🔍 Buscar en todo…" autocomplete="off">';
+      $('hud').appendChild(f); f.appendChild($('nivel2')); f.appendChild($('nivel3'));
+      $('nivel2').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.currentTarget.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+      $('flyBus').oninput = (e) => {
+        const q = e.target.value.trim().toLowerCase(); if (!this.cat) return;
+        if (!q) { if (this.sub) this._tarjetas(this.sub.items); return; }
+        const todos = []; this.menu.forEach((c) => (c.subs || []).forEach((s) => s.items.forEach((it) => { if ((it.nombre + ' ' + (it.desc || '')).toLowerCase().includes(q)) todos.push(it); })));
+        document.querySelectorAll('#nivel2 .pest').forEach((x) => x.classList.remove('on')); this._tarjetas(todos.slice(0, 40));
+      };
+      addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.cat && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) this.cerrar(); if (e.key === 'Tab' && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') && $('hud') && !$('hud').classList.contains('oculto')) { e.preventDefault(); if (!this.cat && this.menu[0]) this.clicCat(this.menu.find((c) => c.subs) || this.menu[0]); $('flyBus').focus(); } });
+    },
+    /* ficha de la herramienta activa (abajo al centro) */
+    _fichaHerramienta() {
+      if ($('toolChip')) return; const c = document.createElement('div'); c.id = 'toolChip'; c.className = 'oculto'; $('hud').appendChild(c); this._chipEl = c;
+      const J = this.j, orig = J.setTool.bind(J), self = this;
+      J.setTool = function (t) { const r = orig.apply(this, arguments); if (!t) { c.classList.add('oculto'); { const o = $('opcGen'); if (o) o.classList.add('oculto'); } self.item = null; document.querySelectorAll('#nivel3 .tile.act').forEach((e) => e.classList.remove('act')); } return r; };
+    },
+    _chip(it) {
+      const c = this._chipEl; if (c) c.classList.add('oculto');
+      let o = $('opcGen'); if (!o) { o = document.createElement('div'); o.id = 'opcGen'; o.className = 'oculto'; $('hud').appendChild(o); }
+      const k = it.tool && it.tool.k; if (!it.tool || k === 'via' || k === 'lote') { o.classList.add('oculto'); return; } /* vías y lotes traen su propia caja de opciones en el mismo hueco */
+      const sib = (this._items || []).filter((x) => x.tool && !x.accion);
+      o.innerHTML = `<h4><span class="ci">${it.icon}</span><b>${it.nombre}</b><button class="x" title="Cancelar herramienta">✕</button></h4>${it.desc ? `<p>${it.desc}</p>` : ''}` + (sib.length > 1 ? '<label>Cambiar a</label><div class="og">' + sib.map((x, n) => `<button data-n="${n}" class="${x.id === it.id ? 'act' : ''}"><i>${x.icon}</i>${x.nombre}</button>`).join('') + '</div>' : '') + '<small>Clic y arrastra en el mapa · Esc cancela</small>';
+      o.querySelector('.x').onclick = () => this.j.setTool(null);
+      o.querySelectorAll('.og button').forEach((b) => { b.onclick = () => { const x = sib[+b.dataset.n]; const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, x); if (bq) { this.j.aviso(x.nombre + ' — ' + bq); return; } this._elegir(x); }; });
+      o.classList.remove('oculto'); o.classList.remove('anim'); void o.offsetWidth; o.classList.add('anim');
+    },
+    accion(it) {
+      if (it.accion === 'lineas') { const J = this.j; (J.lineasUI || (J.lineasUI = new V3.LineasUI(J))).abrir(); }
+      else if (it.accion === 'nombres') { if (this.j.nombres) this.j.nombres.alternar(); }
+      else if (it.accion === 'gobierno') V3.Gob.abrir(this.j, V3.Gob.tab);
+      else if (it.accion === 'foto') V3.Foto.abrir(this.j);
+      else if (it.accion === 'auto') V3.Auto.abrir(this.j);
+      else if (it.accion === 'ciudAzar') { this.cerrar(); V3.Ciud.alAzar(this.j); }
+      else if (it.accion === 'comprar') V3.Inicio.comprar();
+      else if (it.accion === 'disenar') V3.Inicio.disenador();
+      else if (it.accion === 'hora') { this.j.hora = it.arg; this.j.horaCongelada = true; this.j.aviso('Hora fijada. «Congelar / seguir» devuelve el reloj al calendario'); } /* sin congelar, el calendario la pisaba al instante */
+      else if (it.accion === 'congelar') { this.j.horaCongelada = !this.j.horaCongelada; this.j.aviso(this.j.horaCongelada ? 'Hora congelada' : 'El tiempo avanza'); }
+    },
+  });
+})();

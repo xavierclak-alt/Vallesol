@@ -1,0 +1,4 @@
+const fs=require('fs');require('./h.js')(process.argv[2],async({p})=>{const d=JSON.parse(fs.readFileSync(process.argv[3]));console.log(await p.evaluate(async d=>{const j=vallesol;await j.cargarCiudad(d.ciudad||d);const C=j.calles,o=[];let n=0;const t={};
+for(const l of j.edificios.lotes.values()){if(!l.E)continue;let m=0;for(const k in l.E.mbs){const P=l.E.mbs[k].p;for(let i=0;i<P.length;i+=3)if(P[i+1]>l.y0+3){const c=C.cercano(P[i],P[i+2],30);if(c){const b=c.borde+(c.ch.hw-((c.ch.tp&&c.ch.tp.hwCalz)||c.ch.hw));m=Math.min(m,b)}}}
+if(m<-1){n++;const k=l.zona+'-'+l.dens+(l.manzanaCompleta?'M':'')+(l.esq?'e':'')+' '+(l.info.tipo||'')+' p'+l.parcelas.length;t[k]=(t[k]||0)+1;if(o.length<4)o.push([l.cx|0,l.cz|0,+m.toFixed(1),k,l.front.map(q=>q.map(Math.round)).join(' '),l.poly.map(q=>q.map(Math.round)).join(' ')])}}
+return JSON.stringify({tot:j.edificios.lotes.size,n,t,o})},d))});

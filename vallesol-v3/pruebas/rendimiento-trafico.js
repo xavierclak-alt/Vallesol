@@ -1,0 +1,5 @@
+const fs=require('fs'); // tráfico a 60 cuadros/s: velocidad media y parados, antes y ahora
+require('/mnt/project-files/vallesol-v3/pruebas/h.js')(process.argv[2], async({p})=>{
+ await p.exposeFunction('leer',()=>{const d=JSON.parse(fs.readFileSync(process.argv[3],'utf8'));d.edificios=(d.edificios||[]).slice(0,60);d.arboles=[];return JSON.stringify(d);});
+ console.log(JSON.stringify(await p.evaluate(async()=>{const j=window.vallesol; await j.cargarCiudad(JSON.parse(await leer())); j.vel=0; j.camTarget.set(1214,j.mundo.heightAt(1214,1313),1313); j.camDist=160; j._updateCam(); if(V3.Vista)V3.Vista.calc(j.cam,160); const T=j.trafico; let v=0,n=0,q=0,e30=0; const w=new Map(); const t0=performance.now(); for(let i=0;i<60*90;i++){T.update(1/60); if(i>1800&&i%30===0)for(const c of T.cars){v+=c.v;n++;if(c.v<.3)q++; const k=c.v<.3?(w.get(c)||0)+.5:0; if(k===30)e30++; w.set(c,k);} } return {ms:+((performance.now()-t0)/5400).toFixed(2),autos:T.cars.length,vMedia:+(v/n).toFixed(2),parados:+(q/n).toFixed(3),esperas30:e30};})));
+});

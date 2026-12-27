@@ -1,0 +1,80 @@
+/* Vallesol v3 — aprobación del alcalde y elecciones: cada 60 días la ciudad vota. Diez días antes empieza la campaña, con un rival que promete arreglar lo que peor va.
+   El jugador puede prometer hasta dos cosas medibles y pagar campaña. Cumplir da confianza; faltar a la palabra la quita. Perder no termina la partida. */
+(function () {
+  'use strict';
+  const V3 = window.V3, cl = V3.clamp, F = (n) => V3.fmtNum(Math.round(n)), $ = (i) => document.getElementById(i), esc = (s) => String(s).replace(/[<>&"]/g, '');
+  const MANDATO = 60, CAMPANA = 10, DESDE = 500; /* días entre elecciones · días de campaña · habitantes desde los que se vota */
+  const media = (T) => (T[0] + T[1] + T[2]) / 3, cob = (k) => (j) => (j.servicios.res.cob && j.servicios.res.cob[k]) || 0;
+  /* v = valor de hoy · meta(v) = a qué hay que llegar · mas = 1 si hay que subir, -1 si hay que bajar */
+  const PROM = [
+    { id: 'imp', ic: '💸', n: 'Bajar los impuestos de las casas', u: ' %', v: (j) => media(j.sim.impuestos[1]), meta: (v) => Math.max(1, Math.round((v - 1.5) * 10) / 10), mas: -1, si: (v) => v > 4 },
+    { id: 'pol', ic: '🚓', n: 'Más policía', u: ' % de cobertura', v: cob('pol'), meta: (v) => Math.min(98, v + 10), mas: 1, si: (v) => v < 88 },
+    { id: 'sal', ic: '🏥', n: 'Más salud', u: ' % de cobertura', v: cob('sal'), meta: (v) => Math.min(98, v + 10), mas: 1, si: (v) => v < 88 },
+    { id: 'edu', ic: '🎓', n: 'Más escuelas', u: ' % de cobertura', v: cob('edu'), meta: (v) => Math.min(98, v + 10), mas: 1, si: (v) => v < 88 },
+    { id: 'par', ic: '🌳', n: 'Más parques', u: ' % de cobertura', v: cob('par'), meta: (v) => Math.min(98, v + 10), mas: 1, si: (v) => v < 88 },
+    { id: 'net', ic: '📡', n: 'Internet para todos', u: ' % de cobertura', v: cob('net'), meta: (v) => Math.min(98, v + 15), mas: 1, si: (v) => v < 80 },
+    { id: 'emp', ic: '💼', n: 'Crear empleo', u: ' empleos', v: (j) => j.sim.empleos || 0, meta: (v) => Math.ceil((v * 1.05 + 40) / 10) * 10, mas: 1, si: () => true },
+    { id: 'cri', ic: '🚨', n: 'Bajar el crimen', u: ' de crimen', v: (j) => Math.round(100 * ((V3.Crimen.res && V3.Crimen.res.indice) || 0)), meta: (v) => Math.max(0, Math.round(v * 0.8)), mas: -1, si: (v) => v >= 8 },
+    { id: 'cal', ic: '🚧', n: 'Arreglar las calles', u: ' % de calles rotas', v: (j) => Math.round(100 * ((V3.Calzada.res && V3.Calzada.res.malo) || 0)), meta: (v) => Math.round(v * 0.6), mas: -1, si: (v) => v >= 8 },
+    { id: 'fel', ic: '😀', n: 'Una ciudad más feliz', u: ' de felicidad', v: (j) => j.servicios.felicidad || 0, meta: (v) => Math.min(90, v + 6), mas: 1, si: (v) => v < 80 },
+  ], PX = {}; for (const p of PROM) PX[p.id] = p;
+  const GASTO = [['Sin campaña', 0, 0], ['Volantes', 0.6, 2], ['Mítines', 1.6, 4], ['Televisión', 3.4, 6]]; /* Ⓥ por habitante · puntos de voto */
+  const GR = [['Familias con niños', '👨‍👩‍👧', 0], ['Jóvenes', '🧑', 2], ['Trabajadores', '🧑‍💼', 3], ['Jubilados', '👴', 4]];
+  const RIV = [['Vera Montes', '👩‍💼'], ['Ciro Salas', '👨‍💼'], ['Alma Ferrer', '👩‍🏫'], ['Bruno Leal', '👨‍🔧'], ['Dora Quiroga', '👵'], ['Iván Prado', '🧔']];
+  const Elec = {
+    ap: null, sig: 0, g: 0, prom: [], cumple: [], riv: 0, rt: null, hist: [], on: 1, extra: 0, res: null, premio: 0, PROM, GASTO, MANDATO,
+    reset() { Object.assign(this, { ap: null, sig: 0, g: 0, prom: [], riv: 0, rt: null, hist: [], on: 1, extra: 0, res: null, premio: 0, _f: null, cam: false, serie: [], _st: 0 }); const e = $('elecRes'); if (e) e.remove(); },
+    toSave() { return this.ap == null ? undefined : { a: +this.ap.toFixed(1), s: Math.round(this.sig), g: this.g || undefined, p: this.prom.length ? this.prom.map((p) => [p.id, p.v0, p.m, p.f]) : undefined, r: this.riv, t: this.rt || undefined, h: this.hist.length ? this.hist.slice(-6) : undefined, o: this.on ? undefined : 0, x: Math.abs(this.extra) > 0.2 ? +this.extra.toFixed(1) : undefined, c: this.cam ? 1 : undefined, b: this.premio ? this.premio : undefined }; },
+    fromSave(d) {
+      this.reset(); if (!d || typeof d !== 'object') return; if (Number.isFinite(d.a)) this.ap = cl(d.a, 0, 100); this.sig = +d.s || 0; this.g = cl(d.g | 0, 0, 3); this.riv = (d.r | 0) % RIV.length; this.rt = PX[d.t] ? d.t : null; this.on = d.o === 0 ? 0 : 1; this.extra = cl(+d.x || 0, -25, 25); this.cam = !!d.c; this.premio = +d.b || 0;
+      if (Array.isArray(d.p)) this.prom = d.p.filter((p) => Array.isArray(p) && PX[p[0]]).slice(0, 2).map((p) => ({ id: p[0], v0: +p[1] || 0, m: +p[2] || 0, f: +p[3] || 0 })); if (Array.isArray(d.h)) this.hist = d.h.filter((h) => h && Number.isFinite(h.v)).slice(-6).map((h) => ({ f: +h.f || 0, v: +h.v, g: h.g ? 1 : 0, n: String(h.n || '').slice(0, 30) }));
+    },
+    dias(j) { return (this.sig - j.sim.fecha) / 200; },
+    cumplida(j, p) { const q = PX[p.id], v = q.v(j); return q.mas > 0 ? v >= p.m - 0.05 : v <= p.m + 0.05; },
+    /* cómo ve cada grupo al alcalde: su satisfacción, los impuestos, el empleo y lo que se prometió */
+    grupos(j) {
+      const S = j.servicios, f = S.felicidad == null ? 50 : S.felicidad, E = V3.Etapas && V3.Etapas.res && V3.Etapas.res.sat, imp = media(j.sim.impuestos[1]), er = cl((j.sim.empleos || 0) / Math.max(1, (j.sim.pop || 1) * 0.45), 0, 1.2);
+      return GR.map(([n, ic, e]) => { const s = E && E[e] != null ? E[e] * 100 : f; let v = 14 + 0.5 * f + 0.3 * s - (imp - 9) * (e === 3 ? 2.4 : 1.7) + (e === 2 || e === 3 ? (er - 0.85) * 22 : 0) + (e === 4 && V3.Muertes.res && V3.Muertes.res.espera > 20 ? -4 : 0) - Math.min(8, (V3.Des ? V3.Des.pena : 0) * 0.6) + this.extra; if (j.sim.rojo > 100) v -= 5; return { n, ic, e, v: cl(v, 2, 97) }; });
+    },
+    calcular(j, pop) {
+      const f = j.sim.fecha, dd = this._f == null ? 0 : cl((f - this._f) / 200, 0, 1); this._f = f; const G = this.grupos(j), P = [0.24, 0.27, 0.35, 0.14], obj = G.reduce((a, g, i) => a + g.v * P[i], 0); if (this.ap == null) this.ap = obj; else this.ap += (obj - this.ap) * (1 - Math.exp(-dd / 3)); this.extra *= Math.exp(-dd / 18); if (this.premio) { const s = Math.sign(this.premio); this.premio = Math.abs(this.premio) <= dd ? 0 : this.premio - s * dd; }
+      this.res = { obj, G, pop }; if ((this._st += dd) >= 1 || !this.serie.length) { this._st = 0; this.serie.push(this.ap); if (this.serie.length > 40) this.serie.shift(); } if (pop < DESDE || !this.on || dd <= 0) return; if (!this.sig || this.dias(j) < -2) this.sig = f + MANDATO * 200; const d = this.dias(j);
+      if (d <= CAMPANA && !this.cam) this._campana(j); if (d <= 0 && this.cam) this._vota(j);
+    },
+    /* ingresos: tras ganar bien el pueblo paga con gusto; tras perder el concejo se guarda una parte (no cuando se juega con dinero infinito) */
+    ingresos(r) { if (this.premio) { const v = r.ingreso * (this.premio > 0 ? 0.05 : -0.08); r.eleI = v; r.ingreso += v; } else r.eleI = 0; },
+    _campana(j) {
+      this.cam = true; this.g = 0; this.riv = (Math.random() * RIV.length) | 0; const C = PROM.filter((p) => p.id !== 'fel' && p.id !== 'emp' && p.si(p.v(j))), peor = (p) => { const v = p.v(j); return p.id === 'imp' ? (v - 8) * 8 : p.mas > 0 ? 70 - v : v; }; this.rt = (C.sort((a, b) => peor(b) - peor(a))[0] || PX.fel).id; j.aviso('🗳️ Elecciones en ' + CAMPANA + ' días. ' + RIV[this.riv][0] + ' se presenta contra ti. Prepara tu campaña en ⚖️ Gobierno → Alcalde'); if (V3.Audio) V3.Audio.sfx('abrir'); V3.Gob.refrescar();
+    },
+    previsto(j) { const p = PX[this.rt], v = p ? p.v(j) : 0, mal = !p ? 0 : p.id === 'imp' ? cl((v - 9) * 1.2, 0, 7) : p.mas > 0 ? cl((60 - v) / 9, 0, 6) : cl(v / 9, 0, 6); return cl(this.ap + 5 + GASTO[this.g][2] + this.prom.filter((q) => !q.f).length * 1.5 - mal, 3, 97); },
+    prometer(j, id) { const i = this.prom.findIndex((p) => p.id === id); if (i >= 0) { if (this.prom[i].f) { j.aviso('Esa promesa ya la hiciste: la ciudad espera que la cumplas'); return; } this.prom.splice(i, 1); return; } if (this.prom.length >= 2) { j.aviso('Como mucho dos promesas a la vez'); return; } const q = PX[id], v = Math.round(q.v(j) * 10) / 10; this.prom.push({ id, v0: v, m: q.meta(v), f: 0 }); },
+    pagar(j, g) { const c = (GASTO[g][1] - GASTO[this.g][1]) * j.sim.pop; if (g <= this.g) return; if (!j.sim.puede(c)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(c) + ')'); return; } j.sim.gasto(c); this.g = g; if (V3.Audio) V3.Audio.sfx('moneda'); },
+    _vota(j) {
+      const v = Math.round(cl(this.previsto(j) + (Math.random() - 0.5) * 5, 1, 99) * 10) / 10, gana = v >= 50, r = this.res, G = r.G.map((g) => ({ ...g, v: cl(g.v + (v - this.ap) + (Math.random() - 0.5) * 6, 1, 99) })), n = RIV[this.riv]; let pr = [];
+      for (const p of this.prom.filter((q) => q.f)) { const ok = this.cumplida(j, p); pr.push({ ...p, ok }); this.extra += ok ? 5 : -7; } this.prom = gana ? this.prom.filter((q) => !q.f).map((q) => ({ ...q, f: Math.round(j.sim.fecha) })) : []; this.hist.push({ f: Math.round(j.sim.fecha), v, g: gana ? 1 : 0, n: n[0] }); this.hist = this.hist.slice(-6);
+      this.extra += gana ? 3 : 8; /* tras perder, los vecinos dan un respiro */ this.premio = gana ? (v >= 55 ? 20 : 0) : -20; this.extra = cl(this.extra, -25, 25); this.cam = false; this.g = 0; this.sig = j.sim.fecha + MANDATO * 200; const bono = gana && !j.sim.ilimitado ? Math.round(j.sim.pop * 1.5) : 0; if (bono) j.sim.dinero += bono;
+      j.aviso(gana ? '🗳️ Ganaste las elecciones con el ' + String(v).replace('.', ',') + ' %' : '🗳️ Perdiste las elecciones: ' + String(v).replace('.', ',') + ' %'); if (V3.Audio) V3.Audio.sfx(gana ? 'fin' : 'error'); this._resultado(j, { v, gana, G, n, pr, bono }); V3.Gob.refrescar();
+    },
+    _resultado(j, o) {
+      let e = $('elecRes'); if (e) e.remove(); e = document.createElement('div'); e.id = 'elecRes'; const c = (v) => String(Math.round(v * 10) / 10).replace('.', ',') + ' %';
+      e.innerHTML = `<div class="erC"><h3>${o.gana ? '🎉 Sigues en la alcaldía' : '😞 La ciudad votó por el cambio'}</h3><div class="erV"><div class="${o.gana ? 'g' : ''}"><b>${c(o.v)}</b><span>Tú</span></div><div class="${o.gana ? '' : 'g'}"><b>${c(100 - o.v)}</b><span>${o.n[1]} ${o.n[0]}</span></div></div><div class="erB"><i style="width:${o.v}%"></i></div>${o.G.map((g) => `<div class="gbF"><span>${g.ic} ${g.n}</span><em><u style="width:${Math.round(g.v)}%;background:${g.v >= 50 ? '#6fd99a' : '#e8705f'}"></u></em><b>${Math.round(g.v)} %</b></div>`).join('')}${o.pr.length ? '<h4>Tus promesas</h4>' + o.pr.map((p) => `<div class="gbR"><span>${PX[p.id].ic} ${PX[p.id].n}</span><b class="${p.ok ? 'pos' : 'neg'}">${p.ok ? 'cumplida' : 'sin cumplir'}</b></div>`).join('') : ''}<p>${o.gana ? (o.bono ? `El partido te da Ⓥ ${F(o.bono)}. ` : '') + (o.v >= 55 ? 'Con tanto apoyo, la ciudad recauda 5 % más durante 20 días.' : 'Ganaste por poco: cuida a los que votaron en contra.') : `${o.n[0]} no quiso el cargo sin ti: sigues de interino. Durante 20 días el concejo retiene el 8 % de los ingresos.`}</p><button class="gbP">Seguir gobernando</button></div>`; document.body.appendChild(e); const q = () => e.remove(); e.querySelector('button').onclick = q; e.onclick = (v) => { if (v.target === e) q(); };
+    },
+    votaria(s) { return this.ap == null ? null : s > 0.58 ? '🗳️ Votaría por ti' : s > 0.42 ? '🗳️ Todavía no sabe a quién votar' : '🗳️ Votaría por otra persona'; },
+    chip() { return this.ap == null || (this.res && this.res.pop < DESDE) ? '' : `<span class="chip${this.ap < 40 ? ' mal' : ''}" title="Aprobación del alcalde: ${Math.round(this.ap)} %">🗳️ ${Math.round(this.ap)}%</span>`; },
+    problemas(j) { const P = []; if (this.on && this.cam && this.ap != null && this.previsto(j) < 50) P.push({ ic: '🗳️', t: 'Las encuestas te dan perdedor: quedan ' + Math.max(1, Math.ceil(this.dias(j))) + ' días de campaña', g: 2 }); return P; },
+    panel(j, G) {
+      G._pines([]); if (this.ap == null || (j.sim.pop || 0) < 1) return '<p class="gbA">Todavía no vive nadie aquí.</p>'; const k = (v, a, c) => `<div><b class="${c || ''}">${v}</b><small>${a}</small></div>`, d = this.dias(j), vota = this.on && (j.sim.pop || 0) >= DESDE, R = this.res || { G: [] }, S = this.serie, W = 320, H = 46, y = (v) => H - 3 - (H - 6) * v / 100;
+      let h = `<div class="gbK">${k(Math.round(this.ap) + ' %', 'te aprueba', this.ap >= 50 ? 'pos' : this.ap < 40 ? 'neg' : '')}${k(vota ? (d > 0 ? Math.ceil(d) : 0) : '—', vota ? 'días para votar' : this.on ? 'vota desde ' + DESDE + ' hab.' : 'sin elecciones')}${k(this.hist.filter((q) => q.g).length + ' de ' + this.hist.length, 'elecciones ganadas')}</div>`;
+      if (S.length > 2) h += `<svg class="elS" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(50)}" y2="${y(50)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/><polyline fill="none" stroke="#7fe0d2" stroke-width="2" vector-effect="non-scaling-stroke" points="${S.map((v, i) => (i / (S.length - 1) * W).toFixed(1) + ',' + y(v).toFixed(1)).join(' ')}"/></svg>`;
+      h += `<h4>Quién te aprueba</h4>${R.G.map((g) => `<div class="gbF"><span>${g.ic} ${g.n}</span><em><u style="width:${Math.round(g.v)}%;background:${g.v >= 50 ? '#6fd99a' : '#e8a04a'}"></u></em><b>${Math.round(g.v)} %</b></div>`).join('')}`;
+      const ca = (j.servicios.felCausas || []).slice(), ma = ca.filter((c) => c[1] < 0).slice(0, 3), bu = ca.filter((c) => c[1] > 0).slice(0, 2); if (ma.length || bu.length) h += `<h4>De qué hablan</h4><div class="elT">${ma.map((c) => `<span class="neg">− ${esc(c[0])}</span>`).join('')}${bu.map((c) => `<span class="pos">+ ${esc(c[0])}</span>`).join('')}</div>`;
+      const fij = this.prom.filter((p) => p.f); if (fij.length) h += `<h4>Lo que prometiste</h4>${fij.map((p) => { const q = PX[p.id], v = Math.round(q.v(j) * 10) / 10, ok = this.cumplida(j, p); return `<div class="gbR"><span>${q.ic} ${q.n}<br><small>meta: ${F(p.m * 10) === F(Math.round(p.m) * 10) ? F(p.m) : String(p.m).replace('.', ',')}${q.u} · hoy ${Math.abs(v) < 100 ? String(v).replace('.', ',') : F(v)}</small></span><b class="${ok ? 'pos' : 'neg'}">${ok ? '✔ cumplida' : 'pendiente'}</b></div>`; }).join('')}`;
+      if (vota && this.cam) { const n = RIV[this.riv], pv = this.previsto(j), q = PX[this.rt]; h += `<h4>Campaña</h4><div class="elR"><span>${n[1]}</span><div><b>${n[0]}</b><small>Promete: ${q ? q.n.toLowerCase() : 'un cambio'}</small></div><div class="${pv >= 50 ? 'pos' : 'neg'}"><b>${Math.round(pv)} %</b><small>encuesta a tu favor</small></div></div><p class="elP">Tus promesas (hasta dos)</p><div class="elG">${PROM.filter((p) => p.id !== 'imp' || p.v(j) > 4).filter((p) => p.si(p.v(j)) || this.prom.some((q) => q.id === p.id)).slice(0, 8).map((p) => `<button data-pro="${p.id}" class="${this.prom.some((q) => q.id === p.id) ? 'on' : ''}">${p.ic} ${p.n}</button>`).join('')}</div><p class="elP">Propaganda</p><div class="elG">${GASTO.map((g, i) => (i ? `<button data-gas="${i}" class="${this.g === i ? 'on' : ''}" ${i < this.g ? 'disabled' : ''}>${g[0]}<small>Ⓥ ${F(g[1] * j.sim.pop)} · +${g[2]}</small></button>` : '')).join('')}</div>`; }
+      else if (vota) h += `<p class="gbA">La campaña empieza ${CAMPANA} días antes de votar. Entonces podrás hacer promesas y pagar propaganda. Para subir la aprobación, arregla lo que sale en rojo.</p>`;
+      if (this.hist.length) h += `<h4>Elecciones pasadas</h4>${this.hist.slice().reverse().map((q) => `<div class="gbR"><span>${q.g ? '🏆 Ganaste' : '✖ Perdiste'} contra ${esc(q.n)}</span><b class="${q.g ? 'pos' : 'neg'}">${String(q.v).replace('.', ',')} %</b></div>`).join('')}`;
+      return h + `<label class="hitD"><input type="checkbox" id="elOn" ${this.on ? 'checked' : ''}> Celebrar elecciones cada ${MANDATO} días</label>`;
+    },
+    enlazar(j, G, el) { el.querySelectorAll('[data-pro]').forEach((b) => { b.onclick = () => { this.prometer(j, b.dataset.pro); G.pintar(); }; }); el.querySelectorAll('[data-gas]').forEach((b) => { b.onclick = () => { this.pagar(j, +b.dataset.gas); G.pintar(); }; }); const c = el.querySelector('#elOn'); if (c) c.onchange = () => { this.on = c.checked ? 1 : 0; this.cam = false; this.sig = this.on ? j.sim.fecha + MANDATO * 200 : 0; G.pintar(); }; },
+  };
+  Elec.reset(); V3.Elec = Elec;
+})();

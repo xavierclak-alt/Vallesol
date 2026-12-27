@@ -1,0 +1,9 @@
+const fs=require('fs'); const D=fs.readFileSync('/tmp/t/gran-vallesol.json','utf8');
+require('/mnt/project-files/vallesol-v3/pruebas/h.js')(process.argv[2], async({p})=>{
+ await p.mouse.click(5,5); await p.keyboard.press('Shift');
+ const r=await p.evaluate(async(d)=>{ const o=JSON.parse(d),j=window.vallesol; await j.cargarCiudad(o.ciudad||o); j.vel=0; j.horaCalendario=()=>11; const A=V3.Audio,out={ctx:A.ctx&&A.ctx.state,sir:A.sir&&A.sir.length}; const T=j.trafico; for(let i=0;i<150;i++) T.update(0.2);
+  const med=(w)=>{ const y=j.mundo.heightAt(w.x,w.z); j.camTarget.set(w.x,y,w.z); j.camDist=w.d; j.cam.position.set(w.x+w.d*.4,y+w.d*.7,w.z+w.d*.5); j.cam.lookAt(w.x,y,w.z); j.cam.updateMatrixWorld(); T._dibujar&&T._dibujar(); window.__r(); const t=performance.now(); for(let i=0;i<5;i++) window.__r(); return [w.d,j.renderer.info.render.triangles,j.renderer.info.render.calls,Math.round((performance.now()-t)/5)+'ms']; };
+  out.v=[med({x:1300,z:1300,d:120}),med({x:1300,z:1300,d:500}),med({x:1300,z:1300,d:1500})]; let t=performance.now(); for(let i=0;i<60;i++) T.update(0.016); out.js=((performance.now()-t)/60).toFixed(2);
+  if(A.sir&&A.ctx){ const V=j.vida,b=j.servicios.items.find(i=>i.id==='bomberos'); let l=null; for(const q of j.edificios.lotes.values()){ const e=Math.hypot(q.cx-b.x,q.cz-b.z); if(q.estado==='listo'&&e>250&&e<450){l=q;break;} } j.camTarget.set(b.x,0,b.z); j.camDist=200; const an0=[]; V.incendio(l); j.vel=1; const g=[],rm=[]; for(let i=0;i<12;i++){ V.update(0.1); A._sirenas(j,b.x,b.z,A.ctx.currentTime); await new Promise(r=>setTimeout(r,120)); g.push(A.sir.map(v=>+v.g.gain.value.toFixed(2)+'@'+Math.round(v.o.frequency.value)+(v.m?v.m.mesh.userData.veh.id[0]:'-')).join(' ')); rm.push(+A.rms().toFixed(3)); } out.g=g.slice(-4); out.rms=rm; j.vel=0; }
+  return out; },D); console.log(JSON.stringify(r));
+});

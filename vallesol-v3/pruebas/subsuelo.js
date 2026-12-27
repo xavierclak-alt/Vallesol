@@ -1,0 +1,20 @@
+require('/mnt/project-files/vallesol-v3/pruebas/h.js')(process.argv[2], async({p,shot})=>{
+ const R=async(n,f)=>{ let r; try{ r=await p.evaluate(f);}catch(e){r='EXC '+e.message.slice(0,700);} console.log('·',n,JSON.stringify(r)); return r; };
+ await R('ciudad',async()=>{ const j=window.vallesol; await j.cargarCiudad({reg:{seed:12345,agua:0,mundo:'llanura',estilo:'caribe',dinero:500000},sx:4,sy:4,nombre:'L',nueva:true}); j.vel=0; j.sim.ilimitado=true; j.hora=12; j.horaCongelada=true; document.getElementById('hud').classList.remove('oculto');
+   for(const [a,b,t] of [[[400,400],[900,400],'avenida'],[[400,520],[900,520],'calle'],[[400,640],[900,640],'calle'],[[400,400],[400,640],'calle'],[[640,400],[640,640],'calle'],[[900,400],[900,640],'calle']]){ j.tool={k:'via',tipo:t}; j._trazarMulti([{x:a[0],z:a[1]},{x:b[0],z:b[1]}]); } return j.calles.chains.length; });
+ await R('hileras',()=>{ const j=window.vallesol,H=(x,z)=>({x,z,y:j.mundo.heightAt(x,z)}); const F=[[1,1,420,410,620,410,445],[2,2,660,412,880,412,445],[1,2,420,530,620,530,560],[3,2,660,530,880,530,575]]; for(const [zona,d,x0,z0,x1,z1,zf] of F){ j.setTool({k:'lote',m:'hilera',zona}); document.getElementById('rzDens').value=d; for(const q of [[x0,z0],[x1,z1],[x1,zf]]) j._loteClick(H(...q)); } return j.manz.parcelas.length; });
+ await R('tunel',()=>{ const j=window.vallesol,C=j.calles; const pl=C.plan(400,760,900,760,'avenida',{nivel:-1,alt:10}); if(pl.ok) {C.aplicar(pl); C.rebuild();} return [pl.ok,pl.razon,C.chains.filter(c=>c.pts.some(p=>p.tunel)).length]; });
+ await R('servicios',()=>{ const j=window.vallesol; for(const [i,x,z] of [['gas',940,580],['torre',360,520],['depuradora',940,440],['bomba',640,590]]) j.servicios.colocar(x,z,i); return [j.servicios.items.length,j.servicios.items.map(i=>i.id)]; });
+ await R('crecer',()=>{ const j=window.vallesol; for(let i=0;i<200;i++)j.sim.update(1); return [j.sim.pop,j.edificios.lotes.size]; });
+ await R('metro',()=>{ const j=window.vallesol,T=j.transporte; j.tool={k:'bus',tipo:'metro'}; T.clic(420,450,'metro'); T.clic(640,455,'metro'); T.clic(860,455,'metro'); T.terminar(); return T.lineas.length; });
+ await shot('/tmp/t/normal.jpg',{x:650,z:500,d:420,p:.8,y:.4});
+ await R('cs',()=>{const S=vallesol.servicios; S.calcular&&0; return [...S.CS].map(([k,o])=>[k,o.en.prod|0,o.en.dem|0,o.ag.prod|0,o.al.prod|0]).slice(0,8);});
+ await R('subte',()=>{ vallesol.transporte.setVista('subte'); return 1;});
+ await shot('/tmp/t/s1.jpg',{x:650,z:500,d:420,p:.8,y:.4});
+ await shot('/tmp/t/s2.jpg',{x:650,z:480,d:300,p:.7,y:.5});
+ await shot('/tmp/t/s4.jpg',{x:650,z:700,d:330,p:.62,y:.2});
+ await R('info',()=>{ const S=V3.Subsuelo.S; return [S.stats, S.g.children.length, S.ocultos.size]; });
+ await R('salir',()=>{ vallesol.transporte.setVista('subte'); return 1;});
+ await shot('/tmp/t/s3.jpg',{x:650,z:500,d:420,p:.8,y:.4});
+ await R('info2',()=>[V3.Subsuelo.S.on, vallesol.mundo.mesh.material===V3.mat.terrain]);
+});
