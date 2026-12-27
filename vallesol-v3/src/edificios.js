@@ -760,7 +760,7 @@
   /* ---------- variedad en baja/media densidad, comercio e industria ---------- */
   /* ancho (k 2) o fondo (k 4) del edificio: el real del barrio si el lote lo trae (V3.medDe); si no, el de siempre. Fijo por semilla */
   let MED_OK = true;
-  function mide(lote, k, def) { const m = MED_OK ? V3.medDe(lote) : null; if (!m || !m[k + 1]) return def; const h = (Math.imul((lote.semilla | 0) + k * 977, 48271) >>> 0) / 4294967296; return m[k] + (m[k + 1] - m[k]) * h; }
+  function mide(lote, k, def) { if (lote.md) return lote.md[k / 2 - 1] || def; const m = MED_OK ? V3.medDe(lote) : null; if (!m || !m[k + 1]) return def; const h = (Math.imul((lote.semilla | 0) + k * 977, 48271) >>> 0) / 4294967296; return m[k] + (m[k + 1] - m[k]) * h; }
   function lote2(lote) { const f = frameOf(lote); return { f, W: f.u1 - f.u0, uc: (f.u0 + f.u1) / 2, v0: Math.max(f.v0, 0), D: f.v1 }; }
   /* playa de estacionamiento con autos en un rectángulo (u0..u1, v0..v1) del marco del lote */
   function playa(E, lote, f, u0, u1, v0, v1, R, lleno) {
@@ -863,7 +863,7 @@
       E.info.h = h; E.info.pop = Math.round(w * d * pisos / 40); E.info.tipo = 'walkup'; return { huella: w * d, pisos };
     },
     garaje(E, lote, R, o) { /* edificio de parqueo: losas abiertas con parapeto, columnas, autos en cada planta y rampa exterior */
-      const { f, W, uc, v0, D } = lote2(lote); if (W < 20 || D - v0 < 20) return null; const y0 = E.y0, w = Math.min(W - 4, 40), dp = Math.min(D - v0 - 6, 36), u0 = uc - w / 2, u1 = uc + w / 2, va = v0 + 3, vb = va + dp, N = 4, H = 3.1;
+      const { f, W, uc, v0, D } = lote2(lote); if (W < 20 || D - v0 < 20) return null; const y0 = E.y0, w = Math.min(W - 4, mide(lote, 2, 40)), dp = Math.min(D - v0 - 6, mide(lote, 4, 36)), u0 = uc - w / 2, u1 = uc + w / 2, va = v0 + 3, vb = va + dp, N = 4, H = 3.1;
       const base = f.rect(u0, u1, va, vb); if (!inside(lote.poly, base)) return null; const conc = V3.tint('concreto', 0.04), conc2 = V3.tint('concreto', -0.12), BL = V3.col('lineaBlanca');
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0.5, va), y0 + 0.06, V3.col('asfalto'));
       for (let k = 0; k < N; k++) { const yk = y0 + k * H;
@@ -887,7 +887,7 @@
       const tint = col(pick(R, [0xe8e2d4, 0xd9d3c4, 0xf4f0e6]));
       E.facade(sr, y0, y0 + 3.4, 'estuco', tint, 3.4); E.base(sr, y0); E.flat(sr, y0 + 3.4, V3.tint('concreto', -0.05)); E.plainWalls(sr, y0 + 3.4, y0 + 3.9, col(0xc8372d));
       E.door(sr, 0, 0.5, { w: 1.8, h: 2.4, vidrio: true, col: col(0x2b3a4a), marquesina: false, step: true });
-      const cw = Math.min(W - 6, 16), can = f.rect(uc - cw / 2, uc + cw / 2, 5, 12.5); if (!inside(lote.poly, can)) return null;
+      const cw = Math.min(W - 6, mide(lote, 2, 16)), can = f.rect(uc - cw / 2, uc + cw / 2, 5, 12.5); if (!inside(lote.poly, can)) return null;
       E.box(can, y0 + 4.6, y0 + 5.2, col(0xf2f2ee)); E.plainWalls(can, y0 + 4.6, y0 + 5.2, col(0xc8372d));
       for (const [u, v] of [[-cw / 2 + 1, 6], [cw / 2 - 1, 6], [-cw / 2 + 1, 11.5], [cw / 2 - 1, 11.5]]) { const p = f.P(uc + u, v); E.box([[p[0] - 0.25, p[1] - 0.25], [p[0] + 0.25, p[1] - 0.25], [p[0] + 0.25, p[1] + 0.25], [p[0] - 0.25, p[1] + 0.25]], y0, y0 + 4.6, V3.col('lineaBlanca')); }
       for (const u of [-3, 3]) { const p = f.P(uc + u, 8.75); E.box([[p[0] - 0.4, p[1] - 0.3], [p[0] + 0.4, p[1] - 0.3], [p[0] + 0.4, p[1] + 0.3], [p[0] - 0.4, p[1] + 0.3]], y0, y0 + 1.5, col(0xc8372d)); }
@@ -904,7 +904,7 @@
       playa(E, lote, f, uc - w / 2, uc + w / 2, v0 + 1, vs - 1, R, 0.5); E.info.h = h; E.info.tipo = 'stripmall'; return { huella: w * d, pisos: 1 };
     },
     supermercado(E, lote, R, o) {
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 44), d = Math.min(D - v0 - 12, 20); if (w < 20 || d < 10) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 44)), d = Math.min(D - v0 - 12, mide(lote, 4, 20)); if (w < 20 || d < 10) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 7;
       E.block(r, y0, y0 + h, { fac: 'metal', tint: col(pick(R, [0xe6e6e0, 0xd8e2ea, 0xe8d9b8])), floorH: 7, roof: V3.tint('concreto', -0.15) }); E.base(r, y0);
       const band = f.rect(uc - w / 2, uc + w / 2, vs - 0.4, vs + 0.4); E.plainWalls(band, y0 + 4.6, y0 + 6.6, col(pick(R, TOLDOS)), (i) => i === 0);
@@ -992,7 +992,7 @@
       E.info.h = h + 1.9; E.info.tipo = 'esquina'; return { huella: w * d, pisos: 2 };
     },
     restaurante(E, lote, R, o) { /* sala baja con terraza de mesas y sombrillas */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3, 18), d = Math.min(D - v0 - 12, 10); if (w < 10 || d < 6) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3, mide(lote, 2, 18)), d = Math.min(D - v0 - 12, mide(lote, 4, 10)); if (w < 10 || d < 6) return null;
       const vs = v0 + 8, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, fac = pick(R, FL(['piedra', 'estuco', 'ladrillo'])), tint = col(pick(R, V3.PINTURAS[fac])), tc = col(pick(R, TOLDOS));
       E.facade(r, y0, y0 + 4.4, fac, tint, 4.4); E.base(r, y0); E.hip(r, y0 + 4.4, 1.4, col(pick(R, V3.TEJAS)));
       E.vitrina(r, 0, 0.1, 0.7, { toldo: tc }); E.door(r, 0, 0.85, { w: 1.4, h: 2.4, vidrio: true, col: col(0x2b3a4a), step: true });
@@ -1115,7 +1115,7 @@
       const p2 = f.P(uc, vs + d + 1.8); if (V3.insidePoly(lote.poly, p2[0], p2[1])) E.tree(p2[0], p2[1]); E.info.h = 8; return { huella: w * d, pisos: 2 };
     },
     cineDeco(E, lote, R, o) { /* cine de barrio: sala, frente escalonado, marquesina y torre con letrero */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3, 20), d = Math.min(D - v0 - 4, 28); if (w < 12 || d < 14) return null; const y0 = E.y0, vs = v0 + 2.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d), sala = f.rect(uc - w / 2 + 1, uc + w / 2 - 1, vs + 6, vs + d); if (!inside(lote.poly, r)) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3, mide(lote, 2, 20)), d = Math.min(D - v0 - 4, mide(lote, 4, 28)); if (w < 12 || d < 14) return null; const y0 = E.y0, vs = v0 + 2.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d), sala = f.rect(uc - w / 2 + 1, uc + w / 2 - 1, vs + 6, vs + d); if (!inside(lote.poly, r)) return null;
       const c1 = col(pick(R, V3.PINTURAS.estuco)), ac = col(pick(R, (MV && MV.acentos) || [0x2f6f6a])), ac2 = col(pick(R, [0xd8482e, 0xe0a83a, 0x2f8a8a])), bl = col(0xf6f1e6), q = (a, b, v, vb) => f.rect(uc + a, uc + b, vs + v, vs + vb);
       E.plainWalls(sala, y0, y0 + 9, c1.clone().multiplyScalar(0.9)); E.base(sala, y0); E.flat(sala, y0 + 9, V3.tint('concreto', -0.1)); for (let k = 0; k < 4; k++) { const vv = 7 + k * (d - 8) / 4; for (const s of [-1, 1]) E.box(q(s > 0 ? w / 2 - 1 : -w / 2 + 0.6, s > 0 ? w / 2 - 0.6 : -w / 2 + 1, vv, vv + 0.6), y0, y0 + 9.5, bl); }
       const fr = q(-w / 2, w / 2, 0, 6); E.plainWalls(fr, y0, y0 + 9.5, c1); E.base(fr, y0); E.flat(fr, y0 + 9.5, V3.tint('concreto', -0.05)); [[0.34, 11.2], [0.22, 12.8], [0.1, 16.5]].forEach(([k, h], i) => E.box(q(-w * k, w * k, -0.25 * (i + 1), 5 - i), y0 + 4.6, y0 + h, i === 2 ? ac : i === 1 ? bl : c1));
@@ -1453,7 +1453,7 @@
     /* un negocio suelto sobre su propio terreno (comercios.js). s = {id, x, z, rot, w, d, y0, poly} */
     pieza(tipo, s, mundo, arboles) {
       const c = Math.cos(s.rot), n = Math.sin(s.rot), P = (u, v) => [s.x + c * u - n * v, s.z + n * u + c * v], hw = s.w / 2, hd = s.d / 2, sem = (Math.imul(Math.round(s.x * 4), 73856093) ^ Math.imul(Math.round(s.z * 4), 19349663)) >>> 0;
-      const t = [c, n], nn = [-n, c], lote = { id: s.id, semilla: sem, poly: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)], front: [P(-hw, -hd), P(0, -hd), P(hw, -hd)], esq: false, nA: nn, nB: nn, tA: t, tB: t, nM: nn, tM: t, d: s.d, area: s.w * s.d, frente: s.w, zona: 2, dens: tipo === 'hotel' ? 2 : 1, estilo: 0, reg: 0, bloque: 0, cx: s.x, cz: s.z, y0: s.y0, parcelas: [] };
+      const t = [c, n], nn = [-n, c], lote = { id: s.id, semilla: sem, poly: [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)], front: [P(-hw, -hd), P(0, -hd), P(hw, -hd)], esq: false, nA: nn, nB: nn, tA: t, tB: t, nM: nn, tM: t, d: s.d, area: s.w * s.d, frente: s.w, zona: 2, dens: tipo === 'hotel' ? 2 : 1, estilo: 0, reg: 0, bloque: 0, cx: s.x, cz: s.z, y0: s.y0, parcelas: [], md: s.md };
       return this._conMov(lote, () => { KP = 1; PARQ = 0; VERDE = 0; SOCIO = 0; const R = V3.rng(sem), E = ctx(lote, mundo, arboles); V3.Suelos.plano(E, lote.poly, E.y0 + 0.04, V3.tint('acera', -0.06), tipo === 'gasolinera' ? V3.Suelos.PATIO : V3.Suelos.ADOQUIN); E.base(lote.poly, E.y0); if (tipo === 'granja') granja(E, lote, R); else if (!TIPOS_BAJA[tipo](E, lote, R, { fac: 'estuco', tint: WHITE, pisos: 1 })) console.error('[Vallesol] negocio sin espacio', tipo); E.cerrar(); return E; });
     },
     _generar(lote, mundo, arboles) {

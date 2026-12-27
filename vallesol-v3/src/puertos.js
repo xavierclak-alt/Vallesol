@@ -126,7 +126,7 @@
     /* ---------- aeropuerto ---------- */
     const ya = y0 + 0.1, vr = hd - 26, vt = vr - 30;
     base(-hd, hd, V3.tint('hojaClara', -0.1), 0.06);
-    valla(-hw + 1, -hd + 1, hw - 1, -hd + 1, 2.4); valla(-hw + 1, -hd + 1, -hw + 1, hd - 1, 2.4); valla(hw - 1, -hd + 1, hw - 1, hd - 1, 2.4); valla(-hw + 1, hd - 1, hw - 1, hd - 1, 2.4);
+    if (!SV.sub) { valla(-hw + 1, -hd + 1, hw - 1, -hd + 1, 2.4); valla(-hw + 1, -hd + 1, -hw + 1, hd - 1, 2.4); valla(hw - 1, -hd + 1, hw - 1, hd - 1, 2.4); valla(-hw + 1, hd - 1, hw - 1, hd - 1, 2.4); }
     /* pista: asfalto, bordes, eje discontinuo, umbrales, zonas de toma, punto de mira y números */
     E.flat(R(-hw + 12, hw - 12, vr - 15, vr + 15), ya, C(0x34383c));
     E.flat(R(-hw + 12, hw - 12, vr - 15.3, vr - 15), ya, C(0x2e3236)); E.flat(R(-hw + 12, hw - 12, vr + 15, vr + 15.3), ya, C(0x2e3236));
