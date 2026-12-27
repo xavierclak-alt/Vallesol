@@ -114,6 +114,7 @@
     const parques = ca.filter((s) => !['Seguridad', 'Educación', 'Salud', 'Cementerios', 'Emergencias', 'Correo e internet', 'Parques', 'Cultura', 'Gobierno', 'Únicos', 'Modelos importados'].includes(s.nombre));
     const comprar = de('comprar'); sub('paisaje', 'Terreno').items.push({ id: 'comprar', icon: comprar.icon, nombre: 'Comprar terreno', desc: comprar.desc, accion: 'comprar' });
     const met = sub('zonas', 'Método de lote'), lot = sub('zonas', 'Lotes'); met.oculta = lot.oculta = true; const tz = sub('zonas', 'Tipo de zona'); tz.titulo = 'Lotes';
+    for (const s of parques) { s.grupo = /campus|acad|univers/i.test(s.nombre) ? 'Educación' : 'Parques'; s.oculta = true; }
     return [cat('zonas', 'Zonas', [tz, met, lot, sub('zonas', 'Distritos')]),
       cat('calles', 'Calles', [sub('transporte', 'Calles'), sub('transporte', 'Autopistas'), sub('transporte', 'Normas'), sub('transporte', 'Reparar'), Object.assign(de('nombres').subs[0], { nombre: 'Nombres' })]),
       cat('transporte', 'Transporte', ['Autobús', 'Tranvía', 'Metro', 'Tren', 'Ferry y elevados', 'Puertos y aeropuertos', 'Líneas'].map((n) => sub('transporte', n))),
@@ -182,6 +183,7 @@
     },
     _centrar(el, cx) { el.style.left = cx + 'px'; const w = el.offsetWidth / 2; el.style.left = Math.max(w + 8, Math.min(innerWidth - w - 8, cx)) + 'px'; },
     clicSub(s, el) { if (el && el.parentNode) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 60; /* la pestaña elegida queda a la vista */
+      if (s.grupo && this.cat) el = $('nivel2').children[this.cat.subs.findIndex((x) => x.nombre === s.grupo)];
       this.sub = s; document.querySelectorAll('#nivel2 .pest').forEach((e) => e.classList.remove('on')); if (el) el.classList.add('on');
       const n3 = $('nivel3'); n3.classList.remove('oculto'); this._tarjetas(s.items); if (V3.NX) V3.NX.sub(s);
     },

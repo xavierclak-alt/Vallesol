@@ -224,6 +224,7 @@
     const dentroDe = (o, m) => { const tx = (o.b[0] - o.a[0]) / o.len, tz = (o.b[1] - o.a[1]) / o.len, u = (m[0] - o.a[0]) * tx + (m[2] - o.a[1]) * tz, d = (m[0] - o.a[0]) * -tz + (m[2] - o.a[1]) * tx; return Math.abs(d) < 0.9 && u > -0.5 && u < o.len + 0.5; };
     E.plainWalls = (poly, y0, y1, c, edgeOK) => { const mb = E.mb('plain'), n = poly.length, fl = flip(poly); for (let i = 0; i < n; i++) { if (edgeOK && !edgeOK(i)) continue; const a = poly[fl ? (i + 1) % n : i], b = poly[fl ? i : (i + 1) % n]; mb.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, 1, 1); } };
     E.flat = (poly, y, c, key) => {
+      if (y > E.y0 + 4 && poly.length >= 3) (E.techos = E.techos || []).push([poly, y]); /* cubiertas candidatas para el núcleo de escalera y ascensor */
       if (!key && y > E.y0 + 2 && lote.nM && (c === E.techoC || (c.r + c.g + c.b < 2.1 && Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b) < 0.14))) key = 'techo'; /* cubiertas planas: láminas con juntas, manchas y grano */
       if (y < E.y0 + 0.5) ocupar(E.planos, poly);
       const g = new T.ShapeGeometry(new T.Shape(poly.map((p) => new T.Vector2(p[0], p[1])))), pos = g.attributes.position, mb = E.mb(key || 'plain'), base = mb.p.length / 3;
@@ -755,7 +756,7 @@
   function playa(E, lote, f, u0, u1, v0, v1, R, lleno) {
     if (PARQ === 1 || PARQ === 3) return; if (PARQ === 2) lleno = 0.85;
     if (u1 - u0 < 5 || v1 - v0 < 5) return; const r = f.rect(u0, u1, v0, v1); if (!inside(lote.poly, r)) return;
-    E.flat(r, E.y0 + 0.07, V3.col('asfalto')); const mb = E.mb('plain'); let n = 0, acc = 0; const Y = E.y0 + 0.09, AZ = col(0x2f6fd0), BL = V3.col('lineaBlanca');
+    E.flat(r, E.y0 + 0.07, V3.col('asfalto')); const mb = E.mb('plain'); let n = 0, acc = 0, tot = 0; const Y = E.y0 + 0.09, AZ = col(0x2f6fd0), BL = V3.col('lineaBlanca');
     const lin = (u, v, du, dv, w, c) => { const a = f.P(u, v), b = f.P(u + du, v + dv), q = [-(b[1] - a[1]), b[0] - a[0]], l = Math.hypot(q[0], q[1]) || 1, k = w / l / 2; mb.quad([a[0] - q[0] * k, Y, a[1] - q[1] * k], [b[0] - q[0] * k, Y, b[1] - q[1] * k], [b[0] + q[0] * k, Y, b[1] + q[1] * k], [a[0] + q[0] * k, Y, a[1] + q[1] * k], c, 1, 1); };
     /* calles de circulación de 6,2 m con dos filas de plazas de espaldas entre ellas; la primera calle queda junto a la entrada. Cada ~8 plazas hay una isleta con árbol, un borde en cada fila y flechas en el pasillo */
     const D = 5.2, AI = 6.2; let v = v0 + 0.3, fila = 0;
@@ -767,7 +768,7 @@
         for (let u = u0 + 1.6; u + 1.4 <= u1; u += 2.7, k++) {
           if (k % 9 === 8) { if (sg > 0 && R() < 0.9) { const p = f.P(u, vA + D); if (inside(lote.poly, [p])) E.tree(p[0], p[1]); } continue; } /* isleta */
           lin(u - 1.35, vc - D / 2, 0, D, 0.12, BL);
-          if (sg > 0 && !acc && fila === 0 && k >= 1) { acc = 1; mb.quad(...[[-1.2, vc - D / 2 + 0.2], [1.2, vc - D / 2 + 0.2], [1.2, vc + D / 2 - 0.2], [-1.2, vc + D / 2 - 0.2]].map((q) => { const p = f.P(u + q[0] * 0.9, q[1]); return [p[0], Y + 0.01, p[1]]; }), AZ, 1, 1); continue; } /* plaza accesible */
+          if (k >= 1 && tot++ % 25 === 1) { acc = 1; mb.quad(...[[-1.2, vc - D / 2 + 0.2], [1.2, vc - D / 2 + 0.2], [1.2, vc + D / 2 - 0.2], [-1.2, vc + D / 2 - 0.2]].map((q) => { const p = f.P(u + q[0] * 0.9, q[1]); return [p[0], Y + 0.01, p[1]]; }), AZ, 1, 1); continue; } /* plaza accesible */
           if (R() < (lleno || 0.5)) { const p = f.P(u, vc); coche(E, p[0], p[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); n++; }
         }
       }
@@ -1454,6 +1455,15 @@
       lote.poly = poly0;
       if (MZ) { if (stackM) mezclar(E, lote, zona, dens, MZ, MP, true, res); else if (anM && construirAnexo(E, lote, R, MZ, dens, anM, MP, palR)) mezclar(E, lote, zona, dens, MZ, MP, false, res); }
       V3.Suelos.lote(E, lote, VERDE ? V3.REGLAS.verde[VERDE][1] : SOCIO === 3 ? 1.4 : SOCIO === 1 ? 0.6 : 1);
+      try { /* seguridad humana (IBC 1006/1011): en edificios de 3+ pisos, salida de emergencia trasera con puerta verde y rótulo, y núcleo de escalera + ascensor sobre la cubierta */
+        if (E.info.h >= 10 && !E.info.casas) {
+          const area = (q) => { let a = 0; for (let i = 0; i < q.length; i++) { const u = q[i], v = q[(i + 1) % q.length]; a += u[0] * v[1] - v[0] * u[1]; } return Math.abs(a) / 2; };
+          const pie = (E.pies || []).filter((r) => r.p && r.p.length >= 3).sort((a, b) => area(b.p) - area(a.p))[0], d0 = E.puertas[0];
+          if (pie && d0) { let bi = -1, bd = -1; for (let i = 0; i < pie.p.length; i++) { const u = pie.p[i], v = pie.p[(i + 1) % pie.p.length], L = Math.hypot(v[0] - u[0], v[1] - u[1]); if (L < 4) continue; const dd = Math.hypot((u[0] + v[0]) / 2 - d0.x, (u[1] + v[1]) / 2 - d0.z); if (dd > bd) { bd = dd; bi = i; } } if (bi >= 0 && bd > 8) E.door(pie.p, bi, 0.5, { w: 1.1, h: 2.2, col: col(0x2a6a45), step: false }); }
+          const tc = (E.techos || []).filter((t) => area(t[0]) > 60).sort((a, b) => b[1] - a[1])[0];
+          if (tc) { let cx = 0, cz = 0; for (const q of tc[0]) { cx += q[0]; cz += q[1]; } cx /= tc[0].length; cz /= tc[0].length; const rc = [[cx - 1.9, cz - 1.9], [cx + 1.9, cz - 1.9], [cx + 1.9, cz + 1.9], [cx - 1.9, cz + 1.9]]; if (rc.every((q) => V3.insidePoly(tc[0], q[0], q[1]))) E.box(rc, tc[1], tc[1] + 3.2, V3.col('concreto')); }
+        }
+      } catch (e) { /* sin núcleo */ }
       E.cerrar();
       E.info.pisos = res.pisos; E.info.zona = zona; E.info.dens = dens;
       return E;

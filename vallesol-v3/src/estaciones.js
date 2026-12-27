@@ -49,6 +49,7 @@
     const d = Math.max(1.1, Math.min(1.7, sw - 1.35)), zb = sw - 0.2, zf = zb - d, lc = hexOf(col), bay = Math.min(bw, 3) + 1.3, C = new Cajas();
     /* bahía pintada en la calzada junto al bordillo, líneas y franja podotáctil amarilla */
     C.add(-8.5, 8.5, -0.172, -0.158, -bay, 0, 0x5e4845); C.add(-8.5, 8.5, -0.17, -0.155, -bay - 0.1, -bay + 0.05, 0xeeeeea); C.add(-8.5, -8.38, -0.17, -0.155, -bay, 0, 0xeeeeea); C.add(8.38, 8.5, -0.17, -0.155, -bay, 0, 0xeeeeea);
+    C.add(-1.2, 1.2, 0, 0.012, 0.55, Math.min(2.05, zf - 0.05), 0x5aa0d8); C.add(-0.1, 0.1, 0.012, 0.02, 0.9, 1.4, 0xffffff); C.add(-0.4, 0.4, 0.012, 0.02, 1.0, 1.1, 0xffffff); /* zona de espera de silla de ruedas 2,4 × 1,5 m junto a la puerta delantera, con símbolo */
     C.add(-3.2, 3.2, 0, 0.014, 0.02, 0.48, 0xd9b53c); for (let x = -3; x <= 3; x += 0.6) C.add(x - 0.06, x + 0.06, 0.014, 0.024, 0.06, 0.44, 0xb8962a);
     /* marquesina: cuatro postes, techo con franja del color de la línea, vidrio al fondo y al costado */
     for (const x of [-2.4, 2.4]) for (const z of [zf, zb]) C.pil(x, z, 0, 2.45, 0.045, 0x363c44);
@@ -72,7 +73,7 @@
   function parteTranvia(j, q, c, col) {
     const p = c.p, f = (c.ch.tp.franjas || []).find((x) => x.t === 'tranvia'), cc = f ? f.c : 0, lc = hexOf(col), C = new Cajas(), H = 0.3, hw = 0.55;
     C.add(-14, 14, 0, H, -hw, hw, 0xaaa69c); C.add(-14, 14, H, H + 0.012, -hw, -hw + 0.12, 0xe0c030); C.add(-14, 14, H, H + 0.012, hw - 0.12, hw, 0xe0c030); C.add(-14, 14, H, H + 0.006, -0.3, 0.3, 0xb6b2a8);
-    for (let k = 0; k < 2; k++) { const sg = k ? 1 : -1; C.add(sg * 14, sg * 17, 0, H * 0.5, -hw, hw, 0xaaa69c); C.add(sg * 17, sg * 17.4, 0, H * 0.25, -hw, hw, 0xaaa69c); }
+    C.s.push([14, 14 + H * 12, -0.4, H, -hw, hw, 0xaaa69c, 'x', -H], [-14 - H * 12, -14, -0.4, 0, -hw, hw, 0xaaa69c, 'x', H]); /* rampas de acceso 1:12 en ambos extremos (antes escalones de 15 y 7 cm) */
     /* refugio ligero con vidrio y luz, luminaria, tótem con el color de la línea */
     for (const x of [-5.5, 5.5]) for (const z of [-0.4, 0.4]) C.pil(x, z, H, 2.7, 0.03, 0x363c44);
     C.add(-6, 6, 2.7, 2.78, -0.62, 0.62, 0x555d66); C.add(-6, 6, 2.66, 2.7, -0.62, -0.58, lc); C.add(-6, 6, 2.66, 2.7, 0.58, 0.62, lc); C.add(-5.4, 5.4, 2.62, 2.66, -0.3, 0.3, 0xfff1c8, 'l');
