@@ -8,7 +8,7 @@
   const F = (n) => V3.fmtNum(Math.round(n)), mk = (id, clase, html, padre) => { const d = document.createElement('div'); d.id = id; d.className = clase || ''; d.innerHTML = html || ''; (padre || $('hud')).appendChild(d); return d; };
   const quita = (id) => { const e = $(id); if (e) e.classList.remove('on'); }, oculta = (id) => { const e = $(id); if (e) e.classList.add('oculto'); }, equis = (s) => { const b = document.querySelector(s); if (b) b.click(); };
   /* paneles que viven en la columna: cómo se cierra cada uno */
-  const PANELES = { panelGob: () => V3.Gob.cerrar(), panelVistas: () => V3.Vistas.cerrar(), consejo: () => V3.Consejeros.cerrar(), tablero: () => V3.Tablero.alternar(false), inspector: () => quita('inspector'), panelTraf: () => equis('#panelTraf h3 button') || oculta('panelTraf'), panelVecinos: () => quita('panelVecinos'), panelNombres: () => equis('#panelNombres .x'), panelCiud: () => equis('#panelCiud .x'), panelDemanda: () => equis('#panelDemanda .x'), panelEtapas: () => equis('#panelEtapas .x'), panelSubte: () => { const t = J().transporte; if (t.vista === 'subte') t.setVista('subte'); }, lineasP: () => equis('#lineasP .x'), calidad: () => { const e = $('calidad'); if (e) e.remove(); }, audioPanel: () => oculta('audioPanel'), ayuda: () => { const e = $('ayuda'); if (e) e.remove(); }, nxMenu: () => oculta('nxMenu') };
+  const PANELES = { panelDis: () => V3.Disenador.cerrar(), panelGob: () => V3.Gob.cerrar(), panelVistas: () => V3.Vistas.cerrar(), consejo: () => V3.Consejeros.cerrar(), tablero: () => V3.Tablero.alternar(false), inspector: () => quita('inspector'), panelTraf: () => equis('#panelTraf h3 button') || oculta('panelTraf'), panelVecinos: () => quita('panelVecinos'), panelNombres: () => equis('#panelNombres .x'), panelCiud: () => equis('#panelCiud .x'), panelDemanda: () => equis('#panelDemanda .x'), panelEtapas: () => equis('#panelEtapas .x'), panelSubte: () => { const t = J().transporte; if (t.vista === 'subte') t.setVista('subte'); }, lineasP: () => equis('#lineasP .x'), calidad: () => { const e = $('calidad'); if (e) e.remove(); }, audioPanel: () => oculta('audioPanel'), ayuda: () => { const e = $('ayuda'); if (e) e.remove(); }, nxMenu: () => oculta('nxMenu') };
   const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && e.childNodes.length > 0;
   const seg = (L, act, d) => `<div class="nxSeg">${L.map(([v, t, tit]) => `<button data-${d}="${v}" class="${String(v) === String(act) ? 'on' : ''}"${tit ? ` title="${tit}" aria-label="${tit}"` : ''}>${t}</button>`).join('')}</div>`;
   const fila = (t, c) => `<div class="nxF"><span>${t}</span>${c}</div>`, paso = (v, d) => `<div class="nxPaso"><button data-${d}="-1" aria-label="Menos">${li('men', 18)}</button><b>${v}</b><button data-${d}="1" aria-label="Más">${li('mas', 18)}</button></div>`;
@@ -21,7 +21,7 @@
     init(j) {
       if (this.j) return; this.j = j; document.body.id = 'nx'; j.unionVia = 'centro'; j.tamPincel = 0;
       mk('nxAlm', 'oculto'); const fly = $('fly'); mk('nxOp', '', '', fly); mk('ficha', '', '', fly); fly.insertBefore($('flyBus'), $('nivel2'));
-      const X = document.createElement('button'); X.id = 'nxX'; X.onclick = () => this.cerrar(); $('hud').appendChild(X);
+      const X = document.createElement('button'); X.id = 'nxX'; X.onclick = () => this.cerrar(); document.body.appendChild(X); this._limpia();
       const L = document.createElement('button'); L.id = 'nxLupa'; L.innerHTML = li('mira', 20); L.title = 'Buscar'; L.onclick = () => { fly.classList.toggle('busca'); if (fly.classList.contains('busca')) $('flyBus').focus(); else { $('flyBus').value = ''; $('flyBus').oninput({ target: $('flyBus') }); } }; fly.appendChild(L);
       /* ciudad, dinero, hora y velocidad */
       const inf = mk('nxInfo', '', `<button id="nxCara" title="Cómo va la ciudad"></button><button id="nxCiu" title="La ciudad"><b></b><small></small></button><button id="nxDin" title="Dinero"><b></b><small></small></button><div id="nxHora"><b></b><small></small></div>`); inf.appendChild($('velBtns'));
@@ -50,6 +50,19 @@
     global(k) {
       const j = this.j; if (k === 'vel') { j.setVel(j.vel ? 0 : 1); return; } const id = { mapas: 'panelVistas', avisos: 'consejo', menu: 'nxMenu' }[k]; if (this.panel === id) { this.cerrar(); return; } j.setTool(null); this.soloFly();
       if (k === 'mapas') V3.Vistas.alternar(j); else if (k === 'avisos') V3.Consejeros.abrir(); else this.menu(); this._uno();
+    },
+    /* muchas pestañas: se ven las primeras y «Más» enseña el resto */
+    mas(t) {
+      if (!t) return; let b = t.querySelector('.nxM'); if (!b) { b = document.createElement('button'); b.className = 'pest nxM'; b.onclick = (e) => { e.stopPropagation(); this.todas = !this.todas; document.querySelectorAll('.gbT,#tbTabs').forEach((x) => this.mas(x)); }; t.appendChild(b); }
+      [...t.children].forEach((x, i) => { if (x !== b) x.style.display = this.todas || i < 7 || x.classList.contains('on') ? '' : 'none'; }); b.textContent = this.todas ? 'Menos' : 'Más temas';
+    },
+    /* los paneles de otros módulos traen emojis: el que va solo se cambia por su icono y el que acompaña a un texto sobra */
+    _limpia() {
+      const M = { '⚡': 'rayo', '💧': 'gota', '🚰': 'gota', '🗑': 'bas', '💼': 'caja', '🙂': 'gente', '😊': 'gente', '👪': 'gente', '👥': 'gente', '🏠': 'hogar', '🚓': 'escudo', '👮': 'escudo', '🚒': 'fuego', '🔥': 'fuego', '🏥': 'cruz', '🎓': 'libro', '📖': 'libro', '🌳': 'arbol', '🚗': 'auto', '🚌': 'bus', '🚇': 'metro', '⚠': 'avi', '🔔': 'avi', '⚖': 'ley', '📊': 'graf', '💰': 'caja', '🏆': 'copa', '🔒': 'escudo', '📷': 'foto', '📍': 'mira', '🔊': 'onda', '⚙': 'graf' }, E = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, SI = /[\p{L}\p{N}]/u;
+      const una = (n) => { const t = n.nodeValue; if (!t || !/\p{Extended_Pictographic}/u.test(t) || n._nx === t) return; const p = n.parentNode; if (!p || p.closest('svg,option,select,textarea,input')) { if (p && p.tagName === 'OPTION') n.nodeValue = Ic.limpio(t); return; } n._nx = t; if (SI.test(t)) { n.nodeValue = t.replace(E, '').replace(/^\s+/, n.previousSibling ? ' ' : ''); return; } const k = M[[...t.trim()][0]]; if (k) { const s = document.createElement('span'); s.className = 'nxE'; s.innerHTML = li(k, 17); n.replaceWith(s); } else if (p.childNodes.length === 1 && !/BUTTON|TD/.test(p.tagName) && p.nextElementSibling) p.style.display = 'none'; };
+      const todo = (r) => { if (r.nodeType === 3) { una(r); return; } if (r.nodeType !== 1) return; const w = document.createTreeWalker(r, 4), L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(una); };
+      const DENTRO = Object.keys(PANELES).filter((k) => k !== 'panelDis').concat(['fly', 'aviso', 'tip', 'costo', 'tuto', 'tutoOferta', 'globo', 'reglasZona']).map((k) => '#' + k).join(','), o = new MutationObserver((R) => { for (const r of R) { const t = r.target.nodeType === 3 ? r.target.parentNode : r.target; if (!t || !t.closest || !t.closest(DENTRO)) continue; if (r.type === 'characterData') una(r.target); else r.addedNodes.forEach(todo); } });
+      o.observe(document.body, { childList: true, subtree: true, characterData: true });
     },
     ciudad(t) { const T = $('tablero'); if (this.panel === 'tablero' && T.dataset.tab === t) { this.cerrar(); return; } this.j.setTool(null); this.soloFly(); V3.Tablero.alternar(true, t); this._uno(); },
     menu() {

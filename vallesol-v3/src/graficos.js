@@ -88,6 +88,7 @@
       if (k && ++k.n < cada && k.h === h && k.v === v && Math.hypot(t.x - k.x, t.z - k.z) < h * 0.02) return; this._sk = { n: 0, h, v, x: t.x, z: t.z }; M.needsUpdate = true;
     },
     dibujar(j) {
+      if (V3.Disenador && V3.Disenador.on && V3.Disenador.paso < 3) { V3.Disenador.dibuja(j.renderer); return; } /* mesa de diseño: no se dibuja la ciudad */
       if (V3.Subsuelo) V3.Subsuelo.frame(j); Vista.calc(j.cam, j.camDist); this._menudo(j); this._sombras(j);
       const R = j.renderer; if (!this.conPost()) { R.render(j.scene, j.cam); return; }
       const P = this._post || (this._post = crearPost()), s = R.getDrawingBufferSize(this._v2 || (this._v2 = new T.Vector2())), w = Math.max(2, s.x | 0), h = Math.max(2, s.y | 0);

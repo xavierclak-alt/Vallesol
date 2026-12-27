@@ -180,7 +180,7 @@
     }
     irA(x, z) { this.camTarget.set(x, this.mundo.heightAt(V3.clamp(x, 0, SZ), V3.clamp(z, 0, SZ)), z); this._clampTarget(); this.camDist = Math.min(this.camDist, 320); }
     setVel(v) { if (v === 0 && this.vel) this._velPrev = this.vel; this.vel = v; document.querySelectorAll('#velBtns button').forEach((b) => b.classList.toggle('on', +b.dataset.v === v)); this.aviso(v === 0 ? 'Pausa' : 'Velocidad x' + v); }
-    panelEco(ver) {
+    panelEco(ver) { if (this.servicios && !this.servicios.presupuesto) this.servicios.presupuesto = { se: 1, ed: 1, sa: 1, pa: 1, cu: 1, go: 1, ba: 1, cl: 1, tr: 1 };
       const P = $('panelEco'); if (ver === undefined) ver = P.classList.contains('oculto'); P.classList.toggle('oculto', !ver); if (!ver) return; if (this.transporte && !$('panelTraf').classList.contains('oculto')) this.transporte.corredores.panel(false);
       const f = V3.fmtNum, S = this.servicios, sim = this.sim, NZ = { 1: ['🏠', 'Residencial'], 2: ['🏬', 'Comercial'], 3: ['🏭', 'Industrial'] }, NL = ['Baja Ⓥ', 'Media ⓋⓋ', 'Alta ⓋⓋⓋ'];
       if (!P.querySelector('#peTabla')) { /* los deslizadores se crean una sola vez para que se puedan arrastrar */
@@ -630,7 +630,7 @@
       return out;
     }
     _toolUp(p, click) { const h = this._pick(p) || this.hoverPt; const t = this.tool; if (!t) return;
-      if (t.k === 'lote') { if (click && h) this._loteClick(h); return; }
+      if (t.k === 'lote') { if (click && h) this._loteClick(h); return; } if (t.k === 'disenar') { if (click && h) V3.Disenador.toca(h); return; }
       if (t.k === 'parque') { if (this.servicios.parqueUp(click, h)) return; if (click && h) this.servicios.parqueClic(h); return; }
       if (t.k === 'via') {
         if (this.viaModo === 'isleta' || this.viaModo === 'semaforo') return;
@@ -922,6 +922,7 @@
       this.red = !!(d.red || d.credito || (d.reg && d.reg.credito) || (!d.nueva && Array.isArray(d.edificios) && d.edificios.length > 500 && Array.isArray(d.servicios) && !d.servicios.some((q) => q && /^(eolica|solar|gas|petroleo|carbon|nuclear)$/.test(q.i)))); /* sin ninguna central y con una ciudad ya hecha: es un mapa importado */ /* ciudad importada: la red regional abastece luz, agua y drenaje mientras no tengas centrales */
       this.sim = new V3.Sim(this); { const dm = d.reg.dinero; this.sim.ilimitado = dm === 'inf'; if (d.nueva && dm && dm !== 'inf' && Number.isFinite(+dm)) this.sim.dinero = +dm; const pr = d.reg.prestamo; if (d.nueva && pr && pr.inicial > 0) { this.sim.topeDeuda = pr.tope; this.sim.dinero += pr.inicial; this.sim.deudas.push({ p: pr.inicial, r: pr.inicial }); } else if (pr && pr.tope) this.sim.topeDeuda = pr.tope; } this.servicios = new V3.Servicios(this); this.transporte = new V3.Transporte(this); this.trenPaso = new V3.TrenPaso(this); this.vida = new V3.Vida(this); this.ambiente = new V3.Ambiente(this); this.vecinos = new V3.Vecinos(this); this.trafico = new V3.Trafico(this);
       /* perfiles personalizados guardados */
+      V3.Disenador.carga(this, d.dis);
       if (d.perfiles) for (const pf of d.perfiles) { if (!V3.PERFILES[pf.id] && !(V3.resolverPerfil(pf.id)) && pf.op) V3.definirPerfil(pf.id, pf.nombre, V3.perfilDeOpciones(pf.op), { custom: true, desc: 'Vía diseñada por ti.' }); this.perfilesCustom.push(pf); }
       await L.paso('Calles', 0.2);
       if (d.nueva) { this._sembrarRegion(); this.mundo.harmonize(); }
@@ -1033,7 +1034,7 @@
       }
       return n;
     }
-    serializar() { return { asentado: 2, verde: 1, cruces: this.calles._cruz ? this.calles._cruz.L.map((q) => [Math.round(q.x), Math.round(q.z), 2]) : [], id: this.id, nombre: this.nombre, regionNombre: this.regionNombre, reg: { seed: this.reg.seed, agua: this.reg.agua, mundo: this.reg.mundo, estilo: this.reg.estilo, gen: this.reg.gen, prestamo: this.reg.prestamo, dinero: this.reg.dinero }, red: this.red ? 1 : undefined, arena: this.mundo.arena && this.mundo.arena.size ? [this.k || 1, ...this.mundo.arena] : undefined, sx: this.sx, sy: this.sy, k: this.k || 1, comp: [...this.comp].map((s) => s.split(',').map(Number)), dinero: this.sim.dinero, terreno: this.mundo.toSave(), calles: this.calles.toSave(), nombres: this.nombres ? this.nombres.toSave() : undefined, servicios: this.servicios.toSave(), modelos: V3.Imp.usados(this.servicios.items), transporte: this.transporte.toSave(), ambiente: this.ambiente.toSave(), zonas: this.manz.toSave(), sim: this.sim.toSave(), perfiles: this.perfilesCustom, edificios: this._guardarEdificios(), arboles: this._guardarArboles() }; }
+    serializar() { return { asentado: 2, verde: 1, cruces: this.calles._cruz ? this.calles._cruz.L.map((q) => [Math.round(q.x), Math.round(q.z), 2]) : [], id: this.id, nombre: this.nombre, regionNombre: this.regionNombre, reg: { seed: this.reg.seed, agua: this.reg.agua, mundo: this.reg.mundo, estilo: this.reg.estilo, gen: this.reg.gen, prestamo: this.reg.prestamo, dinero: this.reg.dinero }, red: this.red ? 1 : undefined, arena: this.mundo.arena && this.mundo.arena.size ? [this.k || 1, ...this.mundo.arena] : undefined, sx: this.sx, sy: this.sy, k: this.k || 1, comp: [...this.comp].map((s) => s.split(',').map(Number)), dinero: this.sim.dinero, terreno: this.mundo.toSave(), calles: this.calles.toSave(), nombres: this.nombres ? this.nombres.toSave() : undefined, servicios: this.servicios.toSave(), modelos: V3.Imp.usados(this.servicios.items), transporte: this.transporte.toSave(), ambiente: this.ambiente.toSave(), zonas: this.manz.toSave(), sim: this.sim.toSave(), perfiles: this.perfilesCustom, dis: V3.Disenador.guarda(this), edificios: this._guardarEdificios(), arboles: this._guardarArboles() }; }
 
     /* ---------- bucle ---------- */
     loop() {
