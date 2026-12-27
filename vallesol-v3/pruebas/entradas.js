@@ -1,0 +1,12 @@
+// entradas de callejón: node entradas.js <html> <prefijo>
+require('./h.js')(process.argv[2], async({p,shot})=>{ const pre=process.argv[3]||'/tmp/en';
+ console.log(JSON.stringify(await p.evaluate(async()=>{ const j=window.vallesol,r={}; await j.cargarCiudad({reg:{seed:12345,agua:0,mundo:'llanura',estilo:'norte',dinero:9e6},sx:4,sy:4,nombre:'L',nueva:true}); j.vel=0;j.hora=11; const av=[]; j.aviso=(t)=>av.push(t); document.getElementById('hud').classList.remove('oculto');
+  j.calles.segs.clear();j.calles.nodes.clear();j.calles.rebuild();j.arboles.removeIf((x,z)=>x>150&&x<1050&&z>200&&z<900); const tr=(P,t)=>{j.tool={k:'via',tipo:t};return j._trazarMulti(P.map(([x,z])=>({x,z})));};
+  tr([[300,400],[900,400]],'calle');tr([[300,560],[900,560]],'calle-estac');tr([[500,250],[500,400]],'calle');tr([[700,400],[700,560]],'calle');
+  tr([[525,400],[525,470],[570,490],[570,560]],'callejon');tr([[620,300],[620,400]],'callejon');tr([[620,400],[620,560]],'callejon');tr([[760,560],[830,400]],'callejon'); 
+  const C=j.calles; r.ent=[...C.entradas.values()].map(e=>[e.pr.map(m=>m.ch.tipo).join('+'),e.cal.length]); r.sem=C.semNodes.size;
+  const T=j.trafico; T.F=null; j.camTarget.set(620,0,470); j.camDist=700; j._updateCam(); T._foco=((f)=>function(dt){const F=f.call(this,dt);F.nC=70;F.nP=60;return F;})(T._foco); const ve=V3.Vista.ve; V3.Vista.ve=()=>true; let salto=0,mx=0,pSal=0,stop=0,cal=0,pasa=0; const est=new Map(),pe=new Map();
+  for(let i=0;i<4000;i++){ T.update(0.05); for(const c of T.cars){ const a=est.get(c.id); if(a){const d=Math.hypot(c.x-a.x,c.z-a.z);mx=Math.max(mx,d);if(d>1.6)salto++; if(a.st==='ch'&&c.st==='cn'&&C.entradas.has(c.node)){ if(C.entradas.get(c.node).pr.some(m=>m.ch===c.ch)){pasa++; if(c.next.giro===0&&c.v<1)stop++;} else cal++; }} est.set(c.id,{x:c.x,z:c.z,st:c.st}); } for(const c of T.peds){const a=pe.get(c.id);if(a&&Math.hypot(c.x-a[0],c.z-a[1])>1.2)pSal++;pe.set(c.id,[c.x,c.z]);} }
+  V3.Vista.ve=ve; Object.assign(r,{salto,mx:+mx.toFixed(2),pSal,pasa,stop,cal,encal:T.cars.filter(c=>V3.esCallejon(c.ch)).length,cars:T.cars.length,esp:T.cars.filter(c=>c.stuck>20).length,av:[...new Set(av)].slice(0,4)}); for(let i=0;i<5;i++)j.cielo.update(j,1); j.setTool(null); return r; })));
+ await shot(pre+'1.jpg',{x:545,z:440,d:190,p:.9,y:.25}); await shot(pre+'2.jpg',{x:525,z:408,d:42,p:.75,y:.4}); await shot(pre+'3.jpg',{x:620,z:552,d:55,p:.75,y:2.8}); await shot(pre+'4.jpg',{x:765,z:550,d:60,p:.85,y:.2});
+},{w:1000,h:640});

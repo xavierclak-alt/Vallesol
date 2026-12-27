@@ -37,7 +37,7 @@
   const pinta = (G, ch) => { const p = G.de.get(ch.id); if (!p) return; let r = null; for (const e of p) if (e && e.r != null) r = Math.max(r || 0, e.r); if (r != null) ch._rat = r; };
   /* segundos que cuesta recorrer un arco, con lo que se espera en el cruce del final */
   const PEAJE_S = [0, 14, 32, 75]; /* segundos que pesa cada tarifa al elegir ruta */
-  const costo = (G, e) => { const r = e.r || 0, t = G.nod[e.b].t; return PEAJE_S[e.ch.pj | 0] + e.t0 * (1 + 0.5 * Math.min(6, r * r * r)) + (t === SEM ? 9 : t === ALTO ? 5 : t === ROT && !e.ch.rot ? 3 : 0) * (1 + Math.min(4, r * r)); };
+  const costo = (G, e) => { const r = e.r || 0, N = G.nod[e.b], t = N.t === ALTO && N.pref && N.pref.has(e.ch.id + ':' + (e.dir > 0 ? 1 : 0)) ? -1 : N.t; /* la calle con preferencia no se detiene; el callejón es para servicio, no para atajar */ return PEAJE_S[e.ch.pj | 0] + (V3.esCallejon(e.ch) ? 25 : 0) + e.t0 * (1 + 0.5 * Math.min(6, r * r * r)) + (t === SEM ? 9 : t === ALTO ? 5 : t === ROT && !e.ch.rot ? 3 : 0) * (1 + Math.min(4, r * r)); };
 
   /* Dijkstra desde los dos extremos posibles del tramo de salida */
   function arbol(G, ini) {

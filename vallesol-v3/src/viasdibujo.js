@@ -54,8 +54,19 @@
       const autoDe = new Map(); for (const ch of this.chains) if (ch.cls === 'auto') for (const end of [0, 1]) { const q = end ? ch.pts[ch.pts.length - 1] : ch.pts[0]; autoDe.set(end ? ch.nb : ch.na, { hw: ch.hw, tx: q.tx, tz: q.tz }); }
       /* la autopista que termina y sigue de frente como carretera: no es un enlace lateral, la calzada se estrecha poco a poco */
       const finAuto = new Map(); for (const [nid, a] of autoDe) { const n = this.nodes.get(nid); if (n.segs.size !== 2) continue; const o = [...n.segs].map((q) => this.segs.get(q)).find((s) => TIPOS[s.tipo].cls === 'via'); if (!o) continue; const m = this.nodes.get(o.a === nid ? o.b : o.a), l = Math.hypot(m.x - n.x, m.z - n.z) || 1; if (Math.abs((m.x - n.x) * a.tx + (m.z - n.z) * a.tz) / l > 0.8) finAuto.set(nid, a); } for (const nid of finAuto.keys()) autoDe.delete(nid);
+      /* jerarquía calle–callejón: donde un callejón sale a una calle no hay cruce, sino una entrada de vehículos. La calle sigue entera (acera, bordillo, rayas) y el callejón muere en la orilla de la acera, que baja para dejar pasar */
+      const entr = (this.entradas = new Map()); for (const ch of this.chains) ch.entL = null;
+      for (const [nid, arms] of armsDe) {
+        const n = this.nodes.get(nid); if (arms.length < 3 || n.sem || autoDe.has(nid) || n.segs.size !== arms.length || (this.isletas && this.isletas.has(nid))) continue; const cal = arms.filter((m) => V3.esCallejon(m.ch)), pr = arms.filter((m) => !V3.esCallejon(m.ch));
+        if (!cal.length || pr.length !== 2 || pr[0].ch === pr[1].ch || Math.cos(pr[0].a - pr[1].a) > -0.7 || pr.some((m) => m.ch.rot || m.ch.corto || !(m.ch.tp.carriles > 0) || m.ch.tp.rampa || m.ch.tp.malecon || (m.ch.med && m.ch.med[m.end]) || Math.abs(m.ch.nivel | 0) !== 0)) continue;
+        entr.set(nid, { pr, cal }); for (const m of pr) { const q = m.end ? m.ch.pts[m.ch.pts.length - 1] : m.ch.pts[0], L = m.ch.entL || (m.ch.entL = [null, null]); L[m.end] = cal.map((c) => { const o = -q.tz * Math.cos(c.a) + q.tx * Math.sin(c.a), sn = Math.max(0.4, Math.abs(o)); return { sd: o > 0 ? 1 : -1, w: c.ch.hw / sn + 0.4, s0: Math.cos(c.a - m.a) * (m.ch.hw - 1.1) / sn }; /* s0: un callejón en ángulo cruza la acera corrido del nodo */ }); }
+      }
+      /* cuánto baja la acera del lado c a la altura s (0 a 1), y si está a menos de r metros de una boca */
+      const boca = (ch, c, s) => { if (!ch.entL) return 0; let k = 0; for (const e of [0, 1]) for (const b of ch.entL[e] || []) if (b.sd === Math.sign(c)) k = Math.max(k, V3.smoothstep(b.w + 1.5, b.w, Math.abs((e ? ch.len - s : s) - b.s0))); return k; };
+      const junto = (ch, c, s, r) => !!ch.entL && [0, 1].some((e) => (ch.entL[e] || []).some((b) => (!c || b.sd === Math.sign(c)) && Math.abs((e ? ch.len - s : s) - b.s0) < b.w + r));
       const enlaceDe = (nid, ch, end) => { const a = ch.cls === 'via' && autoDe.get(nid); if (!a) return 0; const q = end ? ch.pts[ch.pts.length - 1] : ch.pts[0], sn = Math.max(0.35, Math.abs(q.tx * a.tz - q.tz * a.tx)); return (a.hw + ch.hw * Math.sqrt(1 - sn * sn)) / sn + 1; };
       const cutAng = (nid, ch, end) => {
+        const E = entr.get(nid); if (E) { if (!V3.esCallejon(ch)) return 0; const me = E.cal.find((m) => m.ch === ch && m.end === end), p = E.pr[0], sn = Math.max(0.4, Math.abs(Math.sin(me.a - p.a))); return Math.min((Math.max(E.pr[0].ch.hw, E.pr[1].ch.hw) + ch.hw * Math.sqrt(1 - sn * sn)) / sn, ch.len * 0.45); }
         const enl = enlaceDe(nid, ch, end); if (enl) return Math.min(enl, ch.len * 0.8);
         const base = cutOf(nid, ch); if (!base) return 0; const arms = armsDe.get(nid); if (!arms || arms.length < 3) return base;
         const me = arms.find((m) => m.ch === ch && m.end === end); if (!me) return base;
@@ -75,6 +86,7 @@
       const quiebre = (nid, ch, end) => { const arms = armsDe.get(nid) || [], me = arms.find((m) => m.ch === ch && m.end === end), o = arms.find((m) => m !== me && m.ch.med[m.end] && Math.cos(m.a - me.a) < -0.8); if (!me || !o) return; const ux = Math.cos(me.a) - Math.cos(o.a), uz = Math.sin(me.a) - Math.sin(o.a), l = Math.hypot(ux, uz) || 1, g = end ? -1 : 1; inglete.push([end ? ch.pts[ch.pts.length - 1] : ch.pts[0], ux / l * g, uz / l * g]); };
       for (const ch of this.chains) { ch.pasaA = sigue(ch.na, ch, 0); ch.pasaB = sigue(ch.nb, ch, 1); ch.pasa = [ch.pasaA, ch.pasaB]; ch.kT = null; for (const e of [0, 1]) if (ch.med[e] && !ch.pasa[e]) quiebre(e ? ch.nb : ch.na, ch, e); }
       for (const ch of this.chains) { ch.cutA = cutAng(ch.na, ch, 0); ch.cutB = cutAng(ch.nb, ch, 1); }
+      for (const [nid, E] of entr) { const [a, b] = E.pr, ux = Math.cos(a.a) - Math.cos(b.a), uz = Math.sin(a.a) - Math.sin(b.a), l = Math.hypot(ux, uz) || 1; for (const [m, sg] of [[a, 1], [b, -1]]) { const g = sg * (m.end ? -1 : 1); inglete.push([m.end ? m.ch.pts[m.ch.pts.length - 1] : m.ch.pts[0], ux / l * g, uz / l * g]); } armsDe.delete(nid); } /* los dos tramos de la calle comparten sección; para lo demás ya no es un cruce */
       for (const [q, tx, tz] of inglete) { q.tx = tx; q.tz = tz; }
       for (const [, arms] of armsDe) {
         if (arms.length < 3) continue; const ord = arms.slice().sort((p, q) => p.a - q.a), K = ord.length, awI = (m) => Math.max(0, m.ch.hw - m.hi), awD = (m) => Math.max(0, m.ch.hw - m.hd); /* acera a cada lado del brazo */
@@ -111,8 +123,8 @@
       for (const ch of this.chains) {
         ch.tap = null; if (ch.cls !== 'via' || ch.tipo === 'rail') continue;
         for (const end of [0, 1]) {
-          const nid = end ? ch.nb : ch.na, nd = this.nodes.get(nid); if (!nd || nd.segs.size !== 2) continue;
-          const oc = (extremo2.get(nid) || []).find((o) => o !== ch && o.cls === 'via'); if (!oc || oc.tp === ch.tp || !oc.tp.franjas || !ch.tp.franjas) continue;
+          const nid = end ? ch.nb : ch.na, nd = this.nodes.get(nid); if (!nd || (nd.segs.size !== 2 && !(entr.has(nid) && !V3.esCallejon(ch)))) continue;
+          const oc = (extremo2.get(nid) || []).find((o) => o !== ch && o.cls === 'via' && !(entr.has(nid) && V3.esCallejon(o))); if (!oc || oc.tp === ch.tp || !oc.tp.franjas || !ch.tp.franjas) continue;
           const flip = end === 0 ? oc.na === nid : oc.nb === nid, { mark, carr } = sobran(ch, oc, flip), mo2 = sobran(oc, ch, flip).mark, al = {};
           let any = Object.keys(mark).length > 0;
           /* alineación de anchos: tras cerrar lo que sobra en ambas, los límites se mueven de los míos a los de la vecina; si las franjas no coinciden, al menos el borde de la calzada */
@@ -198,8 +210,9 @@
               else if (f.t === 'carril' || f.t === 'hombro') strip(ch, o1, o2, lf, asf, null, true);
               else if (f.t === 'estac') {
                 const M = 7; /* sin parqueo a menos de 7 m de un cruce: la acera se ensancha (extensión de esquina) */
-                strip(ch, o1, o2, lf, V3.tint('asfalto', 0.07), null, false, M); strip(ch, f.c < 0 ? o2 - 0.12 : o1, f.c < 0 ? o2 : o1 + 0.12, lf + 0.03, bla, null, false, M);
-                for (let s0 = 3; s0 < ch.len; s0 += 6) if ((!ch.cutA || s0 > ch.cutA + M) && (!ch.cutB || s0 < ch.len - ch.cutB - M)) cross(o1 + 0.1, o2 - 0.1, s0, 0.14, bla, lf + 0.03);
+                const lb = ch.entL && ((s) => junto(ch, f.c, s, 4)); if (lb) strip(ch, o1, o2, lf, asf, null, false, 0, (s) => !lb(s)); /* nadie se estaciona frente a la boca de un callejón */
+                strip(ch, o1, o2, lf, V3.tint('asfalto', 0.07), null, false, M, lb); strip(ch, f.c < 0 ? o2 - 0.12 : o1, f.c < 0 ? o2 : o1 + 0.12, lf + 0.03, bla, null, false, M, lb);
+                for (let s0 = 3; s0 < ch.len; s0 += 6) if ((!ch.cutA || s0 > ch.cutA + M) && (!ch.cutB || s0 < ch.len - ch.cutB - M) && !(lb && lb(s0))) cross(o1 + 0.1, o2 - 0.1, s0, 0.14, bla, lf + 0.03);
                 if (ch.cutA || ch.cutB) { const ei = f.c < 0 ? o2 : o1, ac = V3.col('acera'), bo = V3.col('bordillo');
                   for (let i = 0; i < pc.length - 1; i++) {
                     const q0 = pc[i], q1 = pc[i + 1]; if (!((ch.cutA && q0.s < ch.cutA + M) || (ch.cutB && q1.s > ch.len - ch.cutB - M))) continue;
@@ -207,6 +220,11 @@
                     mb.quad(P3(q0, ei, lf), P3(q1, ei, lf), P3(q1, ei, lf + 0.18), P3(q0, ei, lf + 0.18), bo, 1, 1);
                   } } }
               else if (f.t === 'ciclo') { strip(ch, o1, o2, lf, V3.col('ciclovia')); strip(ch, o1 + 0.05, o1 + 0.15, lf + 0.03, bla); strip(ch, o2 - 0.15, o2 - 0.05, lf + 0.03, bla); }
+              else if (ch.entL && (f.t === 'acera' || f.t === 'arbol') && ch.entL.some((l) => l && l.some((b) => b.sd === Math.sign(f.c)))) { /* acera corrida que baja en la boca del callejón: losa de concreto con juntas */
+                const h0 = f.t === 'acera' ? 0.18 : 0.15, los = V3.tint('concreto', 0.04), nor = f.t === 'acera' ? V3.col('acera') : V3.col('pasto');
+                for (let i = 0; i < pc.length - 1; i++) { const q0 = pc[i], q1 = pc[i + 1], k0 = boca(ch, f.c, q0.s), k1 = boca(ch, f.c, q1.s), y0 = lf + h0 - (h0 - 0.03) * k0, y1 = lf + h0 - (h0 - 0.03) * k1, en = k0 > 0.5 || k1 > 0.5, a0 = mo(ch, o1, q0.s), b0 = mo(ch, o2, q0.s), a1 = mo(ch, o1, q1.s), b1 = mo(ch, o2, q1.s);
+                  mb.quad(P3(q0, a0, y0), P3(q0, b0, y0), P3(q1, b1, y1), P3(q1, a1, y1), en ? los : nor, 1, 1); }
+              }
               else if (f.t === 'acera') { strip(ch, o1, o2, lf + 0.18, V3.col('acera')); strip(ch, o1, o1 + 0.01, lf + 0.18, V3.col('bordillo')); for (const o of [o1, o2]) { const a = P3(p[0], o, lf); } }
               else if (f.t === 'paseo') { /* adoquinado: bordes de granito, bandas claras, juntas y canal central en pasajes */
                 const y = lf + 0.14, fino = f.w < 6 && !ch.tp.malecon, ba = 0.5, jun = V3.tint('adoquin', -0.26), cla = V3.tint('adoquin', 0.07), gr = V3.tint('piedra', 0.05), a = o1 + ba, b = o2 - ba;
@@ -289,8 +307,9 @@
               /* bordillos verticales donde la franja sube */
               const alt = (t) => (t === 'acera' ? 0.18 : t === 'paseo' ? 0.14 : t === 'arbol' || t === 'mediana' ? 0.15 : 0);
               const sinB = f.t === 'mediana' && (ch.cutA || ch.cutB || ch.med[0] || ch.med[1] || (ch.tap && ch.tap.some((t) => t && t.mark[ch.tp.franjas.indexOf(f)]))), P3m = (q, o, y) => P3(q, mo(ch, o, q.s), y);
-              if (!sinB && alt(f.t) && (!prev || alt(prev.t) < alt(f.t))) for (let i = 0; i < pc.length - 1; i++) { if (ch.hue && V3.Cruces.hueco(ch, f.c, (pc[i].s + pc[i + 1].s) / 2)) continue; if (!prev && V3.Cruces.ancha(this, ch, f.c, pc[i].s + 0.01)) continue; const a = P3m(pc[i], o2, lf), b = P3m(pc[i + 1], o2, lf), a2 = P3m(pc[i], o2, lf + alt(f.t)), b2 = P3m(pc[i + 1], o2, lf + alt(f.t)); mb.quad(a, b, b2, a2, V3.col('bordillo'), 1, 1); }
-              if (!sinB && alt(f.t) && (!next || alt(next.t) < alt(f.t))) for (let i = 0; i < pc.length - 1; i++) { if (ch.hue && V3.Cruces.hueco(ch, f.c, (pc[i].s + pc[i + 1].s) / 2)) continue; if (!next && V3.Cruces.ancha(this, ch, f.c, pc[i].s + 0.01)) continue; const a = P3m(pc[i], o1, lf), b = P3m(pc[i + 1], o1, lf), a2 = P3m(pc[i], o1, lf + alt(f.t)), b2 = P3m(pc[i + 1], o1, lf + alt(f.t)); mb.quad(b, a, a2, b2, V3.col('bordillo'), 1, 1); }
+              const sube = (q) => { const h = alt(f.t), k = ch.entL ? boca(ch, f.c, q.s) : 0; return lf + h - (h - 0.03) * k; };
+              if (!sinB && alt(f.t) && (!prev || alt(prev.t) < alt(f.t))) for (let i = 0; i < pc.length - 1; i++) { if (ch.hue && V3.Cruces.hueco(ch, f.c, (pc[i].s + pc[i + 1].s) / 2)) continue; if (!prev && V3.Cruces.ancha(this, ch, f.c, pc[i].s + 0.01)) continue; const a = P3m(pc[i], o2, lf), b = P3m(pc[i + 1], o2, lf), a2 = P3m(pc[i], o2, sube(pc[i])), b2 = P3m(pc[i + 1], o2, sube(pc[i + 1])); mb.quad(a, b, b2, a2, V3.col('bordillo'), 1, 1); }
+              if (!sinB && alt(f.t) && (!next || alt(next.t) < alt(f.t))) for (let i = 0; i < pc.length - 1; i++) { if (ch.hue && V3.Cruces.hueco(ch, f.c, (pc[i].s + pc[i + 1].s) / 2)) continue; if (!next && V3.Cruces.ancha(this, ch, f.c, pc[i].s + 0.01)) continue; const a = P3m(pc[i], o1, lf), b = P3m(pc[i + 1], o1, lf), a2 = P3m(pc[i], o1, sube(pc[i])), b2 = P3m(pc[i + 1], o1, sube(pc[i + 1])); mb.quad(b, a, a2, b2, V3.col('bordillo'), 1, 1); }
               /* líneas entre carriles */
               if (f.t === 'carril' && next && next.t === 'carril') { if (next.dir === f.dir || ch.rot) { const lej = (ch.med[0] || ch.med[1]) && [0, 1].some((e) => ch.med[e] === Math.sign(o1)), g0 = ch.cp; /* del lado sin calles las rayas no se cortan */ if (lej) ch.cp = [0, 1].every((e) => ch.med[e] === Math.sign(o1) || Math.abs(ch.med[e]) !== 1) ? ch.cpLej : g0; strip(ch, o1 - 0.07, o1 + 0.07, lf + (lej ? 0.045 : 0.03), bla, [3, 5], false, 0, (sm) => ch.tap && (this._tapCierra(ch, ch.tp.franjas.indexOf(f), sm) || this._tapCierra(ch, ch.tp.franjas.indexOf(next), sm))); ch.cp = g0; /* las rayas del carril nuevo empiezan cuando ya tiene su ancho completo */ } else { strip(ch, o1 - 0.2, o1 - 0.08, lf + 0.03, amar, null, false, 3.5); strip(ch, o1 + 0.08, o1 + 0.2, lf + 0.03, amar, null, false, 3.5); } }
               if (mar) { [ch.cp, ch.cutA, ch.cutB] = gu; pc = ch.cp; }
@@ -359,6 +378,7 @@
           }
           continue;
         }
+        if (entr.has(n.id)) continue; /* entrada de callejón: la calle pasa entera */
         if (finAuto.has(n.id)) {
           const a = finAuto.get(n.id), ch = (extremo.get(n.id) || nada).find((c) => c.cls === 'via'); if (!ch) continue; const end = ch.nb === n.id ? 1 : 0, L = Math.min(75, ch.len * 0.7), p = ch.pts, lf = LIFT[ch.tipo] || 0.1, w1 = ch.hw, ord = (end ? p.slice().reverse() : p).filter((q) => (end ? ch.len - q.s : q.s) <= L);
           const an = (q) => { const t = Math.min(1, (end ? ch.len - q.s : q.s) / L); return a.hw + (w1 - a.hw) * V3.smoothstep(0, 1, t); }, cara = (q0, a0, b0, q1, a1, b1, y, col) => { const v = [P3(q0, a0, y), P3(q0, b0, y), P3(q1, b1, y), P3(q1, a1, y)].map((r) => mb.vert(r[0], r[1], r[2], 0, 1, 0, 0, 0, col)); upTri(v[0], v[1], v[2]); upTri(v[0], v[2], v[3]); };
@@ -437,7 +457,7 @@
       for (const ch of chT) {
         if (ch.cls !== 'via' || ch.rot) continue; /* el anillo de una rotonda no lleva cebras: solo sus entradas */
         for (const [end, nid] of [[0, ch.na], [1, ch.nb]]) {
-          const n = this.nodes.get(nid); if (n.segs.size < 3 || autoDe.has(nid) || libreN.has(nid)) continue;
+          const n = this.nodes.get(nid); if (n.segs.size < 3 || autoDe.has(nid) || libreN.has(nid) || entr.has(nid)) continue;
           const hwc = czS(ch, 1), hwm = czS(ch, -1), sd = (end === 0 ? ch.cutA : ch.cutB) + 0.9, sg = end === 0 ? 1 : -1; /* paso de cebra justo fuera del cruce, hacia fuera del nodo */
           const idx = end === 0 ? ch.pts.findIndex((q) => q.s >= sd) : ch.pts.length - 1 - [...ch.pts].reverse().findIndex((q) => ch.len - q.s >= sd);
           const q = ch.pts[V3.clamp(idx, 0, ch.pts.length - 1)], ly = (LIFT[ch.tipo] || 0.1) + 0.03;
@@ -484,7 +504,7 @@
         const hwc = ch.tp.hwCalz || ch.hw, aw = ch.tp.hw - hwc; let side = 1, next = 12;
         for (const p of ch.pts) {
           if (p.s < next) continue; next = p.s + 34; side = -side;
-          if (p.bridge || p.tunel || p.s < ch.cutA + 4 || p.s > ch.len - ch.cutB - 4 || V3.Pasos.en(ch, p.s, 6)) continue;
+          if (p.bridge || p.tunel || p.s < ch.cutA + 4 || p.s > ch.len - ch.cutB - 4 || V3.Pasos.en(ch, p.s, 6) || junto(ch, 0, p.s, 2)) continue;
           const cz = czS(ch, side), off = this._tapO(ch, side * (cz + (ch.tp.hw - cz) * 0.5), p.s); if (ch.tp.malecon && side > 0) continue; const x = p.x - p.tz * off, z = p.z + p.tx * off; farola(x, z, p.y + 0.28, p.tx, p.tz, p.tz * side, -p.tx * side);
         }
       }
@@ -546,6 +566,13 @@
         for (const [d0, d1] of [[c1, Math.min(c1 + 9, ch.len * 0.48)]]) for (const sd of [-1, 1]) mb.quad(...(e ? [pt(d1, sd * 0.14 - 0.06, 0.035), pt(d1, sd * 0.14 + 0.06, 0.035), pt(d0, sd * 0.3 + 0.06, 0.035), pt(d0, sd * 0.3 - 0.06, 0.035)] : [pt(d0, sd * 0.3 - 0.06, 0.035), pt(d0, sd * 0.3 + 0.06, 0.035), pt(d1, sd * 0.14 + 0.06, 0.035), pt(d1, sd * 0.14 - 0.06, 0.035)]), amar, 1, 1);
         const q = pt(c1 - 1.2, 0, 0.16), dx = Math.cos(m.a), dz = Math.sin(m.a); caja(mb, q[0], q[2], q[1], q[1] + 1.5, 1, 0, 0.035, 0.035, gris); caja(mb, q[0] + dx * 0.06, q[2] + dz * 0.06, q[1] + 1.05, q[1] + 1.6, dx, dz, 0.02, 0.27, new T.Color(0x1f5fa8)); /* señal «paso por la derecha» */
       };
+      for (const n of noT) { /* bocas de callejón: relleno hasta la acera, línea y señal de alto para el que sale */
+        const E = entr.get(n.id); if (!E) continue; for (const m of E.cal) {
+          const ch = m.ch, dx = Math.cos(m.a), dz = Math.sin(m.a), P0 = ch.cp && ch.cp.length ? ch.cp : ch.pts, q = m.end ? P0[P0.length - 1] : P0[0], w = ch.hw, y = q.y + (LIFT[ch.tipo] || 0.1), gu = (o) => { /* punto de la orilla de la acera frente a la esquina o del callejón */ let best = 1e9; for (const p of E.pr) { const r = p.end ? p.ch.pts[p.ch.pts.length - 1] : p.ch.pts[0], nx = -r.tz, nz = r.tx, sd = Math.sign(nx * dx + nz * dz) || 1, X = q.x - dz * o - r.x, Z = q.z + dx * o - r.z, den = (dx * nx + dz * nz) * sd; if (den < 0.3) continue; best = Math.min(best, ((X * nx + Z * nz) * sd - p.ch.hw) / den); } return best > 60 ? 0 : best + 0.05; };
+          const pt = (o, d, h) => [q.x - dz * o + dx * d, y + h, q.z + dx * o + dz * d], N = 4; for (let i = 0; i < N; i++) { const o0 = -w + 2 * w * i / N, o1 = -w + 2 * w * (i + 1) / N, v = [pt(o0, 0.05, 0), pt(o1, 0.05, 0), pt(o1, -gu(o1), 0.02), pt(o0, -gu(o0), 0.02)].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, asf)); upTri(v[0], v[1], v[2]); upTri(v[0], v[2], v[3]); }
+          if (ch.len > 16) { const v = [pt(-w + 0.6, 0.7, 0.05), pt(-0.1, 0.7, 0.05), pt(-0.1, 1.1, 0.05), pt(-w + 0.6, 1.1, 0.05)].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, bla)); upTri(v[0], v[1], v[2]); upTri(v[0], v[2], v[3]); const a = pt(-w - 0.35, 0.9, 0); alto(a[0], a[2], a[1], dx, dz); }
+        }
+      }
       for (const n of noT) { /* cruces: semáforos en vías anchas, señales de alto en las pequeñas */
         const arms = armsDe.get(n.id); if (!arms || arms.length < 3 || libreN.has(n.id)) continue;
         if (arms.some((m) => m.ch.rot)) { /* rotonda: ceda el paso en cada entrada, sin semáforo ni alto */
@@ -610,6 +637,7 @@
       for (const [k, t] of porT) { if (this.teselas.has(k)) continue; const o = pintar(t.ch, t.n, t.r); this.teselas.set(k, { via: hoja(o.mb, V3.mat.road, true), luz: hoja(o.gl, V3.mat.glow, false), sems: o.sems }); this.dbgTeselas++; }
       /* los semáforos guardan el segmento; el número de cadena se renueva en cada recálculo */
       const cadDe = new Map(); for (const ch of this.chains) for (const id of ch.segs) cadDe.set(id, ch.id);
+      for (const [, E] of entr) for (const m of E.pr) m.ch[m.end ? 'cutB' : 'cutA'] = Math.min(5, m.ch.len * 0.3); /* para autos, peatones y paradas: tramo libre frente a la boca */
       this.semaforos = []; this.semNodes = new Set(); for (const t of this.teselas.values()) for (const q of t.sems) { q.chid = cadDe.get(q.seg); this.semaforos.push(q); this.semNodes.add(q.nid); }
     }
     /* ¿ese cruce lleva semáforo? (misma regla que al dibujarlo) */
