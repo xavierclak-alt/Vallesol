@@ -297,20 +297,24 @@
    vec3 tm = vec3(rt.x > 0.0 ? (0.5 - ro.x) / rt.x : (-0.5 - ro.x) / min(rt.x, -0.0001), rt.y > 0.0 ? (0.5 - ro.y) / rt.y : (-0.5 - ro.y) / min(rt.y, -0.0001), (Dp - ro.z) / max(rt.z, 0.001));
    float tt = min(tm.x, min(tm.y, tm.z)); vec3 hp = ro + rt * tt; float rh = h21(cel * 0.713 + 2.3), r2 = h21(cel * 0.371 + 7.7), r3 = h21(cel.yx * 0.529 + 1.9);
    /* tipo de cuarto: 0 oficina, 1 dormitorio, 2 sala, 3 vacío, 4 depósito/tienda */
-   float tipo = floor(r2 * 5.0); vec3 wall;
+   float tipo = ${o.local ? 'floor(6.0 + r2 * 2.0)' : o.vidrio ? 'mix(0.0, 5.0, step(0.35, r2))' : 'floor(r2 * 5.0)'}; vec3 wall;
    if (tipo < 1.0) wall = mix(vec3(0.82, 0.84, 0.86), vec3(0.70, 0.76, 0.84), step(0.5, w3)); else if (tipo < 2.0) wall = mix(vec3(0.90, 0.74, 0.78), vec3(0.66, 0.80, 0.90), step(0.5, w3)); else if (tipo < 3.0) wall = mix(vec3(0.90, 0.82, 0.66), vec3(0.74, 0.84, 0.68), step(0.5, w3)); else if (tipo < 4.0) wall = vec3(0.93, 0.93, 0.91); else wall = vec3(0.66, 0.62, 0.56);
+   if (tipo >= 5.0) wall = tipo < 6.0 ? vec3(0.86, 0.87, 0.9) : tipo < 7.0 ? vec3(0.96, 0.92, 0.84) : vec3(0.78, 0.52, 0.42);
    wall *= 0.9 + 0.2 * rh; vec3 ic;
    if (tt >= tm.z) { ic = wall; float mx = (w1 - 0.5) * 0.6; 
     if (tipo < 1.0) { ic = mix(ic, vec3(0.30, 0.32, 0.36), step(abs(hp.x - mx), 0.24) * step(hp.y, -0.30 + 0.12 * w2)); ic = mix(ic, vec3(0.2, 0.25, 0.3), step(abs(hp.x + 0.25), 0.12) * step(abs(hp.y - 0.05), 0.1) * step(0.45, rh)); }
     else if (tipo < 2.0) { ic = mix(ic, vec3(0.78, 0.30 + 0.3 * w1, 0.34), step(abs(hp.x - mx), 0.22) * step(hp.y, -0.28 + 0.1 * w2)); }
     else if (tipo < 3.0) { ic = mix(ic, vec3(0.36, 0.26, 0.2), step(abs(hp.x - mx), 0.30) * step(hp.y, -0.34 + 0.14 * w2)); ic = mix(ic, vec3(0.5, 0.64, 0.46), step(abs(hp.x + 0.22), 0.09) * step(abs(hp.y - 0.12), 0.07) * step(0.4, rh)); }
+    else if (tipo >= 5.0 && tipo < 6.0) { float esc = step(0.42, fract(hp.x * 3.2 + rh)) * step(hp.y, -0.26 + 0.08 * w2); ic = mix(ic, vec3(0.36, 0.38, 0.42), esc); ic = mix(ic, vec3(0.5, 0.8, 1.0), esc * step(-0.34, hp.y) * step(0.7, fract(hp.x * 3.2 + rh + 0.3)) * 0.9); ic = mix(ic, vec3(0.5, 0.52, 0.56), step(abs(abs(hp.x) - 0.46), 0.03)); }
+    else if (tipo >= 6.0 && tipo < 7.0) { float fy = fract(hp.y * 3.0 + 0.2), cx = floor(hp.x * 6.0 + rh * 9.0); vec3 prod = 0.45 + 0.5 * sin(vec3(1.0, 2.1, 3.3) * cx); float pm = step(0.1, fract(hp.x * 6.0)) * step(fract(hp.x * 6.0), 0.85) * step(0.08, fy) * step(fy, 0.5); ic = mix(ic, prod, pm); ic = mix(ic, vec3(0.45, 0.4, 0.36), step(abs(fy - 0.04), 0.04)); float man = step(abs(hp.x - (w1 - 0.5) * 0.5), 0.07) * step(hp.y, 0.28) * step(-0.32, hp.y); ic = mix(ic, mix(vec3(0.12, 0.12, 0.14), vec3(0.75, 0.2, 0.3), step(0.5, w3)), man); }
+    else if (tipo >= 7.0) { float mesa = step(abs(fract(hp.x * 3.0 + rh) - 0.5), 0.22) * step(hp.y, -0.2) * step(-0.34, hp.y); ic = mix(ic, vec3(0.95, 0.93, 0.88), mesa); ic = mix(ic, vec3(0.3, 0.2, 0.15), step(abs(hp.y + 0.38), 0.05)); }
     else if (tipo >= 4.0) { float est = step(0.5, fract(hp.y * 4.0)) * step(abs(hp.x), 0.42); ic = mix(ic, vec3(0.42, 0.34, 0.26), est * 0.8); } }
-   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.94, 0.93, 0.9) : (tipo < 1.0 ? vec3(0.28, 0.3, 0.34) : tipo < 3.0 ? vec3(0.40, 0.29, 0.20) : vec3(0.58, 0.56, 0.52)); else ic = wall * 0.8;
-   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40);
+   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.94, 0.93, 0.9) : (tipo >= 7.0 ? vec3(0.35, 0.22, 0.15) : tipo >= 6.0 ? vec3(0.86, 0.85, 0.8) : tipo >= 5.0 ? vec3(0.34, 0.35, 0.38) : tipo < 1.0 ? vec3(0.28, 0.3, 0.34) : tipo < 3.0 ? vec3(0.40, 0.29, 0.20) : vec3(0.58, 0.56, 0.52)); else ic = wall * 0.8;
+   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40); if (tipo >= 6.0) litR = max(litR, step(0.15, w1));
    /* lámpara de techo encendida: mancha clara arriba */
-   ic += litR * 0.35 * (1.0 - smoothstep(0.0, 0.5, length(hp.xz * vec2(1.0, 0.0) + vec2(0.0, 0.0) + vec2(hp.x, 0.0))) ) * step(0.4, hp.y);
+   ic += litR * 0.3 * step(0.4, hp.y) * (1.0 - smoothstep(0.0, 0.45, abs(hp.x - (w1 - 0.5) * 0.8)));
    /* cortinas y persianas en el plano de la ventana */
-   float cort = step(0.62, r3), pers = step(0.32, r3) * (1.0 - cort);
+   float cort = ${o.local ? '0.0' : 'step(0.62, r3)'}, pers = ${o.local ? '0.0' : 'step(0.32, r3)'} * (1.0 - cort);
    if (cort > 0.5 && abs(fq.x) > 0.5 - (0.12 + 0.2 * rh)) ic = mix(vec3(0.72, 0.5, 0.45), vec3(0.45, 0.55, 0.7), step(0.5, w1)) * (0.8 + 0.2 * sin(fq.x * 90.0));
    if (pers > 0.5 && fq.y > 0.5 - (0.2 + 0.6 * w3 * w3)) ic = vec3(0.86, 0.85, 0.8) * (0.82 + 0.18 * step(0.5, fract(fq.y * 22.0)));
    inCol = ic * mix(0.35, 1.0, litR);
@@ -330,6 +334,7 @@
   vec3 sk = mix(uSkyH * 1.05, uSkyT * 0.9, smoothstep(0.02, 0.75, Wr.y));
   float az = atan(Wr.z, Wr.x) * 11.0 + (vWP.x - vWP.z) * 0.006, ia = floor(az), alto = 0.06 + 0.42 * h21(vec2(ia * 0.17, 3.1)) - vWP.y * 0.0016; vec3 cd = mix(vec3(0.10, 0.10, 0.11), vec3(0.30, 0.26, 0.21), h21(vec2(ia * 0.31, 8.2))); cd *= 0.75 + 0.35 * step(0.45, fract(Wr.y * 46.0)); 
   sk = mix(sk, cd, (1.0 - smoothstep(alto - 0.012, alto + 0.012, Wr.y)) * 0.85); sk = mix(sk, vec3(0.11, 0.11, 0.11), smoothstep(0.0, -0.10, Wr.y));
+  sk += vec3(0.55, 0.58, 0.62) * smoothstep(0.86, 1.0, sin((vWP.x + vWP.z) * 0.33 + vWP.y * 0.45 + w1 * 3.0)) * vid * 0.3 * uDia + vec3(0.18, 0.2, 0.24) * vid * smoothstep(0.55, 0.0, ndv) * uDia; /* destellos en diagonal y brillo rasante */
   float fr = pow(1.0 - ndv, 4.0), kv = (${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr) * (1.0 - 0.3 * intF), km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
   outgoingLight = mix(outgoingLight, sk * uDia, mix(km, kv, vid) * 0.92) + uSunC * sp * mix(${F(o.brillo)} * 0.5, 1.6, vid) * uDia * clamp(dot(uSunV, Ng) * 6.0, 0.0, 1.0); }
 #include <opaque_fragment>`;
@@ -337,7 +342,7 @@
     };
     mat.customProgramCacheKey = () => 'fach' + JSON.stringify(o); mat.needsUpdate = true;
   };
-  for (const k in REL) V3.fachada(M.facade[k], REL[k], { vidrio: k === 'vidrio', local: k === 'local', hondo: k === 'vidrio' ? 0.12 : k === 'metal' ? 0.16 : 0.34, mugre: k === 'vidrio' ? 0.02 : 0.08, reflejo: k === 'vidrio' ? 0.42 : k === 'cinta' ? 0.34 : k === 'local' ? 0.12 : 0.2, brillo: k === 'metal' ? 0.3 : 0.04 });
+  for (const k in REL) V3.fachada(M.facade[k], REL[k], { vidrio: k === 'vidrio', local: k === 'local', hondo: k === 'vidrio' ? 0.12 : k === 'metal' ? 0.16 : 0.34, mugre: k === 'vidrio' ? 0.02 : 0.08, reflejo: k === 'vidrio' ? 0.5 : k === 'cinta' ? 0.34 : k === 'local' ? 0.12 : 0.2, brillo: k === 'metal' ? 0.3 : 0.04 });
   V3.detalle(M.techo, { techo: true, amp: 0.05, sc: 0.4, grano: 0.09, real: { brillo: 0.03, rug: 10, mugre: 0.0, sat: 0.95 } });
   V3.detalle(M.road, { via: 1, amp: 0.10, sc: 0.5, grano: 0.14, real: { brillo: 0.07, rug: 18, mugre: 0.0, sat: 1 } });
   V3.detalle(M.roadV, { via: 1, amp: 0.10, sc: 0.5, grano: 0.14, real: { brillo: 0.07, rug: 18, mugre: 0.0, sat: 1 } });
