@@ -20408,16 +20408,26 @@ three/build/three.module.js:
     let c = $('caja'); if (c) return c; const hud = $('hud'); if (!hud) return null;
     c = document.createElement('div'); c.id = 'caja'; hud.appendChild(c);
     const mk = (id, ic, tt, fn) => { const b = document.createElement('button'); b.id = id; b.textContent = ic; b.title = tt; b.className = 'cj'; b.onclick = fn; c.appendChild(b); return b; };
+    mk('cjGota', '💧', 'Cuentagotas: copia las propiedades de una vía, lote o servicio', () => { const j = window.vallesol; j && j.setTool({ k: 'gota' }); if (j && V3.UI && V3.UI._chip) V3.UI._chip({ icon: '💧', nombre: 'Cuentagotas' }); if (j) j.aviso('Haz clic en una vía, lote o servicio para copiar sus propiedades'); });
     mk('cjDem', '🔥', 'Demoler', () => { const j = window.vallesol; j && j.setTool({ k: 'demoler', m: 'todo' }); if (j && V3.UI && V3.UI._chip) V3.UI._chip({ icon: '🔥', nombre: 'Demoler' }); });
     mk('cjIns', '🔍', 'Inspeccionar', () => { const j = window.vallesol; j && j.setTool({ k: 'inspeccionar' }); if (j && V3.UI && V3.UI._chip) V3.UI._chip({ icon: '🔍', nombre: 'Inspeccionar' }); });
     return c;
+  }
+  /* demoler también a mano en los paneles de opciones (vía y lote): cambia a la herramienta de demoler del tipo que se está usando */
+  function demolerEnPaneles() {
+    for (const [id, modo] of [['nivelVia', 'calle'], ['reglasZona', 'zona']]) {
+      const el = $(id); if (!el || el.querySelector('.pdem')) continue;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'pdem'; b.textContent = '🔥 Demoler'; b.title = 'Cambia a demoler (' + (modo === 'calle' ? 'calles' : 'zonas') + ')'; b.style.cssText = 'width:100%;margin-top:6px';
+      b.onclick = () => { const j = window.vallesol; j && j.setTool({ k: 'demoler', m: modo }); if (j && V3.UI && V3.UI._chip) V3.UI._chip({ icon: '🔥', nombre: 'Demoler' }); };
+      el.appendChild(b);
+    }
   }
   function mover() {
     const bar = $('barraSup'), c = dock(); if (!bar || !c) return;
     [...bar.querySelectorAll(':scope > button')].forEach((b) => { if (MANTENER.has(b.id)) return; b.classList.add('cj'); b.removeAttribute('style'); c.appendChild(b); });
   }
   /* otros módulos hacen bar.insertBefore(botón, $('ayudaBtn')) y ese botón ya no está en la barra: se vuelve un simple añadir */
-  const iniciar = () => { const bar = $('barraSup'); if (!bar) return setTimeout(iniciar, 200); const ib = Node.prototype.insertBefore; bar.insertBefore = function (n, ref) { return ref && ref.parentNode === this ? ib.call(this, n, ref) : this.appendChild(n); }; mover(); new MutationObserver(mover).observe(bar, { childList: true }); };
+  const iniciar = () => { const bar = $('barraSup'); if (!bar) return setTimeout(iniciar, 200); const ib = Node.prototype.insertBefore; bar.insertBefore = function (n, ref) { return ref && ref.parentNode === this ? ib.call(this, n, ref) : this.appendChild(n); }; demolerEnPaneles(); mover(); new MutationObserver(mover).observe(bar, { childList: true }); };
   iniciar();
   V3.Caja = { mover };
 })();
@@ -21358,6 +21368,7 @@ three/build/three.module.js:
       }
       else if (t.k === 'mover') { V3.Mover.clic(this, h, first); }
       else if (t.k === 'inspeccionar') { if (first) this._inspeccionar(x, z); }
+      else if (t.k === 'gota') { if (first) this._gota(h); }
       else if (t.k === 'nombrar') { if (first && this.nombres) this.nombres.panel(x, z); }
       else if (t.k === 'inter') { if (first) { if (this._tactil) { this.hoverPt = h; this._icPend = h; this._interPrev(); this.aviso('Ajusta con ⟲ ⟳ − + y pulsa ✓ para construir'); } else this._interHacer(h); } }
       else if (t.k === 'bus') { if (first) this.transporte.clic(x, z, t.tipo); }
@@ -21383,6 +21394,20 @@ three/build/three.module.js:
       return lotes.size;
     }
     _loteEn(x, z) { let best = null, bd = 1e9; for (const l of this.edificios.lotes.values()) { if (V3.insidePoly(l.poly, x, z)) return l; const d = Math.hypot(l.cx - x, l.cz - z); if (d < bd && d < 6) { bd = d; best = l; } } return best; }
+    /* cuentagotas general: copia lo que haya bajo el clic (servicio, lote zonificado o vía) y deja lista la herramienta para pegarlo */
+    _gota(h) {
+      const x = h.x, z = h.z, sv = this.servicios.en(x, z, 0.5);
+      if (sv && sv.def) { this.setTool({ k: 'servicio', s: sv.def.id }); if (V3.UI && V3.UI._chip) V3.UI._chip({ icon: sv.def.ic || '💧', nombre: sv.def.n }); this.aviso('Copiado: ' + sv.def.n + '. Haz clic para colocar otro igual'); return; }
+      const p0 = this.manz.parcelaEn(x, z);
+      if (p0 && p0.zona) {
+        const r = p0.reg | 0, set = (id, v) => { if ($(id)) $(id).value = v; };
+        this.setTool({ k: 'lote', m: 'editar' }); set('rzZona', p0.zona); set('rzDens', p0.dens || 1); set('rzPisos', r & 3); set('rzParq', (r >> 2) & 3); set('rzVerde', (r >> 4) & 3); set('rzRetr', (r >> 6) & 3); set('rzHuella', (r >> 8) & 3); set('rzSocio', p0.estilo & 3);
+        if ($('rzIng')) $('rzIng').querySelectorAll('button').forEach((q) => q.classList.toggle('act', +q.dataset.i === (p0.estilo & 3)));
+        if (V3.UI && V3.UI._chip) V3.UI._chip({ icon: '✏️', nombre: 'Editar lote' }); this.aviso('Ajustes del lote copiados. Haz clic en otros lotes para pegarlos'); return; }
+      const c = this.calles.cercano(x, z, 14, (ch) => ch.cls === 'via');
+      if (c) { const ch = c.ch, niv = ch.nivel | 0; this.setTool({ k: 'via', tipo: ch.tipo }); this.setNivel(niv); if (V3.UI && V3.UI._chip) V3.UI._chip({ icon: '🛣️', nombre: (V3.PERFILES[ch.tipo] && V3.PERFILES[ch.tipo].n) || 'Vía' }); this.aviso('Vía copiada: traza para dibujar otra igual'); return; }
+      this.aviso('Ahí no hay nada que copiar (servicio, lote o vía)');
+    }
     _inspeccionar(x, z) {
       const ZN = { 1: 'Residencial', 2: 'Comercial', 3: 'Industrial' }, DN = { 1: 'baja', 2: 'media', 3: 'alta' }, esc = (s) => String(s).replace(/[<>&]/g, ''), F = (n) => Math.round(n).toLocaleString('es'), fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
       let h = '', cab = '';
