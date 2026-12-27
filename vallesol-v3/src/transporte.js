@@ -8,9 +8,7 @@
   const COSTO_PARADA = 1200, R_PEATON = 150;
   /* carriles de la calle entre dos nodos: el de afuera (marcha normal) y el de adentro (emergencias; sin separador, casi por el centro) */
   const carril = (G, a, b) => { const e = a == null ? null : (G.adj[a] || []).find((q) => q[0] === b), tp = e && e[2] && e[2].tp, L = tp ? [...(tp.carrilesB || []), ...(tp.carrilesF || [])].map(Math.abs) : []; if (!L.length) return { ce: 2.4, ci: 0.7 }; const mi = Math.min(...L), ma = Math.max(...L); return { cr: e[2], ce: ma || 0, ci: mi > 2.3 ? mi - 0.3 : Math.min(mi, 0.8) }; };
-  /* el autobús sufre el atasco y los baches como los autos; por su carril exclusivo va más rápido */
   const EJES = { bus: 3.2, tranvia: 7.5, metro: 17, mono: 2.9, ferry: 7 }; /* del centro a cada eje */
-  const velBus = (ch) => (!ch ? 1 : ch.cb ? 1.3 : Math.max(0.35, Math.min(1.1, V3.velVia(ch) / (ch.tp.vel || 9)) / (1 + Math.max(0, (ch._rat || 0) - 0.7) * 1.2)));
   class Transporte {
     constructor(j) { this.j = j; this.lineas = []; this.cur = null; this.nid = 1; this.g = new T.Group(); j.scene.add(this.g); this.gSub = new T.Group(); this.gSub.visible = false; j.scene.add(this.gSub); this.xray = false; this.bmat = {}; this.n = 0; this.tr = { rider: 0, ing: 0, mant: 0 }; this.flujo = { n: 0, max: 0 }; this.sgeo = new T.BoxGeometry(2.2, 0.35, 3.4); this.pgeo = new T.BoxGeometry(0.25, 2.6, 0.25); }
     _mat(c) { return this.bmat[c] || (this.bmat[c] = new T.MeshLambertMaterial({ color: c })); }
@@ -81,11 +79,11 @@
     }
     /* ---------- ruta por la red de calles ---------- */
     /* veto: nodo por el que no se puede salir de a (para no volver por donde se vino) */
-    _camino(G, a, b, ok, sinIsl, veto) {
+    _camino(G, a, b, ok, sinIsl, veto, sent) {
       if (a === b) return [a]; const C = this.j.calles, isl = !sinIsl && C.isletas && C.isletas.size ? (G.isl || (G.isl = new Map([...C.isletas.keys()].map((id) => [G.key.get('n' + id), id])))) : null, gira = (p, n, q) => { if (!isl || p == null || !isl.has(n)) return true; const P = G.pt[p], N = G.pt[n], Q = G.pt[q]; return C.giroLibre(isl.get(n), N.x - P.x, N.z - P.z, Q.x - N.x, Q.z - N.z); }, dist = new Map([[a, 0]]), prev = new Map(), h = [[0, a]];
       const push = (x) => { h.push(x); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }, pop = () => { const t = h[0], l = h.pop(); if (h.length) { h[0] = l; let i = 0; for (;;) { const a2 = 2 * i + 1, b2 = a2 + 1; let m = i; if (a2 < h.length && h[a2][0] < h[m][0]) m = a2; if (b2 < h.length && h[b2][0] < h[m][0]) m = b2; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return t; };
-      while (h.length) { const [d, n] = pop(); if (n === b) break; if (d > dist.get(n)) continue; for (const [nb, c, ch, sd] of G.adj[n]) { if (veto != null && n === a && nb === veto) continue; if (ch && ch.rot && sd !== ch.rot) continue; if (ch && ch.tp && ch.tp.carriles < 2) continue; if (ok && !(ch && ch.tp && ok(ch))) continue; if (isl && !gira(prev.get(n), n, nb)) continue; const nd = d + c; if (nd < (dist.has(nb) ? dist.get(nb) : 1e9)) { dist.set(nb, nd); prev.set(nb, n); push([nd, nb]); } } }
-      if (!prev.has(b)) return isl ? this._camino(G, a, b, ok, true, veto) : null; const out = [b]; let c = b; while (c !== a) { c = prev.get(c); out.push(c); } return out.reverse();
+      while (h.length) { const [d, n] = pop(); if (n === b) break; if (d > dist.get(n)) continue; for (const [nb, c, ch, sd] of G.adj[n]) { if (veto != null && n === a && nb === veto) continue; if (ch && ch.rot && sd !== ch.rot) continue; if (sent && ch && !V3.Trafico.util.lanesTodos(ch, sd).length) continue; if (ch && ch.tp && ch.tp.carriles < (ch.rot ? 1 : 2)) continue; if (ok && !(ch && ch.tp && ok(ch))) continue; if (isl && !gira(prev.get(n), n, nb)) continue; const nd = d + c; if (nd < (dist.has(nb) ? dist.get(nb) : 1e9)) { dist.set(nb, nd); prev.set(nb, n); push([nd, nb]); } } }
+      if (!prev.has(b)) return isl ? this._camino(G, a, b, ok, true, veto, sent) : null; const out = [b]; let c = b; while (c !== a) { c = prev.get(c); out.push(c); } return out.reverse();
     }
     _ruta(l) {
       const J = this.j, S = J.servicios, G = S._grafo(), pts = []; l._v = G.v; const tipo = l.tipo || 'bus'; l.sinRuta = false;
@@ -113,7 +111,7 @@
     }
     _rutaBus(l, G, pts, tram) {
       const J = this.j, ok = tram ? (ch) => ch.tp.tranvia : null;
-      for (let i = 0; i + 1 < l.paradas.length; i++) { const a = l.paradas[i], b = l.paradas[i + 1]; const cam = this._camino(G, a.node, b.node, ok); if (!cam && tram) l.sinRuta = true; if (!cam && !pts.length) pts.push({ x: a.x, z: a.z, y: a.y, s: 1, ...(tram ? { ce: 1.7, ci: 1.7 } : null) }); if (cam) cam.forEach((n, i) => { const q = G.pt[n]; pts.push({ x: q.x, z: q.z, y: q.y == null ? J.mundo.heightAt(q.x, q.z) : q.y, ...(tram ? { ce: 1.7, ci: 1.7 } : carril(G, cam[i - 1], n)) }); }); if (!cam) pts.push({ x: b.x, z: b.z, y: b.y, s: 1, ...(tram ? { ce: 1.7, ci: 1.7 } : null) }); } /* la ruta sigue el eje de la calle: la parada no mete tramos transversales, el vehículo se detiene en su carril y abre las puertas */
+      for (let i = 0; i + 1 < l.paradas.length; i++) { const a = l.paradas[i], b = l.paradas[i + 1]; const cam = this._camino(G, a.node, b.node, ok, false, null, !tram) || this._camino(G, a.node, b.node, ok); if (!cam && tram) l.sinRuta = true; if (!cam && !pts.length) pts.push({ x: a.x, z: a.z, y: a.y, s: 1, ...(tram ? { ce: 1.7, ci: 1.7 } : null) }); if (cam) cam.forEach((n, i) => { const q = G.pt[n]; pts.push({ x: q.x, z: q.z, y: q.y == null ? J.mundo.heightAt(q.x, q.z) : q.y, ...(tram ? { ce: 1.7, ci: 1.7 } : carril(G, cam[i - 1], n)) }); }); if (!cam) pts.push({ x: b.x, z: b.z, y: b.y, s: 1, ...(tram ? { ce: 1.7, ci: 1.7 } : null) }); } /* la ruta sigue el eje de la calle: la parada no mete tramos transversales, el vehículo se detiene en su carril y abre las puertas */
       l._pts = pts;
     }
     /* puertas que se deslizan: aberturas oscuras en el costado del lado de la parada (bus y tranvía) */
@@ -126,7 +124,7 @@
       const parado = b.wait > 0.6 && q && bd < 14; b.door += ((parado ? 1 : 0) - b.door) * Math.min(1, dt * 4); const lx = Math.cos(hd), lz = -Math.sin(hd), lado = q ? ((q.x - p.x) * lx + (q.z - p.z) * lz >= 0 ? 1 : -1) : 1;
       for (const [s, g] of b.pu) { g.visible = b.door > 0.08 && s === lado; g.scale.z = Math.max(0.05, b.door); }
     }
-    _quitaVeh(l) { this._quitaCruce(l); for (const b of l.buses || []) for (const m of b.cars || [b.mesh]) if (m.parent) m.parent.remove(m); for (const b of l.buses || []) if (b.mx && b.mx.parent) b.mx.parent.remove(b.mx); l.buses = []; if (l.tun) { if (l.tun.parent) l.tun.parent.remove(l.tun); if (l.tun.userData.dispose) l.tun.userData.dispose(); l.tun = null; } if (l.via) { if (l.via.parent) l.via.parent.remove(l.via); if (l.via.userData.dispose) l.via.userData.dispose(); l.via = null; } for (const o of l.portales || []) if (o.parent) o.parent.remove(o); l.portales = []; this._descavar(l); }
+    _quitaVeh(l) { this._quitaCruce(l); for (const b of l.buses || []) if (b.e && b.e.car) { b.e.car.dead = 1; b.e.car = null; } for (const b of l.buses || []) for (const m of b.cars || [b.mesh]) if (m.parent) m.parent.remove(m); for (const b of l.buses || []) if (b.mx && b.mx.parent) b.mx.parent.remove(b.mx); l.buses = []; if (l.tun) { if (l.tun.parent) l.tun.parent.remove(l.tun); if (l.tun.userData.dispose) l.tun.userData.dispose(); l.tun = null; } if (l.via) { if (l.via.parent) l.via.parent.remove(l.via); if (l.via.userData.dispose) l.via.userData.dispose(); l.via = null; } for (const o of l.portales || []) if (o.parent) o.parent.remove(o); l.portales = []; this._descavar(l); }
     /* trinchera de las rampas del metro: se baja el terreno (se recuerda lo cambiado para devolverlo al borrar o recalcular la línea) */
     _cavar(l, pts) {
       const J = this.j, m = J.mundo, H0 = Float32Array.from(m.H), E = V3.Estaciones; let n = 0;
@@ -140,6 +138,7 @@
       const pts = l._pts, tipo = l.tipo || 'bus'; let len = 0; const sp = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); sp.push(len); }
       l.pts = pts; l.sp = sp; l.len = len; l.sParadas = l.paradas.map((q) => { const qx = q.est && q.est.sx != null ? q.est.sx : q.x, qz = q.est && q.est.sz != null ? q.est.sz : q.z; let b = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p.x - qx, p.z - qz); if (d < bd) { bd = d; b = i; } }); return sp[b]; });
       if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; }
+      const viejos = tipo === 'bus' ? (l.buses || []).map((b) => { const v = { e: b.e, k: b.k, wait: b.wait, lle: b.lle }; b.e = null; return v; }) : []; /* los autobuses que ya circulan siguen su recorrido */
       this._quitaVeh(l);
       if (tipo === 'metro') { l.tun = V3.Estaciones.tunel(this.j, pts, l.c); if (l.tun) this.gSub.add(l.tun); l.paradas.forEach((q, k) => { const i = Math.max(1, Math.min(pts.length - 1, pts.findIndex((p) => p === pts[0]) + 0)); let bi = 0, bd = 1e9; const qx = q.est && q.est.sx != null ? q.est.sx : q.x, qz = q.est && q.est.sz != null ? q.est.sz : q.z; pts.forEach((p, ii) => { const d = Math.hypot(p.x - qx, p.z - qz); if (d < bd) { bd = d; bi = ii; } }); const a = pts[Math.max(0, bi - 1)], b = pts[Math.min(pts.length - 1, bi + 1)]; V3.Estaciones.orientar(q, b.x - a.x, b.z - a.z, this.j); });
         /* las estaciones de superficie se aplanan: la vía cerca de ellas se pone a su nivel; después se cava la trinchera de las rampas y se ponen los portales */
@@ -158,7 +157,7 @@
         if (el) { b.mesh = V3.Elev.modelo(tipo, V3.Estaciones.hexOf(l.c)); this.g.add(b.mesh); b.cars = [b.mesh]; if (tipo === 'mono') for (const k of [1, -1]) { const me = V3.Elev.modelo(tipo, V3.Estaciones.hexOf(l.c), k); this.g.add(me); b.cars.push(me); } }
         else if (tipo === 'metro') { b.mesh = V3.Estaciones.trenMetro(l.c, true); this.g.add(b.mesh); b.mx = V3.Estaciones.trenMetro(l.c); this.gSub.add(b.mx); b.cars = [b.mesh]; }
         else if ((tipo === 'tren' || tipo === 'carga')) { b.cars = []; b.off = [0]; const ids = tipo === 'carga' ? ['locomotora', 'vagonPlat', 'furgonCarga', 'vagonPlat', 'vagonPlat', 'furgonCarga', 'vagonPlat', 'locomotora'] : ['locomotora', 'vagon', 'vagon', 'vagon', 'locomotora'], lg = (a) => a.reduce((t, id) => t + V3.Veh.X[id].L + 1, 0); while (ids.length > 2 && len < 2 * lg(ids) + 36) ids.splice(ids.length >> 1, 1); /* en una línea corta el tren lleva menos vagones */ const ln = ids.map((id) => V3.Veh.X[id].L); ids.forEach((id, k) => { const me = V3.Veh.suelto(id, id !== 'locomotora' ? l.c : tipo === 'carga' ? 0xd9822b : 0xdadcde, true); if (id !== 'locomotora') me.userData.sinLuz = 1; this.g.add(me); b.cars.push(me); if (k) b.off.push(b.off[k - 1] + (ln[k - 1] + ln[k]) / 2 + 1); }); b.ln = ln; b.s = Math.max(b.s, Math.min(len, b.off[b.off.length - 1])); b.mesh = b.cars[0]; }
-        else { b.mesh = V3.Veh.suelto(tipo === 'tranvia' ? 'tranvia' : 'bus', l.c, true); this.g.add(b.mesh); b.cars = [b.mesh]; this._puertas(b, tipo); }
+        else { b.mesh = V3.Veh.suelto(tipo === 'tranvia' ? 'tranvia' : 'bus', l.c, true); this.g.add(b.mesh); b.cars = [b.mesh]; this._puertas(b, tipo); if (tipo === 'bus') { const v = viejos[i]; if (v && v.e) { b.e = v.e; b.e.m = b.mesh; b.k = Math.min(v.k, l.paradas.length - 1); b.wait = v.wait; b.lle = v.lle; viejos[i] = null; } else { b.e = { bus: 1, id: 'bus', L: V3.Veh.X.bus.L, m: b.mesh, car: null }; b.k = Math.floor(i * l.paradas.length / nb); b.mesh.visible = false; } b.sen = i % 2 ? -1 : 1; } }
         if (b.off) { b.fr = b.ln[0] / 2; b.ba = b.off[b.off.length - 1] + b.ln[b.ln.length - 1] / 2; } else if (tipo === 'metro') b.fr = b.ba = 28;
         l.buses.push(b); if (b.fr && !i) { const e = b.ba - 10, cab = Math.max(1, this._zonaCruce(l) ? Math.floor((len - e) / (b.fr + b.ba + 15)) : 1); nt = Math.min(nb, cab); } if (b.fr) b.s = b.off ? b.off[b.off.length - 1] + i * (len - b.off[b.off.length - 1]) / nt : len * i / nt;
       }
@@ -236,15 +235,45 @@
     }
     /* el tren sale del final con la otra locomotora delante: ningún vagón cambia de sitio ni se da la vuelta (inv) */
     _invierte(l, b) { if (!b.off) return; for (const m of b.cars) if (m.userData.sinLuz) m.userData.inv = !m.userData.inv; const T0 = b.off[b.off.length - 1]; b.cars.reverse(); b.ln.reverse(); b.off = b.off.map((o) => T0 - o).reverse(); b.mesh = b.cars[0]; b.s = b.dir < 0 ? Math.max(0, l.len - T0) : Math.min(l.len, T0); }
+    /* autobús de línea: es un auto más del tráfico (guiados.js) que va de parada en parada. Si la última queda cerca de la primera, la línea es circular; si no, hace ida y vuelta por el camino legal */
+    _buses(l, dt) {
+      const tf = this.j.trafico; if (!tf || !tf.listo()) return; const n = l.paradas.length;
+      if (l._lg !== tf.gen || l._ln !== l.pts) {
+        l._lg = tf.gen; l._ln = l.pts; l.par = l.paradas.map((q) => { const p = tf.puntoVia(q.x, q.z, 1); if (p) { const a = p.ch.pts, i = Math.min(a.length - 2, Math.max(0, a.findIndex((u) => u.s >= p.s) - 1)), t = a[Math.max(0, i)]; p.dir = -t.tz * q.nx + t.tx * q.nz >= 0 ? 1 : -1; } return p; }); let mx = 0; for (let i = 1; i < n; i++) mx = Math.max(mx, Math.hypot(l.paradas[i].x - l.paradas[i - 1].x, l.paradas[i].z - l.paradas[i - 1].z));
+        l.circ = n > 2 && Math.hypot(l.paradas[0].x - l.paradas[n - 1].x, l.paradas[0].z - l.paradas[n - 1].z) < mx * 1.25; const ok = l.par.every(Boolean), Z = ok ? tf.lazo(l.circ ? l.par : l.par.concat(l.par.slice(1, -1).reverse()), 1) : null; if (Z) this._cinta(l, Z); else if (ok && !l.sinVuelta) this.j.aviso('🚌 ' + (l.nombre || 'Línea ' + l.id) + ': los autobuses no tienen por dónde dar la vuelta. Pon una rotonda o cierra la calle con otra.'); l.sinVuelta = ok && !Z;
+      }
+      const sig = (b) => { if (l.circ) b.k = (b.k + 1) % n; else { if (b.k + b.sen < 0 || b.k + b.sen >= n) b.sen = -b.sen; b.k += b.sen; } };
+      for (const b of l.buses) {
+        const e = b.e; if (!e) continue; let c = e.car; if (c && c.dead) c = e.car = null;
+        if (!c) { b.re = (b.re || 0) - dt; if (b.re > 0) continue; b.re = 1; const q = l.paradas[b.k]; c = tf.pon(e, q.x, q.z); if (!c) { b.mesh.visible = false; continue; } sig(b); }
+        const m = l.par[b.k]; if (!m) { sig(b); continue; }
+        if (e.pide) { if (b.lle) sig(b); b.lle = 0; b.wait = 0; tf.destina(c, l.par[b.k].ch, l.par[b.k].s); b.err = 0; }
+        else if (c.paro) { if (!b.lle) { b.lle = 1; c.perd = 0; b.wait = l.paradas[b.k].espera || 4; } else if ((b.wait -= dt) <= 0) { b.lle = 0; sig(b); const p = l.par[b.k]; if (p) tf.destina(c, p.ch, p.s); } }
+        else if (c.meta == null && !c.viaje && c.st === 'ch') { b.err = (b.err || 0) + dt; if (b.err > 5) { b.err = 0; if ((b.fal = (b.fal || 0) + 1) > 4) { b.fal = 0; sig(b); } c.perd = 0; tf.destina(c, l.par[b.k].ch, l.par[b.k].s); } }
+        b.dir = c.dir; tf.visteGuiado(e); this._abrirPuertas(l, b, 'bus', dt);
+      }
+    }
+    /* recorrido real pintado por el carril de cada sentido (vista de transporte) */
+    _cinta(l, pts) {
+      if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); } const pos = [], idx = [], w = 0.8; pts.forEach((p, i) => { const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)]; let dx = q.x - o.x, dz = q.z - o.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; pos.push(p.x - dz * w, p.y + 0.35, p.z + dx * w, p.x + dz * w, p.y + 0.35, p.z - dx * w); if (i) { const b = (i - 1) * 2; idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } });
+      const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const m = (l.rm = new T.Mesh(g, new T.MeshBasicMaterial({ color: l.c, transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }))); m.renderOrder = 4; m.frustumCulled = false; m.visible = this.vistaActual() === 'transporte'; this.g.add(m);
+    }
+    /* el tranvía también para en los semáforos */
+    _rojo(l, b) {
+      const tf = this.j.trafico; if (!tf || !tf.listo()) return false;
+      if (l._sg !== tf.gen || l._sp !== l.pts) { l._sg = tf.gen; l._sp = l.pts; l.sem = []; for (const nd of tf.nodes.values()) { if (!nd.sig) continue; const a0 = nd.arms[0], N = a0.end ? a0.ch.pts[a0.ch.pts.length - 1] : a0.ch.pts[0]; l.pts.forEach((p, i) => { if (Math.hypot(p.x - N.x, p.z - N.z) > 1.5) return; const brazo = (o) => { if (!o) return null; let r = null, m = 0.7; const dx = o.x - N.x, dz = o.z - N.z, L = Math.hypot(dx, dz) || 1; for (const a of nd.arms) { const c = (a.dx * dx + a.dz * dz) / L; if (c > m) { m = c; r = a; } } return r; }; l.sem.push({ s: l.sp[i], nd, a: brazo(l.pts[i - 1]), b: brazo(l.pts[i + 1]) }); }); } }
+      for (const q of l.sem) { const a = b.dir > 0 ? q.a : q.b; if (!a) continue; const d = (q.s - b.s) * b.dir - a.cut - 14; if (d > 14 || d < -2) continue; const fs = (q.nd.lider || q.nd).fs; if (fs) fs.q[q.nd.grp.get(a.key) || 0]++; if (d < 1.5 && tf._luz(q.nd, a.key) !== 2) return true; } return false;
+    }
     update(dt) {
-      const J = this.j, G = J.servicios && J.servicios.G; for (const l of this.lineas) { if (G && l._v !== G.v) this._ruta(l); if (!l.pts || l.len < 5) continue; if (!l.xo && (l.tipo === 'tren' || l.tipo === 'carga' || l.tipo === 'metro') && !l.sinRuta) { if (l._xl !== l.len) { l._xl = l.len; this._cruce(l); } }
+      const J = this.j, G = J.servicios && J.servicios.G; for (const l of this.lineas) { if (G && l._v !== G.v) this._ruta(l); if (!l.pts || l.len < 5) continue; if ((l.tipo || 'bus') === 'bus') { this._buses(l, dt); continue; } if (!l.xo && (l.tipo === 'tren' || l.tipo === 'carga' || l.tipo === 'metro') && !l.sinRuta) { if (l._xl !== l.len) { l._xl = l.len; this._cruce(l); } }
         const tipo = l.tipo || 'bus', EL = V3.Elev.es(tipo), V0 = EL ? EL.v : (tipo === 'tren' || tipo === 'carga') ? 20 : tipo === 'metro' ? 14 : tipo === 'tranvia' ? 8 : 9, espera = EL ? EL.espera : (tipo === 'tren' || tipo === 'carga') ? 7 : tipo === 'metro' ? 6 : 4;
         const tr = tipo === 'tren' || tipo === 'carga', s0 = tipo === 'mono' ? l.sParadas[0] : 0, s1 = tipo === 'mono' ? l.sParadas[l.sParadas.length - 1] : l.len;
-        for (const b of l.buses) { const V = tipo === 'bus' ? V0 * velBus(b.cr) : V0;
+        for (const b of l.buses) { const V = V0;
           if (b.wait > 0) b.wait -= dt;
           else if (b.gi != null) { b.gi += 2.6 * dt; if (b.gi >= V3.Elev.GIRO) { b.gi = null; b.dir = -b.dir; } } /* la cabina da la vuelta a la polea */
           else if (b.fr && (l.buses.length > 1 || (this.j.trenPaso && this.j.trenPaso.lineas.length)) && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal */ }
-          else if ((tipo === 'bus' || tipo === 'tranvia') && V3.Pasos.espera(l, b)) { /* barrera abajo: pasa el tren */ }
+          else if (tipo === 'tranvia' && this._rojo(l, b)) { /* semáforo */ }
+          else if (tipo === 'tranvia' && V3.Pasos.espera(l, b)) { /* barrera abajo: pasa el tren */ }
           else {
             const prev = b.s; b.s += b.dir * V * dt; const fin = b.dir > 0 ? b.s >= s1 : b.s <= s0;
             if (fin) { b.s = b.dir > 0 ? s1 : s0; b.wait = EL ? espera : 5; if (tipo === 'tele') b.gi = 0; else { b.dir = -b.dir; if (tr) this._invierte(l, b); } }
@@ -302,10 +331,21 @@
   const MODELO = { bus: 'escolar', pol: 'patrulla', amb: 'ambulancia', bom: 'bomberos', fun: 'funebre', obra: 'camion', cor: 'furgon', qn: 'camion' };
   class Vida {
     constructor(j) { this.j = j; this.g = new T.Group(); j.scene.add(this.g); this.movs = []; this.fuegos = []; this.t = 0; this.te = 0; this.fgeo = new T.ConeGeometry(2.2, 6, 6); this.fm = [new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85 }), new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.85 })]; this.quemados = 0; }
-    _pts(a, b) { const S = this.j.servicios, G = S._grafo(), cam = this.j.transporte._camino(G, a, b); if (!cam || cam.length < 2) return null; return cam.map((n, i) => { const q = G.pt[n]; return { x: q.x, z: q.z, y: q.y == null ? this.j.mundo.heightAt(q.x, q.z) : q.y, ...carril(G, cam[i - 1], n) }; }); }
-    _mov(id, pts, op) { let len = 0; const sp = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); sp.push(len); } if (len < 8) return null; const me = V3.Veh.suelto(id, null, true); this.g.add(me); const m = Object.assign({ pts, sp, len, s: 0, dir: 1, wait: 0, mesh: me, v: 9, fase: 0, ph: Math.random() }, op || {}); this.movs.push(m); return m; }
+    _pts(a, b) { const S = this.j.servicios, G = S._grafo(), TR = this.j.transporte, cam = TR._camino(G, a, b, null, false, null, true) || TR._camino(G, a, b); if (!cam || cam.length < 2) return null; /* por el sentido de cada calle */ return cam.map((n, i) => { const q = G.pt[n]; return { x: q.x, z: q.z, y: q.y == null ? this.j.mundo.heightAt(q.x, q.z) : q.y, ...carril(G, cam[i - 1], n) }; }); }
+    _mov(id, pts, op) { let len = 0; const sp = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); sp.push(len); } if (len < 8) return null; const me = V3.Veh.suelto(id, null, true); this.g.add(me); const m = Object.assign({ pts, sp, len, s: 0, dir: 1, wait: 0, mesh: me, v: 9, fase: 0, ph: Math.random(), edad: 0 }, op || {}); m.e = { id, L: V3.Veh.X[id].L, m: me, car: null }; m.des = pts[pts.length - 1]; m.ori = pts[0]; if (!m.sirena) { m.guia = 1; me.visible = false; } this.movs.push(m); return m; }
+    /* servicio sin sirena: un auto más del tráfico; va a su destino, trabaja y vuelve a su base por donde la ley le deja */
+    _guiado(m, dt) {
+      const tf = this.j.trafico; m.edad += dt; if (!tf || !tf.listo()) return; const e = m.e; if (e.car && e.car.dead) e.car = null;
+      if (!e.car) { m.re = (m.re || 0) - dt; if (m.re > 0) return; m.re = 0.8; const sale = m.fase === 0 && !m.ya, c = sale ? tf.pon(e, m.ori.x, m.ori.z) : tf.pon(e, m.mesh.position.x, m.mesh.position.z, Math.sin(m.mesh.rotation.y), Math.cos(m.mesh.rotation.y)); if (!c) { if ((m.no = (m.no || 0) + 1) > 25) m.dead = 1; return; } m.ya = 1; m.no = 0; }
+      const c = e.car, ir = (p) => { const q = tf.puntoVia(p.x, p.z); if (q) tf.destina(c, q.ch, q.s); else m.dead = 1; };
+      if (e.pide) ir(m.fase ? m.ori : m.des);
+      else if (c.paro) { if (!m.lle) { m.lle = 1; if (m.fase) m.dead = 1; else { m.fase = 1; m.wait = m.espera || 3; if (m.llega) m.llega(m); } } else if ((m.wait -= dt) <= 0) { m.dir = -1; m.lle = 0; c.perd = 0; ir(m.ori); } }
+      else if (c.meta == null && !c.viaje && c.st === 'ch') { m.err = (m.err || 0) + dt; if (m.err > 5) { m.err = 0; c.perd = 0; ir(m.fase ? m.ori : m.des); if ((m.fal = (m.fal || 0) + 1) > 6) m.dead = 1; } }
+      if (m.edad > 420 && !V3.Vista.ve(c.x, c.y, c.z, 40)) m.dead = 1; m.s = m.edad; m.ry = Math.atan2(c.hx, c.hz); tf.visteGuiado(e); if (m.dead) { c.dead = 1; e.car = null; }
+    }
     _mueve(m, dt) {
-      if (m.wait > 0) m.wait -= dt; else if (V3.Pasos.frena(m.mesh.position.x, m.mesh.position.z, Math.sin(m.ry || 0), Math.cos(m.ry || 0))) { /* barrera abajo */ } else { m.s += m.dir * m.v * dt; if (m.dir > 0 && m.s >= m.len) { m.s = m.len; m.dir = -1; m.wait = m.espera || 3; m.fase = 1; if (m.llega) m.llega(m); } else if (m.dir < 0 && m.s <= 0) { m.dead = 1; } }
+      if (m.guia) { this._guiado(m, dt); return; } if (m.fase === 1 && m.wait <= 0) { m.guia = 1; m.ya = 1; m.dir = -1; m.sirena = 0; m.lle = 0; this._guiado(m, dt); return; } /* terminada la emergencia vuelve sin sirena, como los demás */
+      if (m.wait > 0) m.wait -= dt; else if (V3.Pasos.frena(m.mesh.position.x, m.mesh.position.z, Math.sin(m.ry || 0), Math.cos(m.ry || 0))) { /* barrera abajo */ } else { m.s += m.dir * m.v * dt; if (m.dir > 0 && m.s >= m.len) { m.s = m.len; m.wait = m.espera || 3; m.fase = 1; if (m.llega) m.llega(m); } else if (m.dir < 0 && m.s <= 0) { m.dead = 1; } }
       const sp = m.sp; let i = 1; while (i < sp.length - 1 && sp[i] < m.s) i++; const a = m.pts[i - 1], c = m.pts[i], t = (m.s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]); const sg = m.wait > 0 && m.fase === 1 ? 1 : m.dir; let dx = c.x - a.x, dz = c.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; /* sentido de la ruta; sg = hacia dónde mira (no da la vuelta hasta que arranca) */
       const la = sg * (m.sirena && sg > 0 ? c.ci == null ? 0.7 : c.ci : c.ce || a.ce || 2.4); m.lat = m.lat == null ? la : m.wait > 0 ? m.lat : m.lat + Math.max(-3 * dt, Math.min(3 * dt, la - m.lat)); /* con sirena va por el centro de la calle */
       m.mesh.position.set(a.x + (c.x - a.x) * t - dz * m.lat, a.y + (c.y - a.y) * t + 0.14, a.z + (c.z - a.z) * t + dx * m.lat); const ry = Math.atan2(dx * sg, dz * sg); let dg = ry - (m.ry == null ? ry : m.ry); dg = Math.atan2(Math.sin(dg), Math.cos(dg)); m.ry = (m.ry == null ? ry : m.ry) + dg * Math.min(1, dt * 6); m.mesh.rotation.y = m.ry; m.mesh.rotation.x = -Math.atan2((c.y - a.y) * sg, L);

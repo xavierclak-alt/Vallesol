@@ -73,7 +73,7 @@
     }
     /* ---------- grafo de la red (se rehace cuando cambian las calles) ---------- */
     _grafo() {
-      const C = this.j.calles; this.ref = C.chains; this.cars.length = 0; this.peds.length = 0; this.nodes.clear(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.chB = []; this.totB = 0; this.dentro.length = 0;
+      const C = this.j.calles, guiados = this.cars.filter((c) => c.ext && !c.dead); this.gen = (this.gen || 0) + 1; this.porId = new Map(C.chains.map((c) => [c.id, c])); this.ref = C.chains; this.cars.length = 0; this.peds.length = 0; this.nodes.clear(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.chB = []; this.totB = 0; this.dentro.length = 0;
       for (const ch of C.chains) {
         ch.cutA = ch.cutA || 0; ch.cutB = ch.cutB || 0; ch.cw = [false, false];
         if ((ch.cls === 'via' || ch.cls === 'auto') && ch.tp.carriles > 0 && ch.pts.length > 1 && ch.len > 6) { this.chV.push(ch); this.totV += ch.len; }
@@ -99,7 +99,7 @@
         for (const [ch, a, b] of L) { const ka = ch.id + ':0', kb = ch.id + ':1'; junta(a, b, a.grp.get(ka) !== b.grp.get(kb)); if (ch.len < 24 && jefe(a) === jefe(b)) { a.lib.add(ka); b.lib.add(kb); } } }
       this.conSem = [...this.nodes.values()].filter((n) => n.sig || n.lider); for (const n of this.conSem) if (n.lider && !this.conSem.includes(n.lider)) this.conSem.push(n.lider); for (const n of this.conSem) n.fs = { g: n.off < 15 ? 0 : 1, f: 0, t: n.off % 15, q: [0, 0], qi: [0, 0], iz: 0 };
       this.cumV = []; let ac = 0; for (const ch of this.chV) { ac += ch.len; this.cumV.push(ac); } this.cumP = []; ac = 0; for (const ch of this.chP) { ac += ch._pp; this.cumP.push(ac); } /* más gente a pie donde se vive cerca del trabajo */ this.cumB = []; ac = 0; for (const ch of this.chB) { ac += ch.len; this.cumB.push(ac); }
-      this.F = null; this.peso = this.j.reg && this.j.reg.estilo === 'caribe' ? PESO_CAR : PESO; this._estacionados(); this._semaforos();
+      this.F = null; this.peso = this.j.reg && this.j.reg.estilo === 'caribe' ? PESO_CAR : PESO; this._estacionados(); this._semaforos(); this._repon(guiados);
     }
     _pick(list, cum) { const r = rnd() * cum[cum.length - 1]; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; } return list[lo]; }
     /* autos estacionados: en las franjas de la calle (fijos) y en las plazas de cada edificio (según la hora y el uso) */
@@ -185,9 +185,9 @@
     _spawnCar(borde) {
       const F = this.F; if (!F || !F.cv.length) return; const ch = this._pick(F.cv, F.cumV), dir = rnd() < 0.5 ? 1 : -1, lanes = lanesFor(ch, dir); if (!lanes.length) return;
       const cA = dir > 0 ? ch.cutA : ch.cutB, cB = dir > 0 ? ch.cutB : ch.cutA, d1 = ch.len - cB; if (d1 - cA < 10) return;
-      const bus = ch.tp.carriles >= 2 && ch.cls === 'via' && rnd() < 0.05, kind = bus ? KBUS : this.peso[(rnd() * this.peso.length) | 0], m = this.mod[kind], c = lanes[(rnd() * lanes.length) | 0], s = this._sitio(ch, Math.min(cA, cB) + 3, ch.len - Math.max(cA, cB) - 3, F.R, borde); if (s == null) return; const d = dir > 0 ? s : ch.len - s; if (d < cA + 3 || d > d1 - 3) return;
+      const bus = ch.tp.carriles >= 2 && ch.cls === 'via' && rnd() < 0.05, expo = !bus && V3.Vecindad.res && V3.Vecindad.res.vende > 0 && rnd() < Math.min(0.12, 0.03 + V3.Vecindad.res.vende / 6000) ? this._destinos().fuera.filter((q) => V3.Vecindad.camiones(q.x, q.z, 1) > 0) : NADA, kind = bus ? KBUS : expo.length ? KCAM : this.peso[(rnd() * this.peso.length) | 0], m = this.mod[kind], c = lanes[(rnd() * lanes.length) | 0], s = this._sitio(ch, Math.min(cA, cB) + 3, ch.len - Math.max(cA, cB) - 3, F.R, borde); if (s == null) return; const d = dir > 0 ? s : ch.len - s; if (d < cA + 3 || d > d1 - 3) return;
       const key = ch.id + '|' + dir + '|' + c; for (const o of this.cars) if (o.key === key && Math.abs(o.d - d) < (o.L + m.L) / 2 + 3.5) return;
-      const viaje = bus || rnd() > 0.55 ? null : this._viaje(ch, d);
+      const sal = expo.length ? expo[(rnd() * expo.length) | 0] : null, viaje = sal && sal.ch !== ch ? { o: null, d: sal, m: 'lleva mercancía a ' + V3.Vecindad.nombreDe(sal.x, sal.z), ruta: null, i: 0 } : bus || rnd() > 0.55 ? null : this._viaje(ch, d);
       if (viaje && viaje.o && Math.abs(viaje.o.s - (dir > 0 ? d : ch.len - d)) > 60) viaje.o = null;
       const car = { viaje, id: this.cid++, kind, L: m.L, lat: kind === KMOTO ? (rnd() < 0.7 ? 0.85 : -0.8) + (rnd() - 0.5) * 0.3 : 0, col: bus || kind === KGUA ? BUSES[(rnd() * BUSES.length) | 0] : kind === KTAXI ? TAXI : PINTURA[(rnd() * PINTURA.length) | 0], st: 'ch', v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, x: 0, y: 0, z: 0, hx: 1, hz: 0 };
       this._enCadena(car, ch, dir, c, d); if (!this._elegir(car)) return; car.v = Math.min(car.vmax, 6) * 0.7; const p = pose(ch, dir, c, d, LIFT[ch.tipo] || 0.1); car.x = p.x; car.y = p.y; car.z = p.z; car.hx = p.hx; car.hz = p.hz; car.py = p.y; this.cars.push(car);
@@ -215,19 +215,19 @@
     }
     /* ruta más rápida (tiempo, con el tráfico actual) de un extremo de calle a la calle de destino, respetando los sentidos únicos y los enlaces */
     _ruta(car) {
-      const v = car.viaje, meta = v.d.ch, ini = car.arm, dist = new Map([[ini, 0]]), prev = new Map(), h = [[0, car.node, ini]]; let fin = null, vis = 0;
+      const v = car.viaje, meta = v.d.ch, ini = car.arm, dist = new Map([[ini, 0]]), prev = new Map(), h = [[0, car.node, ini]], carr = car.ext && car.ext.bus ? lanesTodos : lanesFor; let fin = null, vis = 0, vu = null;
       const push = (x) => { h.push(x); let i = h.length - 1; while (i > 0) { const p = (i - 1) >> 1; if (h[p][0] <= h[i][0]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } }, pop = () => { const t = h[0], u = h.pop(); if (h.length) { h[0] = u; let i = 0; for (;;) { const a = 2 * i + 1, b = a + 1; let m = i; if (a < h.length && h[a][0] < h[m][0]) m = a; if (b < h.length && h[b][0] < h[m][0]) m = b; if (m === i) break; [h[m], h[i]] = [h[i], h[m]]; i = m; } } return t; };
-      while (h.length && vis++ < (car.jug ? 60000 : 2500)) { /* estado = brazo por el que se llega al cruce */
+      while (h.length && vis++ < (car.jug || car.ext ? 60000 : 2500)) { /* estado = brazo por el que se llega al cruce */
         const [t, nid, arm] = pop(); if (t > dist.get(arm)) continue; const nd = this.nodes.get(nid), own = nd && nd.arms.find((a) => a.key === arm); if (!own) continue; if (own.ch === meta && arm !== ini) { fin = arm; break; }
         const hx = -own.dx, hz = -own.dz;
         for (const a of nd.arms) {
-          if ((a === own && !(car.jug && nd.arms.length === 1)) || !(a.ch.tp.carriles > 0) || !lanesFor(a.ch, a.end === 0 ? 1 : -1).length) continue; /* el del jugador puede dar la vuelta en un fondo de saco */ const giro = cross2(hx, hz, a.dx, a.dz);
+          if ((a === own && !((car.jug || car.ext) && nd.arms.length === 1)) || !(a.ch.tp.carriles > 0) || !carr(a.ch, a.end === 0 ? 1 : -1).length) continue; /* el del jugador puede dar la vuelta en un fondo de saco */ const giro = cross2(hx, hz, a.dx, a.dz);
           if (nd.enl && !(a.ch.cls === 'auto' && own.ch.cls === 'auto' ? hx * a.dx + hz * a.dz > 0.5 : (a.ch.cls === 'auto' || own.ch.cls === 'auto') && giro > 0.25)) continue;
           if (nd.isl && !this.j.calles.giroLibre(nid, hx, hz, a.dx, a.dz)) continue;
-          const k = a.ch.id + ':' + (a.end ? 0 : 1), q = a.end ? a.ch.na : a.ch.nb, c = t + a.ch.len / (V3.velVia(a.ch) / (1 + Math.max(0, (a.ch._rat || 0) - 0.7) * 1.5)) + (nd.ctl && !a.pri ? 4 : 0); if (c < (dist.has(k) ? dist.get(k) : 1e9)) { dist.set(k, c); prev.set(k, [arm, a.key]); push([c, q, k]); }
+          const k = a.ch.id + ':' + (a.end ? 0 : 1), q = a.end ? a.ch.na : a.ch.nb, c = t + a.ch.len / (V3.velVia(a.ch) / (1 + Math.max(0, (a.ch._rat || 0) - 0.7) * 1.5)) + (nd.ctl && !a.pri ? 4 : 0) + (a === own && car.ext ? 20 : 0); if (k === ini && a.ch === meta && (!vu || c < vu[0])) vu = [c, arm, a.key]; /* da la vuelta a la manzana y vuelve a la misma calle */ if (c < (dist.has(k) ? dist.get(k) : 1e9)) { dist.set(k, c); prev.set(k, [arm, a.key]); push([c, q, k]); }
         }
       }
-      if (!fin) return false; const R = []; for (let k = fin; k !== ini; ) { const p = prev.get(k); R.push(p[1]); k = p[0]; } v.ruta = R.reverse(); v.i = 0; return true;
+      if (!fin && !vu) return false; const R = []; if (!fin) { R.push(vu[2]); fin = vu[1]; } for (let k = fin; k !== ini; ) { const p = prev.get(k); R.push(p[1]); k = p[0]; } v.ruta = R.reverse(); v.i = 0; return true;
     }
     /* brazo que toca tomar según la ruta del viaje */
     _siguiente(car, cand) {
@@ -239,7 +239,7 @@
       const nx = c.next, nd = this.nodes.get(c.node); if (!nx || !nd) return true; const p = { x: nx.conn.X[nx.conn.X.length - 1], z: nx.conn.Z[nx.conn.Z.length - 1] };
       for (const o of this.cars) { if (o === c || o.v < 0.3) continue; const pri = nx.slip ? o.st === 'ch' && o.ch === nx.ch && o.dir === nx.dir : o.st === 'ch' ? o.ch.cls === 'auto' || o.ch.rot : o.node === c.node; if (!pri) continue; const dx = p.x - o.x, dz = p.z - o.z, d = Math.hypot(dx, dz), al = dx * o.hx + dz * o.hz; if (d < 60 && al > -4 && al < o.v * 2.4 + 5 && Math.abs(-dx * o.hz + dz * o.hx) < 3) return false; } return true;
     }
-    autoEn(x, z) { let b = null, bd = 6; for (const c of this.cars) { const d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; b = c; } } return b; }
+    autoEn(x, z) { let b = null, bd = 6; for (const c of this.cars) { if (c.ext) continue; const d = Math.hypot(c.x - x, c.z - z); if (d < bd) { bd = d; b = c; } } return b; }
     /* ---------- salidas del mapa: la vía sigue por el horizonte y los autos también ---------- */
     /* finales de vía en el borde del mapa, con el camino que sigue fuera (horizonte.js) */
     _salidas() {
@@ -259,7 +259,7 @@
       if (c.dir < 0) { const u = this.lanes.get(ch.id + '|' + dc + '|' + c.c), q = u && u[u.length - 1]; if (q && falta < 60) { const g = falta + q.d - (q.L + c.L) / 2; if (g < gap) { gap = g; vl = q.v; } } }
       if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 10 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = Math.min(vt, vl * 0.6); }
       c.v = Math.max(0, c.v + cl(vt - c.v, -9 * dt, 2.6 * dt)); c.fr = 0; c.d += c.v * dt; let p;
-      if (c.d >= sl.c.L) { if (c.dir > 0) { c.dead = 1; return; } this._enCadena(c, ch, dc, c.c, d0 + c.d - sl.c.L); if (!this._elegir(c)) { c.dead = 1; return; } p = pose(ch, dc, c.c, c.d, c.lift); } else p = this._poseFu(sl, c.dir, c.d, c.r);
+      if (c.d >= sl.c.L) { if (c.dir > 0) { c.dead = 1; return; } this._enCadena(c, ch, dc, c.c, d0 + c.d - sl.c.L); if (c.trae) { const D = this._destinos(), T = D.tienda.length ? D.tienda : D.ind.length ? D.ind : D.trab; if (T.length) c.viaje = { o: null, d: T[(rnd() * T.length) | 0], m: 'trae mercancía de ' + c.trae, ruta: null, i: 0 }; c.trae = null; } if (!this._elegir(c)) { c.dead = 1; return; } p = pose(ch, dc, c.c, c.d, c.lift); } else p = this._poseFu(sl, c.dir, c.d, c.r);
       const D = Math.hypot(p.x - c.x, p.z - c.z); if (D > 0.01) c.pitch += (cl(Math.atan2(p.y - c.py, D), -0.35, 0.35) - c.pitch) * Math.min(1, dt * 6); c.py = p.y; c.x = p.x; c.y = p.y; c.z = p.z; c.hx = p.hx; c.hz = p.hz; c.tun = p.tunel;
     }
     /* mantiene autos yendo y viniendo por cada salida a la vista; los que llegan entran a la ciudad con un destino */
@@ -268,25 +268,26 @@
         if (Math.hypot(sl.x - F.x, sl.z - F.z) > F.R + 900) { sl.ya = 0; continue; } const n = { 1: 0, '-1': 0 }; for (const c of this.cars) if (c.st === 'fu' && c.sl === sl) n[c.dir]++;
         const ds = sl.end ? -1 : 1, dens = (sl.ch.cls === 'auto' ? 0.0075 : 0.0045) * (0.6 + 0.8 * Math.min(1.2, sl.ch._rat || 0)) * (1 - 0.6 * noche);
         for (const dir of [1, -1]) { const dch = dir > 0 ? -ds : ds, ls = lanesFor(sl.ch, dch); if (!ls.length) continue; const meta = Math.min(26, Math.max(1, Math.round(sl.c.L * dens * ls.length))); if (dir > 0 && sl.ya) continue; /* los que se van salen solos de la ciudad */
-          for (let i = n[dir]; i < meta; i++) { const kind = this.peso[(rnd() * this.peso.length) | 0], m = this.mod[kind], c = ls[(rnd() * ls.length) | 0], d = sl.ya ? 0 : rnd() * sl.c.L * 0.97, r = c * dch, key = sl.k + '|' + dir + '|' + Math.round(r * 2); if (this.cars.some((o) => o.key === key && Math.abs(o.d - d) < 26)) continue; if (sl.ya && rnd() > 0.02) break;
-            const car = { viaje: null, id: this.cid++, kind, L: m.L, lat: 0, col: kind === KGUA ? BUSES[(rnd() * BUSES.length) | 0] : kind === KTAXI ? TAXI : PINTURA[(rnd() * PINTURA.length) | 0], v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, c, ch: sl.ch, lift: 0.1 }; this._entraFu(car, sl, dir, d, r); car.v = car.vmax * 0.9; const p = this._poseFu(sl, dir, d, r); car.x = p.x; car.y = car.py = p.y; car.z = p.z; car.hx = p.hx; car.hz = p.hz; this.cars.push(car); } }
+          for (let i = n[dir]; i < meta; i++) { const cam = rnd() < V3.Vecindad.camiones(sl.x, sl.z, dir), kind = cam ? KCAM : this.peso[(rnd() * this.peso.length) | 0], m = this.mod[kind], c = ls[(rnd() * ls.length) | 0], d = sl.ya ? 0 : rnd() * sl.c.L * 0.97, r = c * dch, key = sl.k + '|' + dir + '|' + Math.round(r * 2); if (this.cars.some((o) => o.key === key && Math.abs(o.d - d) < 26)) continue; if (sl.ya && rnd() > 0.02) break;
+            const car = { viaje: null, id: this.cid++, kind, L: m.L, lat: 0, col: kind === KGUA ? BUSES[(rnd() * BUSES.length) | 0] : kind === KTAXI ? TAXI : PINTURA[(rnd() * PINTURA.length) | 0], v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, c, ch: sl.ch, lift: 0.1 }; this._entraFu(car, sl, dir, d, r); if (cam && dir < 0) car.trae = V3.Vecindad.nombreDe(sl.x, sl.z); car.v = car.vmax * 0.9; const p = this._poseFu(sl, dir, d, r); car.x = p.x; car.y = car.py = p.y; car.z = p.z; car.hx = p.hx; car.hz = p.hz; this.cars.push(car); } }
         sl.ya = 1;
       }
     }
     _elegir(car) { /* decide por dónde sigue al llegar al cruce y arma el conector */
       const nd = this.nodes.get(car.node); if (!nd) return false; const own = nd.arms.find((a) => a.key === car.arm); if (!own) return false; car.sale = null;
-      if (nd.arms.length === 1 && !car.jug) { const sl = this._salidas().m.get(nd.id); if (sl) { car.next = null; car.sale = sl; car.d1 = car.ch.len; if (!car.viaje || !car.viaje.d.l) { car.meta = null; car.viaje = null; } return true; } }
-      const hx = -own.dx, hz = -own.dz; let cand = nd.arms.filter((a) => a !== own && a.ch.tp.carriles > 0 && lanesFor(a.ch, a.end === 0 ? 1 : -1).length);
-      if (!cand.length) { if (!lanesFor(own.ch, car.dir > 0 ? -1 : 1).length) return false; cand = [own]; }
+      if (nd.arms.length === 1 && !car.jug && !car.ext) { const sl = this._salidas().m.get(nd.id); if (sl) { car.next = null; car.sale = sl; car.d1 = car.ch.len; if (!car.viaje || !car.viaje.d.l) { car.meta = null; car.viaje = null; } return true; } }
+      const carr = car.ext && car.ext.bus ? lanesTodos : lanesFor, hx = -own.dx, hz = -own.dz; let cand = nd.arms.filter((a) => a !== own && a.ch.tp.carriles > 0 && carr(a.ch, a.end === 0 ? 1 : -1).length);
+      if (!cand.length) { if (!carr(own.ch, car.dir > 0 ? -1 : 1).length) return false; cand = [own]; }
       if (nd.enl) { /* enlace: solo se entra o se sale por la derecha, nunca se cruza la autopista */
         const der = (a) => cross2(hx, hz, a.dx, a.dz) > 0.25; cand = cand.filter((a) => a.ch.cls === 'auto' && own.ch.cls === 'auto' ? hx * a.dx + hz * a.dz > 0.5 : (a.ch.cls === 'auto' || own.ch.cls === 'auto') && der(a)); if (!cand.length) return false;
       }
       if (nd.isl) { cand = cand.filter((a) => a === own || this.j.calles.giroLibre(nd.id, hx, hz, a.dx, a.dz)); if (!cand.length) return false; }
       if (car.noIzq) { const s = cand.filter((a) => a !== own && !(cross2(hx, hz, a.dx, a.dz) < 0 && hx * a.dx + hz * a.dz <= 0.7)); if (s.length) cand = s; }
-      const guia = car.noIzq ? null : this._siguiente(car, cand); if (guia) cand = [guia];
+      if (car.noGiro) { const s = cand.filter((a) => a !== own && hx * a.dx + hz * a.dz > 0.7); if (s.length) cand = s; }
+      const guia = car.noIzq || car.noGiro ? null : this._siguiente(car, cand); if (guia) cand = [guia];
       const w = cand.map((a) => { const dt = hx * a.dx + hz * a.dz; return a === own ? 0.02 : dt > 0.7 ? 3 : dt > -0.3 ? 1.5 : 0.3; }); let tot = 0; for (const x of w) tot += x; let r = rnd() * tot, B = cand[0]; for (let i = 0; i < cand.length; i++) { r -= w[i]; if (r <= 0) { B = cand[i]; break; } }
-      const dir2 = B.end === 0 ? 1 : -1, lanes = lanesFor(B.ch, dir2), turn = cross2(hx, hz, B.dx, B.dz), straight = hx * B.dx + hz * B.dz > 0.7; let c2;
-      if (lanes.length === 1 || straight) c2 = lanes[(rnd() * lanes.length) | 0]; else { const sorted = lanes.slice().sort((a, b) => -a * dir2 + b * dir2); c2 = turn < 0 ? sorted[sorted.length - 1] : sorted[0]; } /* derecha = carril más a la derecha, izquierda = el más a la izquierda */
+      const dir2 = B.end === 0 ? 1 : -1, lanes = carr(B.ch, dir2), turn = cross2(hx, hz, B.dx, B.dz), straight = hx * B.dx + hz * B.dz > 0.7; let c2;
+      if (lanes.length === 1) c2 = lanes[0]; else if (straight) { /* de frente se conserva el carril: no se cambia dentro del cruce */ const der = (L, d) => L.slice().sort((a, b) => (b - a) * d), A = der(lanes, dir2), O = der(carr(car.ch, car.dir), car.dir), i = O.findIndex((q) => Math.abs(q - car.c) < 0.1); c2 = car.ext || i === 0 && O.length > 1 ? A[0] : i < 0 || O.length < A.length ? A[(rnd() * A.length) | 0] : O.length === A.length ? A[i] : A[Math.min(i, A.length - 1)]; } else { const sorted = lanes.slice().sort((a, b) => -a * dir2 + b * dir2); c2 = turn < 0 ? sorted[sorted.length - 1] : sorted[0]; } /* derecha = carril más a la derecha, izquierda = el más a la izquierda */
       const d0 = dir2 > 0 ? B.ch.cutA : B.ch.cutB, pa = pose(car.ch, car.dir, car.c, car.d1, car.lift), pb = pose(B.ch, dir2, c2, Math.min(d0, B.ch.len * 0.5), LIFT[B.ch.tipo] || 0.1);
       car.next = { ch: B.ch, dir: dir2, c: c2, d0: Math.min(d0, B.ch.len * 0.5), key: B.ch.id + '|' + dir2 + '|' + c2, conn: conector(pa, pb, B === own ? 0.8 : 0.38), giro: B === own ? -1 : straight ? 0 : turn > 0 ? 1 : -1, vc: straight ? 8 : B === own ? 3.2 : 4.6 };
       const cs = C2(this).get(nd.id + '|' + own.key + '|' + B.key); /* canal de giro a la derecha: sale antes del cruce y no espera el semáforo */
@@ -346,7 +347,7 @@
     }
     _stepCar(c, dt) {
       if (c.st === 'fu') { this._stepFu(c, dt); return; }
-      let stopDist = this._cede(c), gap = 1e9, vl = 0, vt = c.vmax; if (c.lc) { const m = dt * Math.min(1.7, c.v * 0.35); c.lc = Math.abs(c.lc) <= m ? 0 : c.lc - Math.sign(c.lc) * m; } if (c.st === 'ch' && c.next && c.ch.bahia && !c.jug) this._izquierda(c);
+      let stopDist = this._cede(c), gap = 1e9, vl = 0, vt = c.vmax; if (c.lc) { const m = dt * Math.min(1.7, c.v * 0.35); c.lc = Math.abs(c.lc) <= m ? 0 : c.lc - Math.sign(c.lc) * m; } if (c.st === 'ch' && c.next && c.ch.bahia && !c.jug) this._izquierda(c); if (c.st === 'ch' && c.next && !c.jug) this._ordena(c);
       if (c.st === 'ch') { const vk = this._vcurva(c); if (vk < vt) vt = Math.max(2, vk); } /* en una curva se frena: aceleración lateral ≤ 2,2 m/s² */
       if (c.st === 'ch') {
         const list = this.lanes.get(c.key), lead = list && c.li > 0 && list[c.li] === c ? list[c.li - 1] : null, remain = c.d1 - c.d;
@@ -371,18 +372,19 @@
         const g = rest + tail - c.L / 2; if (tail < 90 && g < gap) { gap = g; vl = 0.5; }
         for (const o of this.cn) { if (o === c || o.node !== c.node || o.id > c.id) continue; const dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * c.hx + dz * c.hz) / (d || 1) > 0.3) { if (d < 4.2) stopDist = Math.min(stopDist, 0); else vt = Math.min(vt, 3); } }
       }
-      if (c.meta != null && c.st === 'ch') vt = Math.min(vt, Math.max(c.jug ? 0 : 2.2, Math.sqrt(2 * 2.5 * Math.max(0, (c.jug ? Math.min(c.meta, c.d1 - 1) - 0.4 : c.meta) - c.d))));
+      if (c.meta != null && c.st === 'ch') vt = Math.min(vt, Math.max(c.jug || c.ext ? 0 : 2.2, Math.sqrt(2 * 2.5 * Math.max(0, (c.jug || c.ext ? Math.min(c.meta, c.d1 - 1) - 0.4 : c.meta) - c.d))));
       if (stopDist < 1e8) vt = Math.min(vt, Math.sqrt(2 * 4.2 * Math.max(0, stopDist - 0.6)));
       if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 10 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = Math.min(vt, vl * 0.6); }
       { let em = 0; if (!c.jug) for (const e of this.emer) { const dx = e.x - c.x, dz = e.z - c.z; if (dx * dx + dz * dz < 900) { em = 1; break; } } if (em) vt = Math.min(vt, 3); c.ap = (c.ap || 0) + cl((em && c.st === 'ch' ? 1 : 0) - (c.ap || 0), -dt, 1.6 * dt); }
       if (this.obst.length || c.esq) vt = this._esquiva(c, dt, vt); /* ceden el paso a las sirenas: frenan y se arriman */
+      if (c.ext) { if (c.meta != null && c.st === 'ch' && c.v < 0.5 && c.d > Math.min(c.meta, c.d1 - 1) - 1.4) c.paro = 1; if (c.paro) { vt = 0; c.stuck = 0; } } /* guiado: llegó a su parada */
       const v0 = c.v; c.v = Math.max(0, c.v + cl(vt - c.v, -9 * dt, 2.6 * dt)); c.fr = c.v < v0 - 1.1 * dt || (c.v < 0.25 && vt < 0.6) ? 0.25 : Math.max(0, (c.fr || 0) - dt); c.stuck = c.v < 0.15 ? c.stuck + dt : 0;
       const adv = c.v * dt; let p;
-      if (c.st === 'ch') { c.d += adv; if (c.meta != null && !c.jug && c.d >= Math.min(c.meta, c.d1 - 1)) { c.dead = 1; return; } /* llegó: entra al garaje de su destino */ if (c.d >= c.d1) { if (c.sale) { const sl = c.sale, r = c.c * c.dir; this._entraFu(c, sl, 1, c.d - c.d1, r); this._stepFu(c, 0); return; } if (!c.next) { c.dead = 1; return; } c.st = 'cn'; c.u = c.d - c.d1; this.cn.push(c); p = enConector(c.next.conn, c.u); } else p = pose(c.ch, c.dir, c.c, c.d, c.lift); }
-      else { c.u += adv; if (c.u >= c.next.conn.len) { const nx = c.next, nd = this.nodes.get(c.node); if (nd && nd.occ === c) nd.occ = null; c.hasOcc = false; c.wait = 0; if (c.viaje && c.viaje.ruta && c.viaje.i >= c.viaje.ruta.length) c.meta = nx.dir > 0 ? c.viaje.d.s : nx.ch.len - c.viaje.d.s; this._enCadena(c, nx.ch, nx.dir, nx.c, nx.d0 + (c.u - nx.conn.len)); if (!this._elegir(c)) { c.dead = 1; return; } p = pose(c.ch, c.dir, c.c, c.d, c.lift); } else p = enConector(c.next.conn, c.u); }
+      if (c.st === 'ch') { c.d += adv; if (c.meta != null && !c.jug && !c.ext && c.d >= Math.min(c.meta, c.d1 - 1)) { c.dead = 1; return; } /* llegó: entra al garaje de su destino */ if (c.d >= c.d1) { if (c.sale) { const sl = c.sale, r = c.c * c.dir; this._entraFu(c, sl, 1, c.d - c.d1, r); this._stepFu(c, 0); return; } if (!c.next) { c.dead = 1; return; } c.st = 'cn'; c.u = c.d - c.d1; this.cn.push(c); p = enConector(c.next.conn, c.u); } else p = pose(c.ch, c.dir, c.c, c.d, c.lift); }
+      else { c.u += adv; if (c.u >= c.next.conn.len) { const nx = c.next, nd = this.nodes.get(c.node); if (nd && nd.occ === c) nd.occ = null; c.hasOcc = false; c.wait = 0; if (!c.ext && c.viaje && c.viaje.ruta && c.viaje.i >= c.viaje.ruta.length) c.meta = nx.dir > 0 ? c.viaje.d.s : nx.ch.len - c.viaje.d.s; this._enCadena(c, nx.ch, nx.dir, nx.c, nx.d0 + (c.u - nx.conn.len)); if (c.ext && c.meta == null && c.viaje && c.viaje.d.ch === c.ch) { const e = c.dir > 0 ? c.viaje.d.s : c.ch.len - c.viaje.d.s; if (e > c.d - 1) { c.meta = e; c.viaje = null; } } if (!this._elegir(c)) { c.dead = 1; return; } p = pose(c.ch, c.dir, c.c, c.d, c.lift); } else p = enConector(c.next.conn, c.u); }
       const dxy = Math.hypot(p.x - c.x, p.z - c.z); if (dxy > 0.01) c.pitch += (Math.atan2(p.y - c.py, dxy) - c.pitch) * Math.min(1, dt * 6); c.pitch = cl(c.pitch, -0.35, 0.35); c.py = p.y;
       c.x = p.x; c.y = p.y; c.z = p.z; c.hx = p.hx; c.hz = p.hz; c.tun = p.tunel;
-      if (c.stuck > (Math.hypot(c.x - this.F.x, c.z - this.F.z) < 140 ? 120 : 45) && !c.jug) c.dead = 1;
+      if (c.stuck > (Math.hypot(c.x - this.F.x, c.z - this.F.z) < 140 ? 120 : 80) && !c.jug && !c.ext) c.dead = 1;
     }
 
     /* ---------- peatones ---------- */
@@ -440,7 +442,7 @@
       dt = Math.min(dt, 0.4); const n = Math.max(1, Math.ceil(dt / 0.05)), h = dt / n;
       const lotes = this.j.edificios ? this.j.edificios.lotes.size : 0, f = Math.min(1, lotes / 8), noche = V3.nightK || 0, F = this._foco(dt), nP = F.nP; let par = 0; for (const c of this.cars) if (c.v < 0.3) par++; this._atasco = (this._atasco || 0) + (par / Math.max(20, this.cars.length) - (this._atasco || 0)) * Math.min(1, dt / 6);
       const nC = Math.round(F.nC * (1 - cl((this._atasco - 0.3) * 2, 0, 0.45))); /* con atasco entran menos autos hasta que se despeja */
-      { const q = (o, r) => Math.hypot(o.x - F.x, o.z - F.z) > r; for (const c of this.cars) if (c.st === 'ch' ? !c.jug && q(c, F.R + 120) : c.st === 'fu' && q(c, F.R + 3200)) c.dead = 1; for (const p of this.peds) if (!p.bici && p.st === 'w' && q(p, F.Rp + 90)) p.dead = 1; }
+      { const q = (o, r) => Math.hypot(o.x - F.x, o.z - F.z) > r; for (const c of this.cars) if (c.st === 'ch' ? !c.jug && !c.ext && q(c, F.R + 120) : c.st === 'fu' && q(c, F.R + 3200)) c.dead = 1; for (const p of this.peds) if (!p.bici && p.st === 'w' && q(p, F.Rp + 90)) p.dead = 1; }
       const nBi = this.chB.length && lotes ? Math.min(70, Math.round(this.totB / 90 * f * (1 - 0.7 * noche))) : 0;
       this.obst = V3.Calzada ? V3.Calzada.estorbos(this.j) : [];
       this.emer = this.j.vida ? this.j.vida.movs.filter((m) => m.sirena && m.dir > 0 && m.wait <= 0).map((m) => m.mesh.position) : []; if (V3.Manejo.on && V3.Manejo.sir) this.emer.push(V3.Manejo.p);
@@ -452,7 +454,7 @@
         for (const c of this.cars) { const e = paso(c, 30); if (e) this._stepCar(c, e); }
         for (const p of this.peds) { const e = paso(p, 12); if (e) this._stepPed(p, e); } V3.Gente.dentro(this, h);
         this.cars = this.cars.filter((c) => { if (c.dead) { const nd = this.nodes.get(c.node); if (nd && nd.occ === c) nd.occ = null; } return !c.dead; }); this.peds = this.peds.filter((p) => !p.dead);
-        this._spawnFu(F, noche); let nu = 0; for (const c of this.cars) if (c.st !== 'fu') nu++; if (nu < nC) { const fa = nC - nu, lle = fa < nC * 0.35 && F.lleno; for (let i = 0; i < (lle ? 5 : 24); i++) this._spawnCar(lle); } else if (nu > nC + 8) { const c = this.cars[(rnd() * this.cars.length) | 0]; if (c && !c.jug && c.st === 'ch' && c.v < 14 && Math.hypot(c.x - this.j.camTarget.x, c.z - this.j.camTarget.z) > 80) { c.dead = 1; } }
+        this._spawnFu(F, noche); let nu = 0; for (const c of this.cars) if (c.st !== 'fu' && !c.ext) nu++; if (nu < nC) { const fa = nC - nu, lle = fa < nC * 0.35 && F.lleno; for (let i = 0; i < (lle ? 5 : 24); i++) this._spawnCar(lle); } else if (nu > nC + 8) { const c = this.cars[(rnd() * this.cars.length) | 0]; if (c && !c.jug && !c.ext && c.st === 'ch' && c.v < 14 && Math.hypot(c.x - this.j.camTarget.x, c.z - this.j.camTarget.z) > 80) { c.dead = 1; } }
         if (this.chB.length) { let nb = 0; for (const p of this.peds) if (p.bici) nb++; if (nb < nBi) this._spawnBici(); else if (nb > nBi + 4) { const p = this.peds.find((q) => q.bici && Math.hypot(q.x - this.j.camTarget.x, q.z - this.j.camTarget.z) > 80); if (p) p.dead = 1; } }
         if (this.peds.length < nP) { const lle = this.peds.length > nP * 0.65 && F.lleno; for (let i = 0; i < (lle ? 5 : 24); i++) this._spawnPed(lle); } else if (this.peds.length > nP + 8) { const p = this.peds[(rnd() * this.peds.length) | 0]; if (p && Math.hypot(p.x - this.j.camTarget.x, p.z - this.j.camTarget.z) > 80) p.dead = 1; }
       }
@@ -462,7 +464,7 @@
     _dibujar() {
       const cnt = this.mod.map(() => [0, 0]), cam = this.j.cam.position, fx = this.fx || (this.fx = new V3.Veh.Efectos(this.j)), M = this._M || (this._M = { instanceMatrix: { array: new Float32Array(16) } }), A = M.instanceMatrix.array; fx.ini();
       for (const c of this.cars) {
-        if (c.jug || (c.tun && !V3.Manejo.tun)) continue; /* el del jugador lo dibuja manejo.js */ if (!V3.Vista.ve(c.x, c.y, c.z, 30)) continue; const m = this.mod[c.kind], d2 = (c.x - cam.x) ** 2 + (c.y - cam.y) ** 2 + (c.z - cam.z) ** 2, q = d2 < 40000 ? 0 : 1, o = q ? m.lejos : m.cerca, i = cnt[c.kind][q]++; if (i >= (q ? 500 : 300)) { cnt[c.kind][q]--; continue; }
+        if (c.jug || c.ext || (c.tun && !V3.Manejo.tun)) continue; /* el del jugador lo dibuja manejo.js */ if (!V3.Vista.ve(c.x, c.y, c.z, 30)) continue; const m = this.mod[c.kind], d2 = (c.x - cam.x) ** 2 + (c.y - cam.y) ** 2 + (c.z - cam.z) ** 2, q = d2 < 40000 ? 0 : 1, o = q ? m.lejos : m.cerca, i = cnt[c.kind][q]++; if (i >= (q ? 500 : 300)) { cnt[c.kind][q]--; continue; }
         const cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), hx = c.hx * cp, hz = c.hz * cp, ap = (c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0) + (c.lc || 0);
         this._mat(M, 0, c.x - c.hz * ap, c.y + 0.02, c.z + c.hx * ap, hx, sp, hz, 1, 1, 1); o.instanceMatrix.array.set(A, i * 16); o.setColorAt(i, c.col);
         fx.coche(A, m, c.fr > 0, c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro : 0, null);

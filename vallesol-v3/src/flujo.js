@@ -30,6 +30,7 @@
       de.set(ch.id, par);
     }
     for (const n of nod) if (n.br >= 3 && !n.libre) n.t = n.anillo ? ROT : C.semNodes && C.semNodes.has(n.id) ? SEM : ALTO;
+    { const br = new Map(); for (const ch of C.chains) if ((ch.cls === 'via' || ch.cls === 'auto') && ch.tp.carriles > 0 && ch.pts.length > 1) for (const e of [0, 1]) { const q = e ? ch.pts[ch.pts.length - 1] : ch.pts[0], k = ix.get(e ? ch.nb : ch.na); if (k === undefined || nod[k].t !== ALTO) continue; let l = br.get(k); if (!l) br.set(k, (l = [])); l.push({ ch, dx: e ? -q.tx : q.tx, dz: e ? -q.tz : q.tz, key: ch.id + ':' + e }); } for (const [k, l] of br) { nod[k].pref = new Set(); for (const i of V3.prioridadAlto(l)) nod[k].pref.add(l[i].key); } }
     const G = { C, v: C.version, rv: C.rv | 0, ix, nod, arcos, de, dist: new Float64Array(nod.length), marca: new Int32Array(nod.length), por: new Array(nod.length), vuelta: 0, pasada: 0, k: prevG ? prevG.k : 0 };
     for (const ch of C.chains) pinta(G, ch); return tr._gt = G;
   }
@@ -56,6 +57,7 @@
     if (t === NO || !ent.length) return 0;
     if (t === ROT) { if (e.ch.rot) return 0; let circ = 0, yo = null; for (const o of ent) { if (o.e.ch.rot) circ += o.q; if (o.e === e) yo = o; } return yo ? yo.q / rotonda(Math.max(0, circ - (sale || 0)), yo.carr) : 0; }
     if (t === SEM) { const b = ent[0].e, bl = Math.hypot(b.ex, b.ez) || 1, f = [0, 0]; for (const o of ent) { const a = o.e, g = Math.abs(a.ex * b.ex + a.ez * b.ez) / (bl * (Math.hypot(a.ex, a.ez) || 1)) > 0.7 ? 0 : 1; f[g] = Math.max(f[g], o.q / (o.carr * SAT)); } return (f[0] + f[1]) / 0.88; }
+    if (N.pref && N.pref.size) { let pr = 0, yo = null; for (const o of ent) { if (N.pref.has(o.e.ch.id + ':' + (o.e.dir > 0 ? 1 : 0))) pr += o.q; if (o.e === e) yo = o; } if (yo) return N.pref.has(e.ch.id + ':' + (e.dir > 0 ? 1 : 0)) ? yo.q / (SAT * yo.carr) : yo.q / Math.max(120, 1000 * Math.exp(-0.0009 * pr) * Math.max(1, Math.min(2, yo.carr))); } /* alto solo en la secundaria: la principal no espera y la otra entra en los huecos */
     let q = 0, c = 0; for (const o of ent) { q += o.q; c += o.carr; } return q / (1200 + 200 * Math.max(0, c - 2));
   }
   V3.flujoCruce = { NO, SEM, ALTO, ROT, X, rotonda };

@@ -327,6 +327,16 @@
       for (const s of this.segs.values()) if (!vis.has(s.id)) out.push(walk(s.a, s.id));
       return out;
     }
+    /* cambio de perfil justo en una esquina (avenida que llega a una calle en ángulo, sin cruce): la calle angosta dobla entera, con su curva, y el ensanche empieza después, en la recta de la ancha */
+    _quiebres(chains) {
+      const en = new Map(); for (const c of chains) for (const e of [0, 1]) { const n = c.nodes[e ? c.nodes.length - 1 : 0]; let l = en.get(n); if (!l) en.set(n, (l = [])); l.push([c, e]); }
+      for (const [nid, l] of en) {
+        if (l.length !== 2 || l[0][0] === l[1][0] || l.some(([c]) => c.tipo === l[0][0].tipo && c !== l[0][0] || TIPOS[c.tipo].cls !== 'via' || c.nivel || c.plano != null || TIPOS[c.tipo].rampa || TIPOS[c.tipo].unico || !(TIPOS[c.tipo].carriles > 0)) || this.nodes.get(nid).segs.size !== 2) continue;
+        const u = l.map(([c, e]) => { const P = c.P, a = e ? P[P.length - 1] : P[0], b = e ? P[P.length - 2] : P[1], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { c, e, a, dx: (b[0] - a[0]) / L, dz: (b[1] - a[1]) / L, L }; }), cos = u[0].dx * u[1].dx + u[0].dz * u[1].dz; if (cos < -0.9 || cos > 0.9) continue; /* casi recta: basta el ensanche normal */
+        const an = (q) => TIPOS[q.c.tipo].hw, [g, f] = an(u[0]) >= an(u[1]) ? [u[0], u[1]] : [u[1], u[0]], D = Math.min(64, g.L * 0.45); if (D < 10) continue; const Q = [g.a[0] + g.dx * D, g.a[1] + g.dz * D];
+        if (g.e) g.c.P[g.c.P.length - 1] = Q; else g.c.P[0] = Q; if (f.e) f.c.P.push(Q.slice()); else f.c.P.unshift(Q.slice());
+      }
+    }
     /* > 0: el agua más cercana está del lado + (el del muro); < 0: del otro */
     _ladoMar(P) {
       const D = (x, z, nx, nz) => { for (let k = 6; k <= 120; k += 4) if (this.mundo.heightAt(x + nx * k, z + nz * k) < WL) return k; return 124; }; let w = 0;
@@ -336,9 +346,9 @@
     rebuild(sinCarve) {
       const m = this.mundo; if (m) m.redondear(); const chains = this._cadenas(); this.chains = []; const crz = this._cruz = V3.Cruces.detectar(this, chains);
       const dirtyIds = new Set([...this.segs.values()].filter((s) => s.nuevo).map((s) => s.id));
-      let id = 1;
+      let id = 1; for (const c of chains) c.P = c.nodes.map((n) => [this.nodes.get(n).x, this.nodes.get(n).z]); this._quiebres(chains);
       for (const c of chains) {
-        const tp = TIPOS[c.tipo], P = c.nodes.map((n) => [this.nodes.get(n).x, this.nodes.get(n).z]);
+        const tp = TIPOS[c.tipo], P = c.P;
         if ((tp.unico || tp.rampa) && this.segs.get(c.segs[0]).a !== c.nodes[0]) { P.reverse(); c.nodes.reverse(); c.segs.reverse(); } /* un solo sentido: la cadena sigue el sentido de sus tramos */
         if (tp.malecon && this._ladoMar(P) < 0) { P.reverse(); c.nodes.reverse(); c.segs.reverse(); } /* el muro va siempre del lado del agua, se dibuje como se dibuje */
         const pts = resample(smoothPath(P, tp.radio));
