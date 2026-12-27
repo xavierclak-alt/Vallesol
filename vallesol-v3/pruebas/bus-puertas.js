@@ -1,0 +1,7 @@
+require('/mnt/project-files/vallesol-v3/pruebas/h.js')(process.argv[2], async({p,shot})=>{
+ const R=async(n,f)=>{ let r; try{ r=await p.evaluate(f);}catch(e){r='EXC '+e.message.slice(0,500);} console.log('·',n,JSON.stringify(r)); return r; };
+ await R('ciudad',async()=>{ const j=vallesol; await j.cargarCiudad({reg:{seed:7,agua:0,mundo:'llanura',estilo:'norte',dinero:'inf'},sx:4,sy:4,nombre:'t',nueva:true}); j.vel=0; j.sim.ilimitado=true; j.mundo.comp=null; j.hora=12; j.horaCongelada=true; j.arboles.removeIf(()=>true); j.arboles.dirty=true; document.getElementById('hud').classList.remove('oculto');
+  const C=j.calles; const pl=C.plan(300,400,1100,400,'avenida'); C.aplicar(pl); C.rebuild(); const T=j.transporte; T.clic(500,404,'bus'); T.clic(800,404,'bus'); T.terminar(); const l=T.lineas[0]; return [l.pts.length,l.sParadas,l.len,l.pts.slice(0,6).map(p=>[Math.round(p.x),Math.round(p.z)])]; });
+ await R('esp',()=>{ const T=vallesol.transporte; for(let i=0;i<15;i++) T.update(0.1); const b=T.lineas[0].buses[0]; return [b.wait,b.door,b.pu&&b.pu.map(x=>x[1].visible)]; }); await shot('/tmp/t/bus-puerta.jpg',{x:503,z:406,d:22,p:0.5,y:0.9});
+ const out=await R('traza',()=>{ const T=vallesol.transporte,l=T.lineas[0],b=l.buses[0],o=[]; for(let i=0;i<400;i++){ T.update(0.1); const m=b.mesh; o.push([+(b.s).toFixed(0),+m.position.x.toFixed(1),+m.position.z.toFixed(1),+m.rotation.y.toFixed(2),+b.wait.toFixed(1),b.dir]); } return o.filter((_,i)=>i%10==0); });
+});

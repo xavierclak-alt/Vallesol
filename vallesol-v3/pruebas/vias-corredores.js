@@ -1,0 +1,17 @@
+// [mult] multiplica los viajes para forzar atascos
+// corredores saturados: lista, causa, obras; hace las mejores y compara lo calculado con lo que da el tráfico después; prueba deshacer: node vias-corredores.js <html> <ciudad.json> [captura.png]
+const h=require('./h.js'), fs=require('fs'), [,,html,cd,foto,mult]=process.argv;
+h(html, async({p})=>{
+ await p.exposeFunction('leer',()=>fs.readFileSync(cd,'utf8'));
+ await p.evaluate(async(mult)=>{ const j=vallesol; await j.cargarCiudad(JSON.parse(await leer())); j.vel=0; j.sim.dinero=1e9; for(const l of j.edificios.lotes.values()) if(l.info&&mult!==1) l.info=Object.assign({},l.info,{pop:(l.info.pop||0)*mult,emp:(l.info.emp||0)*mult});
+  window.pasa=(n)=>{ const S=j.servicios,T=j.transporte; S.calcular(j.sim.pop,j.sim.empleos); let L=(S._L||[]).filter(l=>j.edificios.lotes.has(l.id)); let g=T.grafoVias(), v0=g.pasada|0, t=0; while(((T.grafoVias().pasada|0)<v0+n)&&t++<n*60) T.flujo_(L,S.presupuesto); return T.grafoVias().pasada|0; }; pasa(6); },+mult||1);
+ const r=await p.evaluate(()=>{ const j=vallesol,K=j.transporte.corredores,out={}; const t0=performance.now(); const L=K.lista(); out.ms=Math.round(performance.now()-t0); if(!L) return {nada:1}; const t1=performance.now();
+  out.lista=L.map(c=>[c.nombre,Math.round(c.max*100),c.causa,Math.round(c.largo),c.chs.length,K.opciones(c).map(o=>o.k+' '+Math.round(o.despues*100)+'% §'+Math.round(o.plan.costo)+' der '+o.derriba),c.ops.length?'':c.motivos.join('; ')]); out.msOp=Math.round(performance.now()-t1); return out; });
+ console.log(JSON.stringify(r,null,1));
+ if(foto){ await p.evaluate(()=>{ const j=vallesol,K=j.transporte.corredores,L=K.lista(); document.getElementById('chipTraf')&&document.getElementById('chipTraf').click(); if(document.getElementById('panelTraf').classList.contains('oculto')) K.panel(true); const i=Math.max(0,L.findIndex(c=>c.ops.length)); document.querySelector('#panelTraf .cab[data-c="'+i+'"]').click(); const b=document.querySelector('#panelTraf [data-v]'); if(b) b.click(); j.camDist=260; window.__r&&__r(); }); await p.waitForTimeout(1200); await p.evaluate(()=>window.__r&&__r()); await p.screenshot({path:foto}); }
+ const q=await p.evaluate(()=>{ const j=vallesol,C=j.calles,K=j.transporte.corredores,out=[]; const suma=()=>{ let n=0; for(const c of C.chains) if(c._rat>0.9) n+=c.len; return Math.round(n); }; out.push('metros llenos '+suma());
+  for(let v=0;v<3;v++){ const L=K.lista(); const co=L.find(c=>K.opciones(c).length); if(!co){ out.push('sin obras'); break; } const pr=co.ops.find(o=>!out.some(t=>t.startsWith(o.k)))||co.ops[0], o=pr, ids=new Set(co.chs.flatMap(c=>c.segs)), s0=JSON.stringify(C.toSave()), n0=j.edificios.lotes.size, a=Math.round(co.max*100), d=Math.round(o.despues*100); const ok=K.hacer(co,o);
+   if(v===0){ const n1=j.edificios.lotes.size; j.deshacer(); out.push('deshacer vías '+(JSON.stringify(C.toSave())===s0)+' edificios '+n0+'→'+n1+'→'+j.edificios.lotes.size); K.lista(); K.opciones(co); const c2=K.lista().find(c=>c.nodo.id===co.nodo.id&&K.opciones(c).some(x=>x.k===o.k)); if(!c2){ out.push('no reaparece'); break; } K.hacer(c2,c2.ops.find(x=>x.k===o.k)); }
+   pasa(5); K.lista(); let m=0; for(const ch of C.chains) if(ch.segs.some(q=>ids.has(q))) m=Math.max(m,K._max([ch])); out.push([o.k,co.nombre,'antes '+a,'calculado '+d,'real '+Math.round(m*100),ok,'metros llenos '+suma()].join(' · ')); }
+  return out; }); console.log(q.join('\n'));
+});

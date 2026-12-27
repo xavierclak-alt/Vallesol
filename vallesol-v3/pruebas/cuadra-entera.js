@@ -1,0 +1,13 @@
+const H=require('./h.js');H(process.argv[2],async({p,shot,errs})=>{
+const r=await p.evaluate(async()=>{const j=vallesol,o=[];await j.cargarCiudad({reg:{seed:12345,agua:0,mundo:'llanura',estilo:'norte',dinero:9e6},sx:4,sy:4,nombre:'L',nueva:true});j.vel=0;
+ const via=(P,t)=>{j.tool={k:'via',tipo:t||'calle'};j._trazarMulti(P.map(q=>({x:q[0],z:q[1]})))};
+ for(const z of [300,400,480,580])via([[300,z],[900,z]],z===400?'avenida':'calle');for(const x of [300,430,640,900])via([[x,300],[x,580]]);via([[640,300],[900,400]]);via([[300,580],[330,700],[450,760],[640,740],[640,580]]);via([[900,480],[1010,520],[1020,640],[900,700],[760,700],[760,580]]);
+ const $=i=>document.getElementById(i),z=(x,zz,tipo,d,w)=>{j.setTool({k:'lote',m:'hilera',zona:tipo});$('rzLlenar').value='toda';$('rzDens').value=d;$('rzAncho').value=w;const n=j.manz.parcelas.length,t=performance.now();j._cursor&&j._loteClick({x,z:zz,y:0});o.push([x,zz,j.manz.parcelas.length-n,performance.now()-t|0])};
+ z(360,350,1,2,18);z(530,350,2,3,28);z(700,370,1,2,16);z(820,340,2,2,20);z(360,440,2,2,20);z(530,440,1,3,26);z(770,440,1,2,16);z(360,530,1,1,14);z(530,530,3,2,36);z(770,530,1,2,12);z(480,660,1,1,15);z(860,600,1,2,16);
+ const ed=j.edificios;let ok=0;const T={};for(const p of [...j.manz.parcelas]){if(!p.zona||p.estado!=='vacio')continue;const l=V3.loteDe([p],V3.Manzanas,j.manz);if(ed.construir(l)!==false){ed.terminarYa(l);ok++;}else T[p.motivo]=(T[p.motivo]||0)+1;}
+ const a=[j.manz.manuales.length,ed.lotes.size];ed.refrescarOverlay&&ed.refrescarOverlay();window.__d=JSON.parse(JSON.stringify(j.serializar()));return {o,ok,T,a}});console.log(JSON.stringify(r));await p.evaluate(()=>{window.__a=[...vallesol.edificios.lotes.values()].map(l=>[l.cx,l.cz,l.zona,l.dens,l.area|0,l.info.tipo])});
+console.log(JSON.stringify(await p.evaluate(async()=>{const j=vallesol;await j.cargarCiudad(window.__d);return [j.manz.manuales.length,j.edificios.lotes.size]})));
+await p.evaluate(()=>{const j=vallesol;j.horaCalendario=()=>14;j.hora=14;j.edificios.refrescarOverlay()});
+await shot('l_a.jpg',{x:620,z:520,d:620,p:1.0,y:.3});await shot('l_b.jpg',{x:640,z:440,d:240,p:.5,y:.7});await shot('l_c.jpg',{x:800,z:440,d:170,p:.4,y:-.6});await shot('l_d.jpg',{x:620,z:520,d:640,p:1.5,y:0});
+console.log(JSON.stringify(await p.evaluate(()=>{const j=vallesol,B=[...j.edificios.lotes.values()];return window.__a.filter(a=>!B.some(l=>Math.hypot(l.cx-a[0],l.cz-a[1])<1)).map(a=>[a,j.manz.parcelas.filter(p=>Math.hypot(p.cx-a[0],p.cz-a[1])<3).map(p=>[p.cx,p.cz,p.estado,p.motivo,p.zona,p.area])])})));console.log(JSON.stringify(await p.evaluate(()=>{const M=vallesol.manz,C=M.contornoEn(360,350);return [!!C,C&&C.length,C&&Math.abs(V3.polyArea(C)),C&&(M.repartirManzana(C,()=>18)||{}).length]})));
+},{w:1400,h:900});

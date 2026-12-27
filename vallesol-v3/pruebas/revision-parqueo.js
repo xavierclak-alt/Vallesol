@@ -1,0 +1,6 @@
+const fs=require('fs');require('/mnt/project-files/vallesol-v3/pruebas/h.js')(process.argv[2], async({p,shot})=>{
+ await p.exposeFunction('leer',(f)=>fs.readFileSync(f,'utf8'));
+ console.log(process.argv[3].split('/').pop(),JSON.stringify(await p.evaluate(async(f)=>{ const j=vallesol; await j.cargarCiudad(JSON.parse(await leer(f))); j.vel=0; j.horaCongelada=true; const T=j.trafico,L=[...j.edificios.lotes.values()],o={err:{},vueltas:0,man:0,kinds:{}},t=performance.now(); const e0=V3.Parqueo.paso; let ant=new Set();
+  for(let s=0;s<8&&performance.now()-t<45000;s++){ const l=L[(L.length*(s+.5)/8)|0]; j.hora=(s*3)%24; j.camTarget.set(l.cx,j.mundo.heightAt(l.cx,l.cz),l.cz); j.camDist=130; j._updateCam(); for(let i=0;i<700;i++){ try{ T.update(.1);}catch(e){ o.err[e.message]=(o.err[e.message]||0)+1; } for(const m of T.mn) if(!ant.has(m)){ant.add(m);o.man++;o.kinds[T.mod[m.kind].id]=(o.kinds[T.mod[m.kind].id]||0)+1;} } o.vueltas++; } o.nan=[...T.cars,...T.peds].filter(c=>!Number.isFinite(c.x+c.z)).length; return o; },process.argv[3])));
+ if(process.argv[4]){ const l=await p.evaluate(()=>{const j=vallesol,l=[...j.edificios.lotes.values()][1500];j.hora=13;return{x:l.cx,z:l.cz}}); await shot(process.argv[4],{...l,d:160}); }
+});
