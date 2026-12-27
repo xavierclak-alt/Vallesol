@@ -7,6 +7,10 @@ require('./h.js')(process.argv[2], async ({ p, shot }) => {
   console.log(JSON.stringify(r));
   const [x, z] = await p.evaluate(() => window.__p || [650, 600]);
   await shot('/tmp/imp/agora.jpg', { x, z, d: 210, p: 0.75, y: Math.PI + 0.3 });
+  const dr = await p.evaluate(() => { const j = window.vallesol, it = j.servicios.items[0], g = V3.Imp.modelos.get('imp_agora').gar, vo = (V3.Imp.modelos.get('imp_agora').strip || 0) / 2, cs = Math.cos(it.rot), sn = Math.sin(it.rot), u = -g.u, v = -g.w + vo; j.hora = 13; it.abierto = true; it.ocup = 0.8; const k = Object.keys(j).find((n) => j[n] && typeof j[n]._estacionados === 'function'); if (k) { try { j[k]._estacionados(); j[k].update && j[k].update(0.1); } catch (e) { return [String(e)]; } } return [it.x + cs * u - sn * v, it.z + sn * u + cs * v, k]; });
+  console.log('puerta', JSON.stringify(dr));
+  await shot('/tmp/imp/ag5.jpg', { x: dr[0], z: dr[1], d: 75, p: 0.62, y: Math.PI + 0.3 });
+  await shot('/tmp/imp/ag6.jpg', { x: dr[0], z: dr[1], d: 85, p: 0.3, y: Math.PI + 0.3, h: undefined });
   const j2 = await p.evaluate(async () => { const s = window.vallesol.serializar(); const o = { kb: Math.round(JSON.stringify(s).length / 1024), modelos: s.modelos.length, serv: s.servicios.length }; const d = JSON.parse(JSON.stringify(s)); d.nueva = false; await window.vallesol.cargarCiudad(d); o.tras = window.vallesol.servicios.items.map((i) => i.id); return o; });
   console.log(JSON.stringify(j2));
 });
