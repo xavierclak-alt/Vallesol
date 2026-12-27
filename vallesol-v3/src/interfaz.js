@@ -105,7 +105,13 @@
     primera(c) { if (c.id !== 'servicios' || !this.j.sim || !this.j.sim.pop) return 0; let k = 0, b = 101; c.subs.forEach((s, i) => { const p = this._pct(s.nombre); if (p != null && p < b) { b = p; k = i; } }); return k; },
     _pct(n) { const r = this.j.servicios && this.j.servicios.res; if (!r) return null; if (COB[n]) { const v = r.cob && r.cob[COB[n]]; return v == null ? null : v; } const q = r[RED[n]]; return !q || q.dem < 0.01 ? null : Math.min(100, Math.round(100 * q.prod / q.dem)); },
     _cobertura() { const c = V3.UI.cat; [...$('nivel2').children].forEach((e, i) => { const p = c.subs[i] && this._pct(c.subs[i].nombre); let u = e.querySelector('u'); if (p == null) { if (u) u.remove(); return; } if (!u) { u = document.createElement('u'); e.appendChild(u); } const col = p >= 80 ? '#4fc27a' : p >= 50 ? '#ffc83d' : '#ff7a66', t = p + ' %'; if (u.textContent !== t) { u.textContent = t; u.style.color = col; } }); },
-    sub(s) { const j = this.j; if (V3.UI.modo === 'dios') return; if (s.nombre === 'Calles' && !(j.tool && j.tool.k === 'via')) this.usa(this._via || 'calle'); else if (s.nombre === 'Tipo de zona' && !(j.tool && j.tool.k === 'lote')) V3.UI._elegir(s.items.find((i) => i.id === (this._tz || 'tz1'))); else this.pintaOp(); if (V3.UI.cat && V3.UI.cat.id === 'servicios') this._cobertura(); },
+    /* Parques y Educación tienen varias partes (parque libre, campus…): van en una segunda fila, solo cuando toca */
+    _grupo(s) {
+      const g = $('nxGr') || mk('nxGr', 'nxCh', '', $('fly')), c = V3.UI.cat, n = s.grupo || s.nombre, L = c ? c.subs.filter((x) => x.grupo === n) : []; if (g.nextElementSibling !== $('nivel3')) $('fly').insertBefore(g, $('nivel3')); g.style.display = L.length ? '' : 'none'; if (!L.length) return;
+      const T = [c.subs.find((x) => x.nombre === n), ...L]; g.innerHTML = T.map((x, i) => `<button class="${x === s ? 'on' : ''}">${i ? x.nombre.replace(/^Caminos de .*/, 'Caminos').replace(/^Edificios /, '').replace(/^Servicios y agua/, 'Agua y servicios').replace(/ del campus$/, '') : n === 'Parques' ? 'Ya hechos' : 'Escuelas'}</button>`).join('');
+      g.onclick = (e) => { const i = [...g.children].indexOf(e.target.closest('button')); if (i >= 0) V3.UI.clicSub(T[i]); };
+    },
+    sub(s) { const j = this.j; this._grupo(s); if (V3.UI.modo === 'dios') return; if (s.nombre === 'Calles' && !(j.tool && j.tool.k === 'via')) this.usa(this._via || 'calle'); else if (s.nombre === 'Tipo de zona' && !(j.tool && j.tool.k === 'lote')) V3.UI._elegir(s.items.find((i) => i.id === (this._tz || 'tz1'))); else this.pintaOp(); if (V3.UI.cat && V3.UI.cat.id === 'servicios') this._cobertura(); },
     precio(it) { const s = it.tool && it.tool.k === 'servicio' && V3.Servicios.DEFS.find((d) => d.id === it.tool.s); return s && s.costo ? `<small>${V3.fmtMoney(s.costo)}</small>` : ''; },
     elegido(it) { this.it = it; if (it && /^tz/.test(it.id || '')) this._tz = it.id; },
     alHerramienta() {

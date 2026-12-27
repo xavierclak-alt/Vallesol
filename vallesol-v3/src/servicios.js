@@ -61,7 +61,8 @@
     const hw = w / 2, hd = d / 2, gris = V3.col('concreto'), met = V3.col('metal'), asf = V3.col('asfalto'), pas = V3.tint('hojaClara', -0.1);
     const quad3 = (a, b, c2, d2, col) => mb.quad(a, b, c2, d2, col, 1, 1);
     const cil = (u, v, r, h, col, rt, yy) => { const p = P(u, v); E.cyl(p[0], yy == null ? y0 : yy, p[1], r, h, col, rt); };
-    const puerta = (poly) => { try { E.door(poly, 0, 0.5, {}); } catch (e) { /* sin puerta */ } };
+    /* puerta con entrada a nivel (E.door) + zona de ascenso accesible 2,4 × 1,5 m azul con símbolo junto a la puerta (ADA 503) */
+    const puerta = (poly) => { try { const c = E.door(poly, 0, 0.5, {}), dr = E.puertas[E.puertas.length - 1]; if (c && dr && !E.alzado) { const tx = dr.nz, tz = -dr.nx, pt = (u, v) => [dr.x + tx * u + dr.nx * v, dr.z + tz * u + dr.nz * v]; E.flat([pt(2.2, 0.9), pt(4.6, 0.9), pt(4.6, 2.4), pt(2.2, 2.4)], E.y0 + 0.09, C(0x2f6fd0)); E.flat([pt(3.3, 1.3), pt(3.5, 1.3), pt(3.5, 2.0), pt(3.3, 2.0)], E.y0 + 0.1, C(0xffffff)); } } catch (e) { /* sin puerta */ } };
     const civ = def.m === 'civico' || def.m === 'ayuntamiento', fy = civ ? V3.clamp(d * 0.28, 5, 12) : 0, blanco = C(0xf2f2ee);
     const arbolEn = (u, v, sc) => { const p = P(u, v); E.tree(p[0], p[1], sc || 0.9); };
     if (!(civ || def.m === 'estadio' || def.m === 'eolica' || def.m === 'parque')) V3.Suelos.plano(E, R(-hw, hw, -hd, hd), y0 + 0.04, V3.tint('concreto', -0.1), V3.Suelos.PATIO, { m: P(0, 0), t: [cs, sn], n: [-sn, cs] }); else E.flat(R(-hw, hw, -hd, hd), y0 + 0.04, civ || def.m === 'estadio' || def.m === 'eolica' ? V3.tint('hojaClara', -0.05) : def.m === 'parque' ? pas : V3.tint('grava', 0.05)); /* terreno del predio */
@@ -141,7 +142,8 @@
           if (c.tipo === 'universidad') { const p = P(0, -hd + fy + dd * 0.2); E.cyl(p[0], y0 + H, p[1], 5, 6, C(0xe6dccb)); E.dome(p[0], y0 + H + 6, p[1], 5, C(0x5c97c8)); }
         } else {
           E.block(fac, y0, y0 + H, { fac: c.fac, tint, floorH: fh, azotea: c.tipo !== 'salud' }); puerta(fac);
-          if (c.tipo === 'salud') E.block(R(-hw + 4, hw * 0.45, hd * 0.42, hd - 4), y0 + H, y0 + H + fh * 2, { fac: c.fac, tint, floorH: fh }); /* torre de hospitalización retranqueada */
+          if (c.tipo === 'salud') { const dr = E.puertas[E.puertas.length - 1]; if (dr) { const tx = dr.nz, tz = -dr.nx, pt = (u, v) => [dr.x + tx * u + dr.nx * v, dr.z + tz * u + dr.nz * v]; E.flat([pt(-9, 0.5), pt(-3.5, 0.5), pt(-3.5, 6), pt(-9, 6)], E.y0 + 0.08, C(0xc9333a)); E.flat([pt(-9, 0.5), pt(-3.5, 0.5), pt(-3.5, 1), pt(-9, 1)], E.y0 + 0.09, C(0xffffff)); E.box([pt(-9.2, 0.4), pt(-3.3, 0.4), pt(-3.3, 6.2), pt(-9.2, 6.2)], y0 + 4.2, y0 + 4.5, C(0xdadde0)); } } /* bahía de ambulancias cubierta, 5,5 × 5,5 m, junto a la entrada (urgencias) */
+                    if (c.tipo === 'salud') E.block(R(-hw + 4, hw * 0.45, hd * 0.42, hd - 4), y0 + H, y0 + H + fh * 2, { fac: c.fac, tint, floorH: fh }); /* torre de hospitalización retranqueada */
           else E.block(R(-hw * 0.72, hw * 0.3, -hd + fy + 2.5, hd * 0.05), y0 + H, y0 + H + fh, { fac: c.fac, tint, floorH: fh });
         }
         if (c.tipo !== 'escuela' && c.tipo !== 'universidad') for (let i = 0; i < 3; i++) E.box(R(-hw * 0.5 + i * hw * 0.5 - 1.4, -hw * 0.5 + i * hw * 0.5 + 1.4, hd * 0.2 - 1, hd * 0.2 + 1), y0 + H + 0.9, y0 + H + 2.1, C(0xb8bec4)); /* equipos de azotea */
