@@ -20584,10 +20584,9 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
           <div class="fila">${sl('rAncho', 'Tamaño de los ríos', 40, 250, 100)}${sl('rMar', 'Nivel del mar', -20, 20, 0)}</div></details>
         <div class="fila" style="margin-top:8px"><div><label class="cmp">Préstamo inicial</label><select id="rPres"><option value="0">Sin préstamo</option><option value="10000">10.000 Ⓥ</option><option value="50000">50.000 Ⓥ</option><option value="100000">100.000 Ⓥ</option></select></div>
         <div><label class="cmp">Tope de deuda</label><select id="rTope"><option value="100000">100.000 Ⓥ</option><option value="250000">250.000 Ⓥ</option><option value="600000" selected>600.000 Ⓥ</option><option value="1500000">1.500.000 Ⓥ</option></select></div></div>
-        <details id="rReal" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">🌍 Usar datos reales de una ciudad</summary>
-          <p class="sub">Puedes jugar sobre una ciudad de verdad: relieve, costa, calles, puentes y huellas con altura de edificios. Se importa un archivo .json de región. Ya hay Miami, Harrisburg, Santo Domingo y Nueva York en la carpeta de ciudades del juego.</p>
-          <p class="sub"><b>Cómo sacar los datos de otra ciudad (gratis y abiertos):</b> 1) Elige un centro (latitud y longitud) y un cuadro de 11,5 km. 2) Baja de Overture Maps (overturemaps.org, datos de OpenStreetMap) los temas calles, edificios, agua y uso del suelo. 3) Baja el relieve: USGS 3DEP (LiDAR de 1 m, solo EE. UU.) o Terrarium/Copernicus para el resto del mundo, y la batimetría de NOAA si hay costa. 4) Con los scripts de la carpeta <code>ciudades/*/fuente</code> (baja.py, terr, red, mapa y arma) se arma el mapa y se exporta el .json con el crédito de los datos. 5) Pulsa el botón y elige el .json. No se pueden usar Google Maps ni Google Earth: sus términos no lo permiten.</p>
-          <button class="btn" id="rRealImp">⬆️ Importar región real (.json)</button></details>
+        <details id="rReal" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">🌍 Mapas prefabricados de ciudades reales</summary>
+          <p class="sub">Relieve, costa, calles y edificios reales. Si el navegador no puede abrir el archivo solo, te pedirá elegirlo.</p>
+          <div class="fila" style="flex-wrap:wrap;gap:6px"><button class="btn" data-ciudad="ciudades/miami/miami-region.json">🏙️ Miami, Florida <small>(9 mapas, 20 MB)</small></button> <button class="btn" data-ciudad="ciudades/harrisburg.json">🏙️ Harrisburg, Pensilvania <small>(1 mapa)</small></button> <button class="btn" data-ciudad="ciudades/santo-domingo/santo-domingo-completo.json">🏙️ Santo Domingo, R. Dominicana <small>(9 mapas, 9 MB)</small></button> <button class="btn" data-ciudad="ciudades/region-nueva-york/01-midtown-central-park.json">🏙️ Nueva York: Midtown <small>(1 mapa)</small></button> <button class="btn" data-ciudad="ciudades/region-nueva-york/02-lower-manhattan.json">🏙️ Nueva York: Lower Manhattan <small>(1 mapa)</small></button> <button class="btn" id="rRealImp">⬆️ Importar otro .json</button></div></details>
         <div id="regionWrap" style="margin-top:14px"><canvas id="regionCanvas" width="320" height="320"></canvas>
           <div id="regionInfo"><div id="rLeyenda"></div><p class="sub" id="rStats"></p><p class="sub" id="rPista">Elige una parcela para empezar tu primera ciudad.</p>
           <button class="btn p" id="rEmpezar" disabled>Aceptar y empezar</button>
@@ -20602,6 +20601,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
       $('rDado').onclick = () => { $('rSem').value = (Math.random() * 1e9) | 0; render(); };
       let tm = 0; const dif = () => { clearTimeout(tm); tm = setTimeout(render, 120); };
       $('rRealImp').onclick = () => this.importar();
+      document.querySelectorAll('[data-ciudad]').forEach((b) => { b.onclick = () => this.importar(b.dataset.ciudad); });
       $('rSem').oninput = dif; ['rMar', 'rMon', 'rRios', 'rAncho'].forEach((id) => { $(id).oninput = dif; }); $('rMundo').onchange = () => { if ($('rMundo').value === 'montana') $('rRelieve').value = 'montanoso'; render(); }; ['rRelieve', 'rEstilo'].forEach((id) => { $(id).onchange = render; });
       $('rVolver').onclick = () => this.portada();
       $('rEmpezar').onclick = () => { if (this.sel) { this.reg.dinero = $('rDinero').value; const pr = +$('rPres').value; this.reg.prestamo = { inicial: pr, tope: Math.max(+$('rTope').value, pr) }; } if (this.sel) this.empezar(this.reg, this.sel.sx, this.sel.sy, $('rNombre').value || 'Vallesol'); };
@@ -20700,10 +20700,10 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
       $('importar').onclick = () => this.importar();
     },
     /* abre un .json exportado; un archivo dañado o de otra cosa se rechaza sin tocar la ciudad abierta */
-    importar() {
+    importar(ruta) {
       const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
-      i.onchange = async () => {
-        const f = i.files[0]; if (!f) return; let d = null; try { d = JSON.parse(await f.text()); } catch (e) { /* no es JSON */ }
+      const go = async (f) => {
+        if (!f) return; let d = null; try { d = JSON.parse(await f.text()); } catch (e) { /* no es JSON */ }
         if (d && d.vallesolRegion && d.paquete && d.datos) { try { d = await V3.Empaque.abrir(d); } catch (e) { alert('No se pudo abrir la región: ' + (e && e.message || e)); return; } }
         if (d && d.vallesolRegion && d.ciudades && Number.isFinite(+d.seed)) { /* región entera: cada ciudad se guarda como texto aparte, para que el guardado automático no copie todas cada minuto */
           const rk = 'reg:' + (d.seed | 0), ya = await get('regiones', rk); if (ya && !confirm('Ya tienes guardada la región «' + ya.nombre + '». ¿Reemplazarla con el archivo?')) return;
@@ -20713,7 +20713,9 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
         }
         if (!d || !d.reg || !Number.isFinite(+d.reg.seed) || !d.calles || !d.terreno) { alert('Ese archivo no es una ciudad de Vallesol 3 o está dañado.'); return; }
         cerrar(); $('hud').classList.remove('oculto'); await this.j.cargarCiudad(d);
-      }; i.click();
+      };
+      i.onchange = () => go(i.files[0]);
+      if (ruta) fetch(ruta).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then(go).catch(() => { alert('Elige el archivo «' + ruta.split('/').pop() + '» (carpeta ciudades) en la ventana que sigue.'); i.click(); }); else i.click();
     },
     /* región de la ciudad abierta (guardada) y paso a un mapa vecino */
     async regionActual() { const j = this.j; if (!j || !j.reg) return null; try { await this.guardar(); } catch (e) { /* sin guardar también se puede consultar */ } return await get('regiones', 'reg:' + j.reg.seed); },
