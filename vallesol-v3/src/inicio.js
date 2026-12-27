@@ -47,6 +47,10 @@
           <div class="fila">${sl('rAncho', 'Tamaño de los ríos', 40, 250, 100)}${sl('rMar', 'Nivel del mar', -20, 20, 0)}</div></details>
         <div class="fila" style="margin-top:8px"><div><label class="cmp">Préstamo inicial</label><select id="rPres"><option value="0">Sin préstamo</option><option value="10000">10.000 Ⓥ</option><option value="50000">50.000 Ⓥ</option><option value="100000">100.000 Ⓥ</option></select></div>
         <div><label class="cmp">Tope de deuda</label><select id="rTope"><option value="100000">100.000 Ⓥ</option><option value="250000">250.000 Ⓥ</option><option value="600000" selected>600.000 Ⓥ</option><option value="1500000">1.500.000 Ⓥ</option></select></div></div>
+        <details id="rReal" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">🌍 Usar datos reales de una ciudad</summary>
+          <p class="sub">Puedes jugar sobre una ciudad de verdad: relieve, costa, calles, puentes y huellas con altura de edificios. Se importa un archivo .json de región. Ya hay Miami, Harrisburg, Santo Domingo y Nueva York en la carpeta de ciudades del juego.</p>
+          <p class="sub"><b>Cómo sacar los datos de otra ciudad (gratis y abiertos):</b> 1) Elige un centro (latitud y longitud) y un cuadro de 11,5 km. 2) Baja de Overture Maps (overturemaps.org, datos de OpenStreetMap) los temas calles, edificios, agua y uso del suelo. 3) Baja el relieve: USGS 3DEP (LiDAR de 1 m, solo EE. UU.) o Terrarium/Copernicus para el resto del mundo, y la batimetría de NOAA si hay costa. 4) Con los scripts de la carpeta <code>ciudades/*/fuente</code> (baja.py, terr, red, mapa y arma) se arma el mapa y se exporta el .json con el crédito de los datos. 5) Pulsa el botón y elige el .json. No se pueden usar Google Maps ni Google Earth: sus términos no lo permiten.</p>
+          <button class="btn" id="rRealImp">⬆️ Importar región real (.json)</button></details>
         <div id="regionWrap" style="margin-top:14px"><canvas id="regionCanvas" width="320" height="320"></canvas>
           <div id="regionInfo"><div id="rLeyenda"></div><p class="sub" id="rStats"></p><p class="sub" id="rPista">Elige una parcela para empezar tu primera ciudad.</p>
           <button class="btn p" id="rEmpezar" disabled>Aceptar y empezar</button>
@@ -60,6 +64,7 @@
       const render2 = () => this.pintarRegion($('regionCanvas'), this.reg, this.sel, (sx, sy) => { this.sel = { sx, sy }; $('rEmpezar').disabled = false; $('rPista').textContent = `Parcela ${sx + 1},${sy + 1} elegida.`; render2(); });
       $('rDado').onclick = () => { $('rSem').value = (Math.random() * 1e9) | 0; render(); };
       let tm = 0; const dif = () => { clearTimeout(tm); tm = setTimeout(render, 120); };
+      $('rRealImp').onclick = () => this.importar();
       $('rSem').oninput = dif; ['rMar', 'rMon', 'rRios', 'rAncho'].forEach((id) => { $(id).oninput = dif; }); $('rMundo').onchange = () => { if ($('rMundo').value === 'montana') $('rRelieve').value = 'montanoso'; render(); }; ['rRelieve', 'rEstilo'].forEach((id) => { $(id).onchange = render; });
       $('rVolver').onclick = () => this.portada();
       $('rEmpezar').onclick = () => { if (this.sel) { this.reg.dinero = $('rDinero').value; const pr = +$('rPres').value; this.reg.prestamo = { inicial: pr, tope: Math.max(+$('rTope').value, pr) }; } if (this.sel) this.empezar(this.reg, this.sel.sx, this.sel.sy, $('rNombre').value || 'Vallesol'); };
