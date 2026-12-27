@@ -230,7 +230,7 @@
     }
     /* señales: un tren se detiene detrás de otro que va por su vía, y no entra al desvío mientras la terminal esté ocupada */
     _espera(l, b) {
-      const Z = this._zonaCruce(l), fin = (o) => (b.dir > 0 ? l.len - o.s : o.s), d = fin(b); for (const o of l.buses) { if (o === b) continue; const e = fin(o);
+      if (this.j.trenPaso && l.tipo !== 'metro' && this.j.trenPaso.bloquea(b)) return true; const Z = this._zonaCruce(l), fin = (o) => (b.dir > 0 ? l.len - o.s : o.s), d = fin(b); for (const o of l.buses) { if (o === b) continue; const e = fin(o);
         if (o.dir === b.dir) { if (e < d && d - e - o.ba - b.fr < 8) return true; if (!Z || e >= d || e >= Z[1] + o.fr) continue; } else if (!Z || e - o.ba >= Z[1]) continue;
         if (d >= Z[1] + b.fr && d < Z[1] + b.fr + 12) return true; } return false;
     }
@@ -243,7 +243,7 @@
         for (const b of l.buses) { const V = tipo === 'bus' ? V0 * velBus(b.cr) : V0;
           if (b.wait > 0) b.wait -= dt;
           else if (b.gi != null) { b.gi += 2.6 * dt; if (b.gi >= V3.Elev.GIRO) { b.gi = null; b.dir = -b.dir; } } /* la cabina da la vuelta a la polea */
-          else if (b.fr && l.buses.length > 1 && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal */ }
+          else if (b.fr && (l.buses.length > 1 || (this.j.trenPaso && this.j.trenPaso.lineas.length)) && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal */ }
           else if ((tipo === 'bus' || tipo === 'tranvia') && V3.Pasos.espera(l, b)) { /* barrera abajo: pasa el tren */ }
           else {
             const prev = b.s; b.s += b.dir * V * dt; const fin = b.dir > 0 ? b.s >= s1 : b.s <= s0;

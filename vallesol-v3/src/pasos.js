@@ -204,7 +204,7 @@
     pie(ch, dir, d0, d1) { for (const q of ch.pasos) { if (!q.cerrado) continue; const g = (q.b - q.a) / 2 - 1.2, a = (dir > 0 ? q.s : ch.len - q.s) - g; if (d0 <= a && d1 > a) return true; } return false; },
     update(j, dt) {
       if (!this.lista.length) return; this.t += dt; const T2 = j.transporte; for (const q of this.lista) q.viene = false;
-      if (T2) for (const l of T2.lineas) { if ((l.tipo !== 'tren' && l.tipo !== 'carga') || !l.pts || !l.buses.length) continue; const Q = this._deLinea(l); for (const p of Q) for (const b of l.buses) { const a = (p.s - b.s) * b.dir, fr = b.fr || 40, ba = b.ba || 40; if (a < -ba - p.g - 2) continue; if (a < fr + p.g + 4 || (a < fr + p.g + 125 && !(b.wait > 4))) p.q.viene = true; } }
+      if (T2) for (const l of j.trenPaso ? T2.lineas.concat(j.trenPaso.lineas) : T2.lineas) { if ((l.tipo !== 'tren' && l.tipo !== 'carga') || !l.pts || !l.buses.length) continue; const Q = this._deLinea(l); for (const p of Q) for (const b of l.buses) { const a = (p.s - b.s) * b.dir, fr = b.fr || 40, ba = b.ba || 40; if (a < -ba - p.g - 2) continue; if (a < fr + p.g + 4 || (a < fr + p.g + 125 && !(b.wait > 4))) p.q.viene = true; } }
       for (const q of this.lista) if (q.junto && q.junto.viene) q._v = true; for (const q of this.lista) { if (q._v) { q.viene = true; q._v = false; } if (q.viene) { q.cerrado = true; q.tq = 1.2; } else if (q.cerrado) { q.tq -= dt; if (q.tq <= 0) q.cerrado = false; } q.ang = cl(q.ang + (q.cerrado ? dt / 3.2 : -dt / 2.6), 0, 1); }
       this.pinta();
     },

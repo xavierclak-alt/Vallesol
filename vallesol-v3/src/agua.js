@@ -33,7 +33,8 @@
   void main(){
     float dep = max(0.0, uWL - hgt(vW.xz));
     vec2 q = vW.xz;
-    vec3 n = normalize(vNo + vec3((vn(q*0.35 + uT*vec2(0.30,0.18)) - 0.5) * 0.18 + (vn(q*1.1 - uT*vec2(0.5,-0.3)) - 0.5) * 0.08, 0.0, (vn(q*0.37 - uT*vec2(0.2,0.27)) - 0.5) * 0.18 + (vn(q*1.2 + uT*vec2(0.1,0.6)) - 0.5) * 0.08));
+    float kd = 1.0 - smoothstep(700.0, 1500.0, length(cameraPosition - vW)); /* de lejos las ondas miden menos de un píxel: no se calculan (y no parpadean) */
+    vec3 n = vNo; if (kd > 0.0) n += kd * vec3((vn(q*0.35 + uT*vec2(0.30,0.18)) - 0.5) * 0.18 + (vn(q*1.1 - uT*vec2(0.5,-0.3)) - 0.5) * 0.08, 0.0, (vn(q*0.37 - uT*vec2(0.2,0.27)) - 0.5) * 0.18 + (vn(q*1.2 + uT*vec2(0.1,0.6)) - 0.5) * 0.08);
     n = normalize(n);
     vec3 V = normalize(cameraPosition - vW), L = normalize(uSun);
     float fr = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);
@@ -42,11 +43,12 @@
     vec3 R = reflect(-L, n); float sp = pow(max(dot(R, V), 0.0), 220.0) * 2.0 + pow(max(dot(R, V), 0.0), 24.0) * 0.12; col += uSunC * sp * uDay;
     col += uSunC * max(dot(n, L), 0.0) * 0.06 * uDay;
     /* espuma: banda de orilla que sube y baja + crestas */
+    float esp = smoothstep(0.35, 0.04, dep) * 0.45; if (kd > 0.0) {
     float ol = 0.5 + 0.5 * sin(dep * 7.0 + uT * 1.1 + vn(q * 0.2) * 5.0);
     float fil = smoothstep(0.30, 0.04, dep - 0.10 * sin(uT * 0.9 + vn(q * 0.15) * 6.0)); /* filo de espuma en la línea de agua, que va y viene */
     float orilla = max(fil * (0.55 + 0.45 * vn(q * 1.3 + uT * 0.15)), smoothstep(1.3, 0.2, dep) * smoothstep(0.62, 0.95, ol) * (0.25 + 0.55 * vn(q * 0.9 + uT * 0.1)));
     float cresta = smoothstep(0.84, 1.0, vn(q * 0.5 + uT * 0.25)) * smoothstep(3.0, 14.0, dep) * 0.5;
-    float esp = clamp(orilla + cresta, 0.0, 1.0); col = mix(col, vec3(0.92, 0.96, 0.97) * (0.35 + 0.65 * uDay), esp * 0.85);
+    esp = mix(esp, clamp(orilla + cresta, 0.0, 1.0), kd); } col = mix(col, vec3(0.92, 0.96, 0.97) * (0.35 + 0.65 * uDay), esp * 0.85);
     float a = clamp(0.30 + (1.0 - exp(-dep * 0.35)) * 0.62 + esp * 0.3 + fr * 0.2, 0.0, 0.96) * smoothstep(0.0, 0.05, dep);
     float fg = clamp((length(cameraPosition - vW) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); col = mix(col, uFogC, fg);
     if (uHDR > 0.5) { col *= vec3(0.36, 0.42, 0.47); a = mix(a, 1.0, 0.45 * smoothstep(0.3, 2.0, dep)); } /* en Alta y Ultra la mezcla se hace con luz lineal: sin esto el agua sale lechosa */

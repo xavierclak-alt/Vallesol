@@ -257,7 +257,8 @@
       const fn = 'varying vec3 vWP; uniform float uT, uQ;\n float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }\n float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }\n float fb(vec2 p){ return vn(p)*0.5+vn(p*2.1)*0.3+vn(p*4.3)*0.2; }\n';
       const amp = (o.amp != null ? o.amp : 0.2).toFixed(3), sc = (o.sc != null ? o.sc : 0.35).toFixed(3), gr = (o.grano != null ? o.grano : 0.08).toFixed(3);
       let code = ' float dn = fb(vWP.xz*' + sc + ') - 0.5; vec2 gq = vWP.xz*(' + sc + '*14.0); float gn = (vn(gq) + vn(gq*2.7 + 5.0)*0.6 - 0.8) * (1.0 - smoothstep(0.4, 1.4, length(fwidth(gq)))); diffuseColor.rgb *= 1.0 + dn*' + amp + '*2.0 + gn*' + gr + ';';
-      if (o.real) { /* mugre en vertical, tinte por zona y color algo menos saturado: menos aspecto de plástico */
+      if (o.lejos) code = ' float dn = fb(vWP.xz*' + sc + ') - 0.5; diffuseColor.rgb *= 1.0 + dn*' + amp + '*2.0;'; /* fuera del mapa: sin grano ni mugre, que a esa distancia no se ven */
+      else if (o.real) { /* mugre en vertical, tinte por zona y color algo menos saturado: menos aspecto de plástico */
         const R = o.real; code += ' float gz = fb(vec2((vWP.x + vWP.z) * 0.09, vWP.y * 0.035)); float gz2 = vn(vec2((vWP.x - vWP.z) * 0.8, vWP.y * 0.11)); diffuseColor.rgb *= 1.0 - uQ * ' + (R.mugre != null ? R.mugre : 0.06).toFixed(3) + ' * (smoothstep(0.5, 0.85, gz) * 0.8 + gz2 * 0.35);';
         code += ' float zt = h21(floor(vWP.xz / 36.0)); diffuseColor.rgb *= 1.0 + (zt - 0.5) * 0.09 * step(0.5, uQ); float lm = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(lm), diffuseColor.rgb, ' + (R.sat != null ? R.sat : 0.92).toFixed(2) + ');'; }
       if (o.orilla && V3.Orillas) code += V3.Orillas.glsl();
@@ -275,7 +276,7 @@
     };
     mat.customProgramCacheKey = () => 'det' + JSON.stringify(o); mat.needsUpdate = true; return mat;
   };
-  M.terrenoLejos = V3.detalle(new T.MeshLambertMaterial({ vertexColors: true }), { amp: 0.22, sc: 0.09, grano: 0.09, nubes: true, real: { sat: 0.95, mugre: 0.0 } }); /* fuera del mapa el mar es una lámina a ras de agua: sin franja de orilla */
+  M.terrenoLejos = V3.detalle(new T.MeshLambertMaterial({ vertexColors: true }), { lejos: true, amp: 0.22, sc: 0.09, grano: 0.09, nubes: true, real: { sat: 0.95, mugre: 0.0 } }); /* fuera del mapa el mar es una lámina a ras de agua: sin franja de orilla */
   V3.detalle(M.terrain, { orilla: true, amp: 0.22, sc: 0.09, grano: 0.09, nubes: true, real: { sat: 0.95, mugre: 0.0 } });
   /* ---- fachadas: el mapa de relieve da volumen (juntas, marcos, huecos hundidos con su sombra), el vidrio refleja cielo y ciudad, y cada ventana es distinta ---- */
   V3.fachada = function (mat, rel, o) {
