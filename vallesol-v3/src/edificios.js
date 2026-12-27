@@ -1560,6 +1560,7 @@
     }
     /* libera geometría y mallas (al cambiar de ciudad) */
     dispose() {
+      if (V3.Sentir) V3.Sentir.reiniciar();
       for (const o of this.obras.values()) { if (o.fin) o.fin(); this.scene.remove(o.group); for (const me of o.meshes) me.geometry.dispose(); } this.obras.clear();
       for (const m of this.batch.values()) { this.scene.remove(m); m.geometry.dispose(); } this.batch.clear();
       for (const m of [this.zonaMesh, this.lineaMesh, this.acerasMesh]) { this.scene.remove(m); m.geometry.dispose(); }
@@ -1577,7 +1578,7 @@
     /* va con el reloj real, no con el de la simulación: en pausa también aparecen y desaparecen los edificios */
     refrescar(dt) { if (this.dirty && (this.t += dt) > 0.4) { this.t = 0; this.dirty = false; this._lotes(); } }
     _terminar(lote, o) {
-      if (o.fin) o.fin(); this.scene.remove(o.group); for (const me of o.meshes) me.geometry.dispose(); this.obras.delete(lote);
+      if (o.fin) o.fin(); if (!(V3.Sentir && V3.Sentir.rebote(this.j || window.vallesol, lote, o))) { this.scene.remove(o.group); for (const me of o.meshes) me.geometry.dispose(); } this.obras.delete(lote);
       for (const k in lote.E.mbs) lote.E.mbs[k] = V3.compacto(lote.E.mbs[k]); this.sucias.add(this._cuadra(lote));
       lote.estado = 'listo'; for (const p of lote.parcelas) p.estado = 'listo'; this.dirty = true; this.dirtyOverlay = true;
       for (const h of lote.info.humo) this.humo.push({ x: h[0], y: h[1], z: h[2] });
@@ -1594,6 +1595,7 @@
       this.sucias.clear();
     }
     demoler(lote) {
+      if (V3.Sentir && lote.E && window.vallesol && lote.estado !== 'obra') V3.Sentir.derrumbe(window.vallesol, lote, MATS);
       const o = this.obras.get(lote); if (o) { if (o.fin) o.fin(); this.scene.remove(o.group); for (const me of o.meshes) me.geometry.dispose(); this.obras.delete(lote); }
       this.sucias.add(this._cuadra(lote)); this.lotes.delete(lote.id); this.arboles.removeOwner(1000000 + lote.id);
       for (const p of lote.parcelas) { p.estado = 'vacio'; p.b = null; p.lote = null; }
