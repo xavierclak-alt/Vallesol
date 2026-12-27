@@ -970,6 +970,8 @@ body#nx#nx #tablero>h4{display:contents!important}
 body#nx#nx.nx-tel :is(#flyTit,#inspector>h4,#consejo>h4,#panelGob>h3,#panelVistas>h4,#tablero>h4 .tbTit,#panelTraf>h3,#lineasP>h3,#panelVecinos>h3,#panelNombres>h3,#panelSubte>h4,#audioPanel>h4,#panelCiud>h3,#panelDemanda>h3,#panelEtapas>h3,#ayuda>h3,#nxMenu>h3,#panelDis>h3){top:-9px;margin:-9px -10px 4px!important;padding:9px 60px 5px 64px!important;min-height:58px!important}
 body#nx :is(#tablero,#panelGob) *{box-sizing:border-box}body#nx#nx #tbHit #panelHitos{grid-template-columns:1fr!important}body#nx .gbA{position:static}
 body#nx #panelEco .peFila:has(label+label){display:grid;grid-template-columns:1fr;gap:2px;margin:10px 0}body#nx #panelEco .peFila:has(label+label)>span{width:auto;font-weight:600}body#nx #panelEco .peFila:has(label+label) label{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;width:100%!important;min-height:32px}body#nx #panelEco .peFila:has(label+label) small{width:72px;flex:none;font-size:12.5px}body#nx #panelEco .peFila:has(label+label) input{flex:1;min-width:0;width:auto!important}body#nx #panelEco output{width:42px;flex:none;text-align:right;font-size:13px}body#nx #panelEco .peFila>span{font-size:13.5px}
+body#nx .ley{grid-template-columns:1fr 42px;width:100%}body#nx .ley .ic{display:none}body#nx .gbL{grid-template-columns:1fr}body#nx .gbTot{position:static!important;margin-top:10px}body#nx#nx #panelEco{width:100%!important;min-width:0!important;padding:0!important}body#nx #tbEco,body#nx #panelEco>*{min-width:0;max-width:100%}
+@media (max-width:760px) and (orientation:portrait){.nx-tel #dsVi{top:66px}.nx-tel #dsPie{gap:8px;padding-left:10px}.nx-tel #dsPie b{font-size:13px;white-space:nowrap}.nx-tel #dsPie>*{min-width:0;flex:0 1 auto}.nx-tel #dsPie button{padding:0 10px;font-size:13px;margin-left:auto}}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const _f=window.fetch;window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('ciudades/')===0)u='https://xavierclak-alt.github.io/Vallesol/'+u;return _f.call(this,u,o)};const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -5623,12 +5625,26 @@ three/build/three.module.js:
    vec3 T0 = normalize(cross(uUpV, Ng0)), B0 = cross(Ng0, T0), rd = -Vv0, rt = vec3(dot(rd, T0), dot(rd, B0), -dot(rd, Ng0));
    vec2 fq = fract(vMapUv * ${o.local ? 'vec2(2.0, 4.0)' : '4.0'}) - 0.5; vec3 ro = vec3(fq, 0.0); float Dp = 0.9;
    vec3 tm = vec3(rt.x > 0.0 ? (0.5 - ro.x) / rt.x : (-0.5 - ro.x) / min(rt.x, -0.0001), rt.y > 0.0 ? (0.5 - ro.y) / rt.y : (-0.5 - ro.y) / min(rt.y, -0.0001), (Dp - ro.z) / max(rt.z, 0.001));
-   float tt = min(tm.x, min(tm.y, tm.z)); vec3 hp = ro + rt * tt; float rh = h21(cel * 0.713 + 2.3);
-   vec3 wall = mix(vec3(0.88, 0.82, 0.72), vec3(0.64, 0.76, 0.82), step(0.5, w3)); wall = mix(wall, vec3(0.88, 0.72, 0.74), step(0.75, rh)); vec3 ic;
-   if (tt >= tm.z) { ic = wall; float mueble = step(abs(hp.x - (w1 - 0.5) * 0.6), 0.17) * step(hp.y, -0.36 + 0.22 * w2); ic = mix(ic, vec3(0.34, 0.24, 0.17), mueble); ic = mix(ic, vec3(0.55, 0.65, 0.5), step(abs(hp.x + 0.2), 0.1) * step(abs(hp.y - 0.12), 0.08) * step(0.5, rh)); }
-   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.93, 0.92, 0.9) : vec3(0.38, 0.28, 0.2); else ic = wall * 0.8;
-   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40); inCol = ic * mix(0.35, 1.0, litR);
-   diffuseColor.rgb = mix(diffuseColor.rgb, ic * 0.78, intF); } }
+   float tt = min(tm.x, min(tm.y, tm.z)); vec3 hp = ro + rt * tt; float rh = h21(cel * 0.713 + 2.3), r2 = h21(cel * 0.371 + 7.7), r3 = h21(cel.yx * 0.529 + 1.9);
+   /* tipo de cuarto: 0 oficina, 1 dormitorio, 2 sala, 3 vacío, 4 depósito/tienda */
+   float tipo = floor(r2 * 5.0); vec3 wall;
+   if (tipo < 1.0) wall = mix(vec3(0.82, 0.84, 0.86), vec3(0.70, 0.76, 0.84), step(0.5, w3)); else if (tipo < 2.0) wall = mix(vec3(0.90, 0.74, 0.78), vec3(0.66, 0.80, 0.90), step(0.5, w3)); else if (tipo < 3.0) wall = mix(vec3(0.90, 0.82, 0.66), vec3(0.74, 0.84, 0.68), step(0.5, w3)); else if (tipo < 4.0) wall = vec3(0.93, 0.93, 0.91); else wall = vec3(0.66, 0.62, 0.56);
+   wall *= 0.9 + 0.2 * rh; vec3 ic;
+   if (tt >= tm.z) { ic = wall; float mx = (w1 - 0.5) * 0.6; 
+    if (tipo < 1.0) { ic = mix(ic, vec3(0.30, 0.32, 0.36), step(abs(hp.x - mx), 0.24) * step(hp.y, -0.30 + 0.12 * w2)); ic = mix(ic, vec3(0.2, 0.25, 0.3), step(abs(hp.x + 0.25), 0.12) * step(abs(hp.y - 0.05), 0.1) * step(0.45, rh)); }
+    else if (tipo < 2.0) { ic = mix(ic, vec3(0.78, 0.30 + 0.3 * w1, 0.34), step(abs(hp.x - mx), 0.22) * step(hp.y, -0.28 + 0.1 * w2)); }
+    else if (tipo < 3.0) { ic = mix(ic, vec3(0.36, 0.26, 0.2), step(abs(hp.x - mx), 0.30) * step(hp.y, -0.34 + 0.14 * w2)); ic = mix(ic, vec3(0.5, 0.64, 0.46), step(abs(hp.x + 0.22), 0.09) * step(abs(hp.y - 0.12), 0.07) * step(0.4, rh)); }
+    else if (tipo >= 4.0) { float est = step(0.5, fract(hp.y * 4.0)) * step(abs(hp.x), 0.42); ic = mix(ic, vec3(0.42, 0.34, 0.26), est * 0.8); } }
+   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.94, 0.93, 0.9) : (tipo < 1.0 ? vec3(0.28, 0.3, 0.34) : tipo < 3.0 ? vec3(0.40, 0.29, 0.20) : vec3(0.58, 0.56, 0.52)); else ic = wall * 0.8;
+   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40);
+   /* lámpara de techo encendida: mancha clara arriba */
+   ic += litR * 0.35 * (1.0 - smoothstep(0.0, 0.5, length(hp.xz * vec2(1.0, 0.0) + vec2(0.0, 0.0) + vec2(hp.x, 0.0))) ) * step(0.4, hp.y);
+   /* cortinas y persianas en el plano de la ventana */
+   float cort = step(0.62, r3), pers = step(0.32, r3) * (1.0 - cort);
+   if (cort > 0.5 && abs(fq.x) > 0.5 - (0.12 + 0.2 * rh)) ic = mix(vec3(0.72, 0.5, 0.45), vec3(0.45, 0.55, 0.7), step(0.5, w1)) * (0.8 + 0.2 * sin(fq.x * 90.0));
+   if (pers > 0.5 && fq.y > 0.5 - (0.2 + 0.6 * w3 * w3)) ic = vec3(0.86, 0.85, 0.8) * (0.82 + 0.18 * step(0.5, fract(fq.y * 22.0)));
+   inCol = ic * mix(0.35, 1.0, litR);
+   diffuseColor.rgb = mix(diffuseColor.rgb, ic * 0.78 * mix(vec3(1.0), vec3(0.82, 0.92, 1.0), step(0.7, h21(cel * 0.9 + 3.3)) * 0.8), intF); } }
  { float gz = fb(vec2((vWP.x + vWP.z) * 0.09, vWP.y * 0.035)), gz2 = vn(vec2((vWP.x - vWP.z) * 0.8, vWP.y * 0.11)); diffuseColor.rgb *= 1.0 - uQ * (1.0 - vid) * ${F(o.mugre)} * (smoothstep(0.5, 0.85, gz) * 0.8 + gz2 * 0.35); float lm = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(lm), diffuseColor.rgb, 0.9); }`;
       const normal = `#include <normal_fragment_maps>
  vec3 Ng = normal; float pxu = max(length(dFdx(vMapUv)), length(dFdy(vMapUv)));
@@ -5644,7 +5660,7 @@ three/build/three.module.js:
   vec3 sk = mix(uSkyH * 1.05, uSkyT * 0.9, smoothstep(0.02, 0.75, Wr.y));
   float az = atan(Wr.z, Wr.x) * 11.0 + (vWP.x - vWP.z) * 0.006, ia = floor(az), alto = 0.06 + 0.42 * h21(vec2(ia * 0.17, 3.1)) - vWP.y * 0.0016; vec3 cd = mix(vec3(0.10, 0.10, 0.11), vec3(0.30, 0.26, 0.21), h21(vec2(ia * 0.31, 8.2))); cd *= 0.75 + 0.35 * step(0.45, fract(Wr.y * 46.0)); 
   sk = mix(sk, cd, (1.0 - smoothstep(alto - 0.012, alto + 0.012, Wr.y)) * 0.85); sk = mix(sk, vec3(0.11, 0.11, 0.11), smoothstep(0.0, -0.10, Wr.y));
-  float fr = pow(1.0 - ndv, 4.0), kv = (${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr) * (1.0 - 0.55 * intF), km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
+  float fr = pow(1.0 - ndv, 4.0), kv = (${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr) * (1.0 - 0.3 * intF), km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
   outgoingLight = mix(outgoingLight, sk * uDia, mix(km, kv, vid) * 0.92) + uSunC * sp * mix(${F(o.brillo)} * 0.5, 1.6, vid) * uDia * clamp(dot(uSunV, Ng) * 6.0, 0.0, 1.0); }
 #include <opaque_fragment>`;
       sh.fragmentShader = cab + sh.fragmentShader.replace('#include <color_fragment>', color).replace('#include <normal_fragment_maps>', normal).replace('#include <emissivemap_fragment>', luz).replace('#include <opaque_fragment>', refl);
@@ -19827,7 +19843,7 @@ three/build/three.module.js:
       el.innerHTML = `<h3>Ciudad<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${[['res', 'Resumen'], ['eco', 'Dinero'], ['hit', 'Hitos']].map((t) => `<button class="pest" data-tb="${t[0]}">${t[1]}</button>`).join('')}${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${V3.Ico.limpio(t[1])}</button>`).join('')}</div>` + this['_' + this.tab](j);
       el.scrollTop = y; { const t = el.querySelector('.gbT'), on = t.querySelector('.on'); if (on) t.scrollLeft = on.offsetLeft - t.offsetLeft - 60; } el.querySelector('.x').onclick = () => V3.UI.cerrar();
       el.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => this.abrir(j, b.dataset.t); });
-      if (V3.NX) V3.NX.mas(el.querySelector('.gbT'));
+      if (V3.NX) V3.NX.pestanas(el.querySelector('.gbT'));
       el.querySelectorAll('[data-tb]').forEach((b) => { b.onclick = () => { V3.UI.cerrar(); V3.Tablero.alternar(true, b.dataset.tb); }; });
       el.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { this.grupo = b.dataset.g; this.pintar(); }; });
       el.querySelectorAll('[data-ley]').forEach((b) => { b.onclick = () => { const S = j.sim, o = b.dataset.ley; V3.Ord.poner(S, o, !V3.Ord.activa(S, o)); S._demanda(); j.servicios.calcular(S.pop, S.empleos); /* calcular vuelve a pintar este panel */ if (!$('panelEco').classList.contains('oculto')) j.panelEco(true); }; });
@@ -22147,7 +22163,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   }
   function pestana(k) {
     const t = tablero(), j = J(); tab = k; t.dataset.tab = k;
-    t.querySelectorAll('#tbTabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === k)); if (V3.NX) V3.NX.mas($('tbTabs'));
+    t.querySelectorAll('#tbTabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === k)); if (V3.NX) V3.NX.pestanas($('tbTabs'));
     const P = $('panelEco');
     if (k === 'eco') { if (P.parentNode !== $('tbEco')) $('tbEco').appendChild(P); if (j) j._eco0(true); P.classList.remove('oculto'); }
     else { if (j && !P.classList.contains('oculto')) j._eco0(false); P.classList.add('oculto'); if (k === 'res') pintar(true); }
@@ -22588,7 +22604,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     },
     _variante(i, l) { const S = this.S, d = copia(S.d), R = V3.rng(i * 977 + 13); d.s = (S.d.s | 0) + i * 7919; const C = [0xffffff, 0xe9d3a8, 0xf1d9c6, 0xd9b9a6, 0xc9d2d8, 0xe6dccb]; if (S.varia !== 'nada') d.v.forEach((q) => { q.c = C[(R() * C.length) | 0]; if (S.varia === 'todo' && q.n > 3 && !d.v.some((o) => o !== q && dentro(o, q))) q.n = Math.max(2, q.n + ((R() * 4) | 0) - 2); }); if (S.esp && i % 2) for (const q of d.v.concat(d.x || [])) { q.u = -q.u; q.g = -(q.g || 0); q.e = q.e ? 0 : 1; } return d; },
     _ciudad() {
-      const S = this.S, j = this.j; if (!this._hora) this._hora = [j.hora, j.horaCongelada]; j.horaCongelada = true; j.hora = S.hora || (S.hora = 10); const L = S.L = this._lotes(); this._fantasmas(L); if (S._v3 !== 1) { S._v3 = 1; const t = [S.lote.cx, S.lote.cz], n = S.F.f.n; j.camTarget.set(t[0], S.y0 + S.K.alto * 0.3, t[1]); j.camDist = Math.max(110, S.K.alto * 3 + S.F.W * 1.6); j.camPitch = 0.62; j.camYaw = Math.atan2(-n[0], -n[1]) + 0.35; if (j._distObj != null) j._distObj = j.camDist; j._updateCam(); { /* centrado en la parte libre, a la derecha de la columna */ const z = $('dsZona').getBoundingClientRect(), k = z.left / 2 * 2 * j.camDist * Math.tan(j.cam.fov * Math.PI / 360) / innerHeight, r = new T.Vector3().setFromMatrixColumn(j.cam.matrixWorld, 0); if (z.width < innerWidth) { j.camTarget.x -= r.x * k; j.camTarget.z -= r.z * k; } } }
+      const S = this.S, j = this.j; if (!this._hora) this._hora = [j.hora, j.horaCongelada]; j.horaCongelada = true; j.hora = S.hora || (S.hora = 10); const L = S.L = this._lotes(); this._fantasmas(L); if (S._v3 !== 1) { S._v3 = 1; const t = [S.lote.cx, S.lote.cz], n = S.F.f.n; j.camTarget.set(t[0], S.y0 + S.K.alto * 0.3, t[1]); j.camDist = Math.max(110, S.K.alto * 3 + S.F.W * 1.6); j.camPitch = 0.62; j.camYaw = Math.atan2(-n[0], -n[1]) + 0.35; if (j._distObj != null) j._distObj = j.camDist; j._updateCam(); j.cam.updateMatrixWorld(true); { /* centrado en la parte libre, a la derecha de la columna */ const z = $('dsZona').getBoundingClientRect(), k = z.left / 2 * 2 * j.camDist * Math.tan(j.cam.fov * Math.PI / 360) / innerHeight, r = new T.Vector3().setFromMatrixColumn(j.cam.matrixWorld, 0); if (z.width < innerWidth) { j.camTarget.x -= r.x * k; j.camTarget.z -= r.z * k; } } }
     },
     /* el elegido se ve de verdad; los repetidos, traslúcidos hasta construirlos */
     _fantasmas(L) {
@@ -22726,8 +22742,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       if (k === 'mapas') V3.Vistas.alternar(j); else if (k === 'avisos') V3.Consejeros.abrir(); else this.menu(); this._uno();
     },
     /* muchas pestañas: se ven las primeras y «Más» enseña el resto */
-    mas(t) {
-      if (!t) return; let b = t.querySelector('.nxM'); if (!b) { b = document.createElement('button'); b.className = 'pest nxM'; b.onclick = (e) => { e.stopPropagation(); this.todas = !this.todas; document.querySelectorAll('.gbT,#tbTabs').forEach((x) => this.mas(x)); }; t.appendChild(b); }
+    pestanas(t) {
+      if (!t) return; let b = t.querySelector('.nxM'); if (!b) { b = document.createElement('button'); b.className = 'pest nxM'; b.onclick = (e) => { e.stopPropagation(); this.todas = !this.todas; document.querySelectorAll('.gbT,#tbTabs').forEach((x) => this.pestanas(x)); }; t.appendChild(b); }
       [...t.children].forEach((x, i) => { if (x !== b) x.style.display = this.todas || i < 7 || x.classList.contains('on') ? '' : 'none'; }); b.textContent = this.todas ? 'Menos' : 'Más temas';
     },
     /* los paneles de otros módulos traen emojis: el que va solo se cambia por su icono y el que acompaña a un texto sobra */
@@ -22874,7 +22890,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       j._loteClick = function (h) { const t = this.tool, n = t.m === 'hilera' && !this._entera() ? 1 : t.m === 'rect' ? 2 : -1; if (!this._tactil || NX._ya || this._cuentagotas || this.lotePts.length !== n) return lc.call(this, h); si(() => lc.call(this, NX.pend0.h), h); this.hoverPt = h; this._cursor(); };
       j._toolApply = function (h, first) { if (!this._tactil || NX._ya || !first || this.tool.k !== 'servicio') return ta.call(this, h, first); si(() => ta.call(this, NX.pend0.h, true), { ...h }); this.hoverPt = h; this._cursor(); };
     },
-    _sino() { const p = this.pend, e = $('nxSi'); if (!p) { e.classList.add('oculto'); return; } const j = this.j, v = new THREE.Vector3(p.h.x, j.mundo.heightAt(p.h.x, p.h.z), p.h.z).project(j.cam); e.classList.remove('oculto'); e.style.left = V3.clamp((v.x * .5 + .5) * innerWidth, 80, innerWidth - 80) + 'px'; e.style.top = V3.clamp((.5 - v.y * .5) * innerHeight + 34, 70, innerHeight - 76) + 'px'; requestAnimationFrame(() => { if (this.pend) this._sino(); }); },
+    _sino() { const p = this.pend, e = $('nxSi'); if (!p) { e.classList.add('oculto'); return; } const j = this.j, v = new THREE.Vector3(p.h.x, j.mundo.heightAt(p.h.x, p.h.z), p.h.z).project(j.cam); e.classList.remove('oculto'); const col = document.body.classList.contains('nx-col'), ver = innerWidth <= 760 && innerHeight > innerWidth, iz = col && !ver ? $('fly').getBoundingClientRect().right : 0; e.style.left = V3.clamp((v.x * .5 + .5) * innerWidth, iz + 130, innerWidth - 80) + 'px'; e.style.top = V3.clamp((.5 - v.y * .5) * innerHeight + 34, 70, (col && ver ? innerHeight * .52 : innerHeight) - 76) + 'px'; requestAnimationFrame(() => { if (this.pend) this._sino(); }); },
     sino(ok) { const p = this.pend, j = this.j; if (!p) return; this.pend = null; this._sino(); if (ok) { this.pend0 = p; this._ya = 1; try { p.f(); } finally { this._ya = 0; } } else if (j.tool && j.tool.k === 'via') j._viaFin(); else if (j.tool && j.tool.k === 'lote') { j.lotePts = []; j.hoverPt = null; j._cursor(); } else { j.hoverPt = null; if (j.servicios) j.servicios.ocultarFantasma(); } },
     _soltar() { if (this.pend) { this.pend = null; this._sino(); } },
     /* flechas de los giros que permite la unión elegida, mientras se traza */
@@ -23834,7 +23850,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       this._bloqueos(); await L.paso('Región completa (baja calidad)', 0.96); V3.Horizonte.crear(this); this.regVista = new V3.RegionVista(this);
       await L.paso('Servicios y tráfico', 0.97);
       V3.UI.init(this); $('hCiudad').textContent = this.nombre;
-      this.aviso(this._tactil || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches) ? 'Elige una herramienta abajo y toca para construir · un dedo mueve el mapa · dos dedos: zoom y giro' : 'Clic izquierdo con una herramienta para construir; clic derecho para girar la cámara');
+      this.aviso(this._tactil || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches) ? 'Elige qué construir en la barra de la izquierda. Un dedo mueve el mapa; dos dedos acercan y giran.' : 'Clic izquierdo con una herramienta para construir; clic derecho para girar la cámara');
     }
     /* ---------- terreno comprado ---------- */
     precioParcela() { return 25000 + 15000 * (this.comp.size - 1); }

@@ -52,8 +52,8 @@
       if (k === 'mapas') V3.Vistas.alternar(j); else if (k === 'avisos') V3.Consejeros.abrir(); else this.menu(); this._uno();
     },
     /* muchas pestañas: se ven las primeras y «Más» enseña el resto */
-    mas(t) {
-      if (!t) return; let b = t.querySelector('.nxM'); if (!b) { b = document.createElement('button'); b.className = 'pest nxM'; b.onclick = (e) => { e.stopPropagation(); this.todas = !this.todas; document.querySelectorAll('.gbT,#tbTabs').forEach((x) => this.mas(x)); }; t.appendChild(b); }
+    pestanas(t) {
+      if (!t) return; let b = t.querySelector('.nxM'); if (!b) { b = document.createElement('button'); b.className = 'pest nxM'; b.onclick = (e) => { e.stopPropagation(); this.todas = !this.todas; document.querySelectorAll('.gbT,#tbTabs').forEach((x) => this.pestanas(x)); }; t.appendChild(b); }
       [...t.children].forEach((x, i) => { if (x !== b) x.style.display = this.todas || i < 7 || x.classList.contains('on') ? '' : 'none'; }); b.textContent = this.todas ? 'Menos' : 'Más temas';
     },
     /* los paneles de otros módulos traen emojis: el que va solo se cambia por su icono y el que acompaña a un texto sobra */
@@ -200,7 +200,7 @@
       j._loteClick = function (h) { const t = this.tool, n = t.m === 'hilera' && !this._entera() ? 1 : t.m === 'rect' ? 2 : -1; if (!this._tactil || NX._ya || this._cuentagotas || this.lotePts.length !== n) return lc.call(this, h); si(() => lc.call(this, NX.pend0.h), h); this.hoverPt = h; this._cursor(); };
       j._toolApply = function (h, first) { if (!this._tactil || NX._ya || !first || this.tool.k !== 'servicio') return ta.call(this, h, first); si(() => ta.call(this, NX.pend0.h, true), { ...h }); this.hoverPt = h; this._cursor(); };
     },
-    _sino() { const p = this.pend, e = $('nxSi'); if (!p) { e.classList.add('oculto'); return; } const j = this.j, v = new THREE.Vector3(p.h.x, j.mundo.heightAt(p.h.x, p.h.z), p.h.z).project(j.cam); e.classList.remove('oculto'); e.style.left = V3.clamp((v.x * .5 + .5) * innerWidth, 80, innerWidth - 80) + 'px'; e.style.top = V3.clamp((.5 - v.y * .5) * innerHeight + 34, 70, innerHeight - 76) + 'px'; requestAnimationFrame(() => { if (this.pend) this._sino(); }); },
+    _sino() { const p = this.pend, e = $('nxSi'); if (!p) { e.classList.add('oculto'); return; } const j = this.j, v = new THREE.Vector3(p.h.x, j.mundo.heightAt(p.h.x, p.h.z), p.h.z).project(j.cam); e.classList.remove('oculto'); const col = document.body.classList.contains('nx-col'), ver = innerWidth <= 760 && innerHeight > innerWidth, iz = col && !ver ? $('fly').getBoundingClientRect().right : 0; e.style.left = V3.clamp((v.x * .5 + .5) * innerWidth, iz + 130, innerWidth - 80) + 'px'; e.style.top = V3.clamp((.5 - v.y * .5) * innerHeight + 34, 70, (col && ver ? innerHeight * .52 : innerHeight) - 76) + 'px'; requestAnimationFrame(() => { if (this.pend) this._sino(); }); },
     sino(ok) { const p = this.pend, j = this.j; if (!p) return; this.pend = null; this._sino(); if (ok) { this.pend0 = p; this._ya = 1; try { p.f(); } finally { this._ya = 0; } } else if (j.tool && j.tool.k === 'via') j._viaFin(); else if (j.tool && j.tool.k === 'lote') { j.lotePts = []; j.hoverPt = null; j._cursor(); } else { j.hoverPt = null; if (j.servicios) j.servicios.ocultarFantasma(); } },
     _soltar() { if (this.pend) { this.pend = null; this._sino(); } },
     /* flechas de los giros que permite la unión elegida, mientras se traza */
