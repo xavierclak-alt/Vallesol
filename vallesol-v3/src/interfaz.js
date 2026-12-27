@@ -19,9 +19,9 @@
   const NX = (V3.NX = {
     parte: 'C', parteL: 'edificio', mas: false, it: null, panel: null,
     init(j) {
-      if (this.j) return; this.j = j; document.body.id = 'nx'; j.unionVia = 'centro'; j.tamPincel = 0;
+      if (this.j) return; this.j = j; j.unionVia = 'centro'; j.tamPincel = 0;
       mk('nxAlm', 'oculto'); const fly = $('fly'); mk('nxOp', '', '', fly); mk('ficha', '', '', fly); fly.insertBefore($('flyBus'), $('nivel2'));
-      const X = document.createElement('button'); X.id = 'nxX'; X.onclick = () => this.cerrar(); document.body.appendChild(X); this._limpia();
+      const X = document.createElement('button'); X.id = 'nxX'; X.onclick = () => this.cerrar(); document.body.appendChild(X);
       const L = document.createElement('button'); L.id = 'nxLupa'; L.innerHTML = li('mira', 20); L.title = 'Buscar'; L.onclick = () => { fly.classList.toggle('busca'); if (fly.classList.contains('busca')) $('flyBus').focus(); else { $('flyBus').value = ''; $('flyBus').oninput({ target: $('flyBus') }); } }; fly.appendChild(L);
       /* ciudad, dinero, hora y velocidad */
       const inf = mk('nxInfo', '', `<button id="nxCara" title="Cómo va la ciudad"></button><button id="nxCiu" title="La ciudad"><b></b><small></small></button><button id="nxDin" title="Dinero"><b></b><small></small></button><div id="nxHora"><b></b><small></small></div>`); inf.appendChild($('velBtns'));
@@ -58,10 +58,10 @@
     },
     /* los paneles de otros módulos traen emojis: el que va solo se cambia por su icono y el que acompaña a un texto sobra */
     _limpia() {
-      const M = { '⚡': 'rayo', '💧': 'gota', '🚰': 'gota', '🗑': 'bas', '💼': 'caja', '🙂': 'gente', '😊': 'gente', '👪': 'gente', '👥': 'gente', '🏠': 'hogar', '🚓': 'escudo', '👮': 'escudo', '🚒': 'fuego', '🔥': 'fuego', '🏥': 'cruz', '🎓': 'libro', '📖': 'libro', '🌳': 'arbol', '🚗': 'auto', '🚌': 'bus', '🚇': 'metro', '⚠': 'avi', '🔔': 'avi', '⚖': 'ley', '📊': 'graf', '💰': 'caja', '🏆': 'copa', '🔒': 'escudo', '📷': 'foto', '📍': 'mira', '🔊': 'onda', '⚙': 'graf' }, E = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, SI = /[\p{L}\p{N}]/u;
+      const M = { '⚡': 'rayo', '💧': 'gota', '🚰': 'gota', '🗑': 'bas', '💼': 'caja', '🙂': 'gente', '😊': 'gente', '👪': 'gente', '👥': 'gente', '🏠': 'hogar', '🚓': 'escudo', '👮': 'escudo', '🚒': 'fuego', '🔥': 'fuego', '🏥': 'cruz', '🎓': 'libro', '📖': 'libro', '🌳': 'arbol', '🚗': 'auto', '🚌': 'bus', '🚇': 'metro', '⚠': 'avi', '🔔': 'avi', '⚖': 'ley', '📊': 'graf', '💰': 'caja', '🏆': 'copa', '🔒': 'cand', '🎲': 'dado', '🌪': 'nube', '🌊': 'gota', '⏱': 'lista', '✉': 'caja', '📡': 'onda', '📷': 'foto', '📍': 'mira', '🔊': 'onda', '⚙': 'graf' }, E = /[\p{Extended_Pictographic}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D]/gu, SI = /[\p{L}\p{N}]/u;
       const una = (n) => { const t = n.nodeValue; if (!t || !/\p{Extended_Pictographic}/u.test(t) || n._nx === t) return; const p = n.parentNode; if (!p || p.closest('svg,option,select,textarea,input')) { if (p && p.tagName === 'OPTION') n.nodeValue = Ic.limpio(t); return; } n._nx = t; if (SI.test(t)) { n.nodeValue = t.replace(E, '').replace(/^\s+/, n.previousSibling ? ' ' : ''); return; } const k = M[[...t.trim()][0]]; if (k) { const s = document.createElement('span'); s.className = 'nxE'; s.innerHTML = li(k, 17); n.replaceWith(s); } else if (p.childNodes.length === 1 && !/BUTTON|TD/.test(p.tagName) && p.nextElementSibling) p.style.display = 'none'; };
       const todo = (r) => { if (r.nodeType === 3) { una(r); return; } if (r.nodeType !== 1) return; const w = document.createTreeWalker(r, 4), L = []; while (w.nextNode()) L.push(w.currentNode); L.forEach(una); };
-      const DENTRO = Object.keys(PANELES).filter((k) => k !== 'panelDis').concat(['fly', 'aviso', 'tip', 'costo', 'tuto', 'tutoOferta', 'globo', 'reglasZona']).map((k) => '#' + k).join(','), o = new MutationObserver((R) => { for (const r of R) { const t = r.target.nodeType === 3 ? r.target.parentNode : r.target; if (!t || !t.closest || !t.closest(DENTRO)) continue; if (r.type === 'characterData') una(r.target); else r.addedNodes.forEach(todo); } });
+      const DENTRO = Object.keys(PANELES).filter((k) => k !== 'panelDis').concat(['fly', 'pantallas', 'panelCiud', 'elecRes', 'mjEn', 'autoV', 'aviso', 'tip', 'costo', 'tuto', 'tutoOferta', 'globo', 'reglasZona']).map((k) => '#' + k).join(','), o = new MutationObserver((R) => { for (const r of R) { r.addedNodes.forEach((n) => { if (n.nodeType === 1 && n.matches(DENTRO)) todo(n); }); const t = r.target.nodeType === 3 ? r.target.parentNode : r.target; if (!t || !t.closest || !t.closest(DENTRO)) continue; if (r.type === 'characterData') una(r.target); else r.addedNodes.forEach(todo); } });
       o.observe(document.body, { childList: true, subtree: true, characterData: true });
     },
     ciudad(t) { const T = $('tablero'); if (this.panel === 'tablero' && T.dataset.tab === t) { this.cerrar(); return; } this.j.setTool(null); this.soloFly(); V3.Tablero.alternar(true, t); this._uno(); },
@@ -215,5 +215,5 @@
       S.innerHTML = h ? '<defs>' + ['#ffc83d', '#fff'].map((c, i) => `<marker id="fl${i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>' + h : '';
     },
   });
-  V3.NX.PANELES = PANELES;
+  V3.NX.PANELES = PANELES; V3.NX._limpia();
 })();

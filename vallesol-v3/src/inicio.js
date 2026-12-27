@@ -12,7 +12,9 @@
   async function del(store, k) { const d = await idb(); return new Promise((res) => { const t = d.transaction(store, 'readwrite'); t.objectStore(store).delete(k); t.oncomplete = res; }); }
 
   const host = () => $('pantallas');
-  function pantalla(html) { const h = host(); h.innerHTML = `<div class="pantalla"><div class="caja">${html}</div></div>`; return h; }
+  const li = (k, s) => V3.Ico.li(k, s || 20);
+  /* todas usan la misma columna de la izquierda; a la derecha va la ciudad en miniatura o el mapa */
+  function pantalla(html, c) { const h = host(); h.innerHTML = `<div class="pantalla ${c || ''}"><div class="inArte">${V3.Ico.escena()}</div><div class="caja">${html}</div></div>`; return h; }
   function cerrar() { host().innerHTML = ''; }
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); /* los nombres pueden venir de un archivo importado */
 
@@ -21,11 +23,11 @@
     async portada() {
       $('hud').classList.add('oculto'); cerrar();
       const parts = await keys('partidas'), regs = await keys('regiones');
-      pantalla(`<h1>Vallesol <span style="color:#4fd1c5">3</span></h1><p class="sub">Constructor de ciudades · versión 3 reconstruida desde cero</p>
-        <button class="btn p" id="bNueva">▶ Nueva ciudad</button>
-        <button class="btn" id="bCargar"${parts.length ? '' : ' disabled'}>💾 Cargar partida${parts.length ? ' (' + parts.length + ')' : ''}</button>
-        <button class="btn" id="bRegion">🗺️ Cargar región${regs.length ? ' (' + regs.length + ')' : ''}</button>
-        <button class="btn" id="importar">⬆️ Importar ciudad o región (.json)</button>`);
+      pantalla(`<h1>Vallesol</h1><p class="sub">Tu ciudad, calle por calle.</p>
+        <button class="btn p" id="bNueva">${li('mas')}<span>Nueva ciudad</span></button>
+        <button class="btn" id="bCargar"${parts.length ? '' : ' disabled'}>${li('guarda')}<span>Cargar partida<small>${parts.length ? (parts.length === 1 ? '1 ciudad guardada' : parts.length + ' ciudades guardadas') : 'Aún no hay ninguna'}</small></span></button>
+        <button class="btn" id="bRegion">${li('mapa')}<span>Cargar región<small>${regs.length ? (regs.length === 1 ? '1 región guardada' : regs.length + ' regiones guardadas') : 'Aún no hay ninguna'}</small></span></button>
+        <button class="btn" id="importar">${li('sube')}<span>Importar<small>Una ciudad o región en .json</small></span></button>`);
       $('bNueva').onclick = () => this.nuevaRegion();
       $('importar').onclick = () => this.importar();
       $('bCargar').onclick = () => this.cargarPartida();
@@ -35,25 +37,23 @@
       const semilla = (Math.random() * 1e9) | 0;
       const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v.nombre || v}</option>`).join('');
       const sl = (id, lab, mn, mx, v, st) => `<div><label class="cmp">${lab}: <b id="${id}V"></b></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st || 1}" value="${v}"></div>`;
-      pantalla(`<h2>Nueva ciudad-estado</h2><p class="sub">Diseña el terreno, mira la vista previa y acepta. Las autopistas, el tren y las carreteras ya vienen trazados.</p>
-        <div class="fila"><div><label class="cmp">Nombre de tu ciudad-estado</label><input type="text" id="rNombre" value="Vallesol" maxlength="22"></div>
-        <div><label class="cmp">Semilla</label><input type="number" id="rSem" value="${semilla}"></div><div style="flex:0 0 auto;align-self:flex-end"><button class="btn chico" id="rDado" title="Semilla al azar">🎲</button></div></div>
+      pantalla(`<h2>Nueva ciudad</h2><p class="sub">Elige el terreno y toca en el mapa la parcela donde quieres empezar.</p>
+        <div class="fila"><div><label class="cmp">Nombre</label><input type="text" id="rNombre" value="Vallesol" maxlength="22"></div>
+        <div><label class="cmp">Semilla</label><input type="number" id="rSem" value="${semilla}"></div><div class="inDado"><button class="btn chico" id="rDado" title="Semilla al azar" aria-label="Semilla al azar">${li('dado')}</button></div></div>
         <div class="fila" style="margin-top:8px"><div><label class="cmp">Forma del territorio</label><select id="rMundo"><option value="auto">Automática (según la semilla)</option>${opts(V3.Region.MUNDOS)}</select></div>
         <div><label class="cmp">Relieve</label><select id="rRelieve">${opts(V3.Region.RELIEVES, 'plano')}</select></div></div>
         <div class="fila" style="margin-top:8px"><div><label class="cmp">Estilo de edificios</label><select id="rEstilo">${opts(V3.Region.ESTILOS)}</select></div>
         <div><label class="cmp">Dinero</label><select id="rDinero"><option value="150000">Limitado: 150.000 Ⓥ</option><option value="50000">Escaso: 50.000 Ⓥ</option><option value="500000">Generoso: 500.000 Ⓥ</option><option value="inf">Ilimitado (modo libre)</option></select></div></div>
-        <details id="rAv" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">⚙️ Ajustes avanzados del terreno</summary>
+        <details id="rAv" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">Ajustes avanzados del terreno</summary>
           <div class="fila">${sl('rMon', 'Altura de montañas', 30, 200, 100)}${sl('rRios', 'Cantidad de ríos', 0, 300, 100)}</div>
           <div class="fila">${sl('rAncho', 'Tamaño de los ríos', 40, 250, 100)}${sl('rMar', 'Nivel del mar', -20, 20, 0)}</div></details>
         <div class="fila" style="margin-top:8px"><div><label class="cmp">Préstamo inicial</label><select id="rPres"><option value="0">Sin préstamo</option><option value="10000">10.000 Ⓥ</option><option value="50000">50.000 Ⓥ</option><option value="100000">100.000 Ⓥ</option></select></div>
         <div><label class="cmp">Tope de deuda</label><select id="rTope"><option value="100000">100.000 Ⓥ</option><option value="250000">250.000 Ⓥ</option><option value="600000" selected>600.000 Ⓥ</option><option value="1500000">1.500.000 Ⓥ</option></select></div></div>
-        <details id="rReal" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">🌍 Regiones completas de ciudades reales</summary>
+        <details id="rReal" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">Regiones completas de ciudades reales</summary>
           <p class="sub">Regiones enteras con relieve, costa, calles y edificios reales. Si el navegador no puede abrir el archivo solo, te pedirá elegirlo.</p>
-          <div class="fila" style="flex-wrap:wrap;gap:6px"><button class="btn" data-ciudad="ciudades/miami/miami-region.json">🏙️ Miami, Florida</button> <button class="btn" data-ciudad="ciudades/santo-domingo/santo-domingo-completo.json">🏙️ Santo Domingo, R. Dominicana</button> <button class="btn" data-ciudad="ciudades/region-nueva-york/nueva-york-region.json">🏙️ Nueva York</button> <button class="btn" data-ciudad="ciudades/region-harrisburg-elizabethtown/harrisburg-region.json">🏙️ Harrisburg y Elizabethtown, Pensilvania</button> <button class="btn" id="rRealImp">⬆️ Importar otro .json</button></div></details>
-        <div id="regionWrap" style="margin-top:14px"><canvas id="regionCanvas" width="320" height="320"></canvas>
-          <div id="regionInfo"><div id="rLeyenda"></div><p class="sub" id="rStats"></p><p class="sub" id="rPista">Elige una parcela para empezar tu primera ciudad.</p>
-          <button class="btn p" id="rEmpezar" disabled>Aceptar y empezar</button>
-          <button class="btn" id="rVolver">Volver</button></div></div>`);
+          <div class="fila" style="flex-wrap:wrap;gap:6px"><button class="btn" data-ciudad="ciudades/miami/miami-region.json">Miami, Florida</button> <button class="btn" data-ciudad="ciudades/santo-domingo/santo-domingo-completo.json">Santo Domingo, R. Dominicana</button> <button class="btn" data-ciudad="ciudades/region-nueva-york/nueva-york-region.json">Nueva York</button> <button class="btn" data-ciudad="ciudades/region-harrisburg-elizabethtown/harrisburg-region.json">Harrisburg y Elizabethtown, Pensilvania</button> <button class="btn" id="rRealImp">Importar otro .json</button></div></details>
+        <div id="regionWrap" style="margin-top:14px"><canvas id="regionCanvas" width="400" height="400"></canvas>
+          <div id="regionInfo"><div id="rLeyenda"></div><p class="sub" id="rStats"></p><p class="sub" id="rPista">Elige una parcela para empezar tu primera ciudad.</p></div></div><div class="inPie"><button class="btn" id="rVolver">Volver</button><button class="btn p" id="rEmpezar" disabled>Empezar aquí</button></div>`, 'inMapa');
       const mejor = (reg) => { let best = { sx: 1, sy: 1, l: -1 }; const pb = {}; for (const p of reg.pueblos || []) { const k = Math.floor(p.x / V3.CFG.PSZ) + ',' + Math.floor(p.z / V3.CFG.PSZ); pb[k] = 1; } for (let sx = 0; sx < RN; sx++) for (let sy = 0; sy < RN; sy++) { let l = 0; for (let i = 0; i < 10; i++) for (let k = 0; k < 10; k++) if (V3.Region.height(reg, sx * V3.CFG.PSZ + i * 128 + 64, sy * V3.CFG.PSZ + k * 128 + 64) > WL + 1) l++; const sc = l + (pb[sx + ',' + sy] ? 25 : 0); if (sc > best.l) best = { sx, sy, l: sc }; } return best; };
       const leerGen = () => ({ relieve: $('rRelieve').value, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, v: 3 }); /* v 3 = terreno realista con ríos y pueblos, y vías con cruces resueltos (trazado.js) */
       const rotulos = () => { $('rMonV').textContent = $('rMon').value + '%'; $('rRiosV').textContent = $('rRios').value > 0 ? $('rRios').value + '%' : 'ninguno'; $('rAnchoV').textContent = $('rAncho').value + '%'; $('rMarV').textContent = ($('rMar').value > 0 ? '+' : '') + $('rMar').value; };
@@ -96,7 +96,7 @@
     comprar() {
       const j = this.j; if (!j || !j.mundo) return; const reg = j.reg, fmt = V3.fmtNum;
       pantalla(`<h2>Comprar terreno</h2><p class="sub">Tus parcelas están en dorado; las que puedes comprar, en verde. El mapa jugable crece hasta ${V3.CFG.KMAX}×${V3.CFG.KMAX} parcelas.</p>
-        <div id="regionWrap"><canvas id="regionCanvas" width="420" height="420"></canvas><div id="regionInfo"><p class="sub" id="cPista">Elige una parcela verde.</p><button class="btn p" id="cComprar" disabled>Comprar</button><button class="btn" id="volver">Cerrar</button></div></div>`);
+        <div id="regionWrap"><canvas id="regionCanvas" width="400" height="400"></canvas><div id="regionInfo"><p class="sub" id="cPista">Elige una parcela verde.</p><button class="btn p" id="cComprar" disabled>Comprar</button><button class="btn" id="volver">Cerrar</button></div></div>`, 'inMapa');
       const cv = $('regionCanvas'), g = cv.getContext('2d'); this.pintarRegion(cv, reg, null, () => {}); const base = g.getImageData(0, 0, cv.width, cv.height), cell = cv.width / RN; let sel = null;
       const own = () => [...j.comp].map((s) => s.split(',').map(Number)).map(([a, b]) => [j.sx + a, j.sy + b]);
       const dibujar = () => {
@@ -123,7 +123,7 @@
       for (const k of ks) { const v = await get('partidas', k); items.push({ k, v }); }
       pantalla(`<h2>Cargar partida</h2><div class="lista" id="lista"></div><button class="btn" id="volver">Volver</button>`);
       const L = $('lista'); if (!items.length) L.innerHTML = '<p class="sub">No hay partidas guardadas.</p>';
-      items.sort((a, b) => (b.v.t || 0) - (a.v.t || 0)).forEach(({ k, v }) => { const d = document.createElement('div'); d.className = 'item'; d.innerHTML = `${esc(v.nombre || k)}<small>Ⓥ ${V3.fmtNum(v.dinero || 0)} · ${new Date(v.t || 0).toLocaleString('es')}</small>`; d.onclick = async () => { cerrar(); $('hud').classList.remove('oculto'); await this.j.cargarCiudad(v); }; const del2 = document.createElement('button'); del2.className = 'btn chico'; del2.textContent = '🗑️'; del2.style.float = 'right'; del2.onclick = async (e) => { e.stopPropagation(); await del('partidas', k); this.cargarPartida(); }; d.prepend(del2); L.appendChild(d); });
+      items.sort((a, b) => (b.v.t || 0) - (a.v.t || 0)).forEach(({ k, v }) => { const d = document.createElement('div'); d.className = 'item'; d.innerHTML = `${esc(v.nombre || k)}<small>Ⓥ ${V3.fmtNum(v.dinero || 0)} · ${new Date(v.t || 0).toLocaleString('es')}</small>`; d.onclick = async () => { cerrar(); $('hud').classList.remove('oculto'); await this.j.cargarCiudad(v); }; const del2 = document.createElement('button'); del2.className = 'btn chico'; del2.innerHTML = li('bas', 18); del2.title = 'Borrar'; del2.setAttribute('aria-label', 'Borrar'); del2.onclick = async (e) => { e.stopPropagation(); await del('partidas', k); this.cargarPartida(); }; d.prepend(del2); L.appendChild(d); });
       $('volver').onclick = () => this.portada();
     },
     async cargarRegion() {
@@ -137,7 +137,7 @@
     async mapaRegion(rg) {
       const reg = V3.Region.make(rg.seed, rg.agua || 0, rg.mundo, rg.estilo, rg.gen);
       pantalla(`<h2>${esc(rg.nombre)}</h2><p class="sub">Elige una parcela. Las que ya tienen ciudad aparecen marcadas; las vecinas comparten carreteras, tren y autopista.</p>
-        <div id="regionWrap"><canvas id="regionCanvas" width="340" height="340"></canvas><div id="regionInfo"><p class="sub" id="pista">—</p><button class="btn" id="volver">Volver</button></div></div>`);
+        <div id="regionWrap"><canvas id="regionCanvas" width="400" height="400"></canvas><div id="regionInfo"><p class="sub" id="pista">—</p><button class="btn" id="volver">Volver</button></div></div>`, 'inMapa');
       const cv = $('regionCanvas');
       const pick = async (sx, sy) => { const key = sx + ',' + sy; cerrar(); $('hud').classList.remove('oculto'); const c = (rg.ciudades || {})[key] || Object.values(rg.ciudades || {}).find((q) => (q.comp || []).some((a) => q.sx + a[0] === sx && q.sy + a[1] === sy)); /* también si se toca una parcela comprada por una ciudad ampliada */ if (c) await this.j.cargarCiudad(c.txt ? { ...JSON.parse(await c.txt.text()), reg: { ...c.reg, gen: rg.gen } } : c); else await this.j.cargarCiudad({ reg: { seed: rg.seed, agua: rg.agua || 0, mundo: rg.mundo, estilo: rg.estilo, gen: rg.gen, prestamo: rg.prestamo, dinero: rg.dinero }, sx, sy, nombre: rg.nombre + ' ' + (sx + 1) + '-' + (sy + 1), nueva: true, regionNombre: rg.nombre }); };
       this.pintarRegion(cv, reg, null, pick);
@@ -149,12 +149,12 @@
     },
     /* menú en juego */
     menuJuego() {
-      pantalla(`<h2>Menú</h2>
-        <button class="btn p" id="guardar">💾 Guardar partida</button>
-        <button class="btn" id="exportar">⬇️ Exportar .json</button>
-        <button class="btn" id="importar">⬆️ Importar .json</button>
-        <button class="btn" id="seguir">↩️ Seguir jugando</button>
-        <button class="btn" id="salir">🏠 Salir al inicio</button>
+      pantalla(`<h2>Partida</h2>
+        <button class="btn p" id="guardar">${li('guarda')}<span>Guardar partida</span></button>
+        <button class="btn" id="exportar">${li('baja')}<span>Exportar .json</span></button>
+        <button class="btn" id="importar">${li('sube')}<span>Importar .json</span></button>
+        <button class="btn" id="seguir">${li('play')}<span>Seguir jugando</span></button>
+        <button class="btn" id="salir">${li('sal')}<span>Salir al inicio</span></button>
         <p class="sub" id="msg"></p>`);
       $('seguir').onclick = cerrar;
       $('guardar').onclick = async () => { await this.guardar(); $('msg').textContent = 'Partida guardada.'; };

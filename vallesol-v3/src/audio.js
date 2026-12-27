@@ -230,7 +230,7 @@
       const ref = $('ayudaBtn'); bar.insertBefore(b, ref || null);
       const pan = document.createElement('div'); pan.id = 'audioPanel'; pan.className = 'oculto'; document.body.appendChild(pan);
       const fil = (k, t) => `<label>${t}<input type="range" min="0" max="1" step="0.01" data-k="${k}" value="${cfg[k]}"></label>`;
-      pan.innerHTML = `<h4>Sonido</h4>${fil('master', 'General')}${fil('musica', 'Música')}${fil('sfx', 'Efectos')}${fil('amb', 'Ambiente 3D')}<button id="audioMute"></button><small>El ambiente es posicional: autos, obras, agua y pájaros suenan donde están respecto a la cámara. M silencia.</small>`;
+      pan.innerHTML = `<h4>Sonido</h4>${fil('master', 'General')}${fil('musica', 'Música')}${fil('sfx', 'Efectos')}${fil('amb', 'Ambiente 3D')}<button id="audioMute"></button><small>Los autos, las obras, el agua y los pájaros suenan más fuerte cuando acercas la cámara.</small>`;
       const ic = () => { b.textContent = cfg.mute || cfg.master === 0 ? '🔇' : '🔊'; $('audioMute').textContent = cfg.mute ? 'Activar sonido' : 'Silenciar todo'; };
       b.onclick = () => { this.iniciar(); pan.classList.toggle('oculto'); };
       pan.addEventListener('input', (e) => { const k = e.target.dataset.k; if (k) { cfg[k] = +e.target.value; this.guardar(); this.aplicar(); ic(); } });
