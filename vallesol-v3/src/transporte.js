@@ -131,7 +131,7 @@
     }
     _abrirPuertas(l, b, tipo, dt) {
       if (!b.pu) return; const me = b.mesh, p = me.position, hd = me.rotation.y; let q = null, bd = 1e9; for (const s of l.paradas) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; q = s; } }
-      const parado = b.wait > 0.6 && q && bd < (tipo === 'tren' ? 70 : tipo === 'metro' ? 34 : 14); b.door += ((parado ? 1 : 0) - b.door) * Math.min(1, dt * 4); const lx = Math.cos(hd), lz = -Math.sin(hd), lado = q ? ((q.x - p.x) * lx + (q.z - p.z) * lz >= 0 ? 1 : -1) : 1;
+      const parado = b.wait > 0.6 && q && bd < (tipo === 'tren' ? 140 : tipo === 'metro' ? 60 : 14); b.door += ((parado ? 1 : 0) - b.door) * Math.min(1, dt * 4); const lx = Math.cos(hd), lz = -Math.sin(hd), lado = q ? ((q.x - p.x) * lx + (q.z - p.z) * lz >= 0 ? 1 : -1) : 1;
       for (const [s, g] of b.pu) { g.visible = b.door > 0.08 && s === lado; g.scale.z = Math.max(0.05, b.door); }
     }
     _quitaVeh(l) { this._quitaCruce(l); for (const b of l.buses || []) if (b.e && b.e.car) { b.e.car.dead = 1; b.e.car = null; } for (const b of l.buses || []) for (const m of b.cars || [b.mesh]) if (m.parent) m.parent.remove(m); for (const b of l.buses || []) if (b.mx && b.mx.parent) b.mx.parent.remove(b.mx); l.buses = []; if (l.tun) { if (l.tun.parent) l.tun.parent.remove(l.tun); if (l.tun.userData.dispose) l.tun.userData.dispose(); l.tun = null; } if (l.via) { if (l.via.parent) l.via.parent.remove(l.via); if (l.via.userData.dispose) l.via.userData.dispose(); l.via = null; } for (const o of l.portales || []) if (o.parent) o.parent.remove(o); l.portales = []; this._descavar(l); }
