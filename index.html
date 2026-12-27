@@ -808,6 +808,12 @@ html body:has(#hud):has(#hud) #nivelVia{width:252px!important;max-width:calc(100
 #nivelVia details.ajus>summary::before{content:"▸ "}#nivelVia details.ajus[open]>summary::before{content:"▾ "}
 #nivelVia details.ajus[open]{gap:5px}
 #nivelVia{transition:opacity .18s ease}
+
+#tablero .tdem .tay{font-size:11.5px;color:var(--mu);margin:2px 0 6px;line-height:1.35}
+#tablero .tz{padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}#tablero .tz>b{font-size:13px}
+#tablero .tb2{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:4px}#tablero .tb2 span{width:46px;color:var(--mu)}#tablero .tb2>div{flex:1;height:8px;border-radius:6px;background:rgba(255,255,255,.09);overflow:hidden}#tablero .tb2 u{display:block;height:100%;border-radius:6px;transition:width .6s var(--e)}#tablero .tb2 em{width:44px;text-align:right;font-style:normal;font-weight:600}
+#tablero .tex{display:block;color:var(--mu);font-size:11.5px;line-height:1.35;margin-top:3px}
+#tablero .tsug{margin-top:8px;padding:8px 10px;border-radius:12px;background:rgba(127,224,211,.12);font-size:12.5px}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -20469,6 +20475,20 @@ three/build/three.module.js:
     if (k === 'hit' && Hh && j) { if (el) el.classList.remove('on'); Hh._p0.call(Hh, j); const e2 = $('panelHitos'); if (e2.parentNode !== $('tbHit')) $('tbHit').appendChild(e2); Hh._refrescar(); }
     else if (el) el.classList.remove('on');
   }
+  const ZN = { 1: ['🏠', 'Vivienda'], 2: ['🏬', 'Comercio'], 3: ['🏭', 'Industria'] }, NV = ['Baja', 'Media', 'Alta'];
+  const pal = (d) => (d >= 0.45 ? ['Mucha', '#6fd99a'] : d >= 0.2 ? ['Buena', '#7fe0d3'] : d >= 0 ? ['Poca', '#f2c14e'] : ['Sobra', '#ff8a6b']);
+  function demanda(sim) {
+    const D = sim.demanda; if (!D) return '<div class="tvacio">Aún sin datos</div>'; let h = '<p class="tay">Barra llena = la ciudad quiere más de eso. «Sobra» = ya hay de más.</p>', top = null;
+    for (const z of [1, 2, 3]) {
+      const a = D[z], mx = Math.max(...a); if (!top || mx > top.d) top = { d: mx, z, i: a.indexOf(mx) };
+      h += `<div class="tz"><b>${ZN[z][0]} ${ZN[z][1]}</b>` + a.map((d, i) => { const q = pal(d), w = Math.max(0, Math.min(100, Math.round(d / 0.45 * 100))); return `<div class="tb2"><span>${NV[i]}</span><div><u style="width:${w}%;background:${q[1]}"></u></div><em style="color:${q[1]}">${q[0]}</em></div>`; }).join('');
+      const why = []; for (let i = 0; i < 3; i++) for (const t of (sim.explicar ? sim.explicar(z, i) : [])) { const k = t.replace(/\d+/g, '#'); if (!why.some((w) => w[0] === k)) why.push([k, t, i]); }
+      h += why.slice(0, 3).map((w) => `<small class="tex">${NV[w[2]]}: ${w[1]}</small>`).join('') + '</div>';
+    }
+    if (top && top.d > 0.15) h += `<div class="tsug">💡 Lo que más falta: <b>${ZN[top.z][1]} de densidad ${NV[top.i].toLowerCase()}</b>. Zonifica más de eso.</div>`;
+    else h += '<div class="tsug">💡 La ciudad está equilibrada ahora mismo.</div>';
+    return h;
+  }
   function pintar(f) {
     const t = tablero(); if (t.classList.contains('oculto') || tab !== 'res') return; const d = datos(), { sim, r, E } = d, S = d.S;
     const bal = r.ingreso - r.mant, trab = E && E.hay ? E.trab : null, cub = trab ? Math.min(100, Math.round(100 * sim.empleos / Math.max(1, trab))) : null;
@@ -20486,7 +20506,7 @@ three/build/three.module.js:
  <button class="tbIr" data-t="eco">⚙ Impuestos, presupuesto y tarifas →</button></div>
 <div class="tc"><label>Servicios</label>
  <div class="tk">${barra('⚡', 'Energía', ratio(r.en))}${barra('💧', 'Agua', ratio(r.ag))}${barra('🚰', 'Alcantarillado', ratio(r.al))}${barra('🗑️', 'Basura', ratio(r.ba))}</div>
- <div class="tk"><small>Qué pide la ciudad</small>${barra('🏠', 'Vivienda', dm(1))}${barra('🏬', 'Comercio', dm(2))}${barra('🏭', 'Industria', dm(3))}</div>
+ <div class="tk tdem"><small>Qué pide la ciudad</small>${demanda(sim)}</div>
  <div class="tk tprob"><small>Problemas</small>${d.P.length ? d.P.slice(0, 4).map((q) => `<div>${q.ic || '⚠'} ${q.t}</div>`).join('') + (d.P.length > 4 ? `<div class="mu">y ${d.P.length - 4} más en 🔔 Avisos</div>` : '') : '<div class="pos">Todo en orden 👍</div>'}</div></div>`;
     const R = $('tbRes'); if (f || R._k !== html) { R._k = html; R.innerHTML = html; R.querySelectorAll('.tbIr').forEach((x) => { x.onclick = () => pestana('eco'); }); }
   }
