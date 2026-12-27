@@ -9,7 +9,7 @@
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
       this.fecha += dg; this.t += dg;
-      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
+      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.trenPaso) this.j.trenPaso.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
       if (V3.Hitos) V3.Hitos.update(this, dt);
       if (this.t > 1.1) { this.t = 0; this._crecer(); this._evolucion(); this._totales(); }
       /* economía: impuestos de habitantes y empleos menos el mantenimiento de los servicios (un día = 200 s de juego) */

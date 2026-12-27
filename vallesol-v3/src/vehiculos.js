@@ -278,6 +278,7 @@
       for (const f of Object.values(this.flota)) f.n = 0;
       if (j.vida) { for (const m of j.vida.movs) uno(m.mesh, m.wait > 0, m.sirena && (m.dir > 0 || m.wait > 0) ? m : null); for (const l of j.vida.fuegos) { const f = l.fuego, m = f && f.cam; if (f && f.llego && m && !m.dead && f.mesh) { const p = m.mesh.position; if (Math.hypot(p.x - l.cx, p.z - l.cz) < 90) this.chorro({ x: p.x, y: p.y + 2.8, z: p.z }, f.mesh.position); } } }
       if (j.transporte) for (const l of j.transporte.lineas) for (const b of l.buses || []) for (const me of b.cars || [b.mesh]) uno(me, b.wait > 0, null);
+      if (j.trenPaso) for (const l of j.trenPaso.lineas) for (const b of l.buses) for (const me of b.cars) if (me.visible) uno(me, b.wait > 0, null);
       for (const q of V3.VehExtra || []) { uno(q.mesh, q.freno, q.sir); if (q.chorro) this.chorro(q.chorro[0], q.chorro[1]); } /* el que maneja el jugador y el de la persona que se sigue */
       for (const f of Object.values(this.flota)) V3.sube(f.o, f.n);
     }

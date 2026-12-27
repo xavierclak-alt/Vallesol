@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const T = THREE, V3 = window.V3, ST = 20, COLV = { autopista: 0x3d3d40, rail: 0x8a7f70, carretera: 0x47474a, rampa: 0x47474a, avenida: 0x444447, calle: 0x66676a };
-  const HW = { autopista: 13, rail: 3.4, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [0xffffff, 0xe6efd2, 0xd2e4c0, 0xf2e8c4].map((c) => new T.Color(c));
+  const HW = { autopista: 13, rail: 5.2, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [0xffffff, 0xe6efd2, 0xd2e4c0, 0xf2e8c4].map((c) => new T.Color(c));
   const MURO = [0xe8dfcf, 0xd9c7a8, 0xc9b9a6, 0xe3d3b8, 0xbfc4c4, 0xd8b59a].map((c) => new T.Color(c));
   let cache = null, matVia = null, matLim = null, S = null; /* S = lo que está dibujado ahora */
   const movil = () => matchMedia('(pointer:coarse)').matches;
@@ -57,7 +57,7 @@
   function via(C, R, tipo, H, n, alt) {
     const hs = alt || ((x, z) => lee(H, n, x, z)), w = HW[tipo] || 5.6, cerca = (q) => S.anillo(q.x, q.z) <= 2; franja(C, R, -w, w, 0, COLV[tipo] || COLV.carretera);
     if (tipo === 'autopista') { franja(C, R, -1.2, 1.2, 0.35, 0x9d978a); const raya = (q) => S.anillo(q.x, q.z) <= 1 && q.d % 40 < 21; for (const l of [-6.3, 6.3]) franja(C, R, l - 0.12, l + 0.12, 0.3, 0xcfcfcf, raya); franja(C, R, -10.4, -9.6, 0.3, 0xdcdcdc, cerca); franja(C, R, 9.6, 10.4, 0.3, 0xdcdcdc, cerca); }
-    else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, 0xd6b64c, cerca); else if (tipo === 'rail') { franja(C, R, -1.3, -0.7, 0.3, 0x3d3d3f, cerca); franja(C, R, 0.7, 1.3, 0.3, 0x3d3d3f, cerca); }
+    else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, 0xd6b64c, cerca); else if (tipo === 'rail') { for (const l of [-3.32, -1.88, 1.88, 3.32]) franja(C, R, l - 0.16, l + 0.16, 0.3, 0x9a9ea3, cerca); }
     /* canto del puente y pilares donde la vía va en alto */
     const cl = new T.Color(0x9a988f); let ult = -99;
     for (let i = 1; i < R.length; i++) {
@@ -96,8 +96,15 @@
     /* casillas de 20 m ocupadas por vías: ahí no van árboles ni casas */
     const oc = (S.oc = new Set()), marca = (R, w) => { const r = Math.ceil((w + 5) / ST); for (const q of R) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) * ST < w + 14) oc.add(((q.z / ST | 0) + b) * nv + (q.x / ST | 0) + a); }; for (const [R, t] of V) marca(R, HW[t] || 5.6);
     relieve(j, reg, H, n, WL, RN, P); relieveExterior(j, reg, E, WL); agua(j, H, nv, RS, WL, E); arbolesExterior(reg, E, WL, mv, vx); const vis = poblar(reg, pu, H, n, WL, RN, P); arboles(reg, H, n, WL, RN, P, mv, vis);
-    j.scene.add(g); return g;
+    /* se dibuja después de la ciudad: lo que queda tapado por ella no se pinta */
+    for (const m of S.suelo.values()) m.renderOrder = 3; for (const m of S.fuera) m.renderOrder = m.isInstancedMesh ? 2 : 4; for (const M of [S.bosque, S.casas]) for (const m of M.values()) m.renderOrder = 2;
+    S.arb = []; for (const m of [...S.bosque.values(), ...S.fuera.filter((q) => q.isInstancedMesh)]) { mezcla(m); S.arb.push({ m, n: m.count, c: m.boundingSphere.center, r: m.boundingSphere.radius, fina: m.geometry }); }
+    j.scene.add(g); g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; }); return g;
   }
+  /* baraja los árboles de una malla: así, dibujar solo una parte los ralea parejo */
+  function mezcla(m) { const M = m.instanceMatrix.array, C = m.instanceColor.array, R = V3.rng(m.count + 9); for (let i = m.count - 1; i > 0; i--) { const k = R() * (i + 1) | 0; if (k === i) continue; for (let a = 0; a < 16; a++) { const t = M[i * 16 + a]; M[i * 16 + a] = M[k * 16 + a]; M[k * 16 + a] = t; } for (let a = 0; a < 3; a++) { const t = C[i * 3 + a]; C[i * 3 + a] = C[k * 3 + a]; C[k * 3 + a] = t; } } }
+  /* árboles según la distancia a la cámara: cerca todos y redondeados; lejos menos y de 10 triángulos */
+  function detalleArboles(j) { const x = j.cam.position.x + S.ox, y = j.cam.position.y, z = j.cam.position.z + S.oz, q = V3.RegionVista.recursos(); for (const a of S.arb) { const d = Math.max(0, Math.hypot(a.c.x - x, a.c.y - y, a.c.z - z) - a.r); const c = a.fina === gCopa && d < 700; a.m.geometry = c ? gCopa : q.copa; a.m.material = c ? matCerca(q.matCopa) : q.matCopa; a.m.count = Math.ceil(a.n * (d < 1800 ? 1 : d < 4000 ? 0.7 : 0.45)); } }
   function juntaIx() { const r = []; for (const [k, l] of S.cinta.ix) if (!S.quitadas.has(k)) for (const v of l) r.push(v); return r; }
   /* ---------- mundo exterior: como en otro juego, el mapa generado es mucho más grande que el construible ----------
      Rejilla de 80 m junto a la región que se abre hasta 400 m al fondo. Junto al borde continúa el relieve de la región (promedio cada vez más ancho,
@@ -184,10 +191,14 @@
     return vis;
   }
   /* copa redondeada con tronco insinuado (40 triángulos) para los bosques cercanos; más lejos basta la de 10 */
-  let gCopa = null; function geoCopa() {
-    if (gCopa) return gCopa; const p = [], ix = [], A = [[0.05, 0], [0.4, 0.28], [0.5, 0.55], [0.3, 0.88]], N = 6; A.forEach(([r, y], k) => { for (let i = 0; i < N; i++) { const t = (i + k * 0.5) / N * 6.2832; p.push(Math.cos(t) * r, y, Math.sin(t) * r); } }); p.push(0, 1, 0); for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) { const a = k * N + i, b = k * N + (i + 1) % N; ix.push(a, a + N, b, b, a + N, b + N); } for (let i = 0; i < N; i++) ix.push(3 * N + i, 4 * N, 3 * N + (i + 1) % N);
-    gCopa = new T.BufferGeometry(); gCopa.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gCopa.setIndex(ix); gCopa.computeVertexNormals(); return gCopa;
+  /* árbol sencillo para los que quedan cerca del borde: tronco y copa separada del suelo (el color del tronco va en los vértices) */
+  let gCopa = null, mCerca = null; function geoCopa() {
+    if (gCopa) return gCopa; const p = [], c = [], ix = [];
+    const tubo = (A, N, col) => { const o = p.length / 3; A.forEach(([r, y], k) => { for (let i = 0; i < N; i++) { const t = (i + k * 0.5) / N * 6.2832; p.push(Math.cos(t) * r, y, Math.sin(t) * r); c.push(...col); } }); for (let k = 0; k < A.length - 1; k++) for (let i = 0; i < N; i++) { const a = o + k * N + i, b = o + k * N + (i + 1) % N; ix.push(a, a + N, b, b, a + N, b + N); } };
+    tubo([[0.055, 0], [0.04, 0.4]], 4, [1.5, 0.75, 0.9]); tubo([[0.08, 0.3], [0.4, 0.44], [0.46, 0.66], [0.27, 0.91], [0.01, 1]], 6, [1, 1, 1]);
+    gCopa = new T.BufferGeometry(); gCopa.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gCopa.setAttribute('color', new T.Float32BufferAttribute(c, 3)); gCopa.setIndex(ix); gCopa.computeVertexNormals(); return gCopa;
   }
+  function matCerca(m) { if (!mCerca) { mCerca = m.clone(); mCerca.onBeforeCompile = m.onBeforeCompile; mCerca.customProgramCacheKey = () => 'arbolCerca'; mCerca.vertexColors = true; } return mCerca; }
   /* bosques con la misma regla que siembra los árboles del mapa; lejos hay menos y más grandes */
   function arboles(reg, H, n, WL, RN, P, mv, vis) {
     const nv = n + 1, R = V3.rng((reg.seed | 0) + 53), q = V3.RegionVista.recursos(), fino = mv || V3.Calidad.nivel < 1 ? 31 : V3.Calidad.nivel < 2 ? 27 : 23, copa = geoCopa();
@@ -209,7 +220,7 @@
       const ex = m ? m[0] : x + dx * 2600, ez = m ? m[1] : z + dz * 2600, D = Math.hypot(ex - x, ez - z) * 0.45, P = []; for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t, a = u * u * u, b = 3 * u * u * t, e = 3 * u * t * t, f = t * t * t; P.push([a * x + b * (x + dx * D) + e * (ex - dx * D * 0.5) + f * ex, a * z + b * (z + dz * D) + e * (ez - dz * D * 0.5) + f * ez]); }
       const R = densa(P, { x0: 0, x1: 0, z0: 0, z1: 0 }).filter((q) => q.x > 0 && q.z > 0 && q.x < n * ST && q.z < n * ST); if (R.length < 3) continue; alturas(j, R, H, n, WL, {}); const w = HW[tipo], y0 = c.y != null ? c.y + 0.12 : R[0].y, y1 = m ? m[2] : null;
       for (let i = 0; i < R.length; i++) { const q = R[i], a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l * w, nz = (b.x - a.x) / l * w; q.y = Math.max(q.y, lee(H, n, q.x + nx, q.z + nz) + 0.6, lee(H, n, q.x - nx, q.z - nz) + 0.6, lee(H, n, q.x, q.z) + 0.6); q.y += (y0 - q.y) * (1 - V3.smoothstep(0, 60, q.d)); if (y1 != null) q.y += (y1 - q.y) * V3.smoothstep(R[R.length - 1].d - 80, R[R.length - 1].d, q.d); }
-      S.enlR.push(R); via(C, R, tipo, H, n); for (const [k, ms] of S.bosque) { if (S.quitadas.has(k)) continue; let t = false; const M = ms.instanceMatrix.array; for (let i = 0; i < ms.count; i++) { const o = i * 16; if (!M[o]) continue; for (const q of R) if (Math.abs(q.x - M[o + 12]) < w + 9 && Math.abs(q.z - M[o + 14]) < w + 9) { M[o] = M[o + 5] = M[o + 10] = 0; t = true; break; } } if (t) ms.instanceMatrix.needsUpdate = true; }
+      S.enlR.push(R); via(C, R, tipo, H, n); for (const [k, ms] of S.bosque) { if (S.quitadas.has(k)) continue; let t = false; const M = ms.instanceMatrix.array; for (let i = 0; i < M.length / 16; i++) { const o = i * 16; if (!M[o]) continue; for (const q of R) if (Math.abs(q.x - M[o + 12]) < w + 9 && Math.abs(q.z - M[o + 14]) < w + 9) { M[o] = M[o + 5] = M[o + 10] = 0; t = true; break; } } if (t) ms.instanceMatrix.needsUpdate = true; }
     }
     const ix = []; for (const [k, l] of C.ix) if (!S.quitadas.has(k)) for (const v of l) ix.push(v); if (ix.length) S.enl = malla(C.pos, C.col, ix, matVia, S.g);
   }
@@ -228,7 +239,7 @@
   /* donde hay una ciudad guardada, ella se dibuja a sí misma: se quita lo del horizonte (coordenadas del mapa abierto) */
   function quitar(x0, z0, SZ) {
     if (!S) return; const P = V3.CFG.PSZ, RN = V3.CFG.RN, a0 = Math.round((x0 + S.ox) / P), b0 = Math.round((z0 + S.oz) / P), k = Math.round(SZ / P);
-    S.sal = new Map(); S.ver = (S.ver || 0) + 1; for (let b = b0; b < b0 + k; b++) for (let a = a0; a < a0 + k; a++) { const i = b * RN + a; S.quitadas.add(i); for (const M of [S.suelo, S.bosque, S.casas]) { const m = M.get(i); if (m) { S.g.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); M.delete(i); } } }
+    S.sal = new Map(); S.ver = (S.ver || 0) + 1; for (let b = b0; b < b0 + k; b++) for (let a = a0; a < a0 + k; a++) { const i = b * RN + a; S.quitadas.add(i); for (const M of [S.suelo, S.bosque, S.casas]) { const m = M.get(i); if (m) { S.arb = S.arb.filter((a) => a.m !== m); S.g.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); M.delete(i); } } }
     if (S.vias) S.vias.geometry.setIndex(juntaIx());
     if (S.agua) { const H = S.aguaZ.H, N = S.aguaZ.N, G = P / ST; for (let b = b0 * G; b <= (b0 + k) * G; b++) for (let a = a0 * G; a <= (a0 + k) * G; a++) H[b * N + a] = V3.CFG.WL + 9; V3.Agua.llenar(S.agua); }
   }
@@ -255,7 +266,7 @@
   const pitchMin = (d) => 0.25 + 0.33 * V3.smoothstep(1200, 6000, d);
   function update(j) {
     const ve = !document.getElementById('hud').classList.contains('oculto') && !(V3.Foto && V3.Foto.on); if (j._limMesh) j._limMesh.visible = ve; if (!S || j.subsuelo) return;
-    const d = j.camDist, f = j.scene.fog; if (f && f.near < 1e5) { f.far = DM * 0.9 + d * 0.9; f.near = Math.min(f.far * 0.62, Math.max(3800, d * 1.4)); } if (!(V3.Foto && V3.Foto.on)) { const p = pitchMin(d); if (j.camPitch < p) j.camPitch = p; }
+    if (!((S.tick = (S.tick | 0) + 1) % 12) || S.tick === 1) detalleArboles(j); const d = j.camDist, f = j.scene.fog; if (f && f.near < 1e5) { f.far = DM * 0.9 + d * 0.9; f.near = Math.min(f.far * 0.62, Math.max(3800, d * 1.4)); } if (!(V3.Foto && V3.Foto.on)) { const p = pitchMin(d); if (j.camPitch < p) j.camPitch = p; }
   }
   V3.Horizonte = { crear, quitar, quitarTodo, enlaces, salida, limite, tocar, update, get estado() { return S; } };
 })();

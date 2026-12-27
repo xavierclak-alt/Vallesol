@@ -5434,7 +5434,8 @@ three/build/three.module.js:
       const fn = 'varying vec3 vWP; uniform float uT, uQ;\n float h21(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }\n float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x), mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x), f.y); }\n float fb(vec2 p){ return vn(p)*0.5+vn(p*2.1)*0.3+vn(p*4.3)*0.2; }\n';
       const amp = (o.amp != null ? o.amp : 0.2).toFixed(3), sc = (o.sc != null ? o.sc : 0.35).toFixed(3), gr = (o.grano != null ? o.grano : 0.08).toFixed(3);
       let code = ' float dn = fb(vWP.xz*' + sc + ') - 0.5; vec2 gq = vWP.xz*(' + sc + '*14.0); float gn = (vn(gq) + vn(gq*2.7 + 5.0)*0.6 - 0.8) * (1.0 - smoothstep(0.4, 1.4, length(fwidth(gq)))); diffuseColor.rgb *= 1.0 + dn*' + amp + '*2.0 + gn*' + gr + ';';
-      if (o.real) { /* mugre en vertical, tinte por zona y color algo menos saturado: menos aspecto de plástico */
+      if (o.lejos) code = ' float dn = fb(vWP.xz*' + sc + ') - 0.5; diffuseColor.rgb *= 1.0 + dn*' + amp + '*2.0;'; /* fuera del mapa: sin grano ni mugre, que a esa distancia no se ven */
+      else if (o.real) { /* mugre en vertical, tinte por zona y color algo menos saturado: menos aspecto de plástico */
         const R = o.real; code += ' float gz = fb(vec2((vWP.x + vWP.z) * 0.09, vWP.y * 0.035)); float gz2 = vn(vec2((vWP.x - vWP.z) * 0.8, vWP.y * 0.11)); diffuseColor.rgb *= 1.0 - uQ * ' + (R.mugre != null ? R.mugre : 0.06).toFixed(3) + ' * (smoothstep(0.5, 0.85, gz) * 0.8 + gz2 * 0.35);';
         code += ' float zt = h21(floor(vWP.xz / 36.0)); diffuseColor.rgb *= 1.0 + (zt - 0.5) * 0.09 * step(0.5, uQ); float lm = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(lm), diffuseColor.rgb, ' + (R.sat != null ? R.sat : 0.92).toFixed(2) + ');'; }
       if (o.orilla && V3.Orillas) code += V3.Orillas.glsl();
@@ -5452,7 +5453,7 @@ three/build/three.module.js:
     };
     mat.customProgramCacheKey = () => 'det' + JSON.stringify(o); mat.needsUpdate = true; return mat;
   };
-  M.terrenoLejos = V3.detalle(new T.MeshLambertMaterial({ vertexColors: true }), { amp: 0.22, sc: 0.09, grano: 0.09, nubes: true, real: { sat: 0.95, mugre: 0.0 } }); /* fuera del mapa el mar es una lámina a ras de agua: sin franja de orilla */
+  M.terrenoLejos = V3.detalle(new T.MeshLambertMaterial({ vertexColors: true }), { lejos: true, amp: 0.22, sc: 0.09, grano: 0.09, nubes: true, real: { sat: 0.95, mugre: 0.0 } }); /* fuera del mapa el mar es una lámina a ras de agua: sin franja de orilla */
   V3.detalle(M.terrain, { orilla: true, amp: 0.22, sc: 0.09, grano: 0.09, nubes: true, real: { sat: 0.95, mugre: 0.0 } });
   /* ---- fachadas: el mapa de relieve da volumen (juntas, marcos, huecos hundidos con su sombra), el vidrio refleja cielo y ciudad, y cada ventana es distinta ---- */
   V3.fachada = function (mat, rel, o) {
@@ -6035,6 +6036,7 @@ three/build/three.module.js:
       for (const f of Object.values(this.flota)) f.n = 0;
       if (j.vida) { for (const m of j.vida.movs) uno(m.mesh, m.wait > 0, m.sirena && (m.dir > 0 || m.wait > 0) ? m : null); for (const l of j.vida.fuegos) { const f = l.fuego, m = f && f.cam; if (f && f.llego && m && !m.dead && f.mesh) { const p = m.mesh.position; if (Math.hypot(p.x - l.cx, p.z - l.cz) < 90) this.chorro({ x: p.x, y: p.y + 2.8, z: p.z }, f.mesh.position); } } }
       if (j.transporte) for (const l of j.transporte.lineas) for (const b of l.buses || []) for (const me of b.cars || [b.mesh]) uno(me, b.wait > 0, null);
+      if (j.trenPaso) for (const l of j.trenPaso.lineas) for (const b of l.buses) for (const me of b.cars) if (me.visible) uno(me, b.wait > 0, null);
       for (const q of V3.VehExtra || []) { uno(q.mesh, q.freno, q.sir); if (q.chorro) this.chorro(q.chorro[0], q.chorro[1]); } /* el que maneja el jugador y el de la persona que se sigue */
       for (const f of Object.values(this.flota)) V3.sube(f.o, f.n);
     }
@@ -6153,7 +6155,8 @@ three/build/three.module.js:
   void main(){
     float dep = max(0.0, uWL - hgt(vW.xz));
     vec2 q = vW.xz;
-    vec3 n = normalize(vNo + vec3((vn(q*0.35 + uT*vec2(0.30,0.18)) - 0.5) * 0.18 + (vn(q*1.1 - uT*vec2(0.5,-0.3)) - 0.5) * 0.08, 0.0, (vn(q*0.37 - uT*vec2(0.2,0.27)) - 0.5) * 0.18 + (vn(q*1.2 + uT*vec2(0.1,0.6)) - 0.5) * 0.08));
+    float kd = 1.0 - smoothstep(700.0, 1500.0, length(cameraPosition - vW)); /* de lejos las ondas miden menos de un píxel: no se calculan (y no parpadean) */
+    vec3 n = vNo; if (kd > 0.0) n += kd * vec3((vn(q*0.35 + uT*vec2(0.30,0.18)) - 0.5) * 0.18 + (vn(q*1.1 - uT*vec2(0.5,-0.3)) - 0.5) * 0.08, 0.0, (vn(q*0.37 - uT*vec2(0.2,0.27)) - 0.5) * 0.18 + (vn(q*1.2 + uT*vec2(0.1,0.6)) - 0.5) * 0.08);
     n = normalize(n);
     vec3 V = normalize(cameraPosition - vW), L = normalize(uSun);
     float fr = 0.02 + 0.98 * pow(1.0 - clamp(dot(n, V), 0.0, 1.0), 5.0);
@@ -6162,11 +6165,12 @@ three/build/three.module.js:
     vec3 R = reflect(-L, n); float sp = pow(max(dot(R, V), 0.0), 220.0) * 2.0 + pow(max(dot(R, V), 0.0), 24.0) * 0.12; col += uSunC * sp * uDay;
     col += uSunC * max(dot(n, L), 0.0) * 0.06 * uDay;
     /* espuma: banda de orilla que sube y baja + crestas */
+    float esp = smoothstep(0.35, 0.04, dep) * 0.45; if (kd > 0.0) {
     float ol = 0.5 + 0.5 * sin(dep * 7.0 + uT * 1.1 + vn(q * 0.2) * 5.0);
     float fil = smoothstep(0.30, 0.04, dep - 0.10 * sin(uT * 0.9 + vn(q * 0.15) * 6.0)); /* filo de espuma en la línea de agua, que va y viene */
     float orilla = max(fil * (0.55 + 0.45 * vn(q * 1.3 + uT * 0.15)), smoothstep(1.3, 0.2, dep) * smoothstep(0.62, 0.95, ol) * (0.25 + 0.55 * vn(q * 0.9 + uT * 0.1)));
     float cresta = smoothstep(0.84, 1.0, vn(q * 0.5 + uT * 0.25)) * smoothstep(3.0, 14.0, dep) * 0.5;
-    float esp = clamp(orilla + cresta, 0.0, 1.0); col = mix(col, vec3(0.92, 0.96, 0.97) * (0.35 + 0.65 * uDay), esp * 0.85);
+    esp = mix(esp, clamp(orilla + cresta, 0.0, 1.0), kd); } col = mix(col, vec3(0.92, 0.96, 0.97) * (0.35 + 0.65 * uDay), esp * 0.85);
     float a = clamp(0.30 + (1.0 - exp(-dep * 0.35)) * 0.62 + esp * 0.3 + fr * 0.2, 0.0, 0.96) * smoothstep(0.0, 0.05, dep);
     float fg = clamp((length(cameraPosition - vW) - uFog.x) / (uFog.y - uFog.x), 0.0, 1.0); col = mix(col, uFogC, fg);
     if (uHDR > 0.5) { col *= vec3(0.36, 0.42, 0.47); a = mix(a, 1.0, 0.45 * smoothstep(0.3, 2.0, dep)); } /* en Alta y Ultra la mezcla se hace con luz lineal: sin esto el agua sale lechosa */
@@ -7495,7 +7499,7 @@ three/build/three.module.js:
     pie(ch, dir, d0, d1) { for (const q of ch.pasos) { if (!q.cerrado) continue; const g = (q.b - q.a) / 2 - 1.2, a = (dir > 0 ? q.s : ch.len - q.s) - g; if (d0 <= a && d1 > a) return true; } return false; },
     update(j, dt) {
       if (!this.lista.length) return; this.t += dt; const T2 = j.transporte; for (const q of this.lista) q.viene = false;
-      if (T2) for (const l of T2.lineas) { if ((l.tipo !== 'tren' && l.tipo !== 'carga') || !l.pts || !l.buses.length) continue; const Q = this._deLinea(l); for (const p of Q) for (const b of l.buses) { const a = (p.s - b.s) * b.dir, fr = b.fr || 40, ba = b.ba || 40; if (a < -ba - p.g - 2) continue; if (a < fr + p.g + 4 || (a < fr + p.g + 125 && !(b.wait > 4))) p.q.viene = true; } }
+      if (T2) for (const l of j.trenPaso ? T2.lineas.concat(j.trenPaso.lineas) : T2.lineas) { if ((l.tipo !== 'tren' && l.tipo !== 'carga') || !l.pts || !l.buses.length) continue; const Q = this._deLinea(l); for (const p of Q) for (const b of l.buses) { const a = (p.s - b.s) * b.dir, fr = b.fr || 40, ba = b.ba || 40; if (a < -ba - p.g - 2) continue; if (a < fr + p.g + 4 || (a < fr + p.g + 125 && !(b.wait > 4))) p.q.viene = true; } }
       for (const q of this.lista) if (q.junto && q.junto.viene) q._v = true; for (const q of this.lista) { if (q._v) { q.viene = true; q._v = false; } if (q.viene) { q.cerrado = true; q.tq = 1.2; } else if (q.cerrado) { q.tq -= dt; if (q.tq <= 0) q.cerrado = false; } q.ang = cl(q.ang + (q.cerrado ? dt / 3.2 : -dt / 2.6), 0, 1); }
       this.pinta();
     },
@@ -15487,7 +15491,7 @@ three/build/three.module.js:
     }
     /* señales: un tren se detiene detrás de otro que va por su vía, y no entra al desvío mientras la terminal esté ocupada */
     _espera(l, b) {
-      const Z = this._zonaCruce(l), fin = (o) => (b.dir > 0 ? l.len - o.s : o.s), d = fin(b); for (const o of l.buses) { if (o === b) continue; const e = fin(o);
+      if (this.j.trenPaso && l.tipo !== 'metro' && this.j.trenPaso.bloquea(b)) return true; const Z = this._zonaCruce(l), fin = (o) => (b.dir > 0 ? l.len - o.s : o.s), d = fin(b); for (const o of l.buses) { if (o === b) continue; const e = fin(o);
         if (o.dir === b.dir) { if (e < d && d - e - o.ba - b.fr < 8) return true; if (!Z || e >= d || e >= Z[1] + o.fr) continue; } else if (!Z || e - o.ba >= Z[1]) continue;
         if (d >= Z[1] + b.fr && d < Z[1] + b.fr + 12) return true; } return false;
     }
@@ -15500,7 +15504,7 @@ three/build/three.module.js:
         for (const b of l.buses) { const V = tipo === 'bus' ? V0 * velBus(b.cr) : V0;
           if (b.wait > 0) b.wait -= dt;
           else if (b.gi != null) { b.gi += 2.6 * dt; if (b.gi >= V3.Elev.GIRO) { b.gi = null; b.dir = -b.dir; } } /* la cabina da la vuelta a la polea */
-          else if (b.fr && l.buses.length > 1 && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal */ }
+          else if (b.fr && (l.buses.length > 1 || (this.j.trenPaso && this.j.trenPaso.lineas.length)) && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal */ }
           else if ((tipo === 'bus' || tipo === 'tranvia') && V3.Pasos.espera(l, b)) { /* barrera abajo: pasa el tren */ }
           else {
             const prev = b.s; b.s += b.dir * V * dt; const fin = b.dir > 0 ? b.s >= s1 : b.s <= s0;
@@ -15813,6 +15817,62 @@ three/build/three.module.js:
   Object.defineProperty(V3.Transporte.prototype, 'corredores', { get() { return this._corr || (this._corr = new Corredores(this)); } });
 })();
 
+/* Vallesol v3 — trenes de paso: llegan de otras ciudades por la vía de la región, cruzan el mapa y se van por el otro lado (o al revés).
+   No los pone el jugador: aparecen solos donde una vía entra y sale del mapa. Bajan las barreras de los pasos a nivel y respetan a los trenes de las líneas. */
+(function () {
+  'use strict';
+  const V3 = window.V3, FUERA = 1700, VEL = 22, COLS = [0x2f6db0, 0xb0413a, 0x3f7a4a, 0x8a5a2a];
+  const rnd = Math.random, largo = (id) => V3.Veh.X[id].L;
+  class TrenPaso {
+    constructor(j) { this.j = j; this.g = new THREE.Group(); this.g.name = 'trenesDePaso'; j.scene.add(this.g); this.lineas = []; this.v = ''; this.vias = Object.create(j.transporte); this.vias._lat = (l, s, dir) => dir; /* va siempre por la vía de su derecha */ }
+    /* une los tramos de vía de un borde del mapa a otro y les añade el camino de fuera */
+    _rutas() {
+      const j = this.j, C = j.calles, N = new Map(), Z = V3.CFG.SZ, viejas = this.lineas, B = 14; this.lineas = [];
+      for (const ch of C.chains) { if (ch.cls !== 'rail' || !ch.pts || ch.pts.length < 2) continue; for (const e of [0, 1]) { const id = e ? ch.nb : ch.na; let l = N.get(id); if (!l) N.set(id, (l = [])); l.push([ch, e]); } }
+      const punta = (ch, e) => (e ? ch.pts[ch.pts.length - 1] : ch.pts[0]), borde = (p) => p.x < B || p.z < B || p.x > Z - B || p.z > Z - B, usado = new Set();
+      for (const [id, l] of N) {
+        if (l.length !== 1 || usado.has(id) || !borde(punta(...l[0]))) continue; let [ch, e] = l[0], fin = null; const P = [], vis = new Set();
+        while (ch && !vis.has(ch)) { vis.add(ch); const p = e ? ch.pts.slice().reverse() : ch.pts, lf = V3.VIA.LIFT.rail || 0; for (const q of p) { const o = P[P.length - 1]; if (!o || Math.hypot(q.x - o.x, q.z - o.z) > 0.3) P.push({ x: q.x, y: q.y + 0.68 + lf, z: q.z, d: 1 }); }
+          const nid = e ? ch.na : ch.nb, u = p[p.length - 1], w = p[p.length - 2], L = (N.get(nid) || []).filter(([c]) => !vis.has(c)); let m = null, g = 0.5; for (const [c, f] of L) { const a = f ? c.pts[c.pts.length - 1] : c.pts[0], b = f ? c.pts[c.pts.length - 2] : c.pts[1], h1 = Math.hypot(u.x - w.x, u.z - w.z) || 1, h2 = Math.hypot(b.x - a.x, b.z - a.z) || 1, k = ((u.x - w.x) * (b.x - a.x) + (u.z - w.z) * (b.z - a.z)) / (h1 * h2); if (k > g) { g = k; m = [c, f]; } }
+          if (m) [ch, e] = m; else { ch = null; if (borde(u)) fin = nid; } }
+        if (fin == null || P.length < 3) continue; usado.add(id); usado.add(fin); const a = V3.Horizonte.salida(P[0].x, P[0].z), b = V3.Horizonte.salida(P[P.length - 1].x, P[P.length - 1].z), corta = (s) => (s ? s.p.filter((q) => q.s > 6 && q.s < FUERA).map((q) => ({ x: q.x, y: q.y + 1.0, z: q.z })) : []); const A = corta(a), E = corta(b); if (!A.length && !E.length) continue;
+        const pts = A.reverse().concat(P, E), sp = [0]; for (let i = 1; i < pts.length; i++) sp.push(sp[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+        const n = { tipo: 'tren', paso: 1, pts, sp, len: sp[sp.length - 1], buses: [], xo: null, i0: sp[A.length], i1: sp[A.length + P.length - 1], prox: { 1: 2 + rnd() * 12, '-1': 14 + rnd() * 30 } }, k = viejas.find((o) => Math.abs(o.len - n.len) < 3 && Math.hypot(o.pts[0].x - pts[0].x, o.pts[0].z - pts[0].z) < 3); if (k) { n.buses = k.buses; n.prox = k.prox; k.buses = []; } this.lineas.push(n);
+      }
+      for (const l of viejas) for (const b of l.buses) this._quita(b);
+    }
+    _quita(b) { for (const c of b.cars) this.g.remove(c); }
+    _nuevo(l, dir) {
+      const carga = rnd() < 0.5, ids = carga ? ['locomotora', ...Array.from({ length: 6 + (rnd() * 4 | 0) }, () => (rnd() < 0.5 ? 'vagonPlat' : 'furgonCarga'))] : ['locomotora', 'vagon', 'vagon', 'vagon', 'vagon', 'locomotora'], col = COLS[rnd() * COLS.length | 0], ln = ids.map(largo), off = [0]; for (let k = 1; k < ids.length; k++) off.push(off[k - 1] + (ln[k - 1] + ln[k]) / 2 + 1);
+      const cars = ids.map((id, k) => { const m = V3.Veh.suelto(id, id !== 'locomotora' ? col : carga ? 0xd9822b : 0xdadcde, true); if (id !== 'locomotora') m.userData.sinLuz = 1; if (!carga && k === ids.length - 1) { m.userData.inv = 1; m.userData.sinLuz = 1; } m.visible = false; this.g.add(m); return m; });
+      l.buses.push({ dir, s: dir > 0 ? 0 : l.len, v: VEL, wait: 0, cars, off, ln, mesh: cars[0], fr: ln[0] / 2, ba: off[off.length - 1] + ln[ln.length - 1] / 2, par: 0 });
+    }
+    /* posición sobre esta ruta de los trenes de las líneas del jugador (se mira cuatro veces por segundo) */
+    _otros(l) {
+      const R = [], T = this.j.transporte; for (const o of T.lineas) { if ((o.tipo !== 'tren' && o.tipo !== 'carga') || !o.pts) continue; for (const b of o.buses) { const p = T._pose(o, b.s), x = p.a.x + (p.c.x - p.a.x) * p.t, z = p.a.z + (p.c.z - p.a.z) * p.t; let m = -1, d = 12; for (let i = 0; i < l.pts.length; i++) { const e = Math.hypot(l.pts[i].x - x, l.pts[i].z - z); if (e < d) { d = e; m = i; } } if (m < 0) { d = 40; for (let i = 0; i < l.pts.length; i++) { const e = Math.hypot(l.pts[i].x - x, l.pts[i].z - z); if (e < d) { d = e; m = i; } } } if (m < 0) continue; const q = l.pts[Math.min(l.pts.length - 1, m + 1)], u = l.pts[Math.max(0, m - 1)], g = ((p.c.x - p.a.x) * (q.x - u.x) + (p.c.z - p.a.z) * (q.z - u.z)) * b.dir; R.push({ b, s: l.sp[m], dir: g > 0 ? 1 : -1, ba: b.ba || 40, fr: b.fr || 10 }); } } return R;
+    }
+    /* ¿un tren de línea tiene delante, en su vía, uno de paso? */
+    bloquea(b) { for (const l of this.lineas) { const o = (l.ot || []).find((q) => q.b === b); if (!o) continue; for (const t of l.buses) { if (t.dir !== o.dir) continue; const d = (t.s - o.s) * o.dir - t.ba - o.fr; if (d > -30 && d < 14) return true; } } return false; }
+    update(dt) {
+      const j = this.j, E = V3.Horizonte.estado; if (!E || !j.calles.chains) return; const v = j.calles.version + '|' + (E.ver | 0); if (v !== this.v || this.ref !== j.calles.chains || this.E !== E) { this.v = v; this.ref = j.calles.chains; this.E = E; this._rutas(); }
+      if (!dt) return; this.t = (this.t || 0) + dt; const mira = this.t > 0.25; if (mira) this.t = 0;
+      for (const l of this.lineas) {
+        if (mira) l.ot = this._otros(l);
+        for (const dir of [1, -1]) { l.prox[dir] -= dt; if (l.prox[dir] <= 0) { l.prox[dir] = 45 + rnd() * 60; if (l.buses.filter((b) => b.dir === dir).length < 2) this._nuevo(l, dir); } }
+        for (const b of l.buses) {
+          let libre = 1e9; for (const o of l.buses) if (o !== b && o.dir === b.dir) { const d = (o.s - b.s) * b.dir; if (d > 0) libre = Math.min(libre, d - o.ba - b.fr); } if (b.par < 60) for (const o of l.ot || []) if (o.dir === b.dir) { const d = (o.s - b.s) * b.dir; if (d > 0) libre = Math.min(libre, d - o.ba - b.fr); }
+          const vt = Math.min(VEL, Math.sqrt(2 * 2.2 * Math.max(0, libre - 12))); b.v += Math.max(-4 * dt, Math.min(1.6 * dt, vt - b.v)); if (b.v < 0) b.v = 0; b.par = b.v < 0.3 ? b.par + dt : Math.max(0, b.par - dt * 0.5); b.wait = b.v < 0.3 ? 9 : 0; b.s += b.v * b.dir * dt;
+          for (let k = 0; k < b.cars.length; k++) { const c = b.cars[k], s = b.s - b.dir * b.off[k]; c.visible = s > 8 && s < l.len - 8; if (!c.visible) continue; const p = this.vias._carril(l, s, b.dir); if (!V3.Vista.ve(p.x, p.y, p.z, 30)) { c.visible = false; continue; } this.vias._coloca(l, b, c, k, 'tren', dt); }
+          if (b.dir > 0 ? b.s - b.ba > l.len : b.s + b.ba < 0) { b.fin = 1; this._quita(b); }
+        }
+        if (l.buses.some((b) => b.fin)) l.buses = l.buses.filter((b) => !b.fin);
+      }
+    }
+    dispose() { this.j.scene.remove(this.g); this.lineas = []; }
+  }
+  V3.TrenPaso = TrenPaso;
+})();
+
 /* Vallesol v3 — panel de líneas de transporte público: crear líneas de metro, tren, tranvía, autobús, ferry, monorriel y teleférico, renombrarlas, cambiar el color,
    añadir paradas, cambiar cuántos vehículos circulan, ir a cada estación y borrar líneas. */
 (function () {
@@ -16043,7 +16103,7 @@ three/build/three.module.js:
 (function () {
   'use strict';
   const T = THREE, V3 = window.V3, ST = 20, COLV = { autopista: 0x3d3d40, rail: 0x8a7f70, carretera: 0x47474a, rampa: 0x47474a, avenida: 0x444447, calle: 0x66676a };
-  const HW = { autopista: 13, rail: 3.4, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [0xffffff, 0xe6efd2, 0xd2e4c0, 0xf2e8c4].map((c) => new T.Color(c));
+  const HW = { autopista: 13, rail: 5.2, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [0xffffff, 0xe6efd2, 0xd2e4c0, 0xf2e8c4].map((c) => new T.Color(c));
   const MURO = [0xe8dfcf, 0xd9c7a8, 0xc9b9a6, 0xe3d3b8, 0xbfc4c4, 0xd8b59a].map((c) => new T.Color(c));
   let cache = null, matVia = null, matLim = null, S = null; /* S = lo que está dibujado ahora */
   const movil = () => matchMedia('(pointer:coarse)').matches;
@@ -16096,7 +16156,7 @@ three/build/three.module.js:
   function via(C, R, tipo, H, n, alt) {
     const hs = alt || ((x, z) => lee(H, n, x, z)), w = HW[tipo] || 5.6, cerca = (q) => S.anillo(q.x, q.z) <= 2; franja(C, R, -w, w, 0, COLV[tipo] || COLV.carretera);
     if (tipo === 'autopista') { franja(C, R, -1.2, 1.2, 0.35, 0x9d978a); const raya = (q) => S.anillo(q.x, q.z) <= 1 && q.d % 40 < 21; for (const l of [-6.3, 6.3]) franja(C, R, l - 0.12, l + 0.12, 0.3, 0xcfcfcf, raya); franja(C, R, -10.4, -9.6, 0.3, 0xdcdcdc, cerca); franja(C, R, 9.6, 10.4, 0.3, 0xdcdcdc, cerca); }
-    else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, 0xd6b64c, cerca); else if (tipo === 'rail') { franja(C, R, -1.3, -0.7, 0.3, 0x3d3d3f, cerca); franja(C, R, 0.7, 1.3, 0.3, 0x3d3d3f, cerca); }
+    else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, 0xd6b64c, cerca); else if (tipo === 'rail') { for (const l of [-3.32, -1.88, 1.88, 3.32]) franja(C, R, l - 0.16, l + 0.16, 0.3, 0x9a9ea3, cerca); }
     /* canto del puente y pilares donde la vía va en alto */
     const cl = new T.Color(0x9a988f); let ult = -99;
     for (let i = 1; i < R.length; i++) {
@@ -16135,8 +16195,15 @@ three/build/three.module.js:
     /* casillas de 20 m ocupadas por vías: ahí no van árboles ni casas */
     const oc = (S.oc = new Set()), marca = (R, w) => { const r = Math.ceil((w + 5) / ST); for (const q of R) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) * ST < w + 14) oc.add(((q.z / ST | 0) + b) * nv + (q.x / ST | 0) + a); }; for (const [R, t] of V) marca(R, HW[t] || 5.6);
     relieve(j, reg, H, n, WL, RN, P); relieveExterior(j, reg, E, WL); agua(j, H, nv, RS, WL, E); arbolesExterior(reg, E, WL, mv, vx); const vis = poblar(reg, pu, H, n, WL, RN, P); arboles(reg, H, n, WL, RN, P, mv, vis);
-    j.scene.add(g); return g;
+    /* se dibuja después de la ciudad: lo que queda tapado por ella no se pinta */
+    for (const m of S.suelo.values()) m.renderOrder = 3; for (const m of S.fuera) m.renderOrder = m.isInstancedMesh ? 2 : 4; for (const M of [S.bosque, S.casas]) for (const m of M.values()) m.renderOrder = 2;
+    S.arb = []; for (const m of [...S.bosque.values(), ...S.fuera.filter((q) => q.isInstancedMesh)]) { mezcla(m); S.arb.push({ m, n: m.count, c: m.boundingSphere.center, r: m.boundingSphere.radius, fina: m.geometry }); }
+    j.scene.add(g); g.updateMatrixWorld(true); g.traverse((o) => { o.matrixAutoUpdate = false; }); return g;
   }
+  /* baraja los árboles de una malla: así, dibujar solo una parte los ralea parejo */
+  function mezcla(m) { const M = m.instanceMatrix.array, C = m.instanceColor.array, R = V3.rng(m.count + 9); for (let i = m.count - 1; i > 0; i--) { const k = R() * (i + 1) | 0; if (k === i) continue; for (let a = 0; a < 16; a++) { const t = M[i * 16 + a]; M[i * 16 + a] = M[k * 16 + a]; M[k * 16 + a] = t; } for (let a = 0; a < 3; a++) { const t = C[i * 3 + a]; C[i * 3 + a] = C[k * 3 + a]; C[k * 3 + a] = t; } } }
+  /* árboles según la distancia a la cámara: cerca todos y redondeados; lejos menos y de 10 triángulos */
+  function detalleArboles(j) { const x = j.cam.position.x + S.ox, y = j.cam.position.y, z = j.cam.position.z + S.oz, q = V3.RegionVista.recursos(); for (const a of S.arb) { const d = Math.max(0, Math.hypot(a.c.x - x, a.c.y - y, a.c.z - z) - a.r); const c = a.fina === gCopa && d < 700; a.m.geometry = c ? gCopa : q.copa; a.m.material = c ? matCerca(q.matCopa) : q.matCopa; a.m.count = Math.ceil(a.n * (d < 1800 ? 1 : d < 4000 ? 0.7 : 0.45)); } }
   function juntaIx() { const r = []; for (const [k, l] of S.cinta.ix) if (!S.quitadas.has(k)) for (const v of l) r.push(v); return r; }
   /* ---------- mundo exterior: como en otro juego, el mapa generado es mucho más grande que el construible ----------
      Rejilla de 80 m junto a la región que se abre hasta 400 m al fondo. Junto al borde continúa el relieve de la región (promedio cada vez más ancho,
@@ -16223,10 +16290,14 @@ three/build/three.module.js:
     return vis;
   }
   /* copa redondeada con tronco insinuado (40 triángulos) para los bosques cercanos; más lejos basta la de 10 */
-  let gCopa = null; function geoCopa() {
-    if (gCopa) return gCopa; const p = [], ix = [], A = [[0.05, 0], [0.4, 0.28], [0.5, 0.55], [0.3, 0.88]], N = 6; A.forEach(([r, y], k) => { for (let i = 0; i < N; i++) { const t = (i + k * 0.5) / N * 6.2832; p.push(Math.cos(t) * r, y, Math.sin(t) * r); } }); p.push(0, 1, 0); for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) { const a = k * N + i, b = k * N + (i + 1) % N; ix.push(a, a + N, b, b, a + N, b + N); } for (let i = 0; i < N; i++) ix.push(3 * N + i, 4 * N, 3 * N + (i + 1) % N);
-    gCopa = new T.BufferGeometry(); gCopa.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gCopa.setIndex(ix); gCopa.computeVertexNormals(); return gCopa;
+  /* árbol sencillo para los que quedan cerca del borde: tronco y copa separada del suelo (el color del tronco va en los vértices) */
+  let gCopa = null, mCerca = null; function geoCopa() {
+    if (gCopa) return gCopa; const p = [], c = [], ix = [];
+    const tubo = (A, N, col) => { const o = p.length / 3; A.forEach(([r, y], k) => { for (let i = 0; i < N; i++) { const t = (i + k * 0.5) / N * 6.2832; p.push(Math.cos(t) * r, y, Math.sin(t) * r); c.push(...col); } }); for (let k = 0; k < A.length - 1; k++) for (let i = 0; i < N; i++) { const a = o + k * N + i, b = o + k * N + (i + 1) % N; ix.push(a, a + N, b, b, a + N, b + N); } };
+    tubo([[0.055, 0], [0.04, 0.4]], 4, [1.5, 0.75, 0.9]); tubo([[0.08, 0.3], [0.4, 0.44], [0.46, 0.66], [0.27, 0.91], [0.01, 1]], 6, [1, 1, 1]);
+    gCopa = new T.BufferGeometry(); gCopa.setAttribute('position', new T.Float32BufferAttribute(p, 3)); gCopa.setAttribute('color', new T.Float32BufferAttribute(c, 3)); gCopa.setIndex(ix); gCopa.computeVertexNormals(); return gCopa;
   }
+  function matCerca(m) { if (!mCerca) { mCerca = m.clone(); mCerca.onBeforeCompile = m.onBeforeCompile; mCerca.customProgramCacheKey = () => 'arbolCerca'; mCerca.vertexColors = true; } return mCerca; }
   /* bosques con la misma regla que siembra los árboles del mapa; lejos hay menos y más grandes */
   function arboles(reg, H, n, WL, RN, P, mv, vis) {
     const nv = n + 1, R = V3.rng((reg.seed | 0) + 53), q = V3.RegionVista.recursos(), fino = mv || V3.Calidad.nivel < 1 ? 31 : V3.Calidad.nivel < 2 ? 27 : 23, copa = geoCopa();
@@ -16248,7 +16319,7 @@ three/build/three.module.js:
       const ex = m ? m[0] : x + dx * 2600, ez = m ? m[1] : z + dz * 2600, D = Math.hypot(ex - x, ez - z) * 0.45, P = []; for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t, a = u * u * u, b = 3 * u * u * t, e = 3 * u * t * t, f = t * t * t; P.push([a * x + b * (x + dx * D) + e * (ex - dx * D * 0.5) + f * ex, a * z + b * (z + dz * D) + e * (ez - dz * D * 0.5) + f * ez]); }
       const R = densa(P, { x0: 0, x1: 0, z0: 0, z1: 0 }).filter((q) => q.x > 0 && q.z > 0 && q.x < n * ST && q.z < n * ST); if (R.length < 3) continue; alturas(j, R, H, n, WL, {}); const w = HW[tipo], y0 = c.y != null ? c.y + 0.12 : R[0].y, y1 = m ? m[2] : null;
       for (let i = 0; i < R.length; i++) { const q = R[i], a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l * w, nz = (b.x - a.x) / l * w; q.y = Math.max(q.y, lee(H, n, q.x + nx, q.z + nz) + 0.6, lee(H, n, q.x - nx, q.z - nz) + 0.6, lee(H, n, q.x, q.z) + 0.6); q.y += (y0 - q.y) * (1 - V3.smoothstep(0, 60, q.d)); if (y1 != null) q.y += (y1 - q.y) * V3.smoothstep(R[R.length - 1].d - 80, R[R.length - 1].d, q.d); }
-      S.enlR.push(R); via(C, R, tipo, H, n); for (const [k, ms] of S.bosque) { if (S.quitadas.has(k)) continue; let t = false; const M = ms.instanceMatrix.array; for (let i = 0; i < ms.count; i++) { const o = i * 16; if (!M[o]) continue; for (const q of R) if (Math.abs(q.x - M[o + 12]) < w + 9 && Math.abs(q.z - M[o + 14]) < w + 9) { M[o] = M[o + 5] = M[o + 10] = 0; t = true; break; } } if (t) ms.instanceMatrix.needsUpdate = true; }
+      S.enlR.push(R); via(C, R, tipo, H, n); for (const [k, ms] of S.bosque) { if (S.quitadas.has(k)) continue; let t = false; const M = ms.instanceMatrix.array; for (let i = 0; i < M.length / 16; i++) { const o = i * 16; if (!M[o]) continue; for (const q of R) if (Math.abs(q.x - M[o + 12]) < w + 9 && Math.abs(q.z - M[o + 14]) < w + 9) { M[o] = M[o + 5] = M[o + 10] = 0; t = true; break; } } if (t) ms.instanceMatrix.needsUpdate = true; }
     }
     const ix = []; for (const [k, l] of C.ix) if (!S.quitadas.has(k)) for (const v of l) ix.push(v); if (ix.length) S.enl = malla(C.pos, C.col, ix, matVia, S.g);
   }
@@ -16267,7 +16338,7 @@ three/build/three.module.js:
   /* donde hay una ciudad guardada, ella se dibuja a sí misma: se quita lo del horizonte (coordenadas del mapa abierto) */
   function quitar(x0, z0, SZ) {
     if (!S) return; const P = V3.CFG.PSZ, RN = V3.CFG.RN, a0 = Math.round((x0 + S.ox) / P), b0 = Math.round((z0 + S.oz) / P), k = Math.round(SZ / P);
-    S.sal = new Map(); S.ver = (S.ver || 0) + 1; for (let b = b0; b < b0 + k; b++) for (let a = a0; a < a0 + k; a++) { const i = b * RN + a; S.quitadas.add(i); for (const M of [S.suelo, S.bosque, S.casas]) { const m = M.get(i); if (m) { S.g.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); M.delete(i); } } }
+    S.sal = new Map(); S.ver = (S.ver || 0) + 1; for (let b = b0; b < b0 + k; b++) for (let a = a0; a < a0 + k; a++) { const i = b * RN + a; S.quitadas.add(i); for (const M of [S.suelo, S.bosque, S.casas]) { const m = M.get(i); if (m) { S.arb = S.arb.filter((a) => a.m !== m); S.g.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); M.delete(i); } } }
     if (S.vias) S.vias.geometry.setIndex(juntaIx());
     if (S.agua) { const H = S.aguaZ.H, N = S.aguaZ.N, G = P / ST; for (let b = b0 * G; b <= (b0 + k) * G; b++) for (let a = a0 * G; a <= (a0 + k) * G; a++) H[b * N + a] = V3.CFG.WL + 9; V3.Agua.llenar(S.agua); }
   }
@@ -16294,7 +16365,7 @@ three/build/three.module.js:
   const pitchMin = (d) => 0.25 + 0.33 * V3.smoothstep(1200, 6000, d);
   function update(j) {
     const ve = !document.getElementById('hud').classList.contains('oculto') && !(V3.Foto && V3.Foto.on); if (j._limMesh) j._limMesh.visible = ve; if (!S || j.subsuelo) return;
-    const d = j.camDist, f = j.scene.fog; if (f && f.near < 1e5) { f.far = DM * 0.9 + d * 0.9; f.near = Math.min(f.far * 0.62, Math.max(3800, d * 1.4)); } if (!(V3.Foto && V3.Foto.on)) { const p = pitchMin(d); if (j.camPitch < p) j.camPitch = p; }
+    if (!((S.tick = (S.tick | 0) + 1) % 12) || S.tick === 1) detalleArboles(j); const d = j.camDist, f = j.scene.fog; if (f && f.near < 1e5) { f.far = DM * 0.9 + d * 0.9; f.near = Math.min(f.far * 0.62, Math.max(3800, d * 1.4)); } if (!(V3.Foto && V3.Foto.on)) { const p = pitchMin(d); if (j.camPitch < p) j.camPitch = p; }
   }
   V3.Horizonte = { crear, quitar, quitarTodo, enlaces, salida, limite, tocar, update, get estado() { return S; } };
 })();
@@ -19076,7 +19147,7 @@ three/build/three.module.js:
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
       this.fecha += dg; this.t += dg;
-      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
+      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.trenPaso) this.j.trenPaso.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
       if (V3.Hitos) V3.Hitos.update(this, dt);
       if (this.t > 1.1) { this.t = 0; this._crecer(); this._evolucion(); this._totales(); }
       /* economía: impuestos de habitantes y empleos menos el mantenimiento de los servicios (un día = 200 s de juego) */
@@ -22339,7 +22410,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
       this.edificios = new V3.Edificios(this.scene, this.mundo, this.calles, this.manz, this.arboles);
       this.calles.bloqueado = (x, z, hw) => { for (const o of this.manz.obstaculos) if (V3.inObb(o, x, z, hw)) return true; return false; };
       this.red = !!(d.red || d.credito || (d.reg && d.reg.credito) || (!d.nueva && Array.isArray(d.edificios) && d.edificios.length > 500 && Array.isArray(d.servicios) && !d.servicios.some((q) => q && /^(eolica|solar|gas|petroleo|carbon|nuclear)$/.test(q.i)))); /* sin ninguna central y con una ciudad ya hecha: es un mapa importado */ /* ciudad importada: la red regional abastece luz, agua y drenaje mientras no tengas centrales */
-      this.sim = new V3.Sim(this); { const dm = d.reg.dinero; this.sim.ilimitado = dm === 'inf'; if (d.nueva && dm && dm !== 'inf' && Number.isFinite(+dm)) this.sim.dinero = +dm; const pr = d.reg.prestamo; if (d.nueva && pr && pr.inicial > 0) { this.sim.topeDeuda = pr.tope; this.sim.dinero += pr.inicial; this.sim.deudas.push({ p: pr.inicial, r: pr.inicial }); } else if (pr && pr.tope) this.sim.topeDeuda = pr.tope; } this.servicios = new V3.Servicios(this); this.transporte = new V3.Transporte(this); this.vida = new V3.Vida(this); this.ambiente = new V3.Ambiente(this); this.vecinos = new V3.Vecinos(this); this.trafico = new V3.Trafico(this);
+      this.sim = new V3.Sim(this); { const dm = d.reg.dinero; this.sim.ilimitado = dm === 'inf'; if (d.nueva && dm && dm !== 'inf' && Number.isFinite(+dm)) this.sim.dinero = +dm; const pr = d.reg.prestamo; if (d.nueva && pr && pr.inicial > 0) { this.sim.topeDeuda = pr.tope; this.sim.dinero += pr.inicial; this.sim.deudas.push({ p: pr.inicial, r: pr.inicial }); } else if (pr && pr.tope) this.sim.topeDeuda = pr.tope; } this.servicios = new V3.Servicios(this); this.transporte = new V3.Transporte(this); this.trenPaso = new V3.TrenPaso(this); this.vida = new V3.Vida(this); this.ambiente = new V3.Ambiente(this); this.vecinos = new V3.Vecinos(this); this.trafico = new V3.Trafico(this);
       /* perfiles personalizados guardados */
       if (d.perfiles) for (const pf of d.perfiles) { if (!V3.PERFILES[pf.id]) V3.definirPerfil(pf.id, pf.nombre, V3.perfilDeOpciones(pf.op), { custom: true, desc: 'Vía diseñada por ti.' }); this.perfilesCustom.push(pf); }
       await L.paso('Calles', 0.2);
@@ -22432,7 +22503,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
       }
       this.arboles.dirty = true;
     }
-    _limpiar() { V3.Horizonte.quitarTodo(this); this._limMesh = null; V3.Turismo.res = null; V3.Crimen.res = null; V3.Gob.cerrar(); V3.Muertes.reset(); V3.Ind.reset(); V3.Tratos.reset(); V3.Calzada.reset(); V3.Com.reset(); V3.Plantas.reset(); V3.Distr.reset(); V3.Des.reset(); V3.Inv.reset(); V3.Auto.salir(true); V3.Manejo.salir(true); V3.Foto.cerrar(); V3.Ciud.reset(); V3.Elec.reset(); if (V3.Gente && V3.Gente.olvidar) V3.Gente.olvidar(); if (this.regVista) { this.regVista.dispose(); this.regVista = null; } V3.UR.uRoca.value = 0; if (this.calles) this.calles.monus = []; if (this.vecinos) { this.vecinos.dispose(); this.vecinos = null; } if (V3.Etapas) { V3.Etapas.res = null; const pe = document.getElementById('panelEtapas'); if (pe) pe.classList.remove('on'); } /* las etapas de vida de la ciudad anterior no pasan a la siguiente */ if (this.nombres) { this.nombres.dispose(); this.nombres = null; } this._lnM = null; this._lineasVer = -1; this.undo = []; this._alM = null; this._dpm = null; this.cur = null; this.anillos = null; this._ringVer = null; this.ghost = null; /* el aro, los anillos y la vista previa se crean de nuevo en la ciudad siguiente */ this.scene.traverse((o) => { if (o.geometry && !o.isLight) o.geometry.dispose(); }); this.servicios && this.servicios.limpiar(); for (const o of [this.edificios, this.arboles, this.calles, this.mundo]) o && o.dispose && o.dispose(); for (const m of (this.edificios ? this.edificios.batch.values() : [])) this.scene.remove(m); for (const c of [...this.scene.children]) if (!c.isLight) this.scene.remove(c); this.scene.add(this.sun.target); }
+    _limpiar() { if (this.trenPaso) { this.trenPaso.dispose(); this.trenPaso = null; } V3.Horizonte.quitarTodo(this); this._limMesh = null; V3.Turismo.res = null; V3.Crimen.res = null; V3.Gob.cerrar(); V3.Muertes.reset(); V3.Ind.reset(); V3.Tratos.reset(); V3.Calzada.reset(); V3.Com.reset(); V3.Plantas.reset(); V3.Distr.reset(); V3.Des.reset(); V3.Inv.reset(); V3.Auto.salir(true); V3.Manejo.salir(true); V3.Foto.cerrar(); V3.Ciud.reset(); V3.Elec.reset(); if (V3.Gente && V3.Gente.olvidar) V3.Gente.olvidar(); if (this.regVista) { this.regVista.dispose(); this.regVista = null; } V3.UR.uRoca.value = 0; if (this.calles) this.calles.monus = []; if (this.vecinos) { this.vecinos.dispose(); this.vecinos = null; } if (V3.Etapas) { V3.Etapas.res = null; const pe = document.getElementById('panelEtapas'); if (pe) pe.classList.remove('on'); } /* las etapas de vida de la ciudad anterior no pasan a la siguiente */ if (this.nombres) { this.nombres.dispose(); this.nombres = null; } this._lnM = null; this._lineasVer = -1; this.undo = []; this._alM = null; this._dpm = null; this.cur = null; this.anillos = null; this._ringVer = null; this.ghost = null; /* el aro, los anillos y la vista previa se crean de nuevo en la ciudad siguiente */ this.scene.traverse((o) => { if (o.geometry && !o.isLight) o.geometry.dispose(); }); this.servicios && this.servicios.limpiar(); for (const o of [this.edificios, this.arboles, this.calles, this.mundo]) o && o.dispose && o.dispose(); for (const m of (this.edificios ? this.edificios.batch.values() : [])) this.scene.remove(m); for (const c of [...this.scene.children]) if (!c.isLight) this.scene.remove(c); this.scene.add(this.sun.target); }
     _ficha(l) { return { q: V3.persDe(l) || undefined, m: l.manzanaCompleta ? 1 : undefined, a: l.estado === 'abandonado' ? 1 : undefined, c: l.parcelas.map((p) => [+p.cx.toFixed(2), +p.cz.toFixed(2)]), s: l.semilla, v: l.valor == null ? undefined : +l.valor.toFixed(2), y: Number.isFinite(l.y0) ? +l.y0.toFixed(2) : undefined }; }
     _guardarEdificios() {
       const out = []; for (const l of this.edificios.lotes.values()) { if (l.estado !== 'listo' && l.estado !== 'obra' && l.estado !== 'abandonado') continue; out.push(this._ficha(l)); }
