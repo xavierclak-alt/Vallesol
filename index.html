@@ -20067,7 +20067,10 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
     for (let t = 0; t < n; t++) { const i = t * 9, ux = P[i + 3] - P[i], uy = P[i + 4] - P[i + 1], uz = P[i + 5] - P[i + 2], vx = P[i + 6] - P[i], vy = P[i + 7] - P[i + 1], vz = P[i + 8] - P[i + 2], a = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2, k = k16(l.col[t * 3], l.col[t * 3 + 1], l.col[t * 3 + 2]); A.set(k, (A.get(k) || 0) + a); tot += a; }
     return [...A].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, a]) => ({ k, f: a / (tot || 1) })).filter((e) => e.f > 0.01);
   };
+  /* «Materiales: 4a6fa5=vidrio, bebab0=concreto» en la descripción: cada color del modelo pasa a la fachada del juego */
+  Imp.matsDeTexto = function (txt) { const m = /materiales?\s*:\s*([^\n]+)/i.exec(txt || ''), r = {}; if (!m) return r; for (const par of m[1].split(/[,;]/)) { const e = /#?([0-9a-f]{6})\s*=\s*([a-zñ_0-9]+)/i.exec(par.trim()); if (!e) continue; const n = parseInt(e[1], 16), k = k16((n >> 16) & 255, (n >> 8) & 255, n & 255), kd = e[2].toLowerCase(); if (V3.FAC_KINDS.indexOf(kd) >= 0) r[k] = kd; } return r; };
   Imp.construir = function (leido, o) {
+    if (!o.mats && o.txt) o = { ...o, mats: Imp.matsDeTexto(o.txt) };
     if (o.limpiar) leido = Imp.limpiar(leido, o.esLimp || o.escala);
     const c = cajaDe(leido.pos, o.giro || 0, o.escala), w = c.x1 - c.x0, h = c.y1 - c.y0, d = c.z1 - c.z0, cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2, mx = Math.max(w, h, d) || 1, q = mx / 32000;
     const idx = new Map(), V = [], I = [], cols = [], n = leido.col.length / 3, pal = [], palI = new Map(), cell = [0, 0.25, 0.6][o.calidad || 0], pm = {};
