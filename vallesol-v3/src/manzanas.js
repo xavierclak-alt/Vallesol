@@ -87,8 +87,8 @@
       /* la parte que solo depende del terreno se conserva y se repasa donde cambió el relieve */
       const rel = base ? m.desde(this._turno) : null; this._turno = m.turno;
       if (!rel) { base = this._base = new Uint8Array(G * G); relieve(todo); } else for (const [x0, z0, x1, z1] of rel) relieve([Math.floor(x0 / RC), Math.floor(z0 / RC), Math.ceil(x1 / RC), Math.ceil(z1 / RC)]);
-      const mask = zonas ? this.mask : new Uint8Array(G * G), pts = [[], []];
-      for (const ch of this.calles.chains) { const lot = V3.TIPOS_VIA[ch.tipo].lotes, r = lot ? ch.hw + (ch.tp && ch.tp.aceraPropia ? 0.8 : ACERA) : ch.hw + 4; for (const p of ch.pts) if (!p.tunel && !(lot && p.bridge)) pts[lot ? 1 : 0].push(p.x, p.z, r); }
+      const mask = zonas ? this.mask : new Uint8Array(G * G), pts = [[], []], cj = []; /* celdas: 0 libre, 1 calle, 2 otra vía, 3 terreno, 4 servicio, 5 callejón (ocupa, pero no da frente) */
+      for (const ch of this.calles.chains) { const lot = V3.TIPOS_VIA[ch.tipo].lotes, r = lot ? ch.hw + (ch.tp && ch.tp.aceraPropia ? 0.8 : ACERA) : ch.hw + 4; for (const p of ch.pts) if (!p.tunel && !(lot && p.bridge)) (lot ? V3.esCallejon(ch) ? cj : pts[1] : pts[0]).push(p.x, p.z, V3.esCallejon(ch) ? ch.hw + 1 : r); }
       for (const [w0, v0, w1, v1] of zonas || [todo]) {
         for (let j = v0; j <= v1; j++) mask.set(base.subarray(j * G + w0, j * G + w1 + 1), j * G + w0);
         const stamp = (x, z, r, val, over) => {
@@ -99,6 +99,7 @@
           }
         };
         for (let q = 0; q < pts[0].length; q += 3) stamp(pts[0][q], pts[0][q + 1], pts[0][q + 2], 2, false);
+        for (let q = 0; q < cj.length; q += 3) stamp(cj[q], cj[q + 1], cj[q + 2], 5, true);
         for (let q = 0; q < pts[1].length; q += 3) stamp(pts[1][q], pts[1][q + 1], pts[1][q + 2], 1, true);
         for (const r of this.calles.rotondas || []) stamp(r.x, r.z, Math.max(0, this.calles._radioIsla(r)) + 2, 2, false); /* la isleta de una rotonda no se zonifica */
         for (const o of this.obstaculos) { const r = Math.hypot(o.w, o.d) / 2 + 3; const i0 = Math.max(w0, Math.floor((o.x - r) / RC)), i1 = Math.min(w1, Math.ceil((o.x + r) / RC)), j0 = Math.max(v0, Math.floor((o.z - r) / RC)), j1 = Math.min(v1, Math.ceil((o.z + r) / RC)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (V3.inObb(o, (i + 0.5) * RC, (j + 0.5) * RC, 3)) mask[j * G + i] = 4; }
@@ -136,9 +137,9 @@
         if (zs && !zs.some((w) => w[0] <= c && a <= w[2] && w[1] <= d && b <= w[3])) continue;
         let tot = 0, mal = 0; for (let j = b; j <= d; j++) for (let i = a; i <= c; i++) if (insidePoly(p.poly, (i + 0.5) * RC, (j + 0.5) * RC)) { tot++; const v = this.mask[j * G + i]; if (v && v !== 3 && !antes[j * G + i]) mal++; }
         if (mal > 2 && mal > tot * 0.05) { quita.add(p); this.retirados.push(p); continue; }
-        const F = p.front, A = F[0], B = F[F.length - 1], mz = p.args || F.length > 2 ? F[F.length >> 1] : [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], c2 = this.calles.cercano(mz[0], mz[1], 40, (ch) => V3.TIPOS_VIA[ch.tipo].lotes);
+        const F = p.front, A = F[0], B = F[F.length - 1], mz = p.args || F.length > 2 ? F[F.length >> 1] : [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2], c2 = this.calles.cercano(mz[0], mz[1], 40, p.callejon ? (ch) => V3.TIPOS_VIA[ch.tipo].lotes : V3.viaFrente);
         if (c2 && c2.borde <= 14) continue;
-        const r = p.manual ? this._parcelaManual(p.poly) : {}; if (r.p) { for (const k of ['front', 'rear', 'poly', 'nA', 'nB', 'tA', 'tB', 'd', 'nM', 'tM', 'dalta', 'frente']) p[k] = r.p[k]; continue; } /* ahora da a otra calle */
+        const r = p.manual ? this._parcelaManual(p.poly) : {}; if (r.p) { for (const k of ['front', 'rear', 'poly', 'nA', 'nB', 'tA', 'tB', 'd', 'nM', 'tM', 'dalta', 'frente', 'callejon']) p[k] = r.p[k]; continue; } /* ahora da a otra calle */
         quita.add(p); this.retirados.push(p);
       }
       if (quita.size) this._sacar(quita);
@@ -235,11 +236,13 @@
       if (!simple(poly)) return { motivo: 'El contorno se cruza a sí mismo' };
       if (this.mask) { /* debe estar sobre terreno libre: ni calle, ni agua, ni servicios, ni terreno sin comprar */
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
-        let tot = 0, mal = 0, razon = 0; for (let x = x0; x <= x1; x += 2.5) for (let z = z0; z <= z1; z += 2.5) { if (!insidePoly(poly, x, z)) continue; tot++; const i = (x / RC) | 0, j = (z / RC) | 0; const mk = i >= 0 && j >= 0 && i < G && j < G ? this.mask[j * G + i] : 3; if (mk !== 0) { mal++; razon = Math.max(razon, mk); } }
+        let tot = 0, mal = 0, razon = 0; for (let x = x0; x <= x1; x += 2.5) for (let z = z0; z <= z1; z += 2.5) { if (!insidePoly(poly, x, z)) continue; tot++; const i = (x / RC) | 0, j = (z / RC) | 0; const mk = i >= 0 && j >= 0 && i < G && j < G ? this.mask[j * G + i] : 3; if (mk !== 0) { mal++; razon = Math.max(razon, mk === 5 ? 1 : mk); } }
         if (tot && mal / tot > (guardado ? 0.45 : 0) + (razon === 1 ? 0.15 : 0.08)) return { motivo: razon === 1 ? 'El lote pisa una calle o su acera' : razon === 4 ? 'El lote pisa un servicio' : 'El lote cae sobre agua, pendiente o terreno sin comprar' };
       }
-      let best = -1, bd = 1e9;
-      for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue; const c = this.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, (ch) => V3.TIPOS_VIA[ch.tipo].lotes); const d = c ? c.borde : 1e9; if (d < bd - (best >= 0 ? 0.8 : 0)) { bd = d; best = i; } } /* en una esquina manda el primer lado: el frente que eligió quien lo trazó */
+      let best = -1, bd = 1e9, vf = V3.viaFrente, callejon = false;
+      const busca = () => { for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue; const c = this.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, vf); const d = c ? c.borde : 1e9; if (d < bd - (best >= 0 ? 0.8 : 0)) { bd = d; best = i; } } }; busca(); /* en una esquina manda el primer lado: el frente que eligió quien lo trazó */
+      /* el frente nunca da a un callejón. Un lote guardado de antes que solo tiene callejón se conserva, pero no se vuelve a construir en él */
+      if ((best < 0 || bd > 14) && !forzar) { best = -1; bd = 1e9; vf = (ch) => V3.TIPOS_VIA[ch.tipo].lotes; busca(); if (best >= 0 && bd <= 14) { if (!guardado) return { motivo: 'El lote solo da a un callejón: el frente necesita una calle (por el callejón van el servicio y la basura)' }; callejon = true; } }
       if (forzar) { best = 0; bd = 0; } /* girar: el frente es el primer lado, tal cual */
       if (best < 0 || bd > 14) return { motivo: 'Un lado del lote debe dar a una calle (a menos de 14 m)' };
       const P = poly.slice(best).concat(poly.slice(0, best)), A = P[0], B = P[1], L = Math.hypot(B[0] - A[0], B[1] - A[1]), t = [(B[0] - A[0]) / L, (B[1] - A[1]) / L];
@@ -248,7 +251,7 @@
       let d = 0; for (const q of P) d = Math.max(d, (q[0] - A[0]) * nr[0] + (q[1] - A[1]) * nr[1]);
       if (d < 6) return { motivo: 'El lote es demasiado poco profundo' };
       const front = [A, B], rear = P.slice(2);
-      return { p: { args: null, id: 0, front, rear, poly: P, area: ar, nA: nr, nB: nr, tA: t, tB: t, cx, cz, esq: false, d, nM: nr, tM: t, dalta: d * 0.62, cerrado: false, zona: 0, dens: 0, estilo: 0, reg: 0, estado: 'vacio', b: null, frente: L, bloque: 0, prev: null, next: null, manual: true } };
+      return { p: { args: null, id: 0, front, rear, poly: P, area: ar, nA: nr, nB: nr, tA: t, tB: t, cx, cz, esq: false, d, nM: nr, tM: t, dalta: d * 0.62, cerrado: false, zona: 0, dens: 0, estilo: 0, reg: 0, estado: 'vacio', b: null, frente: L, bloque: 0, prev: null, next: null, manual: true, callejon } };
     }
     _insertarManuales(nuevas) {
       if (!this.manuales.length) return;

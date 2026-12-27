@@ -85,6 +85,13 @@
     tp.derivado = true; tp.base = rb.id; return id;
   };
   V3.resolverPerfil = function (id) { const m = /^(.*)-c(\d)$/.exec(id); if (m && TIPOS[m[1]]) return V3.perfilCarriles(m[1], +m[2]); return null; };
+  /* cruce con señales de alto: índices de los brazos con preferencia. En una T manda la calle que sigue de largo; en uno de cuatro, la vía con más carriles (o la carretera).
+     Si todas son iguales no hay preferencia y paran todas (MUTCD 2B.07). arms: [{ch, a (ángulo)} o {ch, dx, dz}] */
+  V3.prioridadAlto = (arms) => {
+    const R = new Set(), n = arms.length; if (n < 3 || n > 4 || arms.some((m) => m.ch.cls !== 'via' || m.ch.rot || m.ch.tipo === 'rampa')) return R; const D = arms.map((m) => (m.dx != null ? [m.dx, m.dz] : [Math.cos(m.a), Math.sin(m.a)])), g = (m) => (m.ch.tp.carriles || 0) * 2 + (m.ch.tipo === 'carretera' ? 1 : /^callejon/.test(m.ch.tipo) ? -1 : 0);
+    let b = null; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) { const c = D[i][0] * D[j][0] + D[i][1] * D[j][1]; if (c > -0.86) continue; const k = Math.min(g(arms[i]), g(arms[j])), o = arms.reduce((x, m, q) => (q === i || q === j ? x : Math.max(x, g(m))), -9); if (n === 3 ? k >= o : k > o) if (!b || c < b.c) b = { c, i, j }; }
+    if (b) { R.add(b.i); R.add(b.j); } return R;
+  };
   /* pendiente máxima al trazar (metro por metro); la que se admite entre extremos es algo mayor */
   /* pendiente de la norma (metro por metro): autopista 5 % (AASHTO), vías de 4+ carriles 8 %, carretera 8 %, tren 3 %, calle local 15 %. Es la que se exige al TRAZAR (con 35 % de holgura entre extremos). */
   V3.pendienteNorma = (tipo) => { const t = TIPOS[tipo] || {}; return t.cls === 'rail' ? 0.03 : t.cls === 'auto' ? 0.05 : (t.carriles || 2) >= 4 ? 0.08 : tipo === 'carretera' ? 0.08 : 0.15; };
