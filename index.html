@@ -12557,7 +12557,7 @@ three/build/three.module.js:
   Servicios.registrar = (d) => { DEFS.push(d); POR_ID[d.id] = d; };
   /* modelo suelto de un servicio, para las miniaturas de la ficha */
   Servicios.modelo = (def, y0, mundo) => { const it = { x: 0, z: 0, rot: 0, w: def.w, d: def.d }, lote = { id: 899999, y0, poly: V3.obbCorners(it, 0) }; if (def.neg || def.pieza) return V3.Edif.pieza(def.neg || def.pieza, { ...lote, ...it }, mundo, null); const E = V3.Edif.ctx(lote, mundo, null); modelar(E, def, it); E.cerrar(); return E; };
-  Servicios.CAP = CAP; Servicios.DEFS = DEFS; Servicios.COB = COB;
+  Servicios.CAP = CAP; Servicios.DEFS = DEFS; Servicios.COB = COB; Servicios.descripcion = descripcion;
   /* movilidad social de un lote residencial, 0 a 1 */
   V3.movilidad = (l, empleo) => { const c = l.srv || {}; return 0.5 * (c.edu || 0) + 0.2 * (c.sal || 0) + 0.3 * empleo; };
   V3.Servicios = Servicios;
@@ -19370,7 +19370,7 @@ three/build/three.module.js:
     }
     if (!I.length) throw new Error('El modelo quedó vacío');
     const v16 = new Int16Array(V), big = V.length / 3 > 65535, ix = big ? new Uint32Array(I) : new Uint16Array(I);
-    return { id: o.id || 'imp_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), n: o.nombre || leido.nombre || 'Modelo', w: Math.max(2, +w.toFixed(2)), d: Math.max(2, +d.toFixed(2)), h: +h.toFixed(2), costo: o.costo == null ? 2000 : o.costo, q, big, v: b64(new Uint8Array(v16.buffer)), i: b64(new Uint8Array(ix.buffer)), c: b64(Uint8Array.from(cols)), pal, tris: cols.length, fecha: Date.now() };
+    return { id: o.id || 'imp_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), n: o.nombre || leido.nombre || 'Modelo', w: Math.max(2, +w.toFixed(2)), d: Math.max(2, +d.toFixed(2)), h: +h.toFixed(2), costo: o.costo == null ? 2000 : o.costo, fn: o.fn, mant: o.mant, q, big, v: b64(new Uint8Array(v16.buffer)), i: b64(new Uint8Array(ix.buffer)), c: b64(Uint8Array.from(cols)), pal, tris: cols.length, fecha: Date.now() };
   };
 
   /* ---------- decodificar para dibujar (con caché) ---------- */
@@ -19386,10 +19386,18 @@ three/build/three.module.js:
   };
 
   /* ---------- registro como servicio decorativo ---------- */
-  const defDe = (m) => ({ id: m.id, cat: 'im', n: m.n, ic: '📦', w: m.w, d: m.d, costo: m.costo, mant: Math.round(m.costo * 0.004), m: 'importado', imp: 1, desc: 'Modelo importado (' + m.tris.toLocaleString('es') + ' triángulos, ' + m.w.toFixed(0) + '×' + m.d.toFixed(0) + '×' + m.h.toFixed(0) + ' m). Decoración: no produce ni cubre nada.' });
+  /* función: el modelo copia las reglas de un servicio existente (cobertura, capacidad, producción, mantenimiento); sin función es decoración */
+  const SKIP = { id: 1, n: 1, ic: 1, w: 1, d: 1, m: 1, c: 1, p: 1, costo: 1, mant: 1, libre: 1, unico: 1, hidro: 1, costero: 1, neg: 1, pieza: 1, desc: 1, imp: 1, fn: 1 };
+  Imp.bases = () => S.DEFS.filter((d) => !d.imp && !d.libre && !d.unico && !d.hidro && !d.costero && !d.neg && !d.pieza && !d.campus && (d.cob || d.en || d.ag || d.al || d.ba || d.bat) && d.cat !== 'cl');
+  const defDe = (m) => {
+    const b = m.fn && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w, d: m.d, costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
+    if (b) for (const k of Object.keys(b)) if (!SKIP[k]) o[k] = b[k];
+    o.desc = 'Modelo importado (' + m.tris.toLocaleString('es') + ' triángulos, ' + m.w.toFixed(0) + '×' + m.d.toFixed(0) + '×' + m.h.toFixed(0) + ' m). ' + (b ? 'Funciona como ' + b.n + ': ' + (V3.Servicios.descripcion ? V3.Servicios.descripcion(o) : '') : 'Decoración: no produce ni cubre nada.');
+    return o;
+  };
   Imp.registrar = function (m) {
     if (!m || !m.id || !m.v) return null; Imp.modelos.set(m.id, m); const ya = S.DEFS.find((d) => d.id === m.id);
-    if (ya) { Object.assign(ya, defDe(m)); return ya; } const d = defDe(m); S.CAP[m.id] = 0; S.registrar(d); return d;
+    if (ya) { for (const k of Object.keys(ya)) delete ya[k]; Object.assign(ya, defDe(m)); S.CAP[m.id] = (m.fn && S.CAP[m.fn]) || 0; return ya; } const d = defDe(m); S.CAP[m.id] = (m.fn && S.CAP[m.fn]) || 0; S.registrar(d); return d;
   };
   Imp.registrarLista = (a) => { if (Array.isArray(a)) for (const m of a) { try { if (!Imp.modelos.has(m.id)) Imp.registrar(m); } catch (e) { console.warn('[Vallesol] modelo importado', e); } } };
   Imp.usados = (items) => { const ids = new Set(items.filter((i) => i.def && i.def.imp).map((i) => i.id)); return [...ids].map((id) => { const m = Imp.modelos.get(id); if (!m) return null; const { _dec, ...r } = m; return r; }).filter(Boolean); };
@@ -19431,7 +19439,8 @@ three/build/three.module.js:
         <div class="fila"><label>Unidad</label><select id="imU"><option value="1">metros</option><option value="0.0254">pulgadas</option><option value="0.3048">pies</option><option value="0.01">centímetros</option><option value="0.001">milímetros</option></select><label style="width:auto">Alto (m)</label><input type="number" id="imAl" step="0.5" min="1" style="max-width:90px"></div>
         <div class="fila giro"><label>Frente</label>${[0, 1, 2, 3].map((k) => `<button class="bt" data-g="${k}">${['0°', '90°', '180°', '270°'][k]}</button>`).join('')}<span class="nota">Gira el modelo hasta que la flecha amarilla apunte a la calle.</span></div>
         <div class="fila"><label>Tamaño</label><b id="imTam"></b></div>
-        <div class="fila"><label>Costo Ⓥ</label><input type="number" id="imC" min="0" step="500"></div>
+        <div class="fila"><label>Función</label><select id="imF"><option value="">Decoración (no hace nada)</option>${Imp.bases().map((d) => `<option value="${d.id}">Como: ${d.n}</option>`).join('')}</select></div>
+        <div class="fila"><label>Costo Ⓥ</label><input type="number" id="imC" min="0" step="500"></div><div class="nota" id="imFN"></div>
         <div class="fila"><button class="bt p" id="imOk">✔ Importar y colocar</button><button class="bt" id="imNo">Cancelar</button></div>` : ''}
         <h3 style="margin-top:14px;font-size:14px">Mis modelos</h3>${lib()}</div>`;
       $('imX').onclick = () => Imp.cerrar(); $('imElige').onclick = () => $('imArch').click();
@@ -19447,8 +19456,8 @@ three/build/three.module.js:
       const act = () => { const u = +$('imU').value, al = +$('imAl').value, med0 = Imp.medidas(leido, u, giro); const esc = al > 0 && Math.abs(al - med0.h) > 0.01 ? u * al / (med0.h || 1) : u, med = Imp.medidas(leido, esc, giro); $('imTam').textContent = med.w.toFixed(1) + ' × ' + med.d.toFixed(1) + ' m, alto ' + med.h.toFixed(1) + ' m'; return { esc, med }; };
       const ajusta = (primera) => { if (!$('imU')) return; if (primera) { /* la unidad del archivo, y un alto razonable si resulta absurdo */ const sel = $('imU'), o = [...sel.options].find((x) => Math.abs(+x.value - leido.unidad) < 1e-9); if (o) sel.value = o.value; else { sel.insertAdjacentHTML('afterbegin', `<option value="${leido.unidad}">unidad del archivo</option>`); sel.value = String(leido.unidad); }
           const m = Imp.medidas(leido, +sel.value, 0); $('imAl').value = ''; if (m.h > 150 || m.h < 1.5) $('imAl').value = m.h > 150 ? 30 : 6; const r = act(); $('imC').value = Math.max(2000, Math.round(r.med.w * r.med.d * 25 / 500) * 500); } const r = act(); previa($('imCv'), leido, r.esc, giro); dlg.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', +b.dataset.g === giro)); };
-      if ($('imU')) { ajusta(nuevo); nuevo = false; $('imU').onchange = () => { $('imAl').value = ''; ajusta(); }; $('imAl').oninput = () => ajusta(); dlg.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { giro = +b.dataset.g; ajusta(); }; }); $('imNo').onclick = () => { leido = null; pinta(); };
-        $('imOk').onclick = async () => { const r = act(); const mod = Imp.construir(leido, { escala: r.esc, giro, nombre: ($('imN').value || leido.nombre).trim().slice(0, 40), costo: Math.max(0, +$('imC').value || 0) });
+      if ($('imU')) { ajusta(nuevo); nuevo = false; $('imF').onchange = () => { const b = S.DEFS.find((d) => d.id === $('imF').value); if (b) $('imC').value = b.costo; else $('imC').value = Math.max(2000, Math.round(Imp.medidas(leido, act().esc, giro).w * Imp.medidas(leido, act().esc, giro).d * 25 / 500) * 500); $('imFN').textContent = b ? 'Copia sus reglas: ' + (S.descripcion ? S.descripcion(b) : b.n) : ''; }; $('imU').onchange = () => { $('imAl').value = ''; ajusta(); }; $('imAl').oninput = () => ajusta(); dlg.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { giro = +b.dataset.g; ajusta(); }; }); $('imNo').onclick = () => { leido = null; pinta(); };
+        $('imOk').onclick = async () => { const r = act(); const mod = Imp.construir(leido, { escala: r.esc, giro, nombre: ($('imN').value || leido.nombre).trim().slice(0, 40), costo: Math.max(0, +$('imC').value || 0), fn: $('imF').value || undefined, mant: ($('imF').value && (S.DEFS.find((d) => d.id === $('imF').value) || {}).mant) || undefined });
           if (mod.w > 260 || mod.d > 260) { pinta('El modelo mide ' + mod.w.toFixed(0) + '×' + mod.d.toFixed(0) + ' m: es más grande que cualquier servicio. Baja el alto o cambia la unidad.'); return; }
           Imp.registrar(mod); try { await Imp.guardar(mod); } catch (e) { J.aviso('No se pudo guardar el modelo en este navegador, pero queda en esta partida'); } if (V3.UI && V3.UI.construir) V3.UI.construir(); Imp.cerrar(); J.setTool({ k: 'servicio', s: mod.id }); J.aviso(mod.n + ' importado (' + mod.tris.toLocaleString('es') + ' triángulos). Haz clic junto a una calle para colocarlo'); }; }
     };

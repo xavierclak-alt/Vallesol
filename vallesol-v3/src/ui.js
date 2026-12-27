@@ -67,7 +67,8 @@
         ...V3.Servicios.menuCampus(),
         { icon: '🎭', nombre: 'Cultura', items: V3.Servicios.items('cu') },
         { icon: '🏛️', nombre: 'Gobierno', items: V3.Servicios.items('go') },
-        { icon: '🗽', nombre: 'Únicos', items: V3.Servicios.items('un') }] },
+        { icon: '🗽', nombre: 'Únicos', items: V3.Servicios.items('un') },
+        { icon: '📦', nombre: 'Modelos importados', items: V3.Imp.items() }] },
       V3.menuComercios(),
       { id: 'gestion', icon: '⚖️', aro: '#4fc3b5', nombre: 'Gobierno', desc: 'Alcalde y elecciones, leyes, distritos, emergencias, invierno, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito.', accion: 'gobierno' },
       { id: 'demoler', icon: '🚜', aro: '#5a8fd0', nombre: 'Demoler', subs: [{ icon: '🚜', nombre: 'Demoler', items: [
@@ -229,6 +230,7 @@
       else if (it.accion === 'foto') V3.Foto.abrir(this.j);
       else if (it.accion === 'auto') V3.Auto.abrir(this.j);
       else if (it.accion === 'ciudAzar') { this.cerrar(); V3.Ciud.alAzar(this.j); }
+      else if (it.accion === 'importar') V3.Imp.abrir(this.j);
       else if (it.accion === 'comprar') V3.Inicio.comprar();
       else if (it.accion === 'disenar') V3.Inicio.disenador();
       else if (it.accion === 'hora') { this.j.hora = it.arg; this.j.horaCongelada = true; this.j.aviso('Hora fijada. «Congelar / seguir» devuelve el reloj al calendario'); } /* sin congelar, el calendario la pisaba al instante */
