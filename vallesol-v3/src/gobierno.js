@@ -27,7 +27,7 @@
       el.innerHTML = `<h3>Ciudad<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${[['res', 'Resumen'], ['eco', 'Dinero'], ['hit', 'Hitos']].map((t) => `<button class="pest" data-tb="${t[0]}">${t[1]}</button>`).join('')}${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${V3.Ico.limpio(t[1])}</button>`).join('')}</div>` + this['_' + this.tab](j);
       el.scrollTop = y; { const t = el.querySelector('.gbT'), on = t.querySelector('.on'); if (on) t.scrollLeft = on.offsetLeft - t.offsetLeft - 60; } el.querySelector('.x').onclick = () => V3.UI.cerrar();
       el.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => this.abrir(j, b.dataset.t); });
-      if (V3.NX) V3.NX.mas(el.querySelector('.gbT'));
+      if (V3.NX) V3.NX.pestanas(el.querySelector('.gbT'));
       el.querySelectorAll('[data-tb]').forEach((b) => { b.onclick = () => { V3.UI.cerrar(); V3.Tablero.alternar(true, b.dataset.tb); }; });
       el.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { this.grupo = b.dataset.g; this.pintar(); }; });
       el.querySelectorAll('[data-ley]').forEach((b) => { b.onclick = () => { const S = j.sim, o = b.dataset.ley; V3.Ord.poner(S, o, !V3.Ord.activa(S, o)); S._demanda(); j.servicios.calcular(S.pop, S.empleos); /* calcular vuelve a pintar este panel */ if (!$('panelEco').classList.contains('oculto')) j.panelEco(true); }; });

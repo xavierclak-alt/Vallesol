@@ -940,7 +940,7 @@
       this._bloqueos(); await L.paso('Región completa (baja calidad)', 0.96); V3.Horizonte.crear(this); this.regVista = new V3.RegionVista(this);
       await L.paso('Servicios y tráfico', 0.97);
       V3.UI.init(this); $('hCiudad').textContent = this.nombre;
-      this.aviso(this._tactil || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches) ? 'Elige una herramienta abajo y toca para construir · un dedo mueve el mapa · dos dedos: zoom y giro' : 'Clic izquierdo con una herramienta para construir; clic derecho para girar la cámara');
+      this.aviso(this._tactil || (navigator.maxTouchPoints > 0 && matchMedia('(pointer:coarse)').matches) ? 'Elige qué construir en la barra de la izquierda. Un dedo mueve el mapa; dos dedos acercan y giran.' : 'Clic izquierdo con una herramienta para construir; clic derecho para girar la cámara');
     }
     /* ---------- terreno comprado ---------- */
     precioParcela() { return 25000 + 15000 * (this.comp.size - 1); }

@@ -295,12 +295,26 @@
    vec3 T0 = normalize(cross(uUpV, Ng0)), B0 = cross(Ng0, T0), rd = -Vv0, rt = vec3(dot(rd, T0), dot(rd, B0), -dot(rd, Ng0));
    vec2 fq = fract(vMapUv * ${o.local ? 'vec2(2.0, 4.0)' : '4.0'}) - 0.5; vec3 ro = vec3(fq, 0.0); float Dp = 0.9;
    vec3 tm = vec3(rt.x > 0.0 ? (0.5 - ro.x) / rt.x : (-0.5 - ro.x) / min(rt.x, -0.0001), rt.y > 0.0 ? (0.5 - ro.y) / rt.y : (-0.5 - ro.y) / min(rt.y, -0.0001), (Dp - ro.z) / max(rt.z, 0.001));
-   float tt = min(tm.x, min(tm.y, tm.z)); vec3 hp = ro + rt * tt; float rh = h21(cel * 0.713 + 2.3);
-   vec3 wall = mix(vec3(0.88, 0.82, 0.72), vec3(0.64, 0.76, 0.82), step(0.5, w3)); wall = mix(wall, vec3(0.88, 0.72, 0.74), step(0.75, rh)); vec3 ic;
-   if (tt >= tm.z) { ic = wall; float mueble = step(abs(hp.x - (w1 - 0.5) * 0.6), 0.17) * step(hp.y, -0.36 + 0.22 * w2); ic = mix(ic, vec3(0.34, 0.24, 0.17), mueble); ic = mix(ic, vec3(0.55, 0.65, 0.5), step(abs(hp.x + 0.2), 0.1) * step(abs(hp.y - 0.12), 0.08) * step(0.5, rh)); }
-   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.93, 0.92, 0.9) : vec3(0.38, 0.28, 0.2); else ic = wall * 0.8;
-   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40); inCol = ic * mix(0.35, 1.0, litR);
-   diffuseColor.rgb = mix(diffuseColor.rgb, ic * 0.78, intF); } }
+   float tt = min(tm.x, min(tm.y, tm.z)); vec3 hp = ro + rt * tt; float rh = h21(cel * 0.713 + 2.3), r2 = h21(cel * 0.371 + 7.7), r3 = h21(cel.yx * 0.529 + 1.9);
+   /* tipo de cuarto: 0 oficina, 1 dormitorio, 2 sala, 3 vacío, 4 depósito/tienda */
+   float tipo = floor(r2 * 5.0); vec3 wall;
+   if (tipo < 1.0) wall = mix(vec3(0.82, 0.84, 0.86), vec3(0.70, 0.76, 0.84), step(0.5, w3)); else if (tipo < 2.0) wall = mix(vec3(0.90, 0.74, 0.78), vec3(0.66, 0.80, 0.90), step(0.5, w3)); else if (tipo < 3.0) wall = mix(vec3(0.90, 0.82, 0.66), vec3(0.74, 0.84, 0.68), step(0.5, w3)); else if (tipo < 4.0) wall = vec3(0.93, 0.93, 0.91); else wall = vec3(0.66, 0.62, 0.56);
+   wall *= 0.9 + 0.2 * rh; vec3 ic;
+   if (tt >= tm.z) { ic = wall; float mx = (w1 - 0.5) * 0.6; 
+    if (tipo < 1.0) { ic = mix(ic, vec3(0.30, 0.32, 0.36), step(abs(hp.x - mx), 0.24) * step(hp.y, -0.30 + 0.12 * w2)); ic = mix(ic, vec3(0.2, 0.25, 0.3), step(abs(hp.x + 0.25), 0.12) * step(abs(hp.y - 0.05), 0.1) * step(0.45, rh)); }
+    else if (tipo < 2.0) { ic = mix(ic, vec3(0.78, 0.30 + 0.3 * w1, 0.34), step(abs(hp.x - mx), 0.22) * step(hp.y, -0.28 + 0.1 * w2)); }
+    else if (tipo < 3.0) { ic = mix(ic, vec3(0.36, 0.26, 0.2), step(abs(hp.x - mx), 0.30) * step(hp.y, -0.34 + 0.14 * w2)); ic = mix(ic, vec3(0.5, 0.64, 0.46), step(abs(hp.x + 0.22), 0.09) * step(abs(hp.y - 0.12), 0.07) * step(0.4, rh)); }
+    else if (tipo >= 4.0) { float est = step(0.5, fract(hp.y * 4.0)) * step(abs(hp.x), 0.42); ic = mix(ic, vec3(0.42, 0.34, 0.26), est * 0.8); } }
+   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.94, 0.93, 0.9) : (tipo < 1.0 ? vec3(0.28, 0.3, 0.34) : tipo < 3.0 ? vec3(0.40, 0.29, 0.20) : vec3(0.58, 0.56, 0.52)); else ic = wall * 0.8;
+   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40);
+   /* lámpara de techo encendida: mancha clara arriba */
+   ic += litR * 0.35 * (1.0 - smoothstep(0.0, 0.5, length(hp.xz * vec2(1.0, 0.0) + vec2(0.0, 0.0) + vec2(hp.x, 0.0))) ) * step(0.4, hp.y);
+   /* cortinas y persianas en el plano de la ventana */
+   float cort = step(0.62, r3), pers = step(0.32, r3) * (1.0 - cort);
+   if (cort > 0.5 && abs(fq.x) > 0.5 - (0.12 + 0.2 * rh)) ic = mix(vec3(0.72, 0.5, 0.45), vec3(0.45, 0.55, 0.7), step(0.5, w1)) * (0.8 + 0.2 * sin(fq.x * 90.0));
+   if (pers > 0.5 && fq.y > 0.5 - (0.2 + 0.6 * w3 * w3)) ic = vec3(0.86, 0.85, 0.8) * (0.82 + 0.18 * step(0.5, fract(fq.y * 22.0)));
+   inCol = ic * mix(0.35, 1.0, litR);
+   diffuseColor.rgb = mix(diffuseColor.rgb, ic * 0.78 * mix(vec3(1.0), vec3(0.82, 0.92, 1.0), step(0.7, h21(cel * 0.9 + 3.3)) * 0.8), intF); } }
  { float gz = fb(vec2((vWP.x + vWP.z) * 0.09, vWP.y * 0.035)), gz2 = vn(vec2((vWP.x - vWP.z) * 0.8, vWP.y * 0.11)); diffuseColor.rgb *= 1.0 - uQ * (1.0 - vid) * ${F(o.mugre)} * (smoothstep(0.5, 0.85, gz) * 0.8 + gz2 * 0.35); float lm = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(lm), diffuseColor.rgb, 0.9); }`;
       const normal = `#include <normal_fragment_maps>
  vec3 Ng = normal; float pxu = max(length(dFdx(vMapUv)), length(dFdy(vMapUv)));
@@ -316,7 +330,7 @@
   vec3 sk = mix(uSkyH * 1.05, uSkyT * 0.9, smoothstep(0.02, 0.75, Wr.y));
   float az = atan(Wr.z, Wr.x) * 11.0 + (vWP.x - vWP.z) * 0.006, ia = floor(az), alto = 0.06 + 0.42 * h21(vec2(ia * 0.17, 3.1)) - vWP.y * 0.0016; vec3 cd = mix(vec3(0.10, 0.10, 0.11), vec3(0.30, 0.26, 0.21), h21(vec2(ia * 0.31, 8.2))); cd *= 0.75 + 0.35 * step(0.45, fract(Wr.y * 46.0)); 
   sk = mix(sk, cd, (1.0 - smoothstep(alto - 0.012, alto + 0.012, Wr.y)) * 0.85); sk = mix(sk, vec3(0.11, 0.11, 0.11), smoothstep(0.0, -0.10, Wr.y));
-  float fr = pow(1.0 - ndv, 4.0), kv = (${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr) * (1.0 - 0.55 * intF), km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
+  float fr = pow(1.0 - ndv, 4.0), kv = (${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr) * (1.0 - 0.3 * intF), km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
   outgoingLight = mix(outgoingLight, sk * uDia, mix(km, kv, vid) * 0.92) + uSunC * sp * mix(${F(o.brillo)} * 0.5, 1.6, vid) * uDia * clamp(dot(uSunV, Ng) * 6.0, 0.0, 1.0); }
 #include <opaque_fragment>`;
       sh.fragmentShader = cab + sh.fragmentShader.replace('#include <color_fragment>', color).replace('#include <normal_fragment_maps>', normal).replace('#include <emissivemap_fragment>', luz).replace('#include <opaque_fragment>', refl);
