@@ -783,9 +783,31 @@ body.auto #ciudPin{display:none!important}@media (max-height:560px){body.auto #p
 html body:has(#hud) #globo{left:50%!important;right:auto!important;bottom:auto!important;top:64px!important;width:min(420px,calc(100vw - 180px));translate:-50% 0;animation:cae .4s var(--e);z-index:62;box-shadow:0 12px 36px rgba(0,0,0,.45)}
 @keyframes cae{from{opacity:0;transform:translateY(-38px)}to{opacity:1;transform:none}}
 
-/* UI fuera de la vista mientras se dibuja; vuelve sola al terminar el trazo */
+/* UI fuera de la vista mientras se dibuja; vuelve sola al terminar el trazo. */
 #hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte{transition:opacity .22s ease,filter .22s ease}
 body.dibujando :is(#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte){opacity:0!important;pointer-events:none!important}
+
+/* ===== Opciones de vía compactas (26 dic): caben en pantalla, Ajustes plegado ===== */
+html body:has(#hud):has(#hud) #nivelVia{width:252px!important;max-width:calc(100vw - 100px)!important;max-height:calc(100vh - 100px)!important;padding:8px 10px!important;gap:6px!important;font-size:12px}
+#nivelVia h4{font-size:13px}
+#nivelVia>small{display:none!important}
+#nivelVia section{gap:4px}
+#nivelVia section>label{font-size:10px}
+#nivelVia .rej{gap:4px}
+#nivelVia .rej button,#nivelVia .alto button{padding:4px 1px 3px;border-radius:9px;font-size:9.5px}
+#nivelVia button i{font-size:14px}
+#nivelVia .seg button{padding:4px 0;font-size:12px}
+#nivelVia .seg.alto button{padding:3px 0;font-size:9px}
+#nivelVia .seg.alto button i{font-size:12px}
+#nivelVia input[type=number]{padding:3px 5px}
+#nivelVia label.alt{font-size:11.5px}
+#nivelVia label.alt select{width:118px;padding:3px 5px;font-size:11.5px}
+#nivelVia .grande{padding:6px;font-size:12px}
+#nivelVia details.ajus{display:flex;flex-direction:column;gap:4px}
+#nivelVia details.ajus>summary{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);font-weight:600;cursor:pointer;list-style:none;padding:2px 0}
+#nivelVia details.ajus>summary::before{content:"▸ "}#nivelVia details.ajus[open]>summary::before{content:"▾ "}
+#nivelVia details.ajus[open]{gap:5px}
+#nivelVia{transition:opacity .18s ease}
 </style></head>
 <body><script>(function(){if(!window.Android)return;const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -804,11 +826,11 @@ body.dibujando :is(#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#p
 <section id="carrilesVia" class="oculto"><label>Carriles</label><div class="seg"><button data-c="2">2</button><button data-c="4">4</button><button data-c="6">6</button><button data-c="8">8</button></div></section>
 <section><label>Altura</label><div class="seg alto"><button data-n="-1" title="Túnel"><i>⬇</i>Túnel</button><button data-n="0" class="act"><i>➖</i>A nivel</button><button data-n="1"><i>⬆</i>Elevada</button><button data-n="2" title="Viaducto de 2 pisos: pasa por encima de una elevada"><i>⬆⬆</i>2.º</button><button data-n="3" title="Viaducto de 3 pisos"><i>⬆⬆⬆</i>3.º</button></div>
 <div class="fila2"><label class="alt">Altura <input id="altVia" type="number" min="1" max="40" step="0.5" value="6.5"> m</label><label class="alt chk"><input id="planoVia" type="checkbox"> Nivel único</label></div></section>
-<section><label>Ajustes</label>
+<details class="ajus"><summary>Ajustes</summary>
 <label class="alt">Snap de ángulo <select id="snapAng"><option value="0">libre</option><option value="5">5°</option><option value="10">10°</option><option value="15" selected>15°</option><option value="30">30°</option><option value="45">45°</option><option value="90">90°</option></select></label>
 <label class="alt">Puente / elevada <select id="puVia"></select></label>
 <label class="alt">Líneas del terreno <select id="lineasSel"><option value="0" selected>ocultas</option><option value="1">curvas de nivel</option><option value="2">cuadrícula</option><option value="3">ambas</option></select></label>
-<label class="alt">Paralelas / manzana <select id="parDist"><option value="0">no</option><option value="24">24 m (servicio)</option><option value="40">40 m</option><option value="64">64 m</option><option value="80">80 m</option><option value="96" selected>96 m</option><option value="120">120 m</option></select></label></section>
+<label class="alt">Paralelas / manzana <select id="parDist"><option value="0">no</option><option value="24">24 m (servicio)</option><option value="40">40 m</option><option value="64">64 m</option><option value="80">80 m</option><option value="96" selected>96 m</option><option value="120">120 m</option></select></label></details>
 <button id="btnTraf" class="grande" title="Ver qué calles van llenas y cómo aliviarlas">🚗 Ver atascos</button>
 <small>Clic = nodo · Doble clic / Esc = terminar · G = snap · Mayús = 15° temporal · Re Pág / Av Pág = altura</small></div><div id="costo" class="oculto"></div><div id="tip" class="oculto"></div>
 <div id="reglasZona" class="oculto"><div id="rzExtra"><div class="rzBarras"><span>Diseño<i id="rzBarD"><u></u></i></span><span>Paisajismo<i id="rzBarP"><u></u></i></span><span>Parqueo<i id="rzBarK"><u></u></i></span></div><button type="button" id="rzGota" style="width:100%">💧 Copiar ajustes de un lote</button><b title="Un clic ajusta tipo, ancho, pisos, retiros, parqueo, paisajismo y arquitectura para llenar la cuadra con ese aspecto">⓪ Estilo de manzana</b><div class="rzFila" id="rzEst"></div><small id="rzEstD" class="rzEstD"></small><b title="Un clic rellena todos los ajustes de abajo">① Elige un tipo de barrio</b><div class="rzFila" id="rzPre"></div><b title="Guarda tus propias combinaciones">Mis preajustes</b><div class="rzFila" id="rzMis"></div><b title="Define si el barrio será humilde, normal o de lujo">② Nivel de ingreso</b><div class="rzFila" id="rzIng"></div><b title="Color de pintura de las fachadas">③ Color del edificio</b><div class="rzFila" id="rzPal"></div></div><span id="rzTipo" class="oculto"><label class="alt" id="rzZonaL">Uso <select id="rzZona"><option value="1">Residencial</option><option value="2">Comercial</option><option value="3">Industrial</option></select></label><label class="alt" title="Cuánta gente y comercio caben: baja = casas, alta = edificios altos">Densidad <select id="rzDens"><option value="1" selected>Baja</option><option value="2">Media</option><option value="3">Alta</option></select></label><label class="alt" id="rzLlenarL" title="Cómo se divide la cuadra en lotes">Reparto <select id="rzLlenar"><option value="media" selected>Llenar cuadra</option><option value="toda">Cuadra entera</option><option value="fijo">Fondo fijo</option></select></label><label class="alt" id="rzFondoL">Fondo (m) <input id="rzFondo" type="number" min="8" max="60" value="24"></label><label class="alt" id="rzAnchoL">Ancho (m) <input id="rzAncho" type="number" min="6" max="60" value="14"></label><span class="sep"></span></span><details id="rzAvz" class="rzAvz"><summary>⚙ Ajustes avanzados (mezcla, pisos, parqueo, verde…)</summary><div class="rzGrid"><label class="alt" id="rzMixL" title="Segundo uso del edificio (por ejemplo tienda abajo y vivienda arriba)">Mezcla <select id="rzSec"></select><select id="rzPct"></select></label><label class="alt" title="Nivel de ingreso de quienes vivirán o trabajarán aquí">Perfil <select id="rzSocio"></select></label><label class="alt" title="Altura de los edificios de este lote">Pisos <select id="rzPisos"></select></label><label class="alt" title="0 = automático">Mín <input id="rzPmin" type="number" min="0" max="99" value="0" style="width:3.2em"></label><label class="alt" title="0 = automático">Máx <input id="rzPmax" type="number" min="0" max="99" value="0" style="width:3.2em"></label><label class="alt" title="Dónde estacionan los autos: en superficie, subterráneo o sin parqueo">Parqueo <select id="rzParq"></select></label><label class="alt" title="Cantidad de árboles y jardín">Verde <select id="rzVerde"></select></label><label class="alt" title="Distancia entre la calle y el edificio">Retiro <select id="rzRetr"></select></label><label class="alt" title="Qué parte del lote ocupa el edificio">Huella <select id="rzHuella"></select></label></div></details><button id="rzAplicar" type="button">Aplicar a pendientes</button><small id="rzInfo" style="display:none"></small><small id="rzAyuda"></small></div>
@@ -7854,6 +7876,28 @@ three/build/three.module.js:
       this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id);
       return [this._newSeg(s.a, n.id, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), this._newSeg(n.id, s.b, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s)];
     }
+    /* una vía vieja que va casi pegada a la nueva pero un poco torcida (p. ej. un callejón con quiebres) se endereza sobre la recta nueva:
+       así se reemplaza entera en vez de quedar debajo, con las dos calzadas dibujadas una sobre otra en medio de los carriles */
+    _enderezar(na, nb, cls, nv) {
+      const dx = nb.x - na.x, dz = nb.z - na.z, L = Math.hypot(dx, dz); if (L < 8) return;
+      const ux = dx / L, uz = dz / L, D = 7, E = 1.5 / L, mover = new Map();
+      const lat = (n) => -(n.x - na.x) * uz + (n.z - na.z) * ux, tt = (n) => ((n.x - na.x) * ux + (n.z - na.z) * uz) / L;
+      for (const s of this.segs.values()) {
+        if (s.fijo || TIPOS[s.tipo].cls !== cls || (s.nivel | 0) !== nv) continue;
+        const a = this.nodes.get(s.a), b = this.nodes.get(s.b), la = lat(a), lb = lat(b);
+        if (Math.abs(la) > D || Math.abs(lb) > D || (Math.abs(la) < 1.2 && Math.abs(lb) < 1.2)) continue;
+        const ta = tt(a), tb = tt(b); if ((Math.min(Math.max(ta, tb), 1) - Math.max(Math.min(ta, tb), 0)) * L < 1.5) continue;
+        const sx = b.x - a.x, sz = b.z - a.z, sl = Math.hypot(sx, sz); if (sl < 1 || Math.abs(sx * ux + sz * uz) / sl < 0.94) continue; /* casi paralela (<20°) */
+        for (const n of [a, b]) { if (n === na || n === nb) continue; const t = tt(n); if (t <= E || t >= 1 - E) continue; mover.set(n.id, n); }
+      }
+      for (const n of mover.values()) { let ok = true; for (const q of n.segs) { const e = this.segs.get(q); if (e.fijo || (e.nivel | 0) !== nv) { ok = false; break; } } if (!ok) continue; const l = lat(n); n.x -= -uz * l; n.z -= ux * l;
+        /* si el plan ya creó un nodo en ese punto, se funden (si no, quedarían dos nodos y dos calzadas encima) */
+        let o = null, od = 1.2; for (const m of this.nodes.values()) { if (m.id === n.id) continue; const d = Math.hypot(m.x - n.x, m.z - n.z); if (d < od) { od = d; o = m; } } if (!o) continue;
+        for (const q of [...n.segs]) { const e = this.segs.get(q); if (!e) continue; const otro = e.a === n.id ? e.b : e.a;
+          n.segs.delete(q); if (otro === o.id || [...this.nodes.get(otro).segs].some((w) => { const f = this.segs.get(w); return f && f.id !== e.id && (f.a === o.id || f.b === o.id); })) { this.segs.delete(q); this.nodes.get(otro).segs.delete(q); continue; }
+          if (e.a === n.id) e.a = o.id; else e.b = o.id; o.segs.add(q); }
+        this.nodes.delete(n.id); }
+    }
     /* coloca el tramo P→Q (nodos ya resueltos): lo que ya hay encima se reemplaza si es de otro estilo y queda igual si es el mismo */
     _tramo(na, nb, plan, opts) {
       const cls = TIPOS[plan.tipo].cls, nv = plan.nivel | 0, dx = nb.x - na.x, dz = nb.z - na.z, L = Math.hypot(dx, dz); let made = 0;
@@ -7895,6 +7939,10 @@ three/build/three.module.js:
     _newSeg(a, b, tipo, fijo, nuevo, nivel, alt, plano, pu, nom, de) { /* de = tramo del que sale: hereda límite, carril bus y desgaste */ const s = { id: this.sid++, a, b, tipo, fijo: !!fijo, nuevo: !!nuevo, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu && pu !== 'viga' ? pu : '', nom: nom || '', vl: de ? de.vl | 0 : 0, cb: de ? de.cb | 0 : 0, ds: de ? de.ds : nuevo ? 0 : undefined }; this.segs.set(s.id, s); this.nodes.get(a).segs.add(s.id); this.nodes.get(b).segs.add(s.id); return s; }
     aplicar(plan, opts) {
       opts = opts || {};
+      { /* trazo recto que reemplaza una vía vieja algo torcida: primero se endereza la vieja sobre la recta */
+        const P = plan.piezas; if (P && P.length) { const A = P[0].a, B = P[P.length - 1].b, dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
+          if (L > 8 && P.every((q) => Math.abs(-(q.a.x - A.x) * dz / L + (q.a.z - A.z) * dx / L) < 0.5 && Math.abs(-(q.b.x - A.x) * dz / L + (q.b.z - A.z) * dx / L) < 0.5)) this._enderezar(A, B, TIPOS[plan.tipo].cls, plan.nivel | 0); }
+      }
       /* resolver nodos de todos los cortes primero (las cortas modifican segmentos) */
       const cache = new Map();
       const res = (c) => { const k = c.nodo ? 'n' + c.nodo : c.corta ? 'c' + c.corta + ':' + c.x.toFixed(2) + ':' + c.z.toFixed(2) : 'p' + c.x.toFixed(2) + ':' + c.z.toFixed(2); if (!cache.has(k)) cache.set(k, this._node(c, TIPOS[plan.tipo].cls, plan.nivel)); return cache.get(k); };
