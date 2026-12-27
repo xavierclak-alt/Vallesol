@@ -309,7 +309,7 @@
       J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(it, x, z, 2 + 6 * s)); /* las copas grandes no deben tapar el servicio */ J.arboles.dirty = true;
       const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
       try { if ((!def.neg && !def.pieza) || def.imp) { modelar(E, def, it); E.cerrar(); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
-      if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas;
+      if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas; it.puertas = E.puertas || [];
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
       J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); J.manz.obstaculos.push(it); return it;
     }
