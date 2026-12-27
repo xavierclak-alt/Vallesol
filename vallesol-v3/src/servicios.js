@@ -203,7 +203,7 @@
     /* ---------- colocación: junto a una vía, con el frente hacia la calle ---------- */
     colocacion(x, z, def) {
       const J = this.j, C = J.calles, m = J.mundo, w = def.w, d = def.d;
-      const near = C.cercano(x, z, 110, (c) => c.cls === 'via' && !c.nivel);
+      const near = C.cercano(x, z, 110, (c) => c.cls === 'via' && !c.nivel && !V3.esCallejon(c));
       if (!near) return { ok: false, razon: 'Debe estar junto a una calle', x, z, rot: 0, w, d, y0: m.heightAt(x, z) + 0.2 };
       const p = near.p, ch = near.ch, ln = [-p.tz, p.tx], lado = ((x - p.x) * ln[0] + (z - p.z) * ln[1]) >= 0 ? 1 : -1, rot = lado > 0 ? Math.atan2(p.tz, p.tx) : Math.atan2(-p.tz, -p.tx), vx = lado * ln[0], vz = lado * ln[1];
       const mk = (extra) => { const off = ch.hw + 0.8 + d / 2 + extra; return { x: p.x + vx * off, z: p.z + vz * off, rot, w, d }; };

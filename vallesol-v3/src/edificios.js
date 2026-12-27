@@ -52,7 +52,7 @@
     }
     /* las medianeras se tocan, como en una calle real; cada pocos lotes queda un callejón. Las torres sí se separan */
     /* ¿ese lado del lote da de verdad a una calle? (cerca y en su misma dirección) */
-    if (C) lote.daCalle = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 2.5) return false; const c = C.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, (ch) => V3.TIPOS_VIA[ch.tipo].lotes); return !!c && c.borde < 6.5 && Math.abs((c.p.x - (a[0] + b[0]) / 2) * (b[0] - a[0]) + (c.p.z - (a[1] + b[1]) / 2) * (b[1] - a[1])) / l < 0.7 * (Math.hypot(c.p.x - (a[0] + b[0]) / 2, c.p.z - (a[1] + b[1]) / 2) || 1); };
+    if (C) lote.daCalle = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 2.5) return false; const c = C.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, V3.viaFrente); return !!c && c.borde < 6.5 && Math.abs((c.p.x - (a[0] + b[0]) / 2) * (b[0] - a[0]) + (c.p.z - (a[1] + b[1]) / 2) * (b[1] - a[1])) / l < 0.7 * (Math.hypot(c.p.x - (a[0] + b[0]) / 2, c.p.z - (a[1] + b[1]) / 2) || 1); };
     if (lote.daCalle && ps.length === 1 && !esq && lote.dens < 3) { const P = lote.poly, nM = lote.nM; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l > 7 && Math.abs((b[1] - a[1]) * nM[0] - (b[0] - a[0]) * nM[1]) / l < 0.6 && lote.daCalle(a, b)) lote.esquina = true; } }
     lote.hilera = V3.esHilera(lote);
     if (lote.poly && lote.poly.length > 2 && front.length > 1 && lote.dens >= 2 && !lote.hilera && !ps.some((p) => p.esq || p.cuadra && p.zona !== 3) && (lote.zona === 3 || lote.dens === 2) && lote.frente > 14) {
@@ -167,11 +167,11 @@
     /* lo que ya ocupa el suelo (lo usa suelos.js): pies = cuerpos, planos = superficies a ras, puertas y copas */
     { const h = (((lote.semilla | 0) * 48271) >>> 0) / 4294967296; E.techoC = h < 0.24 ? V3.tint('concreto', -0.12) : h < 0.44 ? V3.tint('concreto', 0.12) : h < 0.62 ? col(0x6f6a62) : h < 0.78 ? col(0x4f5256) : h < 0.9 ? col(0x9a8f7e) : col(0x7d5f52); }
     E.pies = []; E.planos = []; E.puertas = []; E.copas = [];
-    const ocupar = (l, poly) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } l.push({ p: poly, x0, x1, z0, z1 }); };
+    const ocupar = (l, poly, h) => { let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); } l.push({ p: poly, x0, x1, z0, z1, h: h || 0 }); };
     /* valor del suelo (0 pobre … 1 rico): barrios sin servicios se ven desgastados; los bien servidos, más cuidados */
     E.grade = (c) => { let v = lote.valor == null ? 0.5 : lote.valor; const so = lote.estilo | 0; if (so === 1) v = Math.min(v, 0.26); else if (so === 2) v = Math.max(0.4, Math.min(0.6, v)); else if (so === 3) v = Math.max(v, 0.8); /* el nivel de ingresos elegido para el lote manda sobre el valor del suelo: pobre = desgastado, rico = cuidado */ if (v >= 0.34 && v <= 0.66) return c; const o = c.clone(); if (v < 0.34) { const k = 0.2 + (0.34 - v) * 0.8; o.lerp(new T.Color(0.5, 0.47, 0.43), k); o.multiplyScalar(0.88); } else { o.multiplyScalar(1 + (v - 0.66) * 0.35); o.r = Math.min(1.1, o.r); o.g = Math.min(1.1, o.g); o.b = Math.min(1.1, o.b); } return o; };
     E.facade = (poly, y0, y1, fac, tint, floorH, edgeOK) => {
-      tint = E.grade(tint); if (y0 < E.y0 + 1) ocupar(E.pies, poly);
+      tint = E.grade(tint); if (y0 < E.y0 + 1) ocupar(E.pies, poly, y1 - y0);
       const mb = E.mb(fac), floors = Math.max(1, Math.round((y1 - y0) / floorH)), n = poly.length;
       for (let i = 0; i < n; i++) {
         if (edgeOK && !edgeOK(i)) continue;
@@ -364,7 +364,7 @@
       rq(P(rc[0]), P(rc[1]), r1, r0); rq(P(rc[2]), P(rc[3]), r0, r1);
       wt(P(rc[3]), P(rc[0]), r0); wt(P(rc[1]), P(rc[2]), r1);
     };
-    E.box = (rc, y0, y1, c) => { if (y0 < E.y0 + 0.5) ocupar(E.pies, rc); E.plainWalls(rc, y0, y1, c); E.flat(rc, y1, c); };
+    E.box = (rc, y0, y1, c) => { if (y0 < E.y0 + 0.5) ocupar(E.pies, rc, y1 - y0); E.plainWalls(rc, y0, y1, c); E.flat(rc, y1, c); };
     E.tree = (x, z, s) => { if (E.alzado) return; E.copas.push([x, z]); if (arboles) arboles.add(x, z, (() => { const q = V3.azar2(x, z), car = V3.estiloKey === 'caribe'; return q < 0.07 ? (car ? 2 : 3) : q < 0.15 ? 4 : q < 0.32 ? 5 : car && q < 0.5 ? 2 : 0; })(), s || 0.75 + V3.azar2(z, x) * 0.3, 1000000 + lote.id, V3.azar2(x + 3, z) * 6.28); }; /* especie fija por posición: antes cambiaba en cada carga */
     return E;
   }
@@ -1484,6 +1484,7 @@
     construir(lote, ahora) {
       const t = lote.tM, rot = Math.atan2(t[1], t[0]);
       const m = lote.front[(lote.front.length / 2) | 0]; const ch = this.calles.cercano(m[0], m[1], 30);
+      if (!ahora && lote.parcelas.some((p) => p.callejon)) { this._descartar(lote, 'solo da a un callejón'); return false; }
       const tH = this.mundo.heightAt(lote.cx, lote.cz); let y0 = ch ? ch.p.y : tH;
       if (Math.abs(y0 - tH) > 4) y0 = tH; /* no excavar fosos cuando la calle es un puente */
       lote.y0 = lote.yFijo != null ? lote.yFijo : y0 + 0.2;
@@ -1671,6 +1672,7 @@
       let color = V3.col('acera');
       if (casa || campo) { const c = this.calles.cercano(m[0], m[1], 40); if (c && c.ch.tp.aceraPropia) color = casa ? V3.tint('pasto', 0.02) : null; } /* la casa llega a la acera con su césped y su camino; la granja, solo con el camino */
       V3.Suelos.franja(ac, this.calles, this.mundo, { poly: p.poly, front: p.front, y: l ? l.y0 + 0.02 : null, c: color, cesped: casa, pasillo: !!l && !casa && !campo, sendas: ps ? [ps] : sd && this._sendasDe(p, sd), nM: p.nM, ocupado: (x, z) => this._ocupado(x, z, p, l) });
+      if (l && l.parcelas[0] === p) V3.Traseras.dibujar(ac, this.calles, this.mundo, l);
     }
     /* en un lote de varias parcelas, cada una dibuja los caminos que salen por su propio frente */
     _sendasDe(p, sd) { if (!sd || !sd.length) return null; const f = p.front; return sd.filter((s) => { for (let i = 0; i + 1 < f.length; i++) { const a = f[i], b = f[i + 1], dx = b[0] - a[0], dz = b[1] - a[1], q = dx * dx + dz * dz || 1, k = ((s.x - a[0]) * dx + (s.z - a[1]) * dz) / q; if (k >= -0.05 && k < 1.05 && Math.hypot(s.x - a[0] - dx * k, s.z - a[1] - dz * k) < 6) return true; } return false; }); }

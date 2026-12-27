@@ -52,6 +52,7 @@
       if (this.rotondas.some((r) => Math.hypot(n.x - r.x, n.z - r.z) < r.r + 3)) { res.razon = 'Ese cruce ya es de una rotonda'; return res; }
       if (brazos.some((b) => b.tp.cls !== 'via' || b.s.tipo === 'rampa')) { res.razon = 'Ahí llega una autopista o una rampa'; return res; }
       if (brazos.some((b) => b.s.nivel | 0)) { res.razon = 'Solo se convierten cruces a nivel de suelo'; return res; }
+      if (brazos.some((b) => (b.tp.carriles || 0) > 4)) { res.razon = 'Una vía de 6 u 8 carriles no cabe en una rotonda (máximo 2 carriles por entrada): ahí va mejor el semáforo'; return res; }
       let mayor = brazos[0]; for (const b of brazos) if ((b.tp.carriles || 0) > (mayor.tp.carriles || 0) || (b.tp.carriles === mayor.tp.carriles && b.tp.hw > mayor.tp.hw)) mayor = b;
       const an = mayor.tp.carriles >= 4 ? 'anillo2' : 'anillo1'; /* se mide con el ancho real del anillo, para no derribar de más */
       let R = this.rotondaMin(an); brazos.forEach((b, k) => { const o = brazos[(k + 1) % brazos.length], d = (o.a - b.a + Math.PI * 2) % (Math.PI * 2); R = Math.max(R, Math.min(60, (b.tp.hw + o.tp.hw + 4) / Math.max(0.2, d))); }); R = Math.ceil(R);

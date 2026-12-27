@@ -144,7 +144,7 @@
       const p = l.parcelas[0], poly = p.poly, n = poly.length, M0 = j.manz; let hecho = null;
       for (let k = 1; k < n && !hecho; k++) {
         const P = poly.slice(k).concat(poly.slice(0, k)), a = P[0], b = P[1]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue;
-        const c = j.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, (ch) => V3.TIPOS_VIA[ch.tipo].lotes); if (!c || c.borde > 14) continue;
+        const c = j.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, V3.viaFrente); if (!c || c.borde > 14) continue;
         const r = M0._parcelaManual(P, true, true); if (r.p) hecho = { r: r.p, P, k };
       }
       if (!hecho) { j.aviso('Este edificio solo da a una calle: no hay otro lado hacia donde girarlo'); return; }

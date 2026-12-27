@@ -669,7 +669,7 @@
     }
     /* curva de Bézier cuadrática A-C-B partida en nodos cada ~30 m */
     _curva(A, C, B) { const L = Math.hypot(C.x - A.x, C.z - A.z) + Math.hypot(B.x - C.x, B.z - C.z), n = Math.max(2, Math.min(40, Math.ceil(L / 30))), out = []; for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t; const x = u * u * A.x + 2 * u * t * C.x + t * t * B.x, z = u * u * A.z + 2 * u * t * C.z + t * t * B.z; out.push({ x, z, y: this.mundo.heightAt(x, z) }); } return out; }
-    _planPts(pts) {
+    _planPts(pts) { pts = this._aEscuadra(pts);
       const tipo = this.tool.tipo, nivel = this.nivelVia | 0, res = { ok: true, razon: '', piezas: [], costo: 0, nivel, puente: false };
       for (let i = 0; i < pts.length - 1; i++) { const pl = this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, tipo, { libre: false, nivel, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }); if (!pl.ok) { if (pl.razon === 'Muy corto' || pl.razon === 'Ya existe' || pl.razon === 'Mismo punto') continue; res.ok = false; res.razon = pl.razon; res.piezas.push(...pl.piezas); continue; } res.piezas.push(...pl.piezas); res.costo += pl.costo; res.puente = res.puente || pl.puente; }
       if (!res.piezas.length && res.ok) { res.ok = false; res.razon = 'Muy corto'; }
@@ -701,7 +701,17 @@
       if (n) { this.aviso(n === 1 ? 'La calle derribó 1 edificio' : 'La calle derribó ' + n + ' edificios'); this.edificios.dirtyOverlay = true; }
       return n;
     }
-    _trazarMulti(pts, sinRecalc) {
+    /* una calle que cruzaría la vía del tren en diagonal se endereza sola: la cruza a escuadra y vuelve a su rumbo (MUTCD: 60-90°) */
+    _aEscuadra(pts) {
+      const tp = V3.TIPOS_VIA[this.tool.tipo], C = this.calles; if (!tp || tp.cls !== 'via' || (this.nivelVia | 0)) return pts; const R = [...C.segs.values()].filter((s) => V3.TIPOS_VIA[s.tipo].cls === 'rail' && !(s.nivel | 0)); if (!R.length) return pts; const out = [pts[0]];
+      for (let i = 1; i < pts.length; i++) {
+        const A = pts[i - 1], B = pts[i], dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz) || 1, X = [];
+        for (const s of R) { const a = C.nodes.get(s.a), b = C.nodes.get(s.b), ex = b.x - a.x, ez = b.z - a.z, l = Math.hypot(ex, ez) || 1, den = dx * ez - dz * ex, sn = Math.abs(den) / L / l; if (sn < 0.2 || sn > 0.86) continue; const t = ((a.x - A.x) * ez - (a.z - A.z) * ex) / den, u = ((a.x - A.x) * dz - (a.z - A.z) * dx) / den; if (u < 0 || u > 1 || t * L < 45 || (1 - t) * L < 45) continue; let nx = -ez / l, nz = ex / l; if (nx * dx + nz * dz < 0) { nx = -nx; nz = -nz; } X.push({ t, x: A.x + dx * t, z: A.z + dz * t, nx, nz }); }
+        X.sort((p, q) => p.t - q.t); let u = -1; for (const q of X) { if (u >= 0 && (q.t - u) * L < 60) continue; u = q.t; out.push({ x: q.x - q.nx * 17, z: q.z - q.nz * 17 }, { x: q.x + q.nx * 17, z: q.z + q.nz * 17 }); } out.push(B);
+      }
+      return out;
+    }
+    _trazarMulti(pts, sinRecalc) { pts = this._aEscuadra(pts);
       const plan = this._planPts(pts);
       if (!plan.ok) { if (!sinRecalc) this.aviso(plan.razon || 'No se puede trazar ahí'); return false; }
       if (!this.sim.puede(plan.costo)) { this.aviso('No tienes Ⓥ suficiente'); return false; }
