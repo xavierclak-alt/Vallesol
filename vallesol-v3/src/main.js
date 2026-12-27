@@ -223,7 +223,7 @@
       const mo = sv && !V3.inObb(sv, x, z, 0.5) ? this.servicios.enMod(x, z, 0.5) : null; if (mo) poly(V3.obbCorners(mo, 0), [1, 0.25, 0.2]); /* un módulo se quita solo; el edificio principal arrastra los suyos */
       else if (sv) for (const o of [sv, ...sv.mods]) poly(V3.obbCorners(o, 0), [1, 0.25, 0.2]);
       else { const l = (todo || md === 'edificio') ? this._loteEn(x, z) : null; if (l && l.poly && V3.insidePoly(l.poly, x, z)) poly(l.poly, [1, 0.25, 0.2]);
-        if (todo || md === 'calle') { const C = this.calles; for (const s of C.segs.values()) { if (s.fijo) continue; const a = C.nodes.get(s.a), b = C.nodes.get(s.b), hw = V3.TIPOS_VIA[s.tipo] ? V3.TIPOS_VIA[s.tipo].hw : 4; if (V3.ptSeg(x, z, a.x, a.z, b.x, b.z).d >= 9 + hw) continue; const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L * hw, nz = dx / L * hw; poly([[a.x - nx, a.z - nz], [a.x + nx, a.z + nz], [b.x + nx, b.z + nz], [b.x - nx, b.z - nz]], [1, 0.7, 0.15]); } } }
+        if (todo || md === 'calle') { const C = this.calles; for (const s of C.segs.values()) { const a = C.nodes.get(s.a), b = C.nodes.get(s.b), hw = V3.TIPOS_VIA[s.tipo] ? V3.TIPOS_VIA[s.tipo].hw : 4; if (V3.ptSeg(x, z, a.x, a.z, b.x, b.z).d >= 9 + hw) continue; const dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz) || 1, nx = -dz / L * hw, nz = dx / L * hw; poly([[a.x - nx, a.z - nz], [a.x + nx, a.z + nz], [b.x + nx, b.z + nz], [b.x - nx, b.z - nz]], [1, 0.7, 0.15]); } } }
       if (!idx.length) return;
       if (!this._dpm) { this._dpm = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, depthTest: false, side: T.DoubleSide, fog: false })); this._dpm.renderOrder = 29; this._dpm.frustumCulled = false; this.scene.add(this._dpm); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 4)); g.setIndex(idx); this._dpm.geometry.dispose(); this._dpm.geometry = g; this._dpm.visible = true;
@@ -477,11 +477,6 @@
       if (n.sem) { const foto = this._foto(0); C.semaforo(n.id, false); this._obraLista('semáforo', foto); this.aviso(C.semNodes.has(n.id) ? 'Este cruce lleva semáforo porque llega una avenida (4 o más carriles) o un tranvía' : 'Semáforo quitado: vuelve a ser cruce con altos'); return; }
       const pl = C.planSemaforo(n.id); if (!pl.ok) { this.aviso(pl.razon); return; } if (!this.sim.puede(pl.costo)) { this.aviso('No tienes Ⓥ suficiente'); return; } this._semaforoHacer(pl);
     }
-    /* herramienta ✏️ Redefinir: clic en una calle (también las de la región) para cambiarle el perfil al elegido en el menú */
-    _redefClic(h) {
-      const pl = this.calles.planRedefinir(h.x, h.z, this.tool.tipo); if (!pl.ok) { this.aviso(pl.razon); return; } if (!this.sim.puede(pl.costo)) { this.aviso('No tienes Ⓥ suficiente (' + pl.costo + ')'); return; }
-      const foto = this._foto(pl.costo); this.sim.gasto(pl.costo); this.calles.redefinir(pl); this._obraLista('redefinir calle', foto); this.aviso('Calle redefinida (' + Math.round(pl.largo) + ' m)');
-    }
     _isletaClic(h) {
       const C = this.calles, n = C.nodeAt(h.x, h.z, 'via', 16), E = n && C.ejeIsleta(n); if (!E) { this.aviso('Haz clic en un cruce de una avenida con isleta en el medio'); return; }
       const foto = this._foto(0), cerr = C.isletas.has(n.id); n.isl = cerr ? 1 : 2; C.rebuild(); this._obraLista('isleta', foto);
@@ -490,7 +485,6 @@
     _moverIni(h) {
       const C = this.calles, n = C.nodeAt(h.x, h.z, 'via', 10) || C.nodeAt(h.x, h.z, 'rail', 10) || C.nodeAt(h.x, h.z, 'auto', 10);
       if (!n) { this.aviso('Haz clic sobre un cruce o un extremo de calle para moverlo'); this.mov = null; return; }
-      if ([...n.segs].some((q) => C.segs.get(q).fijo)) { this.aviso('Las vías de la región no se pueden mover'); this.mov = null; return; }
       this.mov = { n, plan: null };
     }
     _moverArr(h) {
@@ -516,9 +510,9 @@
     setTool(t) { this._cuentagotas = false; if (this.calles && this.calles.mostrarPuntosBorde) this.calles.mostrarPuntosBorde(!!t && t.k === 'lote'); if ($('rzGota')) $('rzGota').classList.remove('act'); if (this._dpm) this._dpm.visible = false; if (this.ambiente) this.ambiente.mostrarDistritos(!!(t && t.k === 'distrito')); if (this.tool && this.tool.k === 'bus' && !(t && t.k === 'bus' && t.tipo === this.tool.tipo) && this.transporte) this.transporte.terminar(); const t0 = t; if (t && t.k === 'lote' && (t.forma || t.tipo)) { /* la forma y el tipo de zona se eligen por separado y se recuerdan */ const pend = t.tipo ? V3.TIPOS_ZONA[t.tipo] : null; if (t.forma) this._forma = t.forma; if (t.tipo) this._tipo = t.tipo; const Z = V3.TIPOS_ZONA[this._tipo || 1], fm = this._forma || 'hilera'; t = { k: 'lote', m: fm, zona: Z.zona, tipoN: this._tipo || 1, nombre: Z.n }; this._mezclaPend = pend; if (pend && !t0.forma) { this.aviso(Z.n + ': haz clic al inicio y al final del frente junto a la calle y se crea una franja de lotes. Otros métodos en Zonas → Método de lote.'); const e = $('rzDens'); if (e && Z.dens) e.value = Z.dens; } }
       if (this.servicios && this.servicios.parqueReset) this.servicios.parqueReset(); this.tool = t; this._marcaCarriles(); this.mov = null; this.lotePts = []; this._mostrarReglas(t); if (this._mezclaPend && $('rzSec')) { $('rzSec').value = this._mezclaPend.sec; if (this._mezclaPend.sec) $('rzPct').value = this._mezclaPend.pct; this._mezclaPend = null; } { const v = !!(t && t.k === 'lote'); if (this.edificios && this.edificios.verParcelas !== v) { this.edificios.verParcelas = v; this.edificios.dirtyOverlay = true; } } const nv = $('nivelVia'); if (nv) nv.classList.toggle('oculto', !(t && t.k === 'via')); this.dragVia = null; this.viaPts = []; if (this.cur) this.cur.visible = !!t && !!this.hoverPt; if (this.servicios && !(t && (t.k === 'servicio' || t.k === 'modulo'))) this.servicios.ocultarFantasma(); if (t) this._cursor(); else if (this.anillos) this.anillos.visible = false; $('costo').classList.add('oculto'); this._hideGhost(); if (!t) document.querySelectorAll('#nivel3 .tile,#riel .cir,#nivel2 .cir').forEach((e) => e.classList.remove('act')); }
     _toolDown(p) { const h = this._pick(p); if (!h) return; this.tool._a = h; this.tool._lastPaint = null; if (this.tool.k === 'parque') { this.servicios.parqueDown(h); return; } if (this.tool.k === 'lote') return;
-      if (this.tool.k === 'via') { if (this.viaModo === 'mover') { this._moverIni(h); return; } if (this.viaModo === 'isleta') { this._isletaClic(h); return; } if (this.viaModo === 'semaforo') { this._semaforoClic(h); return; } if (this.viaModo === 'redef') { this._redefClic(h); return; } if (!this.viaPts.length) this.dragVia = { a: h }; } else { this._pincelIni(); this._toolApply(h, true); } }
+      if (this.tool.k === 'via') { if (this.viaModo === 'mover') { this._moverIni(h); return; } if (this.viaModo === 'isleta') { this._isletaClic(h); return; } if (this.viaModo === 'semaforo') { this._semaforoClic(h); return; } if (!this.viaPts.length) this.dragVia = { a: h }; } else { this._pincelIni(); this._toolApply(h, true); } }
     _toolDrag(p) { const h = this._pick(p); if (!h) return; const t = this.tool; if (t.k === 'parque') { this.servicios.parqueDrag(h); return; } if (t.k === 'lote') return;
-      if (t.k === 'via' && this.viaModo === 'mover') { if (this.mov) this._moverArr(h); return; } if (t.k === 'via' && (this.viaModo === 'isleta' || this.viaModo === 'semaforo' || this.viaModo === 'redef')) return;
+      if (t.k === 'via' && this.viaModo === 'mover') { if (this.mov) this._moverArr(h); return; } if (t.k === 'via' && (this.viaModo === 'isleta' || this.viaModo === 'semaforo')) return;
       if (t.k === 'via' && this.dragVia) { this.dragVia.b = h; this._previewVia(); }
       else this._toolApply(h, false); }
     _toolHover() { if (this.tool && this.tool.k === 'inter') this._interPrev(); if (this.tool && this.tool.k === 'via' && this.viaPts.length && this.hoverPt) this._previewMulti(this.hoverPt); else if (this.tool && this.tool.k === 'via' && this.viaModo === 'rotonda' && !this.dragVia) this._convertirPrev(this.hoverPt); this._cursor(); }
@@ -639,7 +633,7 @@
       if (t.k === 'lote') { if (click && h) this._loteClick(h); return; }
       if (t.k === 'parque') { if (this.servicios.parqueUp(click, h)) return; if (click && h) this.servicios.parqueClic(h); return; }
       if (t.k === 'via') {
-        if (this.viaModo === 'isleta' || this.viaModo === 'semaforo' || this.viaModo === 'redef') return;
+        if (this.viaModo === 'isleta' || this.viaModo === 'semaforo') return;
         if (this.viaModo === 'mover') { if (this.mov) { if (this.mov.plan) this._moverFin(); else this.mov = null; } return; }
         if (!click && this.viaModo === 'rotonda' && this.dragVia && this.dragVia.a && !this.viaPts.length) { const hb = h || this.dragVia.b; if (hb) this._rotondaHacer(this.dragVia.a, Math.hypot(hb.x - this.dragVia.a.x, hb.z - this.dragVia.a.z)); this._viaFin(); return; }
         if (!click && this.dragVia && this.dragVia.a && !this.viaPts.length) { const hb = h || this.dragVia.b; let b = hb ? this._snapPt(hb) : null; if (b && !b.snap) b = this._ajustar(hb, this.dragVia.a); if (b) this._trazarVia(this.dragVia.a, b); this._viaFin(); return; } /* arrastre: recta de A a B como antes */

@@ -24,7 +24,7 @@
       opts = opts || {}; const nv = opts.nivel | 0, RE = R + 15, tp0 = TIPOS[tipo] || TIPOS.calle, an = nv || /^anillo/.test(tipo) ? tipo : (tp0.carriles >= 4 ? 'anillo2' : tp0.carriles ? 'anillo1' : tipo), ent = [], fuera = [], TAU = Math.PI * 2;
       const D = (n) => Math.hypot(n.x - cx, n.z - cz), ang = (x, z) => (Math.atan2(z - cz, x - cx) + TAU) % TAU;
       for (const sg of this.segs.values()) {
-        if (sg.fijo || TIPOS[sg.tipo].cls !== 'via' || (sg.nivel | 0) !== nv) continue;
+        if (TIPOS[sg.tipo].cls !== 'via' || (sg.nivel | 0) !== nv) continue;
         const a = this.nodes.get(sg.a), b = this.nodes.get(sg.b), da = D(a), db = D(b), dx = b.x - a.x, dz = b.z - a.z, L2 = dx * dx + dz * dz || 1;
         const t = Math.max(0, Math.min(1, ((cx - a.x) * dx + (cz - a.z) * dz) / L2)), dm = Math.hypot(a.x + dx * t - cx, a.z + dz * t - cz);
         if (da >= RE && db >= RE && dm > R + 4) continue;
@@ -55,18 +55,9 @@
       let mayor = brazos[0]; for (const b of brazos) if ((b.tp.carriles || 0) > (mayor.tp.carriles || 0) || (b.tp.carriles === mayor.tp.carriles && b.tp.hw > mayor.tp.hw)) mayor = b;
       const an = mayor.tp.carriles >= 4 ? 'anillo2' : 'anillo1'; /* se mide con el ancho real del anillo, para no derribar de más */
       let R = this.rotondaMin(an); brazos.forEach((b, k) => { const o = brazos[(k + 1) % brazos.length], d = (o.a - b.a + Math.PI * 2) % (Math.PI * 2); R = Math.max(R, Math.min(60, (b.tp.hw + o.tp.hw + 4) / Math.max(0.2, d))); }); R = Math.ceil(R);
-      for (const s of this.segs.values()) { if (!s.fijo || TIPOS[s.tipo].cls === 'rail') continue; const a = this.nodes.get(s.a), b = this.nodes.get(s.b); if (!(s.nivel | 0) && V3.ptSeg(n.x, n.z, a.x, a.z, b.x, b.z).d < R + 15) { res.razon = 'Las vías de la región no se cambian'; return res; } }
       const pl = this.planRotonda(n.x, n.z, R, an, { nivel: 0 }); return Object.assign(pl, { nid, R, x: n.x, z: n.z });
     }
     /* semáforo puesto a mano en un cruce de calles chicas (los de vías anchas lo traen solos) */
-    /* redefinir: cambia el perfil de toda la calle que pasa por (x, z), entre un cruce y el siguiente, aunque la haya hecho el generador de la región (no hace falta trazar encima) */
-    planRedefinir(x, z, tipo) {
-      const res = { ok: false, razon: '', costo: 0, segs: [], tipo }, tp = TIPOS[tipo]; if (!tp || tp.cls !== 'via' || tp.rampa) { res.razon = 'Elige un tipo de calle'; return res; }
-      const c = this.cercano(x, z, 14, (ch) => ch.cls === 'via' && !ch.rot && ch.tipo !== 'rampa'); if (!c) { res.razon = 'Haz clic sobre una calle'; return res; }
-      const ch = c.ch; if (ch.tipo === tipo) { res.razon = 'Esa calle ya es así'; return res; }
-      res.segs = ch.segs.slice(); res.ch = ch; res.costo = Math.round(ch.len * tp.costo * 0.6); res.largo = ch.len; res.ok = true; return res;
-    }
-    redefinir(pl) { for (const sid of pl.segs) { const s = this.segs.get(sid); if (!s) continue; s.tipo = pl.tipo; s.ds = 0; s.cb = 0; s.nuevo = true; } this.rebuild(); }
     planSemaforo(nid) {
       const n = this.nodes.get(nid), res = { ok: false, razon: '', costo: 1200, nid, piezas: [], nivel: 0 }; if (!n || n.segs.size < 3) { res.razon = 'Ahí no hay un cruce'; return res; }
       if (this.semNodes && this.semNodes.has(nid)) { res.razon = 'Ese cruce ya tiene semáforo'; return res; }
@@ -81,7 +72,6 @@
       const n = this.nodes.get(nid), res = { ok: false, razon: '', piezas: [], costo: 0, nid, x, z, tipo: null, nivel: 0, puente: false };
       if (!n) { res.razon = 'Sin cruce'; return res; }
       const segs = [...n.segs].map((q) => this.segs.get(q));
-      if (segs.some((s) => s.fijo)) { res.razon = 'Las vías de la región no se mueven'; return res; }
       if (!this.mundo.inside(x, z, 3)) { res.razon = 'Fuera del mapa'; return res; }
       if (this.mundo.propia && !this.mundo.propia(x, z)) { res.razon = 'Terreno sin comprar'; return res; }
       if (segs.some((s) => !(s.nivel | 0)) && this.mundo.heightAt(x, z) < WL + 0.3) { res.razon = 'No se puede mover al agua'; return res; }
