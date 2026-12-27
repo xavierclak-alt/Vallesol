@@ -161,15 +161,17 @@
     /* corta o rellena el terreno bajo varias vías a la vez: cada celda obedece a la vía más cercana (hechas una por una, la siguiente cuadra aplanaba la punta de la anterior y dejaba un escalón).
        vias = [{pts, hw}] nuevas; fijas = vías que ya estaban: su franja no se toca */
     carve(vias, fijas) {
+      const RAMPA = 28;
       const best = new Map(); let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
       for (const { pts, hw, tp } of vias) {
         const R = hw + 17, pu = pts.filter((p) => p.bridge);
         for (const p of pts) {
           if (p.bridge || p.tunel) continue; const orilla = pu.length > 0 && pu.some((q) => Math.abs(q.x - p.x) < R && Math.abs(q.z - p.z) < R);
-          bx0 = Math.min(bx0, p.x - R); bx1 = Math.max(bx1, p.x + R); bz0 = Math.min(bz0, p.z - R); bz1 = Math.max(bz1, p.z + R);
-          const i0 = Math.floor((p.x - R) / CS), i1 = Math.ceil((p.x + R) / CS), j0 = Math.floor((p.z - R) / CS), j1 = Math.ceil((p.z + R) / CS);
+          const Rp = orilla ? hw + RAMPA : R; /* junto a un paso elevado el corte se funde en más distancia: sin meseta ni escalón */
+          bx0 = Math.min(bx0, p.x - Rp); bx1 = Math.max(bx1, p.x + Rp); bz0 = Math.min(bz0, p.z - Rp); bz1 = Math.max(bz1, p.z + Rp);
+          const i0 = Math.floor((p.x - Rp) / CS), i1 = Math.ceil((p.x + Rp) / CS), j0 = Math.floor((p.z - Rp) / CS), j1 = Math.ceil((p.z + Rp) / CS);
           for (let j = Math.max(0, j0); j <= Math.min(N, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N, i1); i++) {
-            const d = Math.hypot(i * CS - p.x, j * CS - p.z); if (d > R) continue;
+            const d = Math.hypot(i * CS - p.x, j * CS - p.z); if (d > Rp) continue;
             const k = j * NV + i, cur = best.get(k), e = d - hw;
             if (cur && e >= cur.e) continue; let mar = 0;
             if (tp && tp.malecon) { const q = pts.indexOf(p), a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)]; if ((i * CS - p.x) * -(b.z - a.z) + (j * CS - p.z) * (b.x - a.x) > 0) mar = 1; }
@@ -198,8 +200,9 @@
           const t = Math.max(Math.min(v.y - 0.3, WL + 0.5), v.y - 0.3 - 1.9 * V3.smoothstep(3.5, 7, v.e)), h = this.H[k]; if (h > t) this.H[k] = V3.lerp(h, t, V3.smoothstep(17, 9, v.e));
           const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j); continue;
         }
-        const w = v.e <= 6.5 ? 1 : V3.smoothstep(17, 6.5, v.e); /* corredor plano: ningún triángulo del terreno queda por encima de la vía */
-        this.H[k] = V3.lerp(this.H[k], v.y - 0.3, w);
+        let w = v.e <= 6.5 ? 1 : V3.smoothstep(17, 6.5, v.e), ty = v.y - 0.3; /* corredor plano: ningún triángulo del terreno queda por encima de la vía */
+        if (v.orilla) { w = v.e <= 4.5 ? 1 : V3.smoothstep(RAMPA, 4.5, v.e); if (v.e > 4.5) ty = Math.max(this.H[k] - 3, Math.min(this.H[k] + 3, ty)); } /* rampa: el terreno sube o baja poco a poco, nunca más de 3 m fuera de la calzada */
+        this.H[k] = V3.lerp(this.H[k], ty, w);
         const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j);
       }
       if (c >= 0) this.refresh(a, b, c, e);

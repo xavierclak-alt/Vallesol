@@ -67,10 +67,16 @@
       for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; mb.quad(C(A, a[0], a[1]), C(A, b[0], b[1]), C(B, b[0], b[1]), C(B, a[0], a[1]), col, 1, 1); }
     };
     /* pilar orientado con la vía: ancho transversal wa, largo wl */
-    const pilar = (q, off, wa, wl, y0, y1, col) => {
+    let pilar = (q, off, wa, wl, y0, y1, col) => {
       const cx = q.x - q.tz * off, cz = q.z + q.tx * off, ux = q.tx, uz = q.tz, vx = -q.tz, vz = q.tx, a = wl / 2, b = wa / 2;
       const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [cx + ux * a * i + vx * b * j, cz + uz * a * i + vz * b * j]);
       for (let k = 0; k < 4; k++) { const A = K[k], B = K[(k + 1) % 4]; mb.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], col, 1, 1); }
+    };
+    /* zapata: base de concreto más ancha y baja en el pie de cada pilar alto (se ve asentado al suelo, no clavado) */
+    const pilar0 = pilar;
+    pilar = (q, off, wa, wl, y0, y1, col) => {
+      pilar0(q, off, wa, wl, y0, y1, col);
+      if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(0x8f8c84, 0)); }
     };
     const fondo = (q, off) => Math.min(sue(q, off), q.y + lf - 1);
     /* ---------- tablero (todas las vías con puente) ---------- */
@@ -100,7 +106,12 @@
         }
       }
       if (!rampa && !st.sinCostado) { const w = st.taper ? hw * 0.72 : hw; mb.quad(P3(q0, -w, lf - d), P3(q1, -w, lf - d), P3(q1, w, lf - d), P3(q0, w, lf - d), st.col ? V3.tint(st.col.getHex(), -0.3) : oscuro, 1, 1); }
-      if (!run && !rampa && q0.bridge && Math.round(q0.s / SP) % 8 === 0) { /* pilares de la viga sencilla */
+      /* suelo bajo el viaducto: losa de grava/concreto oscura con la sombra del tablero, en vez de tierra suelta */
+      if (!rail && zona[i] && zona[i + 1] && !mojado(q0) && !mojado(q1)) {
+        const w = hw + 2.2, y = (q, o) => H(q.x - q.tz * o, q.z + q.tx * o) + 0.14, g = (q, o) => [q.x - q.tz * o, y(q, o), q.z + q.tx * o], sc = V3.tint(0x5d5a53, 0);
+        mb.quad(g(q0, -w), g(q1, -w), g(q1, w), g(q0, w), sc, 1, 1); mb.quad(g(q0, w), g(q1, w), g(q1, -w), g(q0, -w), sc, 1, 1);
+      }
+      if (!run && !rampa && q0.bridge && q0.y - H(q0.x, q0.z) >= 3 && Math.round(q0.s / SP) % 8 === 0) { /* pilares de la viga sencilla */
         for (const sd of [-1, 1]) pilar(q0, sd * hw * 0.55, 1.4, 1.4, sue(q0, sd * hw * 0.55), q0.y + lf - 1.1, conc);
       }
     }
