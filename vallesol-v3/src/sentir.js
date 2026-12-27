@@ -53,16 +53,15 @@
   /* ---------- ganchos de edificios.js y sim.js ---------- */
   /* una mejora de nivel: se recuerda dónde, para que el edificio que reemplaza al viejo llegue con destello */
   S.mejora = (l) => { S.mej.push({ x: l.cx, z: l.cz, t: S.t }); if (S.mej.length > 40) S.mej.shift(); };
-  /* tras construirse, el edificio se estira y se asienta; devuelve true si se queda con el grupo de obra (lo suelta él al terminar) */
+  /* al terminar la obra: polvo, sonido y, si fue una mejora, destello ▲ (sin deformar el edificio) */
   S.rebote = (J, l, o) => {
     if (!S.on || !l.E || S.reb.length > 10 || dist2(J, l.cx, l.cz) > 520 * 520) return false;
     const c = centro(l), y0 = o.y0 != null ? o.y0 : l.y0, ix = S.mej.findIndex((q) => S.t - q.t < 400 && Math.hypot(q.x - l.cx, q.z - l.cz) < 40), lev = ix >= 0; if (lev) S.mej.splice(ix, 1);
-    for (const me of o.meshes) { me.visible = true; me.scale.set(1, 1, 1); me.position.y = 0; }
-    S.reb.push({ J, l, o, t: 0, y0, lev }); const h = (l.info && l.info.h) || 6;
+    const h = (l.info && l.info.h) || 6;
     polvo(c[0], y0 + 0.5, c[1], Math.min(26, 8 + Math.round(h / 3)), 1 + Math.min(1.5, Math.sqrt(l.area || 400) / 25));
     sfx(J, lev ? 'listo' : 'servicio', c[0], c[1]);
     if (lev) { flotar(J, c[0], techo(l) + 6, c[1], '▲', '#ffd34d', '#5a3b00', 7, 7, 2.6, 5); for (let i = 0; i < 18; i++) { const a = R() * 6.283; emit({ x: c[0], y: techo(l) * 0.5, z: c[1], vx: Math.cos(a) * 4, vy: 3 + R() * 5, vz: Math.sin(a) * 4, l: 1.1, r0: 0.5, r1: 0.1, c: 0xffd34d, add: true, g: 3 }); } S.rings.push({ x: c[0], y: y0 + 0.4, z: c[1], r: 8, t: 0 }); }
-    return true;
+    return false; /* el edificio no se deforma: la obra ya tiene sus fases y andamios */
   };
   /* demolición: una copia del edificio tiembla, se hunde por pisos y suelta una nube de escombros */
   S.derrumbe = (J, l, MATS) => {
@@ -203,23 +202,19 @@
   }
 
   /* ---------- parques: gente que camina, aves, mariposas, luciérnagas y fuentes ---------- */
-  let gB = null, gH = null;
   function parques(J, dt) {
     const sv = J.servicios; if (!sv || !sv.items) return; S.pkT = (S.pkT || 0) - dt;
     if (S.pkT <= 0) { S.pkT = 1.5; S.pk = sv.items.filter((it) => (it.def.libre || it.def.cob === 'par' || /^parque|jardin|plaza/.test(it.def.id || '')) && it.group && it.group.parent && dist2(J, it.x, it.z) < 260 * 260).slice(0, 8); }
     const noche = (V3.nightK || 0) > 0.5, ct = J.camTarget;
-    /* peatones */
-    if (!gB || !gB.parent) { gB = new T.InstancedMesh(new T.CylinderGeometry(0.22, 0.28, 1.0, 6), new T.MeshLambertMaterial({ color: 0xffffff }), 48); gH = new T.InstancedMesh(new T.SphereGeometry(0.2, 6, 5), new T.MeshLambertMaterial({ color: 0xffffff }), 48); for (const m of [gB, gH]) { m.frustumCulled = false; m.count = 0; J.scene.add(m); } S.walkers = []; }
-    const ids = new Set(S.pk.map((i) => i.id != null ? i.id : i)); S.walkers = S.walkers.filter((w) => S.pk.includes(w.it));
-    for (const it of S.pk) { const n = S.walkers.filter((w) => w.it === it).length, want = Math.min(5, 1 + Math.floor((it.w * it.d) / 700)); if (n < want && S.walkers.length < 48 && !noche) S.walkers.push({ it, u: (R() - 0.5) * it.w * 0.6, v: (R() - 0.5) * it.d * 0.6, tu: 0, tv: 0, sp: 0.9 + R() * 0.6, ph: R() * 6, c: [0xd04a3a, 0x3a6fc0, 0xe8c030, 0x2f9e5a, 0xaa55aa, 0xeeeeee][(R() * 6) | 0], esp: 0 }); }
-    let nw = 0; for (const w of S.walkers) {
-      const it = w.it, cs = Math.cos(it.rot), sn = Math.sin(it.rot); w.esp -= dt; const dx = w.tu - w.u, dz = w.tv - w.v, d = Math.hypot(dx, dz);
-      if (d < 0.6) { if (w.esp <= 0 && R() < 0.4) w.esp = 2 + R() * 4; if (w.esp <= 0) { const P = it.pk && it.pk.paths && it.pk.paths.length ? it.pk.paths[(R() * it.pk.paths.length) | 0].pts : null; if (P && R() < 0.8) { const q = P[(R() * P.length) | 0]; w.tu = q[0]; w.tv = q[1]; } else { w.tu = (R() - 0.5) * it.w * 0.8; w.tv = (R() - 0.5) * it.d * 0.8; } } }
-      else if (w.esp <= 0) { w.u += dx / d * w.sp * dt; w.v += dz / d * w.sp * dt; }
-      const x = it.x + cs * w.u - sn * w.v, zz = it.z + sn * w.u + cs * w.v, y = J.mundo.heightAt(x, zz) + 0.5 + (w.esp <= 0 ? Math.abs(Math.sin(S.t * 6 + w.ph)) * 0.07 : 0);
-      vP.set(x, y, zz); vS.set(1, 1.7 / 1.0 * 0.9, 1); m4.compose(vP, qI, vS); gB.setMatrixAt(nw, m4); gB.setColorAt(nw, cC.setHex(w.c)); vP.y = y + 0.85; vS.set(1, 1, 1); m4.compose(vP, qI, vS); gH.setMatrixAt(nw, m4); gH.setColorAt(nw, cC.setHex(0xe8b890)); nw++;
+    /* peatones: los mismos articulados de gente.js (se dibujan en S.gente, llamado desde autos.js entre Gente.ini y Gente.fin) */
+    S.walkers = S.walkers.filter((w) => S.pk.includes(w.it));
+    for (const it of S.pk) { const n = S.walkers.filter((w) => w.it === it).length, want = Math.min(5, 1 + Math.floor((it.w * it.d) / 700)); if (n < want && S.walkers.length < 40 && !noche) { const g = V3.Gente.nuevo(false); Object.assign(g, { it, st: 'p', pu: (R() - 0.5) * it.w * 0.6, pv: (R() - 0.5) * it.d * 0.6, tu: 0, tv: 0, x: it.x, y: 0, z: it.z, hx: 1, hz: 0, esp: 0 }); S.walkers.push(g); } }
+    for (const w of S.walkers) {
+      const it = w.it, cs = Math.cos(it.rot), sn = Math.sin(it.rot); w.esp -= dt; const dx = w.tu - w.pu, dz = w.tv - w.pv, d = Math.hypot(dx, dz), sp = Math.min(w.v, 1.5) * w.esc;
+      if (d < 0.6) { w.st = 'p'; if (w.esp <= 0 && R() < 0.4) w.esp = 2 + R() * 4; if (w.esp <= 0) { const P = it.pk && it.pk.paths && it.pk.paths.length ? it.pk.paths[(R() * it.pk.paths.length) | 0].pts : null; if (P && R() < 0.8) { const q = P[(R() * P.length) | 0]; w.tu = q[0]; w.tv = q[1]; } else { w.tu = (R() - 0.5) * it.w * 0.8; w.tv = (R() - 0.5) * it.d * 0.8; } } }
+      else if (w.esp <= 0) { w.st = 'w'; w.pu += dx / d * sp * dt; w.pv += dz / d * sp * dt; const hu = dx / d, hv = dz / d; w.hx = cs * hu - sn * hv; w.hz = sn * hu + cs * hv; } else w.st = 'p';
+      w.x = it.x + cs * w.pu - sn * w.pv; w.z = it.z + sn * w.pu + cs * w.pv; w.y = J.mundo.heightAt(w.x, w.z); V3.Gente.avanza(w, dt, sp);
     }
-    gB.count = gH.count = nw; gB.instanceMatrix.needsUpdate = gH.instanceMatrix.needsUpdate = true; if (gB.instanceColor) { gB.instanceColor.needsUpdate = gH.instanceColor.needsUpdate = true; }
     /* aves en círculo, mariposas de día, luciérnagas de noche, chorros de fuentes */
     for (const it of S.pk) {
       const cs = Math.cos(it.rot), sn = Math.sin(it.rot), W = (u, v) => [it.x + cs * u - sn * v, it.z + sn * u + cs * v];
@@ -235,6 +230,8 @@
   }
   const q4 = new T.Quaternion(), UP = new T.Vector3(0, 1, 0);
 
+  /* dibuja a los visitantes de los parques con el sistema de gente del juego */
+  S.gente = (G, cam) => { for (const w of S.walkers) { const dx = w.x - cam.x, dz = w.z - cam.z; if (dx * dx + dz * dz < 360000) G.fig(w); } };
   S.update = (J, dt) => {
     if (!S.on || !J.edificios || !J.mundo) return; dt = Math.min(dt, 0.1); S.J = J; S.t += dt;
     try {
@@ -243,5 +240,5 @@
     } catch (e) { S.err = (S.err || 0) + 1; if (S.err < 4) console.warn('Sentir', e); if (S.err > 30) S.on = false; }
   };
   /* al cambiar de ciudad: soltar todo */
-  S.reiniciar = () => { for (const v of S.lv.values()) if (v.g.parent) v.g.parent.remove(v.g); S.P.length = 0; S.reb.length = 0; S.ghosts.length = 0; S.rings.length = 0; S.flot.length = 0; S.lv.clear(); S.near = []; S.tor = []; S.camiones.length = 0; S.heli = null; S.walkers = []; S.pk = []; S.pa = S.pn = null; gB = gH = null; S.avesM = null; balizas.length = 0; S.dinero = null; };
+  S.reiniciar = () => { for (const v of S.lv.values()) if (v.g.parent) v.g.parent.remove(v.g); S.P.length = 0; S.reb.length = 0; S.ghosts.length = 0; S.rings.length = 0; S.flot.length = 0; S.lv.clear(); S.near = []; S.tor = []; S.camiones.length = 0; S.heli = null; S.walkers = []; S.pk = []; S.pa = S.pn = null; S.avesM = null; balizas.length = 0; S.dinero = null; };
 })();

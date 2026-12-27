@@ -477,6 +477,7 @@
       if (V3.Estaciones && V3.Estaciones.gente) V3.Estaciones.gente(G, cam); /* pasajeros en paradas y estaciones */
       if (!sub && V3.Obras && V3.Obras.gente) V3.Obras.gente(G, cam); /* obreros de las obras */
       if (!sub) V3.Ciud.gente(G); /* la persona que se sigue */
+      if (!sub && V3.Sentir) V3.Sentir.gente(G, cam); /* visitantes de los parques */
       G.fin();
       let s = 0; for (const sm of this.sems) {
         if (!V3.Vista.ve(sm.x, sm.y, sm.z, 8)) continue; const nd = this.nodes.get(sm.nid); if (!nd) continue; const st = this._luz(nd, sm.chid + ':' + sm.end, sm.izq), dy = st === 0 ? 5.075 : st === 1 ? 4.745 : 4.415;
