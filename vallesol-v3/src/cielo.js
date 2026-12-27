@@ -62,11 +62,11 @@
       /* clima: nublado o lluvia → más nubes y oscuras */
       const cl = j.ambiente ? j.ambiente.clima : 0, obj = cl === 1 ? 0.85 : cl === 2 || cl === 5 ? 1 : cl === 3 ? 0.1 : 0.4 + 0.15 * Math.sin(h * 0.37 + (j.reg ? j.reg.seed % 7 : 0)); this.cobertura += (obj - this.cobertura) * Math.min(1, dt * 0.2);
       const tint = this._col.setRGB(1, 1, 1).lerp(this._cn.setRGB(0.12, 0.15, 0.24), night).lerp(this._cz.setRGB(1, 0.62, 0.4), V3.clamp(1 - Math.abs(el) * 5, 0, 1) * 0.55 * (1 - night)); const gris = cl === 2 ? 0.55 : cl === 5 ? 0.85 : 1; tint.multiplyScalar(gris);
-      const w = this.wrap, vx = this.viento[0] * dt * 14 * (j.vel || 1), vz = this.viento[1] * dt * 14 * (j.vel || 1), cx = j.camTarget.x, cz = j.camTarget.z;
+      const w = this.wrap, vx = this.viento[0] * dt * 14 * (j.vel || 1), vz = this.viento[1] * dt * 14 * (j.vel || 1), cx = j.camTarget.x, cz = j.camTarget.z, alto = 1 - V3.smoothstep(320, 900, j.cam.position.y - j.camTarget.y); /* desde arriba las nubes no se interponen */
       for (const n of this.nubes) {
         const p = n.cl.position; p.x += vx * n.v; p.z += vz * n.v; if (p.x - cx > w / 2) p.x -= w; else if (p.x - cx < -w / 2) p.x += w; if (p.z - cz > w / 2) p.z -= w; else if (p.z - cz < -w / 2) p.z += w;
         const dc = Math.hypot(p.x - cx, p.z - cz), cerca = V3.smoothstep(600, 1900, dc); /* se esfuman cerca de lo que miras para no tapar la ciudad */
-        const op = V3.clamp((this.cobertura - n.th * 0.7) * 2.6, 0, 1) * 0.5 * cerca; for (const m of n.mats) { m.opacity = op; m.color.copy(tint); if (m._sombra) m.color.multiplyScalar(0.74); }
+        const op = V3.clamp((this.cobertura - n.th * 0.7) * 2.6, 0, 1) * 0.5 * cerca * alto; for (const m of n.mats) { m.opacity = op; m.color.copy(tint); if (m._sombra) m.color.multiplyScalar(0.74); }
         n.cl.visible = op > 0.01;
       }
     }

@@ -15,7 +15,7 @@
         for (const q of [c.pts[0], c.pts[c.pts.length - 1]]) { let l = null; if (q.x < B) l = 'O'; else if (q.x > SZ - B) l = 'E'; else if (q.z < B) l = 'N'; else if (q.z > SZ - B) l = 'S'; if (!l) continue;
           const lado = LADOS.find((s) => s.k === l); if (!this.hayLado(lado)) continue; if (con.some((o) => o.l === l && o.cls === cls && Math.hypot(o.x - q.x, o.z - q.z) < 24)) continue;
           con.push({ l, cls, x: q.x, z: q.z, y: q.y, carriles: (c.tp && c.tp.carriles) || 2 }); } }
-      this.con = con; this.cuenta = {}; for (const c of con) { const o = this.cuenta[c.l] || (this.cuenta[c.l] = { via: 0, auto: 0, rail: 0 }); o[c.cls]++; }
+      this.con = con; V3.Horizonte.enlaces(j, con); this.cuenta = {}; for (const c of con) { const o = this.cuenta[c.l] || (this.cuenta[c.l] = { via: 0, auto: 0, rail: 0 }); o[c.cls]++; }
       const nVia = con.filter((c) => c.cls !== 'rail').length; this.factor = Math.min(1, nVia / 3 + (con.some((c) => c.cls === 'rail') ? 0.2 : 0));
       const pop = j.sim ? j.sim.pop : 0; const nv = Math.min(12, con.filter((c) => c.cls === 'via').length), na = Math.min(4, con.filter((c) => c.cls === 'auto').length), nr = Math.min(3, con.filter((c) => c.cls === 'rail').length); this.ingreso = Math.round((nv * 150 + na * 500 + nr * 700) * (1 + Math.min(3, pop / 20000)));
       this._marcas();
