@@ -132,7 +132,7 @@
       if (z === 2 && puerta && l.info.h < 40) { const s = new T.Sprite(new T.SpriteMaterial({ map: tex('ABIERTO', '#1f7a3a', '#fff', 128), transparent: true, depthWrite: false, fog: false })); s.scale.set(1.9, 0.95, 1); s.position.set(puerta.x + puerta.nx * 0.7, (l.y0 || 0) + 2.5, puerta.z + puerta.nz * 0.7); g.add(s); v.sign = s; }
       /* luz de portal y TV de noche en las casas */
       if ((z === 1 && d === 1) && puerta) { const gl = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0xffc070, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); gl.scale.set(3, 3, 1); gl.position.set(puerta.x + puerta.nx * 0.5, (l.y0 || 0) + 2.4, puerta.z + puerta.nz * 0.5); g.add(gl); v.luz = gl; if (l.id % 3 === 0) { const tv = new T.Sprite(new T.SpriteMaterial({ map: glowTex(), color: 0x70a8ff, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); tv.scale.set(2.2, 2.2, 1); tv.position.set(puerta.x + puerta.nx * 0.5 - puerta.nz * 2.2, (l.y0 || 0) + 1.6, puerta.z + puerta.nz * 0.5 + puerta.nx * 2.2); g.add(tv); v.tv = tv; } }
-      if (g.children.length) { J.scene.add(g); S.lv.set(l.id, v); } else S.lv.set(l.id, v);
+      J.scene.add(g); S.lv.set(l.id, v);
     }
   }
 
@@ -160,6 +160,41 @@
     /* estaciones: hojas en otoño; luces de diciembre en los aleros */
     const ct = J.camTarget; if (J.camDist < 500 && mes >= 8 && mes <= 10 && !(V3.Inv && V3.Inv.nieve > 0.05) && R() < dt * 14) { const a = R() * 6.283, r = R() * Math.min(180, J.camDist * 0.5); emit({ x: ct.x + Math.cos(a) * r, y: 14 + R() * 12, z: ct.z + Math.sin(a) * r, vx: 2, vy: -1.2, vz: R() - 0.5, l: 9, r0: 0.18, r1: 0.18, c: [0xd2842a, 0xb8501e, 0xe0b030][(R() * 3) | 0], g: 0.15, drag: 0.1 }); }
     if (noche && (mes === 11 || (mes === 0 && dia % 30 < 6)) && S.near.length) for (let i = 0; i < 6; i++) { const l = S.near[(R() * S.near.length) | 0]; if (l.estado !== 'listo' || densDe(l) > 2 || !l.poly) continue; const p = l.poly[(R() * l.poly.length) | 0]; if (dist2(J, p[0], p[1]) < 200 * 200) emit({ x: p[0], y: (l.y0 || 0) + Math.min(l.info.h, 3.6), z: p[1], vx: 0, vy: 0, vz: 0, l: 1.2 + R(), r0: 0.28, r1: 0.28, c: [0xff3030, 0x30ff60, 0xffd040, 0x4090ff][(R() * 4) | 0], add: true, g: 0 }); }
+  }
+
+
+  /* ---------- puertas animadas: la hoja aparece sobre la puerta fija y se abre cuando alguien se acerca ---------- */
+  const matPuerta = {}; const mp = (c, vid) => matPuerta[c + vid] || (matPuerta[c + vid] = new T.MeshLambertMaterial({ color: c, transparent: !!vid, opacity: vid ? 0.55 : 1 }));
+  function crearPuertas(J, l, g) {
+    const out = []; if (!l.E || !l.E.puertas) return out;
+    for (const d of l.E.puertas.slice(0, 4)) {
+      if (!d.h || d.y == null) continue; const th = Math.atan2(-d.nx * 0 - d.nz * 0, 1), tx = d.nz, tz = -d.nx, rot = Math.atan2(-tz, tx), w = d.w, h = d.h, y = d.y, base = new T.Group();
+      base.position.set(d.x + d.nx * 0.09, y, d.z + d.nz * 0.09); base.rotation.y = rot; void th;
+      let tipo, hoja = [];
+      if (d.garaje) { tipo = 'garaje'; const m = new T.Mesh(new T.BoxGeometry(w, h, 0.05), mp(0xb8bcc0)); m.position.set(0, h / 2, 0); base.add(m); hoja.push(m);
+        const ls = new T.Mesh(new T.BoxGeometry(w, 0.04, 0.06), mp(0x7a7e82)); for (let i = 1; i < 6; i++) { const q = ls.clone(); q.position.set(0, h * i / 6, 0); m.add(q); q.position.y = h * i / 6 - h / 2; } }
+      else if (d.vidrio) { tipo = 'vidrio'; for (const sd of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(w / 2 - 0.04, h - 0.1, 0.04), mp(0x8fc4e0, true)); m.position.set(sd * w / 4, h / 2, 0); m.userData.x0 = sd * w / 4; base.add(m); hoja.push(m); } }
+      else { tipo = 'giro'; const piv = new T.Group(); piv.position.set(-w / 2, 0, 0); const m = new T.Mesh(new T.BoxGeometry(w - 0.06, h - 0.05, 0.05), mp(d.col && d.col.getHex ? d.col.getHex() : 0x6a4a34)); m.position.set(w / 2, h / 2, 0); piv.add(m); base.add(piv); hoja.push(piv); }
+      g.add(base); out.push({ d, tipo, hoja, base, a: 0, obj: 0, w, h, esp: R() * 20 });
+    }
+    return out;
+  }
+  function puertas(J, dt) {
+    S.pT = (S.pT || 0) - dt; const mira = S.pT <= 0; if (mira) S.pT = 0.12;
+    const peds = J.trafico && J.trafico.peds || [], cars = J.trafico && J.trafico.cars || [];
+    for (const v of S.lv.values()) {
+      if (!v.pu) { v.pu = crearPuertas(J, v.l, v.g); if (v.pu.length && !v.g.parent) J.scene.add(v.g); }
+      for (const q of v.pu) {
+        if (mira) { const r2 = q.tipo === 'garaje' ? 49 : 9; let hay = false; if (q.tipo === 'garaje') { for (const c of cars) { const dx = c.x - q.d.x, dz = c.z - q.d.z; if (dx * dx + dz * dz < r2 && (c.v == null || c.v < 3)) { hay = true; break; } } } else { for (const p of peds) { const dx = p.x - q.d.x, dz = p.z - q.d.z; if (dx * dx + dz * dz < r2) { hay = true; break; } } }
+          q.esp -= 0.12; if (!hay && q.esp < 0) { q.esp = 25 + R() * 50; q.pulso = 2.2; } q.obj = hay || q.pulso > 0 ? 1 : 0; if (q.pulso > 0) q.pulso -= 0.12; }
+        const k = q.obj ? 1 : 0; q.a += (k - q.a) * Math.min(1, dt * (q.tipo === 'garaje' ? 3 : 5)); if (Math.abs(q.a - k) < 0.003) q.a = k;
+        const e = q.a * q.a * (3 - 2 * q.a);
+        if (q.tipo === 'garaje') { const m = q.hoja[0], hh = Math.max(0.04, q.h * (1 - e * 0.97)); m.scale.y = hh / q.h; m.position.y = q.h - hh / 2; }
+        else if (q.tipo === 'vidrio') for (const m of q.hoja) { m.position.x = m.userData.x0 * (1 + e * 1.0) * 1 + Math.sign(m.userData.x0) * e * q.w * 0.22; }
+        else q.hoja[0].rotation.y = -e * 1.7;
+        q.base.visible = true;
+      }
+    }
   }
 
   /* torres: baliza roja en secuencia y helicóptero que aterriza en la más alta */
@@ -236,7 +271,7 @@
     if (!S.on || !J.edificios || !J.mundo) return; dt = Math.min(dt, 0.1); S.J = J; S.t += dt;
     try {
       S.esc = (S.esc || 0) - dt; if (S.esc <= 0) { S.esc = 1.5; escanear(J); }
-      actReb(J, dt); actGhost(J, dt); actRings(J, dt); actFlot(J, dt); ambiente(J, dt); torres(J, dt); camiones(J, dt); monedas(J, dt); sonidos(J, dt); parques(J, dt); particulas(J, dt);
+      actReb(J, dt); actGhost(J, dt); actRings(J, dt); actFlot(J, dt); ambiente(J, dt); torres(J, dt); camiones(J, dt); puertas(J, dt); monedas(J, dt); sonidos(J, dt); parques(J, dt); particulas(J, dt);
     } catch (e) { S.err = (S.err || 0) + 1; if (S.err < 4) console.warn('Sentir', e); if (S.err > 30) S.on = false; }
   };
   /* al cambiar de ciudad: soltar todo */

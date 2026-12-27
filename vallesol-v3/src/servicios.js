@@ -297,7 +297,7 @@
       if (!J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(def.costo) + ')'); return false; }
       let nd = 0; if (S.derriba) { nd = S.derriba.lotes; J._quitarZona(0, 0, 0, S.derriba.parcelas); }
       J.sim.gasto(def.costo); this._nivelar(S, def);
-      const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (this.planMod(it).length ? ' · puedes ampliarlo con Inspeccionar' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._undoPush && J._undoPush(def.n, () => { if (this.items.includes(it)) { this.demoler(it); J.sim.dinero += def.costo; } });
+      const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (this.planMod(it).length ? ' · tócalo para ampliarlo' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._undoPush && J._undoPush(def.n, () => { if (this.items.includes(it)) { this.demoler(it); J.sim.dinero += def.costo; } });
       return true;
     }
     _nivelar(S, def) { const m = this.j.mundo; if (def && def.costero) { const c = Math.cos(S.rot), s = Math.sin(S.rot), q = S.d / 4; m.levelObb({ x: S.x + s * q, z: S.z - c * q, rot: S.rot, w: S.w + 2, d: S.d * 0.5 + 2 }, S.y0 - 0.05, 2.5); } else { m.levelObb({ x: S.x, z: S.z, rot: S.rot, w: S.w + 2, d: S.d + 2 }, S.y0 - 0.05, 2.5);

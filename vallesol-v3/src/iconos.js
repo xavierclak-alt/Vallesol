@@ -105,28 +105,5 @@ function corteLote(o, sel, W = 304, H = 104) {
 Object.assign(LI, KK, K, { cand: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', dado: 'M4 4h16v16H4zM8.500 8.500v.1M15.500 15.500v.1M12 12v.1M15.500 8.500v.1M8.500 15.500v.1', baja: 'M12 4v11M7 10l5 5 5-5M4 20h16', sube: 'M12 16V4M7 9l5-5 5 5M4 20h16', mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', edif: 'M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18', nube: 'M7 18a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 18z', lluvia: 'M7 14a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 14zM8 18l-1 3M13 18l-1 3M18 18l-1 3', nieve: 'M12 3v18M4.500 7.500l15 9M19.500 7.500l-15 9', bocina: 'M4 10v4h4l7 5V5l-7 5zM18.500 9a4 4 0 010 6', lista: 'M5 4h14v17H5zM9 9h6M9 13h6M9 17h3', robot: 'M5 9h14v10H5zM12 9V5M9 13.500v.1M15 13.500v.1',  gira: 'M20 12a8 8 0 11-3-6M20 3v5h-5', foto: 'M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z', mira: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', brujula: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z', ayuda: 'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18v.1', sal: 'M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10', sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19', gotero: 'M14 6l4 4M12 8l4 4-8 8H4v-4zM16 4a2.500 2.500 0 014 4l-2 2-4-4z', pausa: K.pa, play: K.pl, rapido: K.ff, max: 'M3 6l5 6-5 6zM9 6l5 6-5 6zM15 6l5 6-5 6z', arriba: 'M6 15l6-6 6 6', abajo: 'M6 9l6 6 6-6' });
 const li = (k, s = 20, c = 'currentColor') => tz(LI[k] || LI.ojo, c, s);
 const EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{23E9}-\u{23FA}]\u{FE0F}?/gu;
-/* escena de portada: una ciudad en miniatura hecha con los mismos bloques de los iconos */
-function escena() {
-  const G = 8, C = 46, L = [], az = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); }; let s = bx(-G * C / 2, -G * C / 2, -14, G * C, G * C, 14, pas);
-  const calleI = (i) => i === 2 || i === 5, w0 = -G * C / 2;
-  for (const i of [2, 5]) { const a = w0 + i * C; s += pol([I(a, w0), I(a + C, w0), I(a + C, -w0), I(a, -w0)], '#c9ccc8') + pol([I(w0, a), I(-w0, a), I(-w0, a + C), I(w0, a + C)], '#c9ccc8'); }
-  for (const i of [2, 5]) { const a = w0 + i * C + 7, b = a + C - 14; s += pol([I(a, w0), I(b, w0), I(b, -w0), I(a, -w0)], '#3b4149') + pol([I(w0, a), I(-w0, a), I(-w0, b), I(w0, b)], '#3b4149'); }
-  for (const i of [2, 5]) { const m = w0 + i * C + C / 2; for (let q = 0; q < G * 2; q++) { const c = Math.floor(q / 2); if (calleI(c)) continue; const t = w0 + q * C / 2 + 5; s += pol([I(m - 1, t), I(m + 1, t), I(m + 1, t + 12), I(m - 1, t + 12)], '#ffc83d') + pol([I(t, m - 1), I(t + 12, m - 1), I(t + 12, m + 1), I(t, m + 1)], '#ffc83d'); } }
-  const P = ['#d2603f', '#e9d3a8', '#8fb6d6', '#c98468', '#f3e6cf', '#7f8fd0', '#e0b02c'];
-  for (let i = 0; i < G; i++) for (let k = 0; k < G; k++) L.push([i, k]);
-  L.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
-  for (const [i, k] of L) {
-    const x = w0 + i * C, y = w0 + k * C, r = az(i, k), r2 = az(k + 9, i + 3);
-    if (calleI(i) || calleI(k)) { if (calleI(i) !== calleI(k) && r > .45) { const c = COCHE[Math.floor(r2 * 6)]; s += calleI(i) ? bx(x + (r2 > .5 ? 11 : 27), y + 12, 1, 8, 16, 5, c) + bx(x + (r2 > .5 ? 12 : 28), y + 16, 6, 6, 8, 4, '#dff3f7') : bx(x + 12, y + (r2 > .5 ? 11 : 27), 1, 16, 8, 5, c) + bx(x + 16, y + (r2 > .5 ? 12 : 28), 6, 8, 6, 4, '#dff3f7'); } continue; }
-    const d = Math.hypot(i - 3.5, k - 3.5);
-    if (r < .13) { s += arb(x + 12, y + 14, 9) + arb(x + 32, y + 12, 8) + arb(x + 14, y + 34, 8) + arb(x + 34, y + 34, 10); continue; }
-    if (d > 3.6) { s += bx(x + 9, y + 9, 0, 28, 24, 15, '#f3e6cf') + techo(x + 6, y + 6, 15, 34, 30, 14, P[Math.floor(r2 * 4)]) + arb(x + 40, y + 40, 6); continue; }
-    const h = Math.round((d < 1.6 ? 96 : d < 2.8 ? 58 : 32) * (.75 + r * .7)), c = P[Math.floor(r2 * 7)], a = 5, b = C - 10;
-    s += bx(x + a, y + a, 0, b, b, h, c);
-    for (let z = 8; z < h - 5; z += 11) { s += pol([I(x + a + 4, y + a + b, z), I(x + a + b - 4, y + a + b, z), I(x + a + b - 4, y + a + b, z + 5), I(x + a + 4, y + a + b, z + 5)], '#dff0f5', 'opacity=".8"') + pol([I(x + a + b, y + a + 4, z), I(x + a + b, y + a + b - 4, z), I(x + a + b, y + a + b - 4, z + 5), I(x + a + b, y + a + 4, z + 5)], '#26323c', 'opacity=".55"'); }
-    s += bx(x + a + 6, y + a + 6, h, 12, 12, 7, som(c, .9));
-  }
-  return `<svg viewBox="-330 -215 660 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
-}
-V3.Ico = { li, escena, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], calle, corte, corteLote, union: esq, limpio: (t) => String(t).replace(EMO, '').replace(/\u200d/g, '').trim(), som, bx, pol, lin, I, svg: ic, techo, arb };
+V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], calle, corte, corteLote, union: esq, limpio: (t) => String(t).replace(EMO, '').replace(/\u200d/g, '').trim(), som, bx, pol, lin, I, svg: ic, techo, arb };
 })();
