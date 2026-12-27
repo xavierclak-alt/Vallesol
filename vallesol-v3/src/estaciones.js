@@ -33,9 +33,18 @@
   }
   const hexOf = (c) => (c instanceof T.Color ? c.getHex() : c);
   /* ---------- marco local de una parte ---------- */
+  /* hojas corredizas de las puertas del ascensor: la cabina visita el andén y la pasarela por turnos */
+  function puertasAscensor(g, a) {
+    const mt = new T.MeshLambertMaterial({ color: 0xaeb6bc }), Wl = a.w / 2;
+    a.ys.forEach((y0, k) => { const gr = new T.Group(), hs = []; for (const sd of [-1, 1]) { const m = new T.Mesh(new T.BoxGeometry(0.04, 2.0, Wl), mt); m.position.set(a.x + a.s * 0.05, y0 + 1.0, a.z + sd * Wl / 2); m.userData.sd = sd; gr.add(m); hs.push(m); } g.add(gr);
+      const ph = a.x * 3.1 + a.z * 1.7 + k * 8;
+      V3.Sentir.anim(gr, (t) => { const c = ((t + ph) % 16 + 16) % 16, e0 = c < 1 ? c : c < 4 ? 1 : c < 5 ? 5 - c : 0, e = e0 * e0 * (3 - 2 * e0); for (const m of hs) { const sc = 1 - 0.7 * e; m.scale.z = sc; m.position.z = a.z + m.userData.sd * (a.w / 2 - Wl * sc / 2); } });
+    });
+  }
   function parte(tipo, ox, oy, oz, nx, nz, C, extra) {
     const L = Math.hypot(nx, nz) || 1; nx /= L; nz /= L;
     const g = armar(C); g.position.set(ox, oy, oz); g.rotation.y = Math.atan2(nx, nz);
+    if (C.asc && V3.Sentir && V3.Sentir.anim) for (const a of C.asc) puertasAscensor(g, a);
     return Object.assign({ k: 1, tipo, g, ox, oy, oz, tx: nz, tz: -nx, nx, nz, slots: [], n: 0, acc: rnd(), w: [], bo: 0, al: 0, ent: [0, 0], puerta: -0.4 }, extra);
   }
   const mundoA = (p, lx, lz) => { const k = p.k || 1; return [p.ox + p.tx * lx * k + p.nx * lz * k, p.oz + p.tz * lx * k + p.nz * lz * k]; };
@@ -121,6 +130,7 @@
     bx(r0 - 0.1, r1 + 0.1, yTop, yTop + 0.15, l0 - 0.1, l1 + 0.1, 0x555d66); bx(r0, r1, yB, yB + 0.1, l0, l1, 0x7a828a);
     bx(r0 + 0.2, r1 - 0.2, yB + 0.1, yB + 2.3, l0 + 0.2, l1 - 0.2, 0xd5d9dd); bx(r0 + 0.3, r1 - 0.3, yB + 2.15, yB + 2.25, l0 + 0.3, l1 - 0.3, 0xfff1c8, 'l');
     bx(r1 - 0.03, r1 + 0.03, yB + 0.1, yB + 2.1, l0 + 0.45, l1 - 0.45, 0x55f08a, 'l'); bx(r1 - 0.03, r1 + 0.03, yT, yT + 2.1, l0 + 0.45, l1 - 0.45, 0x55f08a, 'l'); /* puertas iluminadas, a nivel de andén y de pasarela */
+    (C.asc = C.asc || []).push({ x: A(r1), s, z: Bz((l0 + l1) / 2), w: l1 - l0 - 0.9, ys: [yB + 0.1, yT] }); /* puertas del ascensor: sentir.js les pone hojas que se deslizan */
     bx(r1 + 0.02, r1 + 0.3, yT + 2.15, yT + 2.45, l0 + 0.55, l1 - 0.55, 0x1d4f9a, 'l'); /* pictograma de accesibilidad */
   }
   /* rampa de fin de andén: pendiente 1:12 (máx ADA 8,33 %) desde la altura del andén hasta el suelo, a ambos extremos, con baranda. mode 0 = ambos extremos */
