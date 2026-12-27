@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const T = THREE, V3 = window.V3, R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const S = (V3.Sentir = { J: null, t: 0, P: [], reb: [], ghosts: [], rings: [], mej: [], lv: new Map(), sv: new Map(), reg: [], near: [], tor: [], camiones: [], heli: null, walkers: [], aves: [], pk: [], nShown: 0, nNext: 0, dinero: null, sonT: 0, on: true });
+  const S = (V3.Sentir = { J: null, t: 0, P: [], reb: [], ghosts: [], rings: [], mej: [], lv: new Map(), sv: new Map(), apr: [], reg: [], near: [], tor: [], camiones: [], heli: null, walkers: [], aves: [], pk: [], nShown: 0, nNext: 0, dinero: null, sonT: 0, on: true });
   const col = (h) => new T.Color(h);
 
   /* ---------- partículas: una malla instanciada normal (humo, polvo, hojas) y otra aditiva (fuego, chispas, luces) ---------- */
@@ -204,6 +204,16 @@
     for (const [id, r] of S.sv) if (!vivos.has(id)) { J.scene.remove(r.g); r.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); S.sv.delete(id); }
   }
 
+
+  /* autos estacionados: de vez en cuando se abre la puerta del lado de la acera (hoja del color del auto que gira sobre la bisagra) */
+  function autosPuertas(J, dt) {
+    const tr = J.trafico, L = tr && tr.aparc; if (!L || !L.length) return; S.apT = (S.apT || 0) - dt;
+    if (S.apT <= 0 && S.apr.length < 3) { S.apT = 1.5 + R() * 2.5; const c0 = J.camTarget; for (let n = 0; n < 12; n++) { const a = L[(R() * L.length) | 0]; if (!a || a.h) continue; const dx = a[0] - c0.x, dz = a[2] - c0.z; if (dx * dx + dz * dz > 90 * 90 || S.apr.some((q) => q.a === a)) continue;
+      const hx = a[3], hz = a[4], pv = new T.Group(), p2 = new T.Group(), mt = new T.MeshLambertMaterial({ color: new T.Color(a[6]) }), m = new T.Mesh(new T.BoxGeometry(1.05, 0.8, 0.05), mt); m.position.set(0.52, 0, 0); p2.add(m); pv.add(p2);
+      pv.position.set(a[0] + hz * 0.93 + hx * 0.55, a[1] + 0.82, a[2] - hx * 0.93 + hz * 0.55); pv.rotation.y = Math.atan2(hz, -hx); J.scene.add(pv); S.apr.push({ a, pv, p2, t: 0, mt }); sfx(J, 'clic', a[0], a[2]); break; } }
+    for (let i = S.apr.length - 1; i >= 0; i--) { const q = S.apr[i]; q.t += dt; const k = q.t < 0.5 ? q.t / 0.5 : q.t < 3.4 ? 1 : 1 - (q.t - 3.4) / 0.5; if (q.t > 3.9) { J.scene.remove(q.pv); q.mt.dispose(); q.pv.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); S.apr.splice(i, 1); continue; } const e = cl(k, 0, 1); q.p2.rotation.y = -1.15 * e * e * (3 - 2 * e); }
+  }
+
   /* torres: baliza roja en secuencia y helicóptero que aterriza en la más alta */
   const balizas = [];
   function torres(J, dt) {
@@ -281,9 +291,9 @@
     if (!S.on || !J.edificios || !J.mundo) return; dt = Math.min(dt, 0.1); S.J = J; S.t += dt;
     try {
       S.esc = (S.esc || 0) - dt; if (S.esc <= 0) { S.esc = 1.5; escanear(J); }
-      actReb(J, dt); actGhost(J, dt); actRings(J, dt); actFlot(J, dt); ambiente(J, dt); torres(J, dt); camiones(J, dt); puertas(J, dt); for (let i = S.reg.length - 1; i >= 0; i--) { const r = S.reg[i]; if (enEscena(r.g, J)) { r.visto = true; r.fn(S.t, dt, J); } else if (r.visto) S.reg.splice(i, 1); else if (S.reg.length > 400) S.reg.splice(i, 1); } monedas(J, dt); sonidos(J, dt); parques(J, dt); particulas(J, dt);
+      actReb(J, dt); actGhost(J, dt); actRings(J, dt); actFlot(J, dt); ambiente(J, dt); torres(J, dt); camiones(J, dt); puertas(J, dt); autosPuertas(J, dt); for (let i = S.reg.length - 1; i >= 0; i--) { const r = S.reg[i]; if (enEscena(r.g, J)) { r.visto = true; r.fn(S.t, dt, J); } else if (r.visto) S.reg.splice(i, 1); else if (S.reg.length > 400) S.reg.splice(i, 1); } monedas(J, dt); sonidos(J, dt); parques(J, dt); particulas(J, dt);
     } catch (e) { S.err = (S.err || 0) + 1; if (S.err < 4) console.warn('Sentir', e); if (S.err > 30) S.on = false; }
   };
   /* al cambiar de ciudad: soltar todo */
-  S.reiniciar = () => { for (const r of S.sv.values()) if (r.g.parent) r.g.parent.remove(r.g); S.sv.clear(); for (const v of S.lv.values()) if (v.g.parent) v.g.parent.remove(v.g); S.P.length = 0; S.reb.length = 0; S.ghosts.length = 0; S.rings.length = 0; S.flot.length = 0; S.lv.clear(); S.near = []; S.tor = []; S.camiones.length = 0; S.heli = null; S.walkers = []; S.pk = []; S.pa = S.pn = null; S.avesM = null; balizas.length = 0; S.dinero = null; };
+  S.reiniciar = () => { for (const q of S.apr) if (q.pv.parent) q.pv.parent.remove(q.pv); S.apr.length = 0; for (const r of S.sv.values()) if (r.g.parent) r.g.parent.remove(r.g); S.sv.clear(); for (const v of S.lv.values()) if (v.g.parent) v.g.parent.remove(v.g); S.P.length = 0; S.reb.length = 0; S.ghosts.length = 0; S.rings.length = 0; S.flot.length = 0; S.lv.clear(); S.near = []; S.tor = []; S.camiones.length = 0; S.heli = null; S.walkers = []; S.pk = []; S.pa = S.pn = null; S.avesM = null; balizas.length = 0; S.dinero = null; };
 })();
