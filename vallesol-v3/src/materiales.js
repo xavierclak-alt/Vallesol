@@ -373,6 +373,8 @@
   const colores = (a) => { for (let k = 0; k < a.length; k++) if (!(a[k] >= 0 && a[k] <= 1)) return Float32Array.from(a); const o = new Uint16Array(a.length); for (let k = 0; k < a.length; k++) o[k] = Math.round(a[k] * 65535); return o; };
   const atributos = (g, o) => { g.setAttribute('position', new T.BufferAttribute(o.p, 3)); g.setAttribute('normal', new T.BufferAttribute(o.n, 4, true)); g.setAttribute('uv', new T.BufferAttribute(o.uv, 2)); g.setAttribute('color', new T.BufferAttribute(o.c, 3, o.c instanceof Uint16Array)); };
   /* versión compacta (arreglos tipados) de un MB terminado. b = primer vértice al que apuntan los índices (0 mientras no es una vista de una malla unida) */
+  /* geometría a partir de una malla ya compactada (edificios terminados) */
+  V3.geoDeCompacto = (o) => { const g = new T.BufferGeometry(); atributos(g, o); g.setIndex(new T.BufferAttribute(o.i, 1)); return g; };
   V3.compacto = (mb) => ({ p: Float32Array.from(mb.p), n: normales(mb.n), uv: Float32Array.from(mb.uv), c: colores(mb.c), i: mb.p.length / 3 > 65535 ? Uint32Array.from(mb.i) : Uint16Array.from(mb.i), b: 0, empty: !mb.i.length });
   /* une varios compactos en una sola geometría. Con vistas = true cada pieza pasa a ser una ventana sobre la malla unida: no queda una segunda copia en memoria */
   V3.unir = function (lista, vistas) {

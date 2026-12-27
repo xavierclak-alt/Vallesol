@@ -798,7 +798,7 @@
     _inspeccionar(x, z) {
       const ZN = { 1: 'Residencial', 2: 'Comercial', 3: 'Industrial' }, DN = { 1: 'baja', 2: 'media', 3: 'alta' }, esc = (s) => String(s).replace(/[<>&]/g, ''), F = (n) => Math.round(n).toLocaleString('es'), fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
       let h = '', cab = '';
-      const l = this._loteEn(x, z), p = this.manz.parcelaEn(x, z), c = this.calles.cercano(x, z, 30), m = this.mundo;
+      const l = this._loteEn(x, z), _sn = l && V3.Sentir && V3.Sentir.tocar(this, l), p = this.manz.parcelaEn(x, z), c = this.calles.cercano(x, z, 30), m = this.mundo;
       const sobreVia = c && c.borde < 1, edf = l && l.info && !sobreVia && l.estado === 'listo' && !l.especial && l.zona !== 3 && !this.servicios.en(x, z, 0.5) ? l : null;
       const sv = this.servicios.en(x, z, 0.5), SV = V3.Servicios;
       const au = this.trafico && sobreVia ? this.trafico.autoEn(x, z) : null;
@@ -1036,7 +1036,7 @@
       if (this.mundo && !this.cargando) {
         if (this._panelT === undefined || (this._panelT += dt) > 1) { this._panelT = 0; if (!$('panelEco').classList.contains('oculto')) this.panelEco(true); }
         if (!this.horaCongelada) this.hora = this.horaCalendario(); /* la hora sale del calendario: 1 día de juego = 200 s de simulación (pausa y velocidad la afectan igual) */
-        this._luz(); this.cielo.update(this, dt); V3.Horizonte.update(this); V3.Agua.update(this, dt); V3.Inv.cuadro(this, dt); V3.Manejo.paso(this, dt * (this.vel ? 1 : 0)); V3.Orillas.update(this, dt); V3.Anim && V3.Anim.update(this, dt); if (!$('hud').classList.contains('oculto')) this.sim.update(dt * this.vel, real * this.vel); if (this.vecinos) this.vecinos.update(dt); if (this.regVista) this.regVista.update(dt); /* en la pantalla de inicio la ciudad queda en pausa */ this._alertas(dt); if (this.lineasModo && this.mundo && this._lineasVer !== this.mundo.ver) { this._lnT = (this._lnT || 0) + dt; if (this._lnT > 0.8) { this._lnT = 0; this._lineas(); } }
+        this._luz(); this.cielo.update(this, dt); V3.Horizonte.update(this); V3.Agua.update(this, dt); V3.Inv.cuadro(this, dt); V3.Manejo.paso(this, dt * (this.vel ? 1 : 0)); V3.Orillas.update(this, dt); V3.Anim && V3.Anim.update(this, dt); V3.Sentir && V3.Sentir.update(this, dt); if (!$('hud').classList.contains('oculto')) this.sim.update(dt * this.vel, real * this.vel); if (this.vecinos) this.vecinos.update(dt); if (this.regVista) this.regVista.update(dt); /* en la pantalla de inicio la ciudad queda en pausa */ this._alertas(dt); if (this.lineasModo && this.mundo && this._lineasVer !== this.mundo.ver) { this._lnT = (this._lnT || 0) + dt; if (this._lnT > 0.8) { this._lnT = 0; this._lineas(); } }
         if ((this._auto = (this._auto || 0) + dt) > 180) { this._auto = 0; if (!$('hud').classList.contains('oculto') && V3.Inicio.guardar) V3.Inicio.guardar().catch(() => {}); }
         if (this._terrenoSucio && !this._dragActivo()) { this._terrenoSucio = false; this.alCambiarTerreno(); }
         this.edificios.refrescar(dt); this.arboles.enfocar(this.camTarget.x, this.camTarget.z, this.camDist); if (this.arboles.dirty) this.arboles.rebuild();
