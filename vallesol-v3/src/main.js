@@ -24,7 +24,7 @@
       this.estiloZona = 0; this.lotePts = [];
 
       this.viaPts = []; this.viaModo = 'recta'; this.shift = false; this.altVia = 6.5; this.puVia = 'viga'; this.planoVia = false; this.viaPlanoY = null; this.mov = null; this.snapPaso = 15;
-      $('altVia').addEventListener('input', (e) => { this.altVia = Math.max(1, Math.min(40, +e.target.value || 6.5)); if (this.viaPts.length && this.hoverPt) this._previewMulti(this.hoverPt); });
+      $('altVia').addEventListener('input', (e) => { this.altVia = Math.max(this.nivelVia > 0 ? 5 : 1, Math.min(40, +e.target.value || 6.5)); if (this.nivelVia > 0 && +e.target.value < 5) e.target.value = this.altVia; /* luz libre mínima bajo un elevado */ if (this.viaPts.length && this.hoverPt) this._previewMulti(this.hoverPt); });
       $('parDist').addEventListener('change', (e) => { this.parDist = +e.target.value | 0; if (this.tool) this._cursor(); });
       $('planoVia').addEventListener('change', (e) => { this.planoVia = e.target.checked; });
       { const sa = $('snapAng'); sa.value = String(this.snapPaso); sa.addEventListener('change', (e) => { this.snapPaso = +e.target.value | 0; this.aviso(this.snapPaso ? 'Snap de ángulo: ' + this.snapPaso + '° (tecla G para activar/desactivar)' : 'Snap de ángulo desactivado'); if (this.viaPts.length && this.hoverPt) this._previewMulti(this.hoverPt); });
