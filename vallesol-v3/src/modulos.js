@@ -43,10 +43,10 @@
     const cs = Math.cos(o.rot), sn = Math.sin(o.rot), y0 = E.y0, hw = o.w / 2, hd = o.d / 2, c = it.def.c || { fac: 'concreto', tint: 0xffffff, acento: 0x3d5f8a, pisos: 1 };
     const P = (u, v) => [o.x + cs * u - sn * v, o.z + sn * u + cs * v], R = (a, b, e, f) => [P(a, e), P(b, e), P(b, f), P(a, f)], fl = (a, b, e, f, y, k) => E.flat(R(a, b, e, f), y0 + y, k), bx = (a, b, e, f, y, y2, k) => E.box(R(a, b, e, f), y0 + y, y0 + y2, k);
     const cil = (u, v, r, h, k, rt, y) => { const p = P(u, v); E.cyl(p[0], y0 + (y || 0), p[1], r, h, k, rt); };
-    const tint = C(c.tint), ac = C(c.acento), bl = C(0xf2f2ee), gris = V3.col('concreto'), met = V3.col('metal'), asf = V3.col('asfalto'), ces = V3.tint('hojaClara', -0.05), teja = C(c.tipo === 'escuela' ? 0x4f8580 : c.tipo === 'universidad' ? 0x7a5548 : 0x6c6f75);
+    const V = it.reg, tint = V ? V.tinte : C(c.tint), ac = C(c.acento), bl = C(0xf2f2ee), gris = V3.col('concreto'), met = V3.col('metal'), asf = V3.col('asfalto'), ces = V3.tint('hojaClara', -0.05), teja = V ? V.tejaC : C(c.tipo === 'escuela' ? 0x4f8580 : c.tipo === 'universidad' ? 0x7a5548 : 0x6c6f75);
     const arbol = (u, v, s) => { const p = P(u, v); E.tree(p[0], p[1], s || 0.8); }, puerta = (r, op) => E.door(r, 0, 0.5, { w: 1.8, h: 2.5, vidrio: true, col: C(0x2b3a4a), marquesina: true, techo: met, ...op });
     const cerca = (u0, v0, u1, v1, h, k) => E.cerca(P(u0, v0), P(u1, v1), k || C(0x9aa2a8), h || 1.6), vallado = (h, k) => { cerca(-hw + 0.4, -hd + 0.4, hw - 0.4, -hd + 0.4, h, k); cerca(hw - 0.4, -hd + 0.4, hw - 0.4, hd - 0.4, h, k); cerca(hw - 0.4, hd - 0.4, -hw + 0.4, hd - 0.4, h, k); cerca(-hw + 0.4, hd - 0.4, -hw + 0.4, -hd + 0.4, h, k); };
-    const ala = (r, h, fh, techo) => { E.facade(r, y0, y0 + h, c.fac, tint, fh); E.base(r, y0); if (techo) E.hip(r, y0 + h, 2, teja); else { E.flat(r, y0 + h, V3.tint('concreto', -0.1)); E.plainWalls(r, y0 + h, y0 + h + 0.9, V3.tint('concreto', 0.1)); E.azotea(r, y0 + h, {}); } };
+    const ala = (r, h, fh, techo) => { if (V && !techo) { E.base(r, y0); E.block(r, y0, y0 + h, { fac: c.fac, tint, floorH: fh }); return; } E.facade(r, y0, y0 + h, c.fac, tint, fh); E.base(r, y0); if (techo) E.hip(r, y0 + h, 2, teja); else { E.flat(r, y0 + h, V3.tint('concreto', -0.1)); E.plainWalls(r, y0 + h, y0 + h + 0.9, V3.tint('concreto', 0.1)); E.azotea(r, y0 + h, {}); } };
     const linea = (a, b, e, f) => fl(a, b, e, f, 0.13, bl);
     fl(-hw, hw, -hd, hd, 0.04, ['cochera', 'heli', 'carcel', 'racks', 'caldera', 'linea', 'reactor', 'clarif', 'pozo', 'tanque'].includes(id) ? V3.tint('concreto', -0.05) : ces);
     switch (id) {
@@ -112,7 +112,7 @@
     _pose(it, u, v, w, d) { const c = Math.cos(it.rot), s = Math.sin(it.rot); return { u, v, x: it.x + c * u - s * v, z: it.z + s * u + c * v, rot: it.rot, w, d, y0: it.y0 }; },
     sitiosMod(it, def) {
       const key = it.uid + def.id + ':' + (this.modV || 0) + ':' + this.nid + ':' + this.j.calles.version; if (this._cm && this._cm.key === key && performance.now() - this._cm.t < 1500) return this._cm.l;
-      const G = 0.8, pz = [{ u: 0, v: 0, w: it.w, d: it.d }, ...it.mods], hw = def.w / 2, hd = def.d / 2, fr = -it.d / 2, out = [], vis = new Set(), m = this.j.mundo;
+      const G = 0, pz = [{ u: 0, v: 0, w: it.w, d: it.d }, ...it.mods], hw = def.w / 2, hd = def.d / 2, fr = -it.d / 2, out = [], vis = new Set(), m = this.j.mundo;
       const prueba = (u, v) => { u = Math.round(u * 10) / 10; v = Math.round(v * 10) / 10; const k = u + ',' + v; if (vis.has(k) || v - hd < fr - 0.11 || (def.calle && v - hd > fr + 0.11)) return; vis.add(k);
         for (const p of pz) if (Math.abs(u - p.u) < hw + p.w / 2 + G - 0.15 && Math.abs(v - p.v) < hd + p.d / 2 + G - 0.15) return;
         const q = this._pose(it, u, v, def.w, def.d); q.padre = it; if (this._motivo(q, {})) return; if (Math.abs(m.heightAt(q.x, q.z) - it.y0) > 5) return; out.push(q); };
@@ -142,7 +142,7 @@
       const J = this.j, q = this._pose(it, u, v, def.w, def.d), mo = { uid: this.nid++, id: def.id, def, ...q, padre: it, group: new T.Group() }; mo.ownerId = 1900000 + mo.uid;
       /* junto a la calle el suelo no se nivela: el módulo sube sobre un zócalo hasta quedar encima del terreno */
       { const n = Math.ceil(mo.w / 2), k = Math.ceil(mo.d / 2); for (let i = 0; i <= n; i++) for (let l = 0; l <= k; l++) { const p = this._pose(it, u + (i / n - 0.5) * mo.w, v + (l / k - 0.5) * mo.d, 0, 0); mo.y0 = Math.max(mo.y0, J.mundo.heightAt(p.x, p.z) + 0.03); } }
-      J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(mo, x, z, 2 + 6 * s)); J.arboles.dirty = true; J.scene.add(mo.group); it.mods.push(mo); it._mt = null; J.manz.obstaculos.push(mo); this._mallaMod(mo); this._repintarVeh(it);
+      J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(mo, x, z, 2 + 6 * s)); J.arboles.dirty = true; J.scene.add(mo.group); it.mods.push(mo); it._mt = null; J.manz.obstaculos.push(mo); this._mallaMod(mo); V3.Regional.despejar(it, J); this._repintarVeh(it);
       const am = { aerogen: { m: 'eolica' }, paneles: { m: 'solar' } }[def.id]; if (am && V3.Anim) { try { V3.Anim.servicio({ ...mo, def: am, group: mo.group }, J); } catch (e) { console.error('[Vallesol] animación de módulo', e); } }
       if (V3.Anim && (def.id === 'caldera' || def.id === 'reactor')) { const g = def.id === 'caldera', p = this._pose(mo, 0, def.d / 2 - (g ? 5 : 11), 0, 0), pila = it.def.t && it.def.t.pila; V3.Anim.em.push({ rec: { it: mo }, x: p.x, y: mo.y0 + (g ? 41 : 43), z: p.z, vy: g ? 3.2 : 2.4, color: g ? (pila ? 0x4a4a4e : 0xd8d8d4) : 0xf6f6f6, r0: g ? 1.5 : 5, tasa: g ? 1 : 1.4 }); }
       return mo;
@@ -150,7 +150,7 @@
     _mallaMod(mo, nv) {
       const J = this.j; J.arboles.removeOwner(mo.ownerId); for (const c of mo._ms || []) { mo.group.remove(c); c.geometry.dispose(); } mo._ms = [];
       const lote = { id: mo.ownerId - 1000000, semilla: mo.uid * 7919, y0: mo.y0, poly: V3.obbCorners(mo, 0) }, E = V3.Edif.ctx(lote, J.mundo, J.arboles);
-      try { if (mo.y0 > mo.padre.y0 + 0.05) E.base(lote.poly, mo.y0); modelar(E, mo.id, mo, mo.padre, nv || 0); E.cerrar(); } catch (e) { console.error('[Vallesol] módulo', mo.id, e); }
+      try { if (mo.y0 > mo.padre.y0 + 0.05) E.base(lote.poly, mo.y0); V3.Regional.dibujar(E, { ...mo, def: mo.padre.def, es: mo.padre.es, va: mo.padre.va }, () => { modelar(E, mo.id, mo, mo.padre, nv || 0); V3.Regional.enlazar(E, mo); }); } catch (e) { console.error('[Vallesol] módulo', mo.id, e); }
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), k === 'plain' ? V3.mat.plain : V3.mat.facade[k]); me.castShadow = me.receiveShadow = true; mo.group.add(me); mo._ms.push(me); }
       for (const v of E.info.veh || []) { const me = V3.Veh.suelto(v.id); me.geometry = { dispose() {} }; me.position.set(v.x, v.y, v.z); me.rotation.y = v.r; mo.group.add(me); mo._ms.push(me); } J.arboles.dirty = true;
     },
@@ -158,7 +158,7 @@
     _repintarVeh(it) { const v = VEH[it.id]; if (!v) return; let n = Math.max(0, it.veh - v.base); for (const m of it.mods) if (m.id === 'cochera') { const k = Math.min(4, n); n -= k; if (m._nv !== k) { m._nv = k; this._mallaMod(m, k); } } },
     enMod(x, z, g) { for (const it of this.items) for (const m of it.mods) if (V3.inObb(m, x, z, g || 0)) return m; return null; },
     _soltarMod(mo) { const J = this.j; J.scene.remove(mo.group); mo.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); J.arboles.removeOwner(mo.ownerId); J.arboles.dirty = true; const i = J.manz.obstaculos.indexOf(mo); if (i >= 0) J.manz.obstaculos.splice(i, 1); },
-    quitarMod(mo) { const it = mo.padre, v = VEH[it.id]; this._soltarMod(mo); it.mods = it.mods.filter((m) => m !== mo); it._mt = null; if (v) { it.veh = Math.min(it.veh, this.mod(it).esp); this._repintarVeh(it); } this.j.manz.recalc(); this.j.edificios.dirtyOverlay = true; this._cambioMod(it); return true; },
+    quitarMod(mo) { const it = mo.padre, v = VEH[it.id]; this._soltarMod(mo); it.mods = it.mods.filter((m) => m !== mo); V3.Regional.despejar(it, this.j); it._mt = null; if (v) { it.veh = Math.min(it.veh, this.mod(it).esp); this._repintarVeh(it); } this.j.manz.recalc(); this.j.edificios.dirtyOverlay = true; this._cambioMod(it); return true; },
     /* n = +1 compra un vehículo, −1 lo vende por la mitad */
     vehiculo(it, n) {
       const J = this.j, v = VEH[it.id]; if (!v) return false;

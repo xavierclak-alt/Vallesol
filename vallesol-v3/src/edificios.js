@@ -296,6 +296,7 @@
     const azotea = (rc) => { if (V3.estiloKey !== 'caribe' || !lote.parcelas) return false; const h = (((lote.semilla | 0) * 69621) >>> 0) / 4294967296; if (h > 0.68) return false; let a = 0; for (let i = 0, k = rc.length - 1; i < rc.length; k = i++) a += rc[k][0] * rc[i][1] - rc[i][0] * rc[k][1]; if (Math.abs(a) < 60) return false; return h < 0.3 ? V3.tint('concreto', 0.42) : h < 0.52 ? V3.tint('concreto', 0.2) : V3.tint('concreto', -0.04); };
     /* alero: número o función(a, b) → vuelo de esa arista. Contra una medianera es 0: el tejado no pisa al vecino */
     E.hip = (rc, y, rise, roofC, alero) => {
+      if (MV && MV.curvo && V3.Regional && rc.length === 4 && typeof alero !== 'function') return V3.Regional.tejado(E, rc, y, { col: roofC, vuelo: Math.max(0.6, alero || 0.6), alza: 0.45, pot: 1.6 }); /* aleros curvos asiáticos */
       { const c = azotea(rc); if (c) { E.flat(rc, y, c); E.plainWalls(rc, y, y + 0.7, V3.tint('concreto', 0.25)); return 0.7; } }
       if (MV && MV.plano) { E.flat(rc, y, V3.tint('concreto', -0.08)); E.plainWalls(rc, y, y + 0.7, V3.tint('concreto', 0.18)); return 0.7; } 
       const mb = E.mb('plain'), L = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1]), md = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; let c = rc.slice(0, 4);
@@ -1450,6 +1451,8 @@
       try { return fn(); }
       finally { V3.ESTILO = E0; V3.PINTURAS = P0; V3.TEJAS = T0; MV = null; KEY = V3.estiloKey; }
     },
+    /* servicios (regional.js): el relieve de un movimiento de V3.MOV mientras se dibuja fn, sin tocar paletas */
+    conEstilo(k, fn) { const m0 = MV, k0 = KEY; MV = (k && V3.MOV[k]) || null; KEY = MV ? 'mv' : V3.estiloKey; try { return fn(); } finally { MV = m0; KEY = k0; } },
     /* un negocio suelto sobre su propio terreno (comercios.js). s = {id, x, z, rot, w, d, y0, poly} */
     pieza(tipo, s, mundo, arboles) {
       const c = Math.cos(s.rot), n = Math.sin(s.rot), P = (u, v) => [s.x + c * u - n * v, s.z + n * u + c * v], hw = s.w / 2, hd = s.d / 2, sem = (Math.imul(Math.round(s.x * 4), 73856093) ^ Math.imul(Math.round(s.z * 4), 19349663)) >>> 0;

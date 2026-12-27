@@ -71,7 +71,7 @@
     const cerca = (u0, v0, u1, v1) => { const a = P(u0, v0), b = P(u1, v1), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * 0.07, nz = dx / l * 0.07; E.box([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], y0, y0 + 2.2, C(0x9aa2a8)); };
     const vallaIndustrial = () => { cerca(-hw + 0.8, -hd + 0.8, -5, -hd + 0.8); cerca(5, -hd + 0.8, hw - 0.8, -hd + 0.8); cerca(hw - 0.8, -hd + 0.8, hw - 0.8, hd - 0.8); cerca(hw - 0.8, hd - 0.8, -hw + 0.8, hd - 0.8); cerca(-hw + 0.8, hd - 0.8, -hw + 0.8, -hd + 0.8); E.flat(R(-4.5, 4.5, -hd, -hd + 3), y0 + 0.09, asf); };
     const torreElectrica = (u, v) => { for (const [du, dv] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) cil(u + du, v + dv, 0.22, 26, C(0x8a9097), 0.12); E.box(R(u - 4.5, u + 4.5, v - 0.25, v + 0.25), y0 + 22.5, y0 + 23, C(0x8a9097)); E.box(R(u - 3.2, u + 3.2, v - 0.25, v + 0.25), y0 + 18, y0 + 18.5, C(0x8a9097)); };
-    if (civ) { parqueo(-hw + 3, hw - 3, -hd + 1, -hd + fy - 1.3); E.flat(R(-1.3, 1.3, -hd, -hd + fy), y0 + 0.11, V3.tint('concreto', 0.3)); for (const [u, v] of def.c && def.c.tipo === 'universidad' ? [] : [[-hw + 3, -hd + fy + 3], [hw - 3, -hd + fy + 3], [-hw + 3, hd - 4], [hw - 3, hd - 4], [0, hd - 2.5]]) arbolEn(u, v, 0.95); }
+    if (civ) { if (!S.reg || fy > 8) parqueo(-hw + 3, hw - 3, -hd + 1, -hd + fy - (S.reg ? 3.6 : 1.3)); E.flat(R(-1.3, 1.3, -hd, -hd + fy), y0 + 0.11, V3.tint('concreto', 0.3)); for (const [u, v] of def.c && def.c.tipo === 'universidad' ? [] : [[-hw + 3, -hd + fy + 3], [hw - 3, -hd + fy + 3], [-hw + 3, hd - 4], [hw - 3, hd - 4], [0, hd - 2.5]]) arbolEn(u, v, 0.95); }
     if (['termica', 'nuclear', 'vertedero', 'reciclaje', 'depuradora', 'bomba'].includes(def.m) && !S.sub) vallaIndustrial();
     switch (def.m) {
       case 'eolica': {
@@ -138,6 +138,7 @@
       case 'civico': {
         const c = def.c, fh = 3.6, H = c.pisos * fh, tint = C(c.tint), ac = C(c.acento), fac = R(-hw + 2, hw - 2, -hd + fy, hd - 3), dd = d - fy - 3;
         if (c.tipo === 'universidad' && w >= 110 && d >= 88) { V3.Campus.dibujar({ E, P, R, hw, hd, y0, blanco, met, gris }); break; }
+        if (S.reg && c.tipo === 'escuela' && V3.Regional.planta(E, def, S, { P, R, y0, hw, hd, fy, puerta })) break;
         if (c.tipo === 'escuela' || c.tipo === 'universidad') {
           const ala = R(-hw + 2, hw - 2, -hd + fy, -hd + fy + dd * 0.4); const teja = C(c.tipo === 'escuela' ? 0x4f8580 : 0x7a5548), ala2 = (p) => { E.facade(p, y0, y0 + H, c.fac, tint, fh); E.hip(p, y0 + H, 2.6, teja); }; ala2(ala); puerta(ala);
           { const p = R(-3.6, 3.6, -hd + fy - 2.4, -hd + fy + 0.6); E.gable([p[1], p[2], p[3], p[0]], y0 + 4.2, 1.7, teja, tint); for (const u of [-3.2, 3.2]) cil(u, -hd + fy - 2.1, 0.28, 4.2, blanco); } /* pórtico de entrada */
@@ -157,7 +158,7 @@
         if (c.tipo === 'bomberos') { for (let i = 0; i < 3; i++) E.box(R(-hw + 5 + i * (w - 10) / 3, -hw + 5 + i * (w - 10) / 3 + (w - 10) / 3 - 1.4, -hd + fy - 0.4, -hd + fy + 0.2), y0, y0 + 3.6, ac); cil(hw - 5, 0, 1.8, H + 7, C(0xd8d2c4), 1.5); }
         if (c.tipo === 'policia') { cil(hw * 0.5, 0, 0.18, H + 6, C(0x8a9097)); E.box(R(-hw * 0.3, hw * 0.3, -hd + fy - 0.5, -hd + fy), y0 + 2.4, y0 + 3.1, ac); }
         if (c.tipo === 'escuela' || c.tipo === 'universidad') { cil(0, -hd + 1.4, 0.16, 7, C(0x8a9097)); }
-        /* patio/aparcamiento delantero */
+        if (S.reg) V3.Regional.adorno(E, def, S, { P, R, y0, hw, hd, fy });
         break;
       }
       case 'parque': {
@@ -175,6 +176,7 @@
         break;
       }
       case 'ayuntamiento': {
+        if (S.reg && V3.Regional.planta(E, def, S, { P, R, y0, hw, hd, fy, puerta })) break;
         const b = R(-hw + 3, hw - 3, -hd + fy, hd - 3); E.block(b, y0, y0 + 14, { fac: 'piedra', tint: C(0xffffff), floorH: 4.6 }); puerta(b);
         for (let i = 0; i < 6; i++) cil(-hw + 8 + i * ((w - 16) / 5), -hd + fy - 1.2, 0.9, 9, C(0xefe9da)); E.box(R(-hw + 6, hw - 6, -hd + fy - 2.8, -hd + fy + 0.2), y0 + 9, y0 + 10, C(0xd8d2c0)); E.box(R(-hw + 5, hw - 5, -hd + fy - 2.8, -hd + fy - 1.8), y0, y0 + 0.5, C(0xd8d2c0));
         const p = P(0, 0); E.cyl(p[0], y0 + 14, p[1], 6, 4, C(0xe6dccb)); E.dome(p[0], y0 + 18, p[1], 6, C(0x4a8f8a)); cil(0, 0, 0.15, 8, C(0x8a9097), 0.15, y0 + 23); break;
@@ -246,7 +248,7 @@
       if (hmax - hmin > 6 + Math.max(0, Math.max(S.w, S.d) - 60) * 0.03) return 'Terreno demasiado empinado'; }
       const pu = S.w / Math.ceil(S.w / 3), pv = S.d / Math.ceil(S.d / 3); /* pasos exactos: las cuatro esquinas también se comprueban */
       for (let u = -S.w / 2; u <= S.w / 2 + 0.01; u += pu) for (let v = -S.d / 2; v <= S.d / 2 + 0.01; v += pv) { const q = P(u, v); if (C.holgura(q[0], q[1]) < -0.2) return 'Hay una calle encima'; }
-      for (const o of this.items) { if (o !== S.padre && V3.obbOverlap(S, o, 1.2)) return 'Choca con otro servicio'; for (const q of o.mods) if (V3.obbOverlap(S, q, o === S.padre ? 0.3 : 1.2)) return 'Choca con otro servicio'; }
+      for (const o of this.items) { if (o !== S.padre && V3.obbOverlap(S, o, 1.2)) return 'Choca con otro servicio'; for (const q of o.mods) if (V3.obbOverlap(S, q, o === S.padre ? -0.1 : 1.2)) return 'Choca con otro servicio'; }
       /* los servicios y edificios únicos derriban los edificios y zonas que haya debajo */
       const ps = new Set(); let nl = 0;
       for (const l of J.edificios.lotes.values()) { if (!l.poly) continue; let hit = V3.inObb(S, l.cx, l.cz, 2); if (!hit) for (const q of l.poly) if (V3.inObb(S, q[0], q[1], 0.5)) { hit = true; break; } if (hit) { nl++; for (const p of l.parcelas) ps.add(p); } }
@@ -327,10 +329,10 @@
       const al = Math.hypot(S.w, S.d) / 2; for (const o of this.items) if (o !== S.padre && Math.hypot(o.x - S.x, o.z - S.z) < al + Math.hypot(o.w, o.d) / 2 + 16 && V3.obbOverlap(S, o, 9)) for (const q of [o, S]) m.levelObb({ x: q.x, z: q.z, rot: q.rot, w: q.w, d: q.d }, q.y0 - 0.05, 8, true); } }
     _crear(s) {
       if (POR_ID[s.id] && POR_ID[s.id].libre) return this._crearParque(s);
-      const J = this.j, def = POR_ID[s.id], it = { uid: this.nid++, id: s.id, def, x: s.x, z: s.z, rot: s.rot, w: s.W || def.w, d: s.D || def.d, y0: s.y0, group: new T.Group(), mods: [], veh: this.vehDe(s) ? this.vehDe(s).base : 0 }; if (def.hidro) { it.L = s.L || 60; it.ac = s.ac || 0; }
+      const J = this.j, def = POR_ID[s.id], it = { uid: this.nid++, id: s.id, def, es: s.es, va: Number.isFinite(s.va) ? s.va : V3.Regional.azar(def, s.x, s.z), x: s.x, z: s.z, rot: s.rot, w: s.W || def.w, d: s.D || def.d, y0: s.y0, group: new T.Group(), mods: [], veh: this.vehDe(s) ? this.vehDe(s).base : 0 }; if (def.hidro) { it.L = s.L || 60; it.ac = s.ac || 0; }
       J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(it, x, z, 2 + 6 * s)); /* las copas grandes no deben tapar el servicio */ J.arboles.dirty = true;
       const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d, md: it.w === def.w0 ? null : def.md }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
-      try { if ((!def.neg && !def.pieza) || def.imp) { modelar(E, def, it); E.cerrar(); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
+      try { if ((!def.neg && !def.pieza) || def.imp) { V3.Regional.dibujar(E, it, () => modelar(E, def, it)); it.cu = V3.Regional.cuerpos(E, it); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
       if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas; it.puertas = E.puertas || [];
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
       J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); J.manz.obstaculos.push(it); return it;
@@ -343,8 +345,8 @@
       J.manz.recalc(); J.edificios.dirtyOverlay = true; return true;
     }
     limpiar() { this.apagon = 0; for (const it of [...this.items]) { this.j.scene.remove(it.group); for (const m of it.mods) this.j.scene.remove(m.group); } this.items = []; this._cm = null; this._L = null; this.tarifas = { en: 100, ag: 100, ba: 100, pk: 100 }; this.felicidad = null; this.G = null; this.presupuesto = { se: 1, ed: 1, sa: 1, pa: 1, cu: 1, go: 1, ba: 1, cl: 1, tr: 1 }; this.vista = null; this._vistaMalla(); }
-    toSave() { return this.items.map((i) => ({ i: i.id, x: +i.x.toFixed(2), z: +i.z.toFixed(2), r: +i.rot.toFixed(4), y: +i.y0.toFixed(2), W: i.def.w0 && i.w !== i.def.w0 ? i.w : undefined, D: i.def.w0 && i.w !== i.def.w0 ? i.d : undefined, n: i.nivel > 1 ? i.nivel : undefined, ...(i.pk ? S_PARQUE(i) : {}), c: i.carga ? +i.carga.toFixed(1) : undefined, tu: i.tum ? +i.tum.toFixed(1) : undefined, L: i.L, ac: i.ac || undefined, di: i.dis || undefined, ...this.modsToSave(i) })); }
-    fromSave(a) { if (!Array.isArray(a)) return; for (const s of a) { if (s && POR_ID[s.i] && Number.isFinite(s.x) && Number.isFinite(s.z)) { try { const it = this._crear({ id: s.i, x: s.x, z: s.z, rot: s.r || 0, y0: Number.isFinite(s.y) ? s.y : this.j.mundo.heightAt(s.x, s.z) + 0.2, w: s.w, d: s.d, W: s.W || POR_ID[s.i].w0, D: s.D || POR_ID[s.i].d0, /* sin medida guardada = de antes de reales.js: conserva su tamaño */ pk: s.pk, poly: s.poly, L: Number.isFinite(s.L) ? s.L : undefined, ac: Number.isFinite(s.ac) ? s.ac : undefined }); if (s.n > 1) it.nivel = s.n; this.modsFromSave(it, s); if (s.c) it.carga = s.c; if (Number.isFinite(s.tu)) it.tum = s.tu; if (s.di >= 1 && s.di <= 6) it.dis = s.di | 0; } catch (e) { console.error('[Vallesol] servicio', e); } } } }
+    toSave() { return this.items.map((i) => ({ i: i.id, x: +i.x.toFixed(2), z: +i.z.toFixed(2), r: +i.rot.toFixed(4), y: +i.y0.toFixed(2), W: i.def.w0 && i.w !== i.def.w0 ? i.w : undefined, D: i.def.w0 && i.w !== i.def.w0 ? i.d : undefined, es: i.es || undefined, va: V3.Regional.vale(i.def) ? i.va : undefined, n: i.nivel > 1 ? i.nivel : undefined, ...(i.pk ? S_PARQUE(i) : {}), c: i.carga ? +i.carga.toFixed(1) : undefined, tu: i.tum ? +i.tum.toFixed(1) : undefined, L: i.L, ac: i.ac || undefined, di: i.dis || undefined, ...this.modsToSave(i) })); }
+    fromSave(a) { if (!Array.isArray(a)) return; for (const s of a) { if (s && POR_ID[s.i] && Number.isFinite(s.x) && Number.isFinite(s.z)) { try { const it = this._crear({ id: s.i, x: s.x, z: s.z, rot: s.r || 0, es: s.es, va: s.va, y0: Number.isFinite(s.y) ? s.y : this.j.mundo.heightAt(s.x, s.z) + 0.2, w: s.w, d: s.d, W: s.W || POR_ID[s.i].w0, D: s.D || POR_ID[s.i].d0, /* sin medida guardada = de antes de reales.js: conserva su tamaño */ pk: s.pk, poly: s.poly, L: Number.isFinite(s.L) ? s.L : undefined, ac: Number.isFinite(s.ac) ? s.ac : undefined }); if (s.n > 1) it.nivel = s.n; this.modsFromSave(it, s); if (s.c) it.carga = s.c; if (Number.isFinite(s.tu)) it.tum = s.tu; if (s.di >= 1 && s.di <= 6) it.dis = s.di | 0; } catch (e) { console.error('[Vallesol] servicio', e); } } } }
     /* ---------- red de vías: alcance por calle ---------- */
     _grafo() {
       const C = this.j.calles; if (this.G && this.G.v === C.version) return this.G;
@@ -494,7 +496,7 @@
   }
   Servicios.registrar = (d) => { DEFS.push(d); POR_ID[d.id] = d; };
   /* modelo suelto de un servicio, para las miniaturas de la ficha */
-  Servicios.modelo = (def, y0, mundo) => { const it = { x: 0, z: 0, rot: 0, w: def.w, d: def.d }, lote = { id: 899999, y0, poly: V3.obbCorners(it, 0) }; if ((def.neg || def.pieza) && !def.imp) return V3.Edif.pieza(def.neg || def.pieza, { ...lote, ...it, md: def.md }, mundo, null); const E = V3.Edif.ctx(lote, mundo, null); modelar(E, def, it); E.cerrar(); return E; };
+  Servicios.modelo = (def, y0, mundo) => { const it = { x: 0, z: 0, rot: 0, w: def.w, d: def.d, def }, lote = { id: 899999, y0, poly: V3.obbCorners(it, 0) }; if ((def.neg || def.pieza) && !def.imp) return V3.Edif.pieza(def.neg || def.pieza, { ...lote, ...it, md: def.md }, mundo, null); const E = V3.Edif.ctx(lote, mundo, null); V3.Regional.dibujar(E, it, () => modelar(E, def, it)); return E; };
   Servicios.CAP = CAP; Servicios.DEFS = DEFS; Servicios.COB = COB; Servicios.descripcion = descripcion;
   /* movilidad social de un lote residencial, 0 a 1 */
   V3.movilidad = (l, empleo) => { const c = l.srv || {}; return 0.5 * (c.edu || 0) + 0.2 * (c.sal || 0) + 0.3 * empleo; };
