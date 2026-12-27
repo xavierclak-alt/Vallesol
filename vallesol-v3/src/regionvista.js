@@ -61,7 +61,7 @@
       this._vias(d, alt, WL, malla); await espera(); if (!this.viva) return;
       this._edificios(d, cla, alt, WL, g); if (!movil && V3.Calidad.nivel > 0) this._arboles(d, alt, WL, g);
       const nombre = String(c.nombre || 'Ciudad').split(' · ').pop(), et = this._etiqueta(nombre); et.position.set(SZ / 2, Math.max(WL, alt(SZ / 2, SZ / 2)) + 150, SZ / 2); g.add(et);
-      this.g.add(g); this.zonas.push({ c: { sx: c.sx, sy: c.sy, k, comp: c.comp }, g, et, nombre, alt, x0: g.position.x, z0: g.position.z, x1: g.position.x + SZ, z1: g.position.z + SZ }); this._quitarLejos(g.position.x, g.position.z, SZ);
+      this.g.add(g); this.zonas.push({ c: { sx: c.sx, sy: c.sy, k, comp: c.comp }, g, et, nombre, alt, x0: g.position.x, z0: g.position.z, x1: g.position.x + SZ, z1: g.position.z + SZ }); V3.Horizonte.quitar(g.position.x, g.position.z, SZ);
     }
     _vias(d, alt, WL, malla) {
       const N = new Map(d.calles.n.map((q) => [q[0], q])), pos = [], col = [], idx = [], asf = new T.Color(0x55565a), auto = new T.Color(0x4a4c52), ace = new T.Color(0xaaa395), pea = new T.Color(0xb79f82), rl = new T.Color(0x6d6258);
@@ -90,12 +90,6 @@
       const cv = document.createElement('canvas'), f = '600 34px system-ui,sans-serif'; let g = cv.getContext('2d'); g.font = f; const w = Math.ceil(g.measureText(t).width) + 40; cv.width = w; cv.height = 60; g = cv.getContext('2d'); g.font = f; g.fillStyle = 'rgba(19,23,31,.78)'; g.beginPath(); if (g.roundRect) g.roundRect(0, 0, w, 60, 16); else g.rect(0, 0, w, 60); g.fill(); g.fillStyle = '#f2e6c4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t, w / 2, 32);
       const tx = new T.CanvasTexture(cv); tx.colorSpace = T.SRGBColorSpace; const s = new T.Sprite(new T.SpriteMaterial({ map: tx, depthTest: false, transparent: true, fog: false, sizeAttenuation: false })); const h = 0.034; s.scale.set(h * w / 60, h, 1); s.renderOrder = 20; return s;
     }
-    /* el relieve lejano de baja calidad se quita donde ya hay una zona dibujada */
-    _quitarLejos(x0, z0, SZ) {
-      const L = this.j.lejos; if (!L) return; const e = 1, dentro = (x, z) => x > x0 - e && x < x0 + SZ + e && z > z0 - e && z < z0 + SZ + e, gx = L.position.x, gz = L.position.z;
-      const m = L.children[0], p = m.geometry.attributes.position, I = m.geometry.index.array, R = []; for (let i = 0; i < I.length; i += 3) { let q = 0; for (let k = 0; k < 3; k++) if (dentro(p.getX(I[i + k]) + gx, p.getZ(I[i + k]) + gz)) q++; if (q < 3) R.push(I[i], I[i + 1], I[i + 2]); } m.geometry.setIndex(R);
-      const l = L.children[1]; if (l) { const a = l.geometry.attributes.position; for (let i = 0; i < a.count; i += 2) if (dentro((a.getX(i) + a.getX(i + 1)) / 2 + gx, (a.getZ(i) + a.getZ(i + 1)) / 2 + gz)) { a.setXYZ(i, 0, -999, 0); a.setXYZ(i + 1, 0, -999, 0); } a.needsUpdate = true; }
-    }
     zonaEn(x, z) { return this.zonas.find((q) => x >= q.x0 && x < q.x1 && z >= q.z0 && z < q.z1) || null; }
     altura(x, z) { const q = this.zonaEn(x, z); return q ? Math.max(V3.CFG.WL, q.alt(x - q.x0, z - q.z0)) : null; }
     /* punto de la región bajo el dedo, fuera del mapa abierto */
@@ -111,12 +105,13 @@
       try { await V3.Inicio.irAMapa(c.sx + a[0], c.sy + a[1], { x, z, dist: Math.min(j.camDist, 1000), yaw: j.camYaw, pitch: j.camPitch }); } finally { this._yendo = false; }
     }
     update(dt) {
-      const j = this.j; uNoche.value = V3.nightK || 0; const f = j.scene.fog, dd = this.hay ? j.camDist : 0; f.near = Math.max(2600, dd * 1.15); f.far = Math.max(14000, dd * 4);
+      const j = this.j; uNoche.value = V3.nightK || 0; const f = j.scene.fog, dd = j.camDist; f.near = Math.max(4500, dd * 1.4); f.far = Math.max(15000, dd * 4); /* niebla solo a lo lejos: que no tape la región */
       if (!this.hay) return; for (const q of this.zonas) q.et.visible = j.camDist > 650;
       const t = j.camTarget; if (this.sel && Math.hypot(t.x - (this._cx || t.x), t.z - (this._cz || t.z)) > 400) this.sel = null; if (!this.sel) { this._cx = t.x; this._cz = t.z; }
       const q = this.zonaEn(t.x, t.z), s = this.sel || (q ? { q, x: t.x, z: t.z } : null); this._pill(s && !$('hud').classList.contains('oculto') && !j.cargando ? s : null);
     }
     dispose() { this.viva = false; this._pill(null); this.g.traverse((o) => { if (o.userData.agua) { o.userData.agua.tex.dispose(); o.material.dispose(); o.geometry.dispose(); } else if (o.isSprite) { o.material.map.dispose(); o.material.dispose(); } else if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !o.userData.compartida) o.geometry.dispose(); }); this.j.scene.remove(this.g); this.zonas = []; this.sel = this._ult = null; }
   }
+  RegionVista.recursos = () => { recursos(); return { caja: geoCaja, matCaja, copa: geoCopa, matCopa }; }; /* las usa también horizonte.js */
   V3.RegionVista = RegionVista;
 })();

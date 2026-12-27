@@ -170,7 +170,7 @@
             for (let k = 0; k < fr.length; k++) {
               const f = fr[k], o1 = f.o1, o2 = f.o2, prev = fr[k - 1], next = fr[k + 1];
               const mar = (ch.pasaA || ch.pasaB) && f.c > 0 && (f.t === 'muro' || f.t === 'paseo' || f.t === 'arbol'), gu = mar && [ch.cp, ch.cutA, ch.cutB]; if (mar) { pc = ch.cp = ch.cpMar; if (ch.pasaA) ch.cutA = 0; if (ch.pasaB) ch.cutB = 0; }
-              if (f.t === 'mediana' && (ch.med[0] || ch.med[1])) { /* isleta que sigue de largo por el cruce; solo se corta a ras de suelo en los pasos de cebra */
+              if (f.t === 'mediana' && ch.cpMed && (ch.med[0] || ch.med[1])) { /* isleta que sigue de largo por el cruce; solo se corta a ras de suelo en los pasos de cebra */
                 const cc = f.c, Tm = 13, P = ch.cpMed, L = ch.len, corte = [0, 1].map((e) => { const c = e ? ch.cutB : ch.cutA; return ch.med[e] && c + 0.9 <= 15 ? [c + 0.5, c + 3.9] : null; }), kk = (s, e) => { const d = e ? L - s : s, c = e ? ch.cutB : ch.cutA; return ch.med[e] || !c ? 1 : V3.smoothstep(3, Tm, d - c); };
                 const en = (s) => { let i = 0; while (i < P.length - 2 && P[i + 1].s < s) i++; const A = P[i], B = P[i + 1], t = V3.clamp((s - A.s) / Math.max(1e-6, B.s - A.s), 0, 1), q = { ...A }; for (const c of ['x', 'y', 'z', 'tx', 'tz', 's']) q[c] = A[c] + (B[c] - A[c]) * t; return q; };
                 const S = P.map((q) => q.s); for (const e of [0, 1]) if (corte[e]) for (const c of corte[e]) { const s = e ? L - c : c; if (s > P[0].s && s < P[P.length - 1].s) S.push(s); } S.sort((a, b) => a - b); const past = V3.col('pasto'), bor = V3.col('bordillo'), con = V3.col('acera');
@@ -389,7 +389,7 @@
           for (let k = 0; k < ring.length; k++) upTri(c0, ring[(k + 1) % ring.length], ring[k]);
           continue;
         }
-        if (n.segs.size === 1 && !(n.x < 6 || n.z < 6 || n.x > V3.CFG.SZ - 6 || n.z > V3.CFG.SZ - 6)) { /* final de calle: bulbo redondo con bordillo y acera que lo rodea (no en el borde del mapa: ahí la vía sigue en el mapa vecino) */
+        if (n.segs.size === 1 && !(n.x < 14 || n.z < 14 || n.x > V3.CFG.SZ - 14 || n.z > V3.CFG.SZ - 14)) { /* final de calle: bulbo redondo con bordillo y acera que lo rodea (no en el borde del mapa: ahí la vía sigue en el mapa vecino) */
           let dch = null, dend = 0; for (const ch of extremo.get(n.id) || nada) { if (ch.cls !== 'via') continue; if (ch.na === n.id) { dch = ch; dend = 0; break; } if (ch.nb === n.id) { dch = ch; dend = 1; break; } }
           if (dch) {
             const qq = dend ? dch.pts[dch.pts.length - 1] : dch.pts[0], ox = dend ? qq.tx : -qq.tx, oz = dend ? qq.tz : -qq.tz, a0 = Math.atan2(oz, ox), rr = dch.tp.hwCalz || dch.hw, aw = Math.max(0, dch.hw - rr), yS = y + 0.28;
