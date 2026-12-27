@@ -80,11 +80,12 @@
     };
     const fondo = (q, off) => Math.min(sue(q, off), q.y + lf - 1);
     /* ---------- tablero (todas las vías con puente) ---------- */
+    let antRampa = false;
     for (let i = 0; i < n - 1; i++) {
       const q0 = p[i], q1 = p[i + 1]; if (!q0.bridge && !q1.bridge) continue;
       const run = segRun[i], st = run ? TABLERO[pu] : { d: 1.1 };
       const d = st.d, col = st.col || conc, parCol = st.parCol || conc;
-      const rampa = !run && !mojado(q0) && q0.y - H(q0.x, q0.z) < 3.2 && q1.y - H(q1.x, q1.z) < 3.2;
+      const rampa = !run && !mojado(q0) && (q0.y - H(q0.x, q0.z) < 3.2 || q1.y - H(q1.x, q1.z) < 3.2); /* el relleno llega hasta donde el tablero ya da luz libre: antes el último tramo de la rampa quedaba flotando */
       for (const sd of [-1, 1]) {
         const o = sd * hw, a = P3(q0, o, lf), b = P3(q1, o, lf);
         if (!st.sinCostado) {
@@ -112,9 +113,10 @@
         const w = hw + 2.2, y = (q, o) => H(q.x - q.tz * o, q.z + q.tx * o) + 0.14, g = (q, o) => [q.x - q.tz * o, y(q, o), q.z + q.tx * o], sc = V3.tint(0x5d5a53, 0);
         mb.quad(g(q0, -w), g(q1, -w), g(q1, w), g(q0, w), sc, 1, 1); mb.quad(g(q0, w), g(q1, w), g(q1, -w), g(q0, -w), sc, 1, 1);
       }
-      if (!run && !rampa && q0.bridge && q0.y - H(q0.x, q0.z) >= 3 && Math.round(q0.s / SP) % 8 === 0) { /* pilares de la viga sencilla */
+      if (!run && !rampa && q0.bridge && q0.y - H(q0.x, q0.z) >= 3 && (antRampa || Math.round(q0.s / SP) % 8 === 0)) { /* también un pilar donde acaba el relleno: el primer vano no queda colgando */ /* pilares de la viga sencilla */
         for (const sd of [-1, 1]) pilar(q0, sd * hw * 0.55, 1.4, 1.4, sue(q0, sd * hw * 0.55), q0.y + lf - 1.1, conc);
       }
+      antRampa = rampa;
     }
     /* ---------- estructura de cada estilo ---------- */
     for (const r of runs) {

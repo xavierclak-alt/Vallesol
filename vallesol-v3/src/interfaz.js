@@ -53,7 +53,7 @@
     misBarrios() { return [...document.querySelectorAll('#rzMis button:not([data-g])')].map((b) => b.textContent); },
     /* una tarjeta de zonas: tamaño, barrio ya hecho, barrio propio o copiar; deja todos los ajustes puestos */
     lote(it) {
-      const j = this.j, pre = (d) => { const b = document.querySelector(`#rzPre [data-i="${d - 1}"]`); if (b) b.click(); $('rzPmin').value = $('rzPmax').value = 0; };
+      const j = this.j, pre = (d) => { const b = document.querySelector(`#rzPre [data-i="${d - 1}"]`); if (b) b.click(); $('rzPmin').value = $('rzPmax').value = 0; if (it.dens) j._tamano(it.tool.tipo + '_' + it.dens); };
       if (it.estilo) j._estilo(V3.ESTILOS_MANZANA.find((q) => q.id === it.estilo)); else if (it.dens) { j.setTool(it.tool); pre(it.dens); } else if (it.mio != null) { j.setTool(it.tool); pre(1); document.querySelectorAll('#rzMis button:not([data-g])')[it.mio].click(); } else if (it.gota) { j.setTool(it.tool); $('rzGota').click(); } else return false;
       if (j.tool) j._cursor(); this.pintaOp(); this._mu = it; V3.Muestra.grande(it); return true;
     },
@@ -212,7 +212,7 @@
         else if (d.ac) s.ac = +d.ac; else if (d.pk) s.pk = +d.pk; else if (d.ar) s.ar = 1 - s.ar; else if (d.ci) s.ci = 1 - s.ci; else if (d.igual) o[this.parte === 'L' ? 'R' : 'L'] = { ...s };
         this.usa(V3.MEDIDA.crear(o)); return; }
       const cambia = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change', { bubbles: true })); if (j.tool && j.tool.k === 'lote') j._cursor(); this.pintaOp(); };
-      if (d.sel) return cambia(d.sel, d.v); if (d.pisos) { const n = V3.clamp((+$('rzPmin').value || 0) + +d.pisos, 0, 60); $('rzPmax').value = n; return cambia('rzPmin', n); } if (d.anc) return cambia('rzAncho', V3.clamp((+$('rzAncho').value || 14) + 2 * +d.anc, 6, 60)); if (d.fon) return cambia('rzFondo', V3.clamp((+$('rzFondo').value || 24) + 2 * +d.fon, 8, 60));
+      if (d.sel) return cambia(d.sel, d.v); if (d.pisos) { const n = V3.clamp((+$('rzPmin').value || 0) + +d.pisos, 0, 60); $('rzPmax').value = n; return cambia('rzPmin', n); } if (d.anc) return cambia('rzAncho', V3.clamp((+$('rzAncho').value || 14) + 2 * +d.anc, 4, 120)); if (d.fon) return cambia('rzFondo', V3.clamp((+$('rzFondo').value || 24) + 2 * +d.fon, 8, 120));
       if (d.ing) { const q = document.querySelector(`#rzIng [data-i="${d.ing}"]`); if (q) q.click(); return this.pintaOp(); } if (d.pal) { const q = document.querySelector(`#rzPal [data-i="${d.pal}"]`); if (q) q.click(); return this.pintaOp(); }
       if (d.lz) { if (d.lz === 'aplica') j._aplicarPendientes(); else if (d.lz === 'guarda') { const n = this.misBarrios().length; document.querySelector('#rzMis [data-g]').click(); if (this.misBarrios().length !== n) j.aviso('Guardado. Está al final de cada uso, en «Míos»'); } else { const b2 = document.querySelectorAll('#rzMis button:not([data-g])')[this.it.mio]; if (b2) b2.dispatchEvent(new MouseEvent('contextmenu', { cancelable: true })); this.it = null; j.aviso('Barrio borrado'); } V3.UI._tarjetas(V3.UI.sub.items); return this.pintaOp(); }
       if (d.dis) { V3.Disenador.abrir(); return; } if (d.pin) { j.tamPincel = V3.clamp((j.tamPincel || (t && t.k === 'terreno' ? 26 : 28)) + 6 * +d.pin, 8, 116); j._cursor(); return this.pintaOp(); }
