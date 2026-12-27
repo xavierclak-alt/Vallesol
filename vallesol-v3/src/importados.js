@@ -257,7 +257,7 @@
     if (!I.length) throw new Error('El modelo quedó vacío');
     let gar; if (o.gar && !o.giro) gar = { u: +(o.gar.p[0] - cx).toFixed(2), w: +(o.gar.p[1] - cz).toFixed(2), x0: +(o.gar.c[0] - cx).toFixed(2), x1: +(o.gar.c[1] - cx).toFixed(2), z0: +(o.gar.c[2] - cz).toFixed(2), z1: +(o.gar.c[3] - cz).toFixed(2), n: o.gar.n.map((y) => +(y - c.y0).toFixed(2)) };
     const v16 = new Int16Array(V), big = V.length / 3 > 65535, ix = big ? new Uint32Array(I) : new Uint16Array(I);
-    return { id: o.id || 'imp_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), n: o.nombre || leido.nombre || 'Modelo', w: Math.max(2, +w.toFixed(2)), d: Math.max(2, +d.toFixed(2)), h: +h.toFixed(2), costo: o.costo == null ? 2000 : o.costo, fn: o.fn, mant: o.mant, pm: Object.keys(pm).length ? pm : undefined, park: o.park || 0, strip: [0, 11, 16][o.park || 0], suelo: o.suelo || undefined, gar, q, big, v: b64(new Uint8Array(v16.buffer)), i: b64(new Uint8Array(ix.buffer)), c: b64(Uint8Array.from(cols)), pal, tris: cols.length, fecha: Date.now() };
+    return { id: o.id || 'imp_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), n: o.nombre || leido.nombre || 'Modelo', w: Math.max(2, +w.toFixed(2)), d: Math.max(2, +d.toFixed(2)), h: +h.toFixed(2), costo: o.costo == null ? 2000 : o.costo, fn: o.fn, mant: o.mant, pm: Object.keys(pm).length ? pm : undefined, park: o.park || 0, strip: [0, 11, 16][o.park || 0], ba: o.ba || undefined, la: o.la || undefined, suelo: o.suelo || undefined, gar, q, big, v: b64(new Uint8Array(v16.buffer)), i: b64(new Uint8Array(ix.buffer)), c: b64(Uint8Array.from(cols)), pal, tris: cols.length, fecha: Date.now() };
   };
 
   /* ---------- decodificar para dibujar (con caché) ---------- */
@@ -268,7 +268,7 @@
   /* dibujo dentro del motor de servicios: u = −x del modelo, v = −z (así el frente +Z queda hacia la calle) */
   V3.ModelosServ = V3.ModelosServ || {};
   V3.ModelosServ.importado = (E, def, SV, H) => {
-    const mod = Imp.modelos.get(def.id); if (!mod) return; const D = dec(mod), mb = H.mb, q = D.q, st = mod.strip || 0, vo = st / 2, W = SV.w, Dd = SV.d, y0 = H.y0, R = H.R, P2 = H.P;
+    const mod = Imp.modelos.get(def.id); if (!mod) return; const D = dec(mod), mb = H.mb, q = D.q, st = mod.strip || 0, ba = mod.ba || 0, la = mod.la || 0, vo = (st - ba) / 2, uo = -la / 2, W = SV.w, Dd = SV.d, y0 = H.y0, R = H.R, P2 = H.P;
     const cu = V3.col, tint = V3.tint;
     if (mod.suelo) E.flat(R(-W / 2, W / 2, -Dd / 2, Dd / 2), y0 + 0.03, mod.suelo === 'cesped' ? tint('hojaClara', -0.1) : tint('concreto', -0.05));
     if (st) { /* parqueo delante: asfalto, rayas, plazas y una senda peatonal hasta la puerta */
@@ -278,15 +278,20 @@
       const ug = mod.gar ? -mod.gar.u : null; for (const v0 of filas) for (let u = -W / 2 + 3; u < W / 2 - 3; u += 2.6) { if (Math.abs(u + 1.3) < 2.4 || (ug != null && Math.abs(u + 1.3 - ug) < 4.2)) continue; rayas(u - 0.06, u + 0.06, v0, v0 + 5); const p = P2(u + 1.3, v0 + 2.5); PL.push({ x: p[0], z: p[1], tx: tu[0], tz: tu[1], nx: nv[0], nz: nv[1] }); }
       E.flat(R(-1.6, 1.6, -Dd / 2, -Dd / 2 + st), y0 + 0.08, tint('concreto', 0.12));
     }
+    if (ba || la) { /* calles de servicio: detrás del edificio y por su lado, con eje amarillo */
+      const asf = cu('asfalto'), am2 = new T.Color(0xe8c33a), y = y0 + 0.09, rr = (u0, u1, v0, v1) => { const a = P2(u0, v0), b = P2(u1, v0), c = P2(u1, v1), d = P2(u0, v1); mb.quad([a[0], y + 0.02, a[1]], [b[0], y + 0.02, b[1]], [c[0], y + 0.02, c[1]], [d[0], y + 0.02, d[1]], am2, 1, 1); };
+      if (ba) { E.flat(R(-W / 2, W / 2, Dd / 2 - ba, Dd / 2), y0 + 0.1, asf); for (let u = -W / 2 + 2; u < W / 2 - la - 3; u += 4) rr(u, u + 2, Dd / 2 - ba / 2 - 0.08, Dd / 2 - ba / 2 + 0.08); }
+      if (la) { E.flat(R(W / 2 - la, W / 2, -Dd / 2, Dd / 2), y0 + 0.1, asf); for (let v = -Dd / 2 + 2; v < Dd / 2 - 3; v += 4) rr(W / 2 - la / 2 - 0.08, W / 2 - la / 2 + 0.08, v, v + 2); }
+    }
     if (mod.gar) { /* entrada al garaje del modelo: carril de dos sentidos desde la calle hasta su puerta, y autos en cada nivel */
-      const g = mod.gar, ul = -g.u, vp = -g.w + vo, y = y0 + 0.09, a0 = -Dd / 2, rn = (u0, u1, v0, v1, c) => { const a = P2(u0, v0), b = P2(u1, v0), cc = P2(u1, v1), d = P2(u0, v1); mb.quad([a[0], y + 0.02, a[1]], [b[0], y + 0.02, b[1]], [cc[0], y + 0.02, cc[1]], [d[0], y + 0.02, d[1]], c, 1, 1); };
+      const g = mod.gar, ul = -g.u + uo, vp = -g.w + vo, y = y0 + 0.09, a0 = -Dd / 2, rn = (u0, u1, v0, v1, c) => { const a = P2(u0, v0), b = P2(u1, v0), cc = P2(u1, v1), d = P2(u0, v1); mb.quad([a[0], y + 0.02, a[1]], [b[0], y + 0.02, b[1]], [cc[0], y + 0.02, cc[1]], [d[0], y + 0.02, d[1]], c, 1, 1); };
       E.flat(R(ul - 3.2, ul + 3.2, a0, vp), y0 + 0.1, cu('asfalto'));
       const am = new T.Color(0xe8c33a); for (let v = a0 + 1; v < vp - 3; v += 4) rn(ul - 0.08, ul + 0.08, v, v + 2, am);
       rn(ul - 3.2, ul + 3.2, vp - 0.5, vp - 0.2, new T.Color(0xf2f2ee)); /* línea de parada ante la puerta */
       if (E.info) { const PL = (E.info.plazas = E.info.plazas || []), cs = Math.cos(SV.rot), sn = Math.sin(SV.rot), nv = [-sn, cs], tu = [cs, sn];
-        for (const hn of g.n) for (let mz = g.z0 + 4.5; mz < g.z1 - 4; mz += 16) for (let mx = g.x0 + 3; mx < g.x1 - 3; mx += 2.6) { const p = P2(-mx, -mz + vo + 2.5); PL.push({ x: p[0], z: p[1], tx: tu[0], tz: tu[1], nx: nv[0], nz: nv[1], dy: hn + 0.1 }); } }
+        for (const hn of g.n) for (let mz = g.z0 + 4.5; mz < g.z1 - 4; mz += 16) for (let mx = g.x0 + 3; mx < g.x1 - 3; mx += 2.6) { const p = P2(-mx + uo, -mz + vo + 2.5); PL.push({ x: p[0], z: p[1], tx: tu[0], tz: tu[1], nx: nv[0], nz: nv[1], dy: hn + 0.1 }); } }
     }
-    const P = (i) => { const p = P2(-D.v[i * 3] * q, -D.v[i * 3 + 2] * q + vo); return [p[0], y0 + (D.v[i * 3 + 1] + 16000) * q + 0.1, p[1]]; };
+    const P = (i) => { const p = P2(-D.v[i * 3] * q + uo, -D.v[i * 3 + 2] * q + vo); return [p[0], y0 + (D.v[i * 3 + 1] + 16000) * q + 0.1, p[1]]; };
     for (let t = 0; t < D.ix.length / 3; t++) {
       const a = P(D.ix[t * 3]), b = P(D.ix[t * 3 + 1]), c = P(D.ix[t * 3 + 2]), col = D.cc[D.cols[t]] || D.cc[0], kd = mod.pm && mod.pm[D.cols[t]];
       if (kd && V3.mat.facade[kd]) { /* material del juego en las paredes: la textura se reparte por metros reales */
@@ -304,12 +309,12 @@
   Imp.bases = () => S.DEFS.filter((d) => !d.imp && !d.libre && !d.unico && !d.hidro && !d.costero && !d.neg && !d.pieza && !d.campus && (d.cob || d.en || d.ag || d.al || d.ba || d.bat) && d.cat !== 'cl');
   const NEGX = () => (V3.Negocios && V3.Negocios.X) || {};
   const defNeg = (m, e) => { /* negocio con su propio terreno y demanda: copia los valores del tipo base (clientes, empleos, impuestos) */
-    const X = NEGX(), L = V3.Negocios.LISTA, o = { ...e, ...(m.neg || {}), id: m.id, n: m.n, w: m.w, d: m.d + (m.strip || 0), costo: m.costo, ic: e.ic, modelo: 1 }; if (X[m.id]) Object.assign(X[m.id], o); else { X[m.id] = o; L.push(o); }
-    return { id: m.id, cat: 'co', n: m.n, ic: e.ic, w: m.w, d: m.d + (m.strip || 0), costo: m.costo, mant: 0, r: o.r, neg: e.t, m: 'importado', imp: 1, fn: m.fn, desc: (m.txt || e.q) + ' (modelo importado, ' + m.tris.toLocaleString('es') + ' triángulos.)' };
+    const X = NEGX(), L = V3.Negocios.LISTA, o = { ...e, ...(m.neg || {}), id: m.id, n: m.n, w: m.w + (m.la || 0), d: m.d + (m.strip || 0) + (m.ba || 0), costo: m.costo, ic: e.ic, modelo: 1 }; if (X[m.id]) Object.assign(X[m.id], o); else { X[m.id] = o; L.push(o); }
+    return { id: m.id, cat: 'co', n: m.n, ic: e.ic, w: m.w + (m.la || 0), d: m.d + (m.strip || 0) + (m.ba || 0), costo: m.costo, mant: 0, r: o.r, neg: e.t, m: 'importado', imp: 1, fn: m.fn, desc: (m.txt || e.q) + ' (modelo importado, ' + m.tris.toLocaleString('es') + ' triángulos.)' };
   };
   const defDe = (m) => {
     if (m.fn && /^n_/.test(m.fn) && NEGX()[m.fn] && !NEGX()[m.fn].modelo) return defNeg(m, NEGX()[m.fn]);
-    const b = m.fn && !/^n_/.test(m.fn) && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w, d: m.d + (m.strip || 0), costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
+    const b = m.fn && !/^n_/.test(m.fn) && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w + (m.la || 0), d: m.d + (m.strip || 0) + (m.ba || 0), costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
     if (b) for (const k of Object.keys(b)) if (!SKIP[k]) o[k] = b[k];
     o.desc = 'Modelo importado (' + m.tris.toLocaleString('es') + ' triángulos, ' + m.w.toFixed(0) + '×' + m.d.toFixed(0) + '×' + m.h.toFixed(0) + ' m). ' + (b ? 'Funciona como ' + b.n + ': ' + (V3.Servicios.descripcion ? V3.Servicios.descripcion(o) : '') : 'Decoración: no produce ni cubre nada.');
     return o;

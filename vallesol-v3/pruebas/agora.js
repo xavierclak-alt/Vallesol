@@ -6,7 +6,7 @@ require('./h.js')(process.argv[2], async ({ p, shot }) => {
     o.menu = (V3.Servicios.items('co').filter((i) => i.id === 'imp_agora').length); return o; });
   console.log(JSON.stringify(r));
   const [x, z] = await p.evaluate(() => window.__p || [650, 600]);
-  await shot('/tmp/imp/agora.jpg', { x, z, d: 150, p: 0.5, y: Math.PI + 0.9 });
+  await shot('/tmp/imp/agora.jpg', { x, z, d: 230, p: 0.9, y: Math.PI + 0.3 });
   const dr = await p.evaluate(() => { const j = window.vallesol, it = j.servicios.items[0], g = V3.Imp.modelos.get('imp_agora').gar, vo = (V3.Imp.modelos.get('imp_agora').strip || 0) / 2, cs = Math.cos(it.rot), sn = Math.sin(it.rot), u = -g.u, v = -g.w + vo; j.hora = 13; it.abierto = true; it.ocup = 0.8; const k = Object.keys(j).find((n) => j[n] && typeof j[n]._estacionados === 'function'); if (k) { try { j[k]._estacionados(); j[k].update && j[k].update(0.1); } catch (e) { return [String(e)]; } } return [it.x + cs * u - sn * v, it.z + sn * u + cs * v, k]; });
   console.log('puerta', JSON.stringify(dr));
   await shot('/tmp/imp/ag5.jpg', { x: dr[0], z: dr[1], d: 75, p: 0.62, y: Math.PI + 0.3 });
