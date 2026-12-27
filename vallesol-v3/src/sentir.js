@@ -190,7 +190,7 @@
         const k = q.obj ? 1 : 0; q.a += (k - q.a) * Math.min(1, dt * (q.tipo === 'garaje' ? 3 : 5)); if (Math.abs(q.a - k) < 0.003) q.a = k;
         const e = q.a * q.a * (3 - 2 * q.a);
         if (q.tipo === 'garaje') { const m = q.hoja[0], hh = Math.max(0.04, q.h * (1 - e * 0.97)); m.scale.y = hh / q.h; m.position.y = q.h - hh / 2; }
-        else if (q.tipo === 'vidrio') for (const m of q.hoja) { m.position.x = m.userData.x0 * (1 + e * 1.0) * 1 + Math.sign(m.userData.x0) * e * q.w * 0.22; }
+        else if (q.tipo === 'vidrio') for (const m of q.hoja) { const Wl = q.w / 2 - 0.04, sc = 1 - 0.65 * e; m.scale.x = sc; m.position.x = Math.sign(m.userData.x0) * (q.w / 2 - 0.02 - Wl * sc / 2); }
         else q.hoja[0].rotation.y = -e * 1.7;
         q.base.visible = true;
       }
