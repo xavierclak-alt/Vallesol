@@ -305,8 +305,8 @@
       if (POR_ID[s.id] && POR_ID[s.id].libre) return this._crearParque(s);
       const J = this.j, def = POR_ID[s.id], it = { uid: this.nid++, id: s.id, def, x: s.x, z: s.z, rot: s.rot, w: def.w, d: def.d, y0: s.y0, group: new T.Group(), mods: [], veh: this.vehDe(s) ? this.vehDe(s).base : 0 }; if (def.hidro) { it.L = s.L || 60; it.ac = s.ac || 0; }
       J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(it, x, z, 2 + 6 * s)); /* las copas grandes no deben tapar el servicio */ J.arboles.dirty = true;
-      const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = def.neg || def.pieza ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
-      try { if (!def.neg && !def.pieza) { modelar(E, def, it); E.cerrar(); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
+      const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
+      try { if ((!def.neg && !def.pieza) || def.imp) { modelar(E, def, it); E.cerrar(); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
       if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas;
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
       J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); J.manz.obstaculos.push(it); return it;
@@ -470,7 +470,7 @@
   }
   Servicios.registrar = (d) => { DEFS.push(d); POR_ID[d.id] = d; };
   /* modelo suelto de un servicio, para las miniaturas de la ficha */
-  Servicios.modelo = (def, y0, mundo) => { const it = { x: 0, z: 0, rot: 0, w: def.w, d: def.d }, lote = { id: 899999, y0, poly: V3.obbCorners(it, 0) }; if (def.neg || def.pieza) return V3.Edif.pieza(def.neg || def.pieza, { ...lote, ...it }, mundo, null); const E = V3.Edif.ctx(lote, mundo, null); modelar(E, def, it); E.cerrar(); return E; };
+  Servicios.modelo = (def, y0, mundo) => { const it = { x: 0, z: 0, rot: 0, w: def.w, d: def.d }, lote = { id: 899999, y0, poly: V3.obbCorners(it, 0) }; if ((def.neg || def.pieza) && !def.imp) return V3.Edif.pieza(def.neg || def.pieza, { ...lote, ...it }, mundo, null); const E = V3.Edif.ctx(lote, mundo, null); modelar(E, def, it); E.cerrar(); return E; };
   Servicios.CAP = CAP; Servicios.DEFS = DEFS; Servicios.COB = COB; Servicios.descripcion = descripcion;
   /* movilidad social de un lote residencial, 0 a 1 */
   V3.movilidad = (l, empleo) => { const c = l.srv || {}; return 0.5 * (c.edu || 0) + 0.2 * (c.sal || 0) + 0.3 * empleo; };

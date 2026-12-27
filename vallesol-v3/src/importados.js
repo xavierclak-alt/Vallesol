@@ -246,19 +246,26 @@
   /* ---------- registro como servicio decorativo ---------- */
   /* función: el modelo copia las reglas de un servicio existente (cobertura, capacidad, producción, mantenimiento); sin función es decoración */
   const SKIP = { id: 1, n: 1, ic: 1, w: 1, d: 1, m: 1, c: 1, p: 1, costo: 1, mant: 1, libre: 1, unico: 1, hidro: 1, costero: 1, neg: 1, pieza: 1, desc: 1, imp: 1, fn: 1 };
+  Imp.negocios = () => V3.Negocios.LISTA.filter((e) => !e.modelo);
   Imp.bases = () => S.DEFS.filter((d) => !d.imp && !d.libre && !d.unico && !d.hidro && !d.costero && !d.neg && !d.pieza && !d.campus && (d.cob || d.en || d.ag || d.al || d.ba || d.bat) && d.cat !== 'cl');
+  const NEGX = () => (V3.Negocios && V3.Negocios.X) || {};
+  const defNeg = (m, e) => { /* negocio con su propio terreno y demanda: copia los valores del tipo base (clientes, empleos, impuestos) */
+    const X = NEGX(), L = V3.Negocios.LISTA, o = { ...e, ...(m.neg || {}), id: m.id, n: m.n, w: m.w, d: m.d, costo: m.costo, ic: e.ic, modelo: 1 }; if (X[m.id]) Object.assign(X[m.id], o); else { X[m.id] = o; L.push(o); }
+    return { id: m.id, cat: 'co', n: m.n, ic: e.ic, w: m.w, d: m.d, costo: m.costo, mant: 0, r: o.r, neg: e.t, m: 'importado', imp: 1, fn: m.fn, desc: (m.txt || e.q) + ' (modelo importado, ' + m.tris.toLocaleString('es') + ' triángulos.)' };
+  };
   const defDe = (m) => {
-    const b = m.fn && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w, d: m.d, costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
+    if (m.fn && /^n_/.test(m.fn) && NEGX()[m.fn] && !NEGX()[m.fn].modelo) return defNeg(m, NEGX()[m.fn]);
+    const b = m.fn && !/^n_/.test(m.fn) && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w, d: m.d, costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
     if (b) for (const k of Object.keys(b)) if (!SKIP[k]) o[k] = b[k];
     o.desc = 'Modelo importado (' + m.tris.toLocaleString('es') + ' triángulos, ' + m.w.toFixed(0) + '×' + m.d.toFixed(0) + '×' + m.h.toFixed(0) + ' m). ' + (b ? 'Funciona como ' + b.n + ': ' + (V3.Servicios.descripcion ? V3.Servicios.descripcion(o) : '') : 'Decoración: no produce ni cubre nada.');
     return o;
   };
   Imp.registrar = function (m) {
     if (!m || !m.id || !m.v) return null; Imp.modelos.set(m.id, m); const ya = S.DEFS.find((d) => d.id === m.id);
-    if (ya) { for (const k of Object.keys(ya)) delete ya[k]; Object.assign(ya, defDe(m)); S.CAP[m.id] = (m.fn && S.CAP[m.fn]) || 0; return ya; } const d = defDe(m); S.CAP[m.id] = (m.fn && S.CAP[m.fn]) || 0; S.registrar(d); return d;
+    if (ya) { const nd = defDe(m); for (const k of Object.keys(ya)) delete ya[k]; Object.assign(ya, nd); S.CAP[m.id] = (m.fn && S.CAP[m.fn]) || 0; return ya; } const d = defDe(m); S.CAP[m.id] = (m.fn && S.CAP[m.fn]) || 0; S.registrar(d); return d;
   };
   Imp.registrarLista = (a) => { if (Array.isArray(a)) for (const m of a) { try { if (!Imp.modelos.has(m.id)) Imp.registrar(m); } catch (e) { console.warn('[Vallesol] modelo importado', e); } } };
-  Imp.usados = (items) => { const ids = new Set(items.filter((i) => i.def && i.def.imp).map((i) => i.id)); return [...ids].map((id) => { const m = Imp.modelos.get(id); if (!m) return null; const { _dec, ...r } = m; return r; }).filter(Boolean); };
+  Imp.usados = (items) => { const ids = new Set(items.filter((i) => i.def && i.def.imp && !(Imp.modelos.get(i.id) || {}).inc).map((i) => i.id)); return [...ids].map((id) => { const m = Imp.modelos.get(id); if (!m) return null; const { _dec, ...r } = m; return r; }).filter(Boolean); };
   Imp.items = () => [{ id: 'imp_nuevo', icon: '➕', nombre: 'Importar modelo…', desc: 'Elige un archivo de SketchUp exportado (.dae o .glb), un .gltf, un .obj o una malla .json.', accion: 'importar' }, ...[...Imp.modelos.values()].sort((a, b) => b.fecha - a.fecha).map((m) => ({ id: m.id, icon: '📦', nombre: m.n, desc: defDe(m).desc + ' ' + V3.fmtMoney(m.costo) + '.', tool: { k: 'servicio', s: m.id } }))];
 
   /* ---------- biblioteca en el navegador (IndexedDB aparte de las partidas) ---------- */
@@ -285,7 +292,7 @@
   Imp.abrir = function (J) {
     Imp.cerrar(); if (!$('impCss')) { const s = document.createElement('style'); s.id = 'impCss'; s.textContent = CSS; document.head.appendChild(s); }
     const dlg = document.createElement('div'); dlg.id = 'impDlg'; document.body.appendChild(dlg); let leido = null, giro = 0, nuevo = false;
-    const lib = () => [...Imp.modelos.values()].sort((a, b) => b.fecha - a.fecha).map((m) => `<div class="lib"><span>📦 ${m.n.replace(/</g, '&lt;')} · ${m.w.toFixed(0)}×${m.d.toFixed(0)}×${m.h.toFixed(0)} m · ${V3.fmtMoney(m.costo)}</span><span><button class="bt" data-pon="${m.id}">Colocar</button> <button class="bt" data-bor="${m.id}">🗑</button></span></div>`).join('') || '<div class="nota">Aún no tienes modelos importados.</div>';
+    const lib = () => [...Imp.modelos.values()].sort((a, b) => b.fecha - a.fecha).map((m) => `<div class="lib"><span>📦 ${m.n.replace(/</g, '&lt;')} · ${m.w.toFixed(0)}×${m.d.toFixed(0)}×${m.h.toFixed(0)} m · ${V3.fmtMoney(m.costo)}</span><span><button class="bt" data-pon="${m.id}">Colocar</button> ${m.inc ? '' : `<button class="bt" data-bor="${m.id}">🗑</button>`}</span></div>`).join('') || '<div class="nota">Aún no tienes modelos importados.</div>';
     const pinta = (msg) => {
       dlg.innerHTML = `<div class="im"><h3>📦 Importar modelo <button id="imX">✕</button></h3>
         <div class="nota">Formatos: <b>.dae</b> o <b>.glb/.gltf</b> (desde SketchUp: Archivo ▸ Exportar ▸ Modelo 3D), <b>.obj</b> y la malla <b>.json</b>. Los .skp no se abren directo: expórtalos o pásamelos y los convierto. Las texturas se reducen a su color medio.</div>
@@ -297,7 +304,7 @@
         <div class="fila"><label>Unidad</label><select id="imU"><option value="1">metros</option><option value="0.0254">pulgadas</option><option value="0.3048">pies</option><option value="0.01">centímetros</option><option value="0.001">milímetros</option></select><label style="width:auto">Alto (m)</label><input type="number" id="imAl" step="0.5" min="1" style="max-width:90px"></div>
         <div class="fila giro"><label>Frente</label>${[0, 1, 2, 3].map((k) => `<button class="bt" data-g="${k}">${['0°', '90°', '180°', '270°'][k]}</button>`).join('')}<span class="nota">Gira el modelo hasta que la flecha amarilla apunte a la calle.</span></div>
         <div class="fila"><label>Tamaño</label><b id="imTam"></b></div>
-        <div class="fila"><label>Función</label><select id="imF"><option value="">Decoración (no hace nada)</option>${Imp.bases().map((d) => `<option value="${d.id}">Como: ${d.n}</option>`).join('')}</select></div>
+        <div class="fila"><label>Función</label><select id="imF"><option value="">Decoración (no hace nada)</option>${Imp.negocios().map((d) => `<option value="${d.id}">Negocio: ${d.n}</option>`).join('') + Imp.bases().map((d) => `<option value="${d.id}">Servicio: ${d.n}</option>`).join('')}</select></div>
         <div class="fila"><label>Costo Ⓥ</label><input type="number" id="imC" min="0" step="500"></div><div class="nota" id="imFN"></div>
         <div class="fila"><button class="bt p" id="imOk">✔ Importar y colocar</button><button class="bt" id="imNo">Cancelar</button></div>` : ''}
         <h3 style="margin-top:14px;font-size:14px">Mis modelos</h3>${lib()}</div>`;
@@ -309,12 +316,12 @@
         catch (er) { leido = null; pinta(er.message || String(er)); }
       };
       dlg.querySelectorAll('[data-pon]').forEach((b) => { b.onclick = () => { Imp.cerrar(); J.setTool({ k: 'servicio', s: b.dataset.pon }); J.aviso('Haz clic junto a una calle para colocar el modelo'); }; });
-      dlg.querySelectorAll('[data-bor]').forEach((b) => { b.onclick = async () => { const id = b.dataset.bor; if (J.servicios.items.some((i) => i.id === id)) { pinta('Hay ' + J.servicios.items.filter((i) => i.id === id).length + ' de ese modelo en la ciudad: demuélelos antes de borrarlo.'); return; } Imp.modelos.delete(id); const i = S.DEFS.findIndex((d) => d.id === id); if (i >= 0) S.DEFS.splice(i, 1); try { await Imp.borrar(id); } catch (e) { /* sigue */ } if (V3.UI && V3.UI.construir) V3.UI.construir(); pinta(); }; });
+      dlg.querySelectorAll('[data-bor]').forEach((b) => { b.onclick = async () => { const id = b.dataset.bor; if (J.servicios.items.some((i) => i.id === id)) { pinta('Hay ' + J.servicios.items.filter((i) => i.id === id).length + ' de ese modelo en la ciudad: demuélelos antes de borrarlo.'); return; } Imp.modelos.delete(id); const i = S.DEFS.findIndex((d) => d.id === id); if (i >= 0) S.DEFS.splice(i, 1); { const X = NEGX(), li = V3.Negocios.LISTA.findIndex((e) => e.id === id); if (li >= 0) V3.Negocios.LISTA.splice(li, 1); delete X[id]; } try { await Imp.borrar(id); } catch (e) { /* sigue */ } if (V3.UI && V3.UI.construir) V3.UI.construir(); pinta(); }; });
       if (!leido) return;
       const act = () => { const u = +$('imU').value, al = +$('imAl').value, med0 = Imp.medidas(leido, u, giro); const esc = al > 0 && Math.abs(al - med0.h) > 0.01 ? u * al / (med0.h || 1) : u, med = Imp.medidas(leido, esc, giro); $('imTam').textContent = med.w.toFixed(1) + ' × ' + med.d.toFixed(1) + ' m, alto ' + med.h.toFixed(1) + ' m'; return { esc, med }; };
       const ajusta = (primera) => { if (!$('imU')) return; if (primera) { /* la unidad del archivo, y un alto razonable si resulta absurdo */ const sel = $('imU'), o = [...sel.options].find((x) => Math.abs(+x.value - leido.unidad) < 1e-9); if (o) sel.value = o.value; else { sel.insertAdjacentHTML('afterbegin', `<option value="${leido.unidad}">unidad del archivo</option>`); sel.value = String(leido.unidad); }
           const m = Imp.medidas(leido, +sel.value, 0); $('imAl').value = ''; if (m.h > 150 || m.h < 1.5) $('imAl').value = m.h > 150 ? 30 : 6; const r = act(); $('imC').value = Math.max(2000, Math.round(r.med.w * r.med.d * 25 / 500) * 500); } const r = act(); previa($('imCv'), leido, r.esc, giro); dlg.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', +b.dataset.g === giro)); };
-      if ($('imU')) { ajusta(nuevo); nuevo = false; $('imF').onchange = () => { const b = S.DEFS.find((d) => d.id === $('imF').value); if (b) $('imC').value = b.costo; else $('imC').value = Math.max(2000, Math.round(Imp.medidas(leido, act().esc, giro).w * Imp.medidas(leido, act().esc, giro).d * 25 / 500) * 500); $('imFN').textContent = b ? 'Copia sus reglas: ' + (S.descripcion ? S.descripcion(b) : b.n) : ''; }; $('imU').onchange = () => { $('imAl').value = ''; ajusta(); }; $('imAl').oninput = () => ajusta(); dlg.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { giro = +b.dataset.g; ajusta(); }; }); $('imNo').onclick = () => { leido = null; pinta(); };
+      if ($('imU')) { ajusta(nuevo); nuevo = false; $('imF').onchange = () => { const b = S.DEFS.find((d) => d.id === $('imF').value) || NEGX()[$('imF').value]; if (b) $('imC').value = b.costo; else $('imC').value = Math.max(2000, Math.round(Imp.medidas(leido, act().esc, giro).w * Imp.medidas(leido, act().esc, giro).d * 25 / 500) * 500); $('imFN').textContent = b ? 'Copia sus reglas: ' + (b.q || (S.descripcion ? S.descripcion(b) : b.n)) : ''; }; $('imU').onchange = () => { $('imAl').value = ''; ajusta(); }; $('imAl').oninput = () => ajusta(); dlg.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { giro = +b.dataset.g; ajusta(); }; }); $('imNo').onclick = () => { leido = null; pinta(); };
         $('imOk').onclick = async () => { const r = act(); const mod = Imp.construir(leido, { escala: r.esc, giro, nombre: ($('imN').value || leido.nombre).trim().slice(0, 40), costo: Math.max(0, +$('imC').value || 0), fn: $('imF').value || undefined, mant: ($('imF').value && (S.DEFS.find((d) => d.id === $('imF').value) || {}).mant) || undefined });
           if (mod.w > 260 || mod.d > 260) { pinta('El modelo mide ' + mod.w.toFixed(0) + '×' + mod.d.toFixed(0) + ' m: es más grande que cualquier servicio. Baja el alto o cambia la unidad.'); return; }
           Imp.registrar(mod); try { await Imp.guardar(mod); } catch (e) { J.aviso('No se pudo guardar el modelo en este navegador, pero queda en esta partida'); } if (V3.UI && V3.UI.construir) V3.UI.construir(); Imp.cerrar(); J.setTool({ k: 'servicio', s: mod.id }); J.aviso(mod.n + ' importado (' + mod.tris.toLocaleString('es') + ' triángulos). Haz clic junto a una calle para colocarlo'); }; }
@@ -324,5 +331,7 @@
   Imp.cerrar = () => { const d = $('impDlg'); if (d) d.remove(); };
   /* ---------- ganchos ---------- */
   if (S.prototype && !S.prototype._impOk) S.prototype._impOk = 1;
+  Imp.incluidos = () => { for (const m of V3.ModelosIncluidos || []) { m.inc = 1; if (!Imp.modelos.has(m.id)) Imp.registrar(m); } };
+  Imp.incluidos();
   const boot = () => Imp.cargarBiblioteca(); if (document.readyState === 'complete') boot(); else window.addEventListener('load', boot);
 })();
