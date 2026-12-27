@@ -7,11 +7,6 @@
     [4, '🏙️', 'Casa sobre tienda', 'Mixto: tiendas abajo y apartamentos arriba (40 % comercial).'], [5, '🏢', 'Oficina con vivienda', 'Mixto: oficinas o tiendas con apartamentos en las plantas altas (40 % vivienda).'],
     [6, '🚜', 'Fábrica con tienda', 'Mixto: granja con su tiendita, almacén con oficinas, fábrica con showroom (25 % comercial).'], [7, '🛠️', 'Taller con casa', 'Mixto: nave o taller con la vivienda del dueño atrás (25 % vivienda).'],
     [8, '📦', 'Tienda con bodega', 'Mixto: tienda al frente y bodega o taller atrás (25 % industrial).'], [9, '🏡', 'Casa con taller', 'Mixto: vivienda con taller artesanal atrás (25 % industrial).']];
-  const tipoItems = () => TIPOS.map(([n, ic, nom, d]) => ({ id: 'tz' + n, icon: ic, nombre: nom, desc: d + ' Puedes cambiar el uso secundario y la proporción en el panel.', tool: { k: 'lote', tipo: n } }));
-  const formaItems = () => [
-    { id: 'fm_h', icon: '▤', nombre: 'Varios lotes', desc: 'Dos clics junto a la calle (inicio y fin del frente): se crea una franja de lotes. Con «Llenar cuadra» el fondo se ajusta solo a la manzana; con «Cuadra entera» basta un clic dentro de ella.', tool: { k: 'lote', forma: 'hilera' } },
-    { id: 'fm_r', icon: '▭', nombre: 'Un lote', desc: 'Dos puntos junto a la calle (el frente) y un tercero para el fondo. Con 40 × 40 m o más y densidad media o alta crece un edificio que ocupa la cuadra.', tool: { k: 'lote', forma: 'rect' } },
-    { id: 'fm_p', icon: '⬠', nombre: 'Punto a punto', desc: 'Traza el contorno esquina por esquina (Enter o clic en el primer punto cierra). Un lado debe dar a la calle.', tool: { k: 'lote', forma: 'poly' } }];
   function menuAlcalde() {
     const calles = Object.values(V3.PERFILES).filter((tp) => !tp.derivado).sort((a, b) => (a.custom ? 1 : 0) - (b.custom ? 1 : 0)).map((tp) => ({ id: 'via-' + tp.id, icon: tp.id === 'paseo' || tp.id === 'pasaje' ? '🚶' : tp.id === 'callejon' ? '🧱' : tp.tranvia ? '🚋' : tp.ciclo ? '🚲' : tp.carriles >= 4 ? '🛣️' : '🛤️', nombre: tp.nombre, perfil: tp.id, desc: tp.desc || 'Vía diseñada por ti.', tool: { k: 'via', tipo: tp.id } }));
     calles.push({ id: 'disenar', icon: '➕', nombre: 'Diseñar vía…', desc: 'Arma un perfil: carriles, parqueo por lado, ciclovía, tranvía, aceras y árboles.', accion: 'disenar' });
@@ -33,11 +28,10 @@
           { id: 'palma', icon: '🌴', nombre: 'Plantar palmeras', desc: 'Pinta palmeras.', tool: { k: 'flora', m: 'plantar', kind: 2 } },
           { id: 'talar', icon: '🪓', nombre: 'Talar', desc: 'Quita árboles.', tool: { k: 'flora', m: 'talar' } }] }] },
       { id: 'zonas', icon: '🏘️', aro: '#9ccc3c', nombre: 'Zonas', subs: [
-        { icon: '🏘️', nombre: 'Tipo de zona', items: tipoItems() },
-        { icon: '📏', nombre: 'Método de lote', items: formaItems() },
         { icon: '📐', nombre: 'Lotes', items: [
-          { id: 'lt_edit', icon: '✏️', nombre: 'Editar lote', desc: 'Haz clic en un lote: cambia su uso (Residencial, Comercial…) si eliges otro en «Uso», y aplica la densidad, el perfil, los pisos, el parqueo y el paisajismo del panel. Si tenía edificio, se reconstruye.', tool: { k: 'lote', m: 'editar' } },
-          { id: 'lt_quitar', icon: '🧹', nombre: 'Quitar lote', desc: 'Borra el lote (y su edificio) bajo el cursor.', tool: { k: 'lote', m: 'quitar' } }] },
+          { id: 'lt_edit', icon: '✏️', nombre: 'Cambiar un lote', desc: 'Toca un lote para ponerle los ajustes de «Cambiar». Si tenía edificio, se reconstruye.', tool: { k: 'lote', m: 'editar' } },
+          { id: 'lt_quitar', icon: '🧹', nombre: 'Quitar lote', desc: 'Borra el lote (y su edificio) bajo el cursor.', tool: { k: 'lote', m: 'quitar' } },
+          { id: 'lt_copia', icon: '💧', nombre: 'Copiar un lote', desc: 'Toca un lote que te guste y luego dibuja otros iguales.', gota: 1, tool: { k: 'lote', m: 'editar' } }] },
         { icon: '🗺️', nombre: 'Distritos', items: [1, 2, 3, 4, 5, 6].map((n) => ({ id: 'dist' + n, icon: ['🟥', '🟦', '🟨', '🟩', '🟪', '🩵'][n - 1], nombre: 'Distrito ' + n, desc: 'Pinta un distrito para darle nombre, once políticas propias y sus propias comisarías, escuelas u hospitales. Se manejan en Gobierno → Distritos.', tool: { k: 'distrito', n } })).concat([{ id: 'distQ', icon: '🧹', nombre: 'Quitar distrito', desc: 'Borra el distrito pintado.', tool: { k: 'distrito', n: 0 } }]) } ] },
       { id: 'transporte', icon: '🛣️', aro: '#9a6fc0', nombre: 'Transporte', subs: [
         { icon: '🛤️', nombre: 'Calles', items: calles },
@@ -109,13 +103,23 @@
   }
 
   /* el riel lleva siete categorías con nombre; lo que no se construye (explorar, gobierno, inspeccionar) vive en Menú, en la ficha de la ciudad o al tocar un edificio */
+  /* zonificar: una pestaña por uso; dentro, primero el tamaño (densidad), luego los barrios ya hechos y al final los que guarda el jugador */
+  const TAM = { Vivienda: [[1, 1, 'Casas', 'Una o dos plantas, con jardín'], [11, 2, 'Casas en hilera', 'Pared con pared, con patio atrás'], [1, 2, 'Apartamentos', 'Edificios de tres a seis pisos'], [1, 3, 'Torres', 'Muchos pisos y mucha gente. Piden buen valor del suelo']],
+    Comercio: [[2, 1, 'Tiendas', 'Locales pequeños de barrio'], [2, 2, 'Comercio grande', 'Edificios comerciales de varios pisos']], Oficinas: [[10, 3, 'Torres de oficinas', 'Piden buen valor del suelo']],
+    Industria: [[3, 1, 'Granjas', 'Cultivos y animales'], [3, 2, 'Naves y fábricas', 'Contaminan: lejos de las casas'], [3, 3, 'Industria densa', 'Más empleos y más contaminación']] };
+  const NIV = ['', 'baja', 'media', 'alta'], USO = (q) => (q.t === 10 || q.id === 'parqueof' ? 'Oficinas' : q.t > 3 && q.t < 10 ? 'Mixto' : ['', 'Vivienda', 'Comercio', 'Industria'][q.z || 1]);
+  const usos = () => ['Vivienda', 'Comercio', 'Oficinas', 'Industria', 'Mixto'].map((nombre) => ({ icon: '', nombre, uso: 1, get items() {
+    const Z = V3.TIPOS_ZONA, B = V3.Ico.barrio, L = nombre === 'Mixto' ? TIPOS.filter((q) => q[0] > 3 && q[0] < 10).map(([n, ic, nom, d]) => ({ id: 'tz' + n, icon: ic, nombre: nom, desc: d, dens: n === 7 || n === 9 ? 1 : 2, tool: { k: 'lote', tipo: n } }))
+      : TAM[nombre].map(([t, dens, n, d], i) => ({ id: 'zn' + t + '_' + dens, icon: '', nombre: n, nota: 'Densidad ' + NIV[dens], desc: d, dens, dib: B({ id: 'zn' + t + dens, z: Z[t].zona, pisos: [0, t === 3 ? 1 : 2, t === 11 ? 3 : 5, t === 3 ? 3 : 12][dens], hilera: t === 11, verde: dens === 1 ? 3 : 0 }), tool: { k: 'lote', tipo: t } }));
+    V3.ESTILOS_MANZANA.filter((q) => USO(q) === nombre).forEach((q, i) => L.push({ id: 'be_' + q.id, icon: '', nombre: q.n, desc: q.d, estilo: q.id, sep: i ? '' : 'Barrios', dib: B({ id: q.id, z: Z[q.t].zona, pisos: q.mx || (q.dd > 1 ? 2 : 1), hilera: q.t === 11, verde: q.ve }), tool: { k: 'lote', tipo: q.t } }));
+    if (V3.NX) V3.NX.misBarrios().forEach((n, i) => L.push({ id: 'mb_' + i, icon: '', nombre: n, desc: 'Tus ajustes guardados', mio: i, sep: i ? '' : 'Míos', dib: B({ id: n, z: { Comercio: 2, Oficinas: 2, Industria: 3 }[nombre] || 1, pisos: 3, verde: 2 }), tool: { k: 'lote', tipo: nombre === 'Mixto' ? 4 : TAM[nombre][0][0] } }));
+    return L; } }));
   function reagrupa(M) {
     const de = (id) => M.find((c) => c.id === id), sub = (id, n) => de(id).subs.find((s) => s.nombre === n), ca = de('ciudad').subs, qui = (n) => ca.find((s) => s.nombre === n), cat = (id, nombre, subs, x) => Object.assign({ id, nombre, icon: '', aro: '#ffc83d', subs: subs.filter(Boolean) }, x || {});
     const parques = ca.filter((s) => !['Seguridad', 'Educación', 'Salud', 'Cementerios', 'Emergencias', 'Correo e internet', 'Parques', 'Cultura', 'Gobierno', 'Únicos', 'Modelos importados'].includes(s.nombre));
     const comprar = de('comprar'); sub('paisaje', 'Terreno').items.push({ id: 'comprar', icon: comprar.icon, nombre: 'Comprar terreno', desc: comprar.desc, accion: 'comprar' });
-    const met = sub('zonas', 'Método de lote'), lot = sub('zonas', 'Lotes'); met.oculta = lot.oculta = true; const tz = sub('zonas', 'Tipo de zona'); tz.titulo = 'Lotes';
     for (const s of parques) { s.grupo = /campus|acad|univers/i.test(s.nombre) ? 'Educación' : 'Parques'; s.oculta = true; }
-    return [cat('zonas', 'Zonas', [tz, met, lot, sub('zonas', 'Distritos')]),
+    return [cat('zonas', 'Zonas', [...usos(), Object.assign(sub('zonas', 'Lotes'), { nombre: 'Editar' }), sub('zonas', 'Distritos')]),
       cat('calles', 'Calles', [sub('transporte', 'Calles'), sub('transporte', 'Autopistas'), sub('transporte', 'Normas'), sub('transporte', 'Reparar'), Object.assign(de('nombres').subs[0], { nombre: 'Nombres' })]),
       cat('transporte', 'Transporte', ['Autobús', 'Tranvía', 'Metro', 'Tren', 'Ferry y elevados', 'Puertos y aeropuertos', 'Líneas'].map((n) => sub('transporte', n))),
       cat('servicios', 'Servicios', [qui('Seguridad'), qui('Salud'), qui('Educación'), ...de('publicos').subs, qui('Parques'), ...parques, qui('Cultura'), qui('Gobierno'), qui('Correo e internet'), qui('Emergencias'), qui('Cementerios')]),
@@ -192,27 +196,29 @@
       this._items = items; const n3 = $('nivel3'); this.tip(null); n3.innerHTML = ''; n3.scrollTop = 0; const pend = [];
       if (!items.length) n3.innerHTML = '<div class="vacio">Nada que coincida</div>';
       items.forEach((it, ix) => {
+        if (it.sep) n3.insertAdjacentHTML('beforeend', `<div class="nxSep"><span>${it.sep}</span></div>`);
         const t = document.createElement('div'); t.className = 'tile card'; t.style.setProperty('--i', Math.min(ix, 14));
         const ph = document.createElement('div'); ph.className = 'ph';
         if (it.perfil && V3.PERFILES[it.perfil]) ph.innerHTML = V3.Ico.calle(V3.PERFILES[it.perfil]);
+        else if (it.dib) { ph.innerHTML = it.dib; if (V3.Muestra && V3.Muestra.vale(it)) pend.push([ph, it, 1]); }
         else if (V3.Ico.hay(it.id)) ph.innerHTML = V3.Ico.iso(it.id);
         else { ph.innerHTML = `<span class="ic">${it.icon}</span>`; if (V3.Guia && V3.Guia.imagen && it.tool) pend.push([ph, it]); }
-        const nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = `${it.nombre}${V3.Guia ? V3.Guia.marcaDemanda(it) : ''}` + (V3.NX ? V3.NX.precio(it) : '');
+        const nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = `${it.nombre}${V3.Guia ? V3.Guia.marcaDemanda(it) : ''}` + (V3.NX ? V3.NX.precio(it) : '') + (it.nota ? `<small>${it.nota}</small>` : '');
         t.appendChild(ph); t.appendChild(nm);
         const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, it); if (bq) { t.classList.add('bloq'); t.insertAdjacentHTML('beforeend', '<span class="cand">' + V3.Ico.li('cand', 16) + '</span>'); }
         if (this.item === it.id) t.classList.add('act');
         t.dataset.id = it.id; t.onclick = () => { if (bq) { this.j.aviso(it.nombre + ' — ' + bq); return; } if (it.accion) { this.accion(it); return; } this._elegir(it); };
-        t.onmouseenter = () => this.tip(bq ? '🔒 ' + bq : it.perfil ? it.nombre + ' — ' + (it.desc || '') : (it.desc || it.nombre), t, V3.Guia ? '' : ''); t.onmouseleave = () => this.tip(null);
+        t.onmouseenter = () => this.tip(bq ? '🔒 ' + bq : it.perfil ? it.nombre + ' — ' + (it.desc || '') : (it.desc || it.nombre), t, ph.querySelector('.mues') ? ph.innerHTML : ''); t.onmouseleave = () => this.tip(null);
         n3.appendChild(t);
       });
       /* las vistas 3D se dibujan de a una para no congelar el juego */
-      const paso = () => { const q = pend.shift(); if (!q || !q[0].isConnected) return; try { const h = V3.Guia.imagen(q[1]); if (h && h.trim()) q[0].innerHTML = h; } catch (e) { /* queda el icono */ } setTimeout(paso, 30); };
+      const paso = () => { const q = pend.shift(); if (!q || !q[0].isConnected) return; try { const h = q[2] ? V3.Muestra.img(q[1]) : V3.Guia.imagen(q[1]); if (h && h.trim()) q[0].innerHTML = h; } catch (e) { /* queda el icono */ } setTimeout(paso, 30); };
       setTimeout(paso, 60);
     },
     /* elegir una herramienta (desde una tarjeta o desde la caja de opciones) */
     _elegir(it) {
       document.querySelectorAll('#nivel3 .tile').forEach((e) => e.classList.toggle('act', e.dataset.id === it.id));
-      this.item = it.id; this._chip(it); this.j.setTool(it.tool); this.j.aviso(it.nombre + (it.desc ? ': ' + it.desc : ''));
+      this.item = it.id; this._chip(it); if (!V3.NX || !V3.NX.lote(it)) this.j.setTool(it.tool); this.j.aviso(it.nombre + (it.desc ? ': ' + it.desc : ''));
     },
     _montarPanel() {
       if ($('fly')) return; const f = document.createElement('div'); f.id = 'fly'; f.className = 'oculto';

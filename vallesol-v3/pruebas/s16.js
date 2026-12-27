@@ -1,0 +1,3 @@
+module.exports=async({p})=>{ const M=process.argv[3], S=(n)=>p.screenshot({path:'/tmp/t/s16'+M+n+'.jpg',type:'jpeg',quality:85}), W=(t)=>p.waitForTimeout(t), E=(f,a)=>p.evaluate(f,a); await E(()=>{window.__draw=true;document.getElementById('aviso').style.display='none'});
+ await p.locator('#riel .cir').nth(0).click({force:true}); await W(3500); await S(0); if(M==='pc'){await p.locator('#nivel3 .tile[data-id=be_midwest]').hover();await W(300);await S(1);}
+ await p.locator('#nivel3 .tile[data-id=be_suburbana]').click(); await W(500); await S(2); const h=await E(()=>!!document.getElementById('nxMu')); await p.mouse.click(300,150); await W(300); console.log('muestra',h,'tras tocar mapa',await E(()=>!!document.getElementById('nxMu'))); await E(()=>V3.NX.cerrar()); };
