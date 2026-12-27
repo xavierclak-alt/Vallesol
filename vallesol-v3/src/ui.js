@@ -17,6 +17,7 @@
           { id: 'subir', icon: '⬆️', nombre: 'Subir terreno', desc: 'Mantén pulsado para levantar el suelo.', tool: { k: 'terreno', m: 'up' } },
           { id: 'bajar', icon: '⬇️', nombre: 'Bajar terreno', desc: 'Mantén pulsado para excavar. Bajo el nivel del mar se forma agua.', tool: { k: 'terreno', m: 'down' } },
           { id: 'nivelar', icon: '➖', nombre: 'Nivelar', desc: 'Aplana a la altura donde empiezas.', tool: { k: 'terreno', m: 'level' } },
+          { id: 'repElev', icon: '🛠️', nombre: 'Reparar elevados', desc: 'Alisa el terreno junto a pasos elevados y puentes (mesetas y escalones de partidas viejas).', accion: 'repararElev' },
           { id: 'suavizar', icon: '〰️', nombre: 'Suavizar', desc: 'Suaviza las pendientes.', tool: { k: 'terreno', m: 'smooth' } }] },
         { icon: '🌊', nombre: 'Costa', items: [
           { id: 'playa2', icon: '🏖️', nombre: 'Playa', desc: 'Pasa el pincel por la costa: suaviza la pendiente y deja arena y aguas poco profundas.', tool: { k: 'terreno', m: 'playa' } },
@@ -242,6 +243,7 @@
     _chip(it) { if (V3.NX) V3.NX.elegido(it); },
     accion(it) {
       if (it.accion === 'lineas') { const J = this.j; (J.lineasUI || (J.lineasUI = new V3.LineasUI(J))).abrir(); }
+      else if (it.accion === 'repararElev') { const n = this.j.calles.repararElevados(); this.j.aviso(n ? '🛠️ Terreno alisado junto a los pasos elevados (' + n + ' celdas)' : 'No hay pasos elevados que reparar'); }
       else if (it.accion === 'nombres') { if (this.j.nombres) this.j.nombres.alternar(); }
       else if (it.accion === 'gobierno') V3.Gob.abrir(this.j, V3.Gob.tab);
       else if (it.accion === 'foto') V3.Foto.abrir(this.j);

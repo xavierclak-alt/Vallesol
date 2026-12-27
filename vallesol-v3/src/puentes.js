@@ -91,11 +91,12 @@
           let a2, b2;
           if (rampa) { /* terraplén en talud 1,6:1 con hierba, no muro vertical */
             const ya = Math.min(H(a[0], a[2]) - 0.3, a[1] - 0.25), yb = Math.min(H(b[0], b[2]) - 0.3, b[1] - 0.25), ea = (a[1] - ya) * 1.6, eb = (b[1] - yb) * 1.6;
-            a2 = P3(q0, o + sd * ea, 0); a2[1] = ya; b2 = P3(q1, o + sd * eb, 0); b2[1] = yb;
+            if (hw < 8.5) a2 = P3(q0, o + sd * 0.35, 0), a2[1] = ya, b2 = P3(q1, o + sd * 0.35, 0), b2[1] = yb; /* calle local: muro de contención casi vertical, ocupa menos suelo que el talud */
+            else { a2 = P3(q0, o + sd * ea, 0); a2[1] = ya; b2 = P3(q1, o + sd * eb, 0); b2[1] = yb; }
           }
           else if (st.taper) { a2 = P3(q0, sd * hw * 0.72, lf - d); b2 = P3(q1, sd * hw * 0.72, lf - d); }
           else { a2 = P3(q0, o, lf - d); b2 = P3(q1, o, lf - d); }
-          const cc = rampa ? COL.talud : col;
+          const cc = rampa ? (hw < 8.5 ? conc : COL.talud) : col;
           if (sd > 0) mb.quad(a, b, b2, a2, cc, 1, 1); else mb.quad(b, a, a2, b2, cc, 1, 1);
         }
         if (!rail && st.parap !== false) {

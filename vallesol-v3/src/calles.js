@@ -514,6 +514,11 @@
       if (!best) return null; const d = Math.sqrt(bd2); return { d, d2: bd2, borde: d - best.ch.hw, ch: best.ch, i: best.i, p: best.p };
     }
     /* distancia mínima de un punto al borde de cualquier vía (negativa si está encima) */
+    /* partidas viejas: alisa el terreno junto a cada paso elevado y rehace el dibujo de las vías */
+    repararElevados() {
+      const m = this.mundo, pts = this.chains.flatMap((c) => c.pts.filter((q) => q.bridge && m.heightAt(q.x, q.z) > V3.CFG.WL + 0.4 && q.y - m.heightAt(q.x, q.z) > 0.3));
+      if (!pts.length) return 0; const n = m.alisarElevados(pts.filter((q, i) => i % 2 === 0), 30); this.rebuild(true); return n;
+    }
     holgura(x, z, filtro) { const c = this.cercano(x, z, 60, filtro); return c ? c.borde : 1e9; }
     _componentes() {
       const par = new Map(); const f = (a) => { while (par.get(a) !== a) { par.set(a, par.get(par.get(a))); a = par.get(a); } return a; };

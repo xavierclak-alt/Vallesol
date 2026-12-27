@@ -207,6 +207,15 @@
       }
       if (c >= 0) this.refresh(a, b, c, e);
     }
+    /* alisa el terreno junto a los pasos elevados (reparación de partidas viejas): solo fuera del suelo de las calles, sin tocar el agua */
+    alisarElevados(bridgePts, R) {
+      const k0 = new Set(); let a = 1e9, b = 1e9, c = -1, e = -1;
+      for (const p of bridgePts) for (let j = Math.max(1, Math.ceil((p.z - R) / CS)); j <= Math.min(N - 1, Math.floor((p.z + R) / CS)); j++) for (let i = Math.max(1, Math.ceil((p.x - R) / CS)); i <= Math.min(N - 1, Math.floor((p.x + R) / CS)); i++) {
+        if (Math.hypot(i * CS - p.x, j * CS - p.z) > R) continue; const k = j * NV + i; if (this.H[k] < WL + 0.5 || (this.protegido && this.protegido(i * CS, j * CS))) continue; k0.add(k);
+      }
+      for (let it = 0; it < 6; it++) for (const k of k0) { const m = (this.H[k - 1] + this.H[k + 1] + this.H[k - NV] + this.H[k + NV]) / 4; this.H[k] = V3.lerp(this.H[k], m, 0.5); const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j); }
+      if (c >= 0) { this.redondear(); this.refresh(a, b, c, e); } return k0.size;
+    }
     /* armonizar límites: devuelve el borde del mapa a su valor regional para que empalme con las vecinas */
     harmonize() {
       const { sx, sy, reg } = this;
