@@ -24,12 +24,13 @@
       const rec = { it, J, tareas: [] }; A.it.push(rec);
       const m = def.m;
       if (m === 'eolica') {
-        for (const u of [-hw * 0.45, hw * 0.45]) {
-          const hub = ancla(u, -3.2, y0 + 36), rotor = new T.Group(); hub.add(rotor);
+        const gde = it.w > 40; /* tamaño real: un solo aerogenerador, con las aspas a escala (rotor de 100 m) */
+        for (const u of gde ? [0] : [-hw * 0.45, hw * 0.45]) {
+          const hub = ancla(u, gde ? -4.6 : -3.2, y0 + (gde ? 90 : 36)), rotor = new T.Group(); hub.add(rotor); if (gde) rotor.scale.set(1.5, 2.85, 1.8);
           rotor.add(mesh(new T.SphereGeometry(1.3, 8, 6), M.blanco, true));
           for (let k = 0; k < 3; k++) { const b = new T.Group(); b.rotation.z = k * 2.094; const ala = mesh(new T.BoxGeometry(1.5, 16.5, 0.22), M.blanco, true); ala.position.y = 9.3; const raiz = mesh(new T.BoxGeometry(1.9, 3.2, 0.5), M.blanco, true); raiz.position.y = 2.6; b.add(ala, raiz); rotor.add(b); }
           const luz = mesh(new T.SphereGeometry(0.4, 6, 4), M.rojoLuz); luz.position.set(0, 1.6, 2.2); hub.add(luz);
-          rec.tareas.push((t, dt, V) => { rotor.rotation.z -= dt * V.viento * 1.4; luz.visible = Math.sin(t * 3 + u) > 0.2; });
+          rec.tareas.push((t, dt, V) => { rotor.rotation.z -= dt * V.viento * (gde ? 0.8 : 1.4); luz.visible = Math.sin(t * 3 + u) > 0.2; });
         }
       } else if (m === 'solar') {
         /* capa de brillo sobre cada fila: se enciende cuando el sol se refleja hacia la cámara */
@@ -62,7 +63,7 @@
         const tanques = []; for (let i = 0; i < 3; i++) tanques.push([-hw * 0.1 + i * 9.5 - 4, hd - 9.5]); for (let i = 0; i < 2; i++) tanques.push([-hw + 8 + i * 9.5, hd - 9]);
         tanques.forEach(([u, v], i) => { const g = ancla(u, v, y0 + 2.95), brazo = mesh(new T.BoxGeometry(8.4, 0.14, 0.3), M.gris, true), eje = mesh(new T.CylinderGeometry(0.28, 0.28, 0.5, 6), M.gris); g.add(brazo, eje); rec.tareas.push((tt, dt) => { brazo.rotation.y += dt * (0.5 + 0.08 * i); }); });
       } else if (m === 'bateria') {
-        const nu = 4, nv = 2, cu = (it.w - 4) / nu, cv = (it.d - 4) / nv;
+        const nu = Math.max(2, Math.round((it.w - 4) / 6.5)), nv = Math.max(1, Math.round((it.d - 4) / 8)), cu = (it.w - 4) / nu, cv = (it.d - 4) / nv;
         for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) { const g = ancla(-hw + 2 + i * cu + cu / 2 - 0.5, -hd + 2 + k * cv + cv / 2 - 0.6, y0 + 3.7), led = mesh(new T.BoxGeometry(0.7, 0.3, 0.7), M.verdeLuz); g.add(led); rec.tareas.push((tt) => { led.visible = Math.sin(tt * 2 + i * 1.3 + k * 2.1) > -0.2; }); }
       } else if (m === 'torre') {
         const l = ancla(0, 0, y0 + 27.4), lz = mesh(new T.SphereGeometry(0.45, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = (tt % 1.6) < 0.5; });

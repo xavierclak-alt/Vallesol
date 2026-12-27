@@ -137,7 +137,7 @@
       }
       if (n) this.refresh(i0, j0, i1, j1, true); return n;
     }
-    levelObb(o, y, margin) {
+    levelObb(o, y, margin, tope) { /* tope: solo baja lo que asome hasta 1,5 m sobre y, sin rellenar */
       margin = margin == null ? 5 : margin;
       const r = Math.hypot(o.w, o.d) / 2 + margin + CS, i0 = Math.floor((o.x - r) / CS), i1 = Math.ceil((o.x + r) / CS), j0 = Math.floor((o.z - r) / CS), j1 = Math.ceil((o.z + r) / CS);
       const c = Math.cos(o.rot), s = Math.sin(o.rot);
@@ -145,6 +145,7 @@
         const dx = i * CS - o.x, dz = j * CS - o.z, u = Math.abs(dx * c + dz * s) - o.w / 2, v = Math.abs(-dx * s + dz * c) - o.d / 2;
         const d = Math.max(u, v); if (d > margin) continue;
         if (this.protegido && this.protegido(i * CS, j * CS)) continue; /* el suelo de las calles no se toca */
+        if (tope) { const q = this.H[j * NV + i]; if (q > y && q < y + 1.5) this.H[j * NV + i] = y; continue; }
         const w = d <= 0 ? 1 : V3.smoothstep(margin, 0, d), k = j * NV + i;
         this.H[k] = V3.lerp(this.H[k], y, w);
       }
