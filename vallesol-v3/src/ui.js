@@ -108,23 +108,41 @@
     ];
   }
 
+  /* el riel lleva siete categorías con nombre; lo que no se construye (explorar, gobierno, inspeccionar) vive en Menú, en la ficha de la ciudad o al tocar un edificio */
+  function reagrupa(M) {
+    const de = (id) => M.find((c) => c.id === id), sub = (id, n) => de(id).subs.find((s) => s.nombre === n), ca = de('ciudad').subs, qui = (n) => ca.find((s) => s.nombre === n), cat = (id, nombre, subs, x) => Object.assign({ id, nombre, icon: '', aro: '#ffc83d', subs: subs.filter(Boolean) }, x || {});
+    const parques = ca.filter((s) => !['Seguridad', 'Educación', 'Salud', 'Cementerios', 'Emergencias', 'Correo e internet', 'Parques', 'Cultura', 'Gobierno', 'Únicos', 'Modelos importados'].includes(s.nombre));
+    const comprar = de('comprar'); sub('paisaje', 'Terreno').items.push({ id: 'comprar', icon: comprar.icon, nombre: 'Comprar terreno', desc: comprar.desc, accion: 'comprar' });
+    const met = sub('zonas', 'Método de lote'), lot = sub('zonas', 'Lotes'); met.oculta = lot.oculta = true; const tz = sub('zonas', 'Tipo de zona'); tz.titulo = 'Lotes';
+    return [cat('zonas', 'Zonas', [tz, met, lot, sub('zonas', 'Distritos')]),
+      cat('calles', 'Calles', [sub('transporte', 'Calles'), sub('transporte', 'Autopistas'), sub('transporte', 'Normas'), sub('transporte', 'Reparar'), Object.assign(de('nombres').subs[0], { nombre: 'Nombres' })]),
+      cat('transporte', 'Transporte', ['Autobús', 'Tranvía', 'Metro', 'Tren', 'Ferry y elevados', 'Puertos y aeropuertos', 'Líneas'].map((n) => sub('transporte', n))),
+      cat('servicios', 'Servicios', [qui('Seguridad'), qui('Salud'), qui('Educación'), ...de('publicos').subs, qui('Parques'), ...parques, qui('Cultura'), qui('Gobierno'), qui('Correo e internet'), qui('Emergencias'), qui('Cementerios')]),
+      cat('paisaje', 'Paisaje', [sub('paisaje', 'Flora'), sub('paisaje', 'Terreno'), sub('paisaje', 'Costa')]),
+      cat('edificios', 'Edificios', [...de('comercios').subs, qui('Únicos'), Object.assign(qui('Modelos importados'), { nombre: 'Mis modelos' })]),
+      cat('demoler', 'Demoler', [de('demoler').subs[0], de('mover').subs[0]]),
+      Object.assign(de('explorar'), { oculta: true }), Object.assign(de('gestion'), { oculta: true }), Object.assign(de('inspeccionar'), { oculta: true })];
+  }
   const UI = (V3.UI = {
+    /* categoría de una ruta [categoría, submenú, ficha]: manda el nombre del submenú, que es único */
+    catDe(r) { return (r && r[1] && this.menu.find((c) => (c.subs || []).some((s) => s.nombre === r[1]))) || this.menu.find((c) => c.id === (r && r[0])); },
     init(juego) {
       this.j = juego; this.modo = 'alcalde'; this.cat = null; this.sub = null; this.item = null;
       $('menuBtn').onclick = () => V3.Inicio.menuJuego();
       this._montarPanel(); this._fichaHerramienta();
+      V3.NX.init(juego);
       this.construir();
     },
     construir() {
-      this.menu = this.modo === 'dios' ? menuDios() : menuAlcalde();
+      this.menu = this.modo === 'dios' ? menuDios() : reagrupa(menuAlcalde());
       const riel = $('riel'); riel.innerHTML = ''; this.cerrar();
-      this.menu.forEach((c) => riel.appendChild(this._cir(c.icon, c.aro, c.nombre + (c.desc ? ' — ' + c.desc : ''), () => this.clicCat(c))));
-      const sol = this._cir(this.modo === 'dios' ? '🏙️' : '☀️', '#4a7fd0', this.modo === 'dios' ? 'Volver al modo alcalde' : 'Modo dios: paisaje, desastres, destruir y hora del día', () => { this.modo = this.modo === 'dios' ? 'alcalde' : 'dios'; $('hModo').textContent = this.modo === 'dios' ? 'Dios' : 'Alcalde'; this.j.modoDios = this.modo === 'dios'; this.j.setTool(null); this.construir(); });
-      sol.classList.add('modo'); riel.appendChild(sol);
+      this.menu.forEach((c) => { const d = this._cir(c.icon, c.aro, c.nombre, () => this.clicCat(c)); const I = V3.Ico.iso(c.id); if (I) d.querySelector('.ci').innerHTML = I; if (c.oculta) d.style.display = 'none'; riel.appendChild(d); });
+      if (V3.NX) V3.NX.riel(riel);
     },
+    modoDios(v) { this.modo = v ? 'dios' : 'alcalde'; $('hModo').textContent = v ? 'Dios' : 'Alcalde'; this.j.modoDios = v; this.j.setTool(null); this.construir(); },
     _cir(icon, aro, tip, fn, chica) {
       const d = document.createElement('div'); d.className = 'cir' + (chica ? ' chica' : ''); d.style.setProperty('--aro', aro || '#4a7fd0'); const ic = document.createElement('span'); ic.className = 'ci'; ic.textContent = icon; d.appendChild(ic); const nm = String(tip || '').split(' — ')[0]; if (nm) { d.dataset.n = nm; const lb = document.createElement('span'); lb.className = 'cn'; lb.textContent = nm; d.appendChild(lb); }
-      d.onclick = fn; d.onmouseenter = (e) => this.tip(tip, d); d.onmouseleave = () => this.tip(null); return d;
+      d.onclick = fn; return d;
     },
     tip(t, el, img) { const e = $('tip'); if (!t) { e.classList.add('oculto'); return; } e.textContent = t; if (img) e.insertAdjacentHTML('afterbegin', img); e.classList.remove('oculto'); const r = el.getBoundingClientRect(), fl = $('fly'); if (fl && fl.contains(el)) { const fr = fl.getBoundingClientRect(); e.style.transform = 'none'; e.style.left = Math.min(fr.right + 10, innerWidth - 270) + 'px'; e.style.top = Math.max(8, Math.min(r.top, innerHeight - 140)) + 'px'; return; } e.style.transform = ''; e.style.left = Math.max(135, Math.min(innerWidth - 135, r.left + r.width / 2)) + 'px'; e.style.top = r.top - 8 + 'px'; },
     cerrar() { this.tip(null); V3.Gob.cerrar(); $('nivel2').classList.add('oculto'); $('nivel3').classList.add('oculto'); if ($('fly')) $('fly').classList.add('oculto'); this.cat = this.sub = null; document.querySelectorAll('#riel .cir').forEach((e) => e.classList.remove('act')); },
@@ -135,9 +153,9 @@
       this.cerrar(); this.cat = c; cir.classList.add('act');
       const n2 = $('nivel2'); n2.innerHTML = ''; n2.classList.remove('oculto');
       const fly = $('fly'); fly.style.setProperty('--cat', c.aro || '#7fe0d3'); fly.classList.remove('oculto'); fly.classList.remove('anim'); void fly.offsetWidth; fly.classList.add('anim');
-      $('flyTit').innerHTML = `<span>${c.icon} ${c.nombre}</span><small>Esc cierra</small>`; $('flyBus').value = '';
-      c.subs.forEach((s, i) => { const d = document.createElement('button'); d.className = 'pest'; d.textContent = s.nombre; d.onclick = () => this.clicSub(s, d); d.style.setProperty('--i', i); n2.appendChild(d); });
-      if (c.subs[0]) this.clicSub(c.subs[0], n2.firstChild);
+      $('flyTit').textContent = c.nombre; $('flyBus').value = '';
+      c.subs.forEach((s, i) => { const d = document.createElement('button'); d.className = 'pest'; d.innerHTML = '<span>' + (s.titulo || s.nombre) + '</span>'; if (s.oculta) d.style.display = 'none'; d.onclick = () => this.clicSub(s, d); d.style.setProperty('--i', i); n2.appendChild(d); });
+      n2.style.display = c.subs.filter((s) => !s.oculta).length > 1 ? '' : 'none'; if (V3.NX) V3.NX.abreCat(c); if (c.subs[0]) { const k = V3.NX ? V3.NX.primera(c) : 0; this.clicSub(c.subs[k], n2.children[k]); }
     },
     /* sección transversal dibujada de la vía: cada franja con su color (carril, estacionamiento, ciclovía, acera, árboles, tranvía...) */
     perfilCanvas(tp) {
@@ -165,18 +183,20 @@
     _centrar(el, cx) { el.style.left = cx + 'px'; const w = el.offsetWidth / 2; el.style.left = Math.max(w + 8, Math.min(innerWidth - w - 8, cx)) + 'px'; },
     clicSub(s, el) { if (el && el.parentNode) el.parentNode.scrollLeft = el.offsetLeft - el.parentNode.offsetLeft - 60; /* la pestaña elegida queda a la vista */
       this.sub = s; document.querySelectorAll('#nivel2 .pest').forEach((e) => e.classList.remove('on')); if (el) el.classList.add('on');
-      const n3 = $('nivel3'); n3.classList.remove('oculto'); this._tarjetas(s.items);
+      const n3 = $('nivel3'); n3.classList.remove('oculto'); this._tarjetas(s.items); if (V3.NX) V3.NX.sub(s);
     },
     /* rellena el panel con una tarjeta por ficha: imagen (sección de la vía, vista 3D del edificio o dibujo), nombre y nota corta */
     _tarjetas(items) {
+      if (V3.NX && V3.NX.lista(items)) return;
       this._items = items; const n3 = $('nivel3'); this.tip(null); n3.innerHTML = ''; n3.scrollTop = 0; const pend = [];
       if (!items.length) n3.innerHTML = '<div class="vacio">Nada que coincida</div>';
       items.forEach((it, ix) => {
         const t = document.createElement('div'); t.className = 'tile card'; t.style.setProperty('--i', Math.min(ix, 14));
         const ph = document.createElement('div'); ph.className = 'ph';
-        if (it.perfil && V3.PERFILES[it.perfil]) ph.appendChild(this.perfilCanvas(V3.PERFILES[it.perfil]));
+        if (it.perfil && V3.PERFILES[it.perfil]) ph.innerHTML = V3.Ico.calle(V3.PERFILES[it.perfil]);
+        else if (V3.Ico.hay(it.id)) ph.innerHTML = V3.Ico.iso(it.id);
         else { ph.innerHTML = `<span class="ic">${it.icon}</span>`; if (V3.Guia && V3.Guia.imagen && it.tool) pend.push([ph, it]); }
-        const nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = `${it.nombre}${V3.Guia ? V3.Guia.marcaDemanda(it) : ''}`;
+        const nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = `${it.nombre}${V3.Guia ? V3.Guia.marcaDemanda(it) : ''}` + (V3.NX ? V3.NX.precio(it) : '');
         t.appendChild(ph); t.appendChild(nm);
         const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, it); if (bq) { t.classList.add('bloq'); t.insertAdjacentHTML('beforeend', '<span class="cand">🔒</span>'); }
         if (this.item === it.id) t.classList.add('act');
@@ -192,11 +212,10 @@
     _elegir(it) {
       document.querySelectorAll('#nivel3 .tile').forEach((e) => e.classList.toggle('act', e.dataset.id === it.id));
       this.item = it.id; this._chip(it); this.j.setTool(it.tool); this.j.aviso(it.nombre + (it.desc ? ': ' + it.desc : ''));
-      const itm = it.id; if (this.cat && this.cat.id !== 'zonas') setTimeout(() => { this.cerrar(); this.item = itm; }, 250);
     },
     _montarPanel() {
       if ($('fly')) return; const f = document.createElement('div'); f.id = 'fly'; f.className = 'oculto';
-      f.innerHTML = '<h3 id="flyTit"></h3><input id="flyBus" type="text" placeholder="🔍 Buscar en todo…" autocomplete="off">';
+      f.innerHTML = '<h3 id="flyTit"></h3><input id="flyBus" type="text" placeholder="Buscar en todo…" autocomplete="off">';
       $('hud').appendChild(f); f.appendChild($('nivel2')); f.appendChild($('nivel3'));
       $('nivel2').addEventListener('wheel', (e) => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { e.currentTarget.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
       $('flyBus').oninput = (e) => {
@@ -213,16 +232,7 @@
       const J = this.j, orig = J.setTool.bind(J), self = this;
       J.setTool = function (t) { const r = orig.apply(this, arguments); if (!t) { c.classList.add('oculto'); { const o = $('opcGen'); if (o) o.classList.add('oculto'); } self.item = null; document.querySelectorAll('#nivel3 .tile.act').forEach((e) => e.classList.remove('act')); } return r; };
     },
-    _chip(it) {
-      const c = this._chipEl; if (c) c.classList.add('oculto');
-      let o = $('opcGen'); if (!o) { o = document.createElement('div'); o.id = 'opcGen'; o.className = 'oculto'; $('hud').appendChild(o); }
-      const k = it.tool && it.tool.k; if (!it.tool || k === 'via' || k === 'lote') { o.classList.add('oculto'); return; } /* vías y lotes traen su propia caja de opciones en el mismo hueco */
-      const sib = (this._items || []).filter((x) => x.tool && !x.accion);
-      o.innerHTML = `<h4><span class="ci">${it.icon}</span><b>${it.nombre}</b><button class="x" title="Cancelar herramienta">✕</button></h4>${it.desc ? `<p>${it.desc}</p>` : ''}` + (sib.length > 1 ? '<label>Cambiar a</label><div class="og">' + sib.map((x, n) => `<button data-n="${n}" class="${x.id === it.id ? 'act' : ''}"><i>${x.icon}</i>${x.nombre}</button>`).join('') + '</div>' : '') + '<small>Clic y arrastra en el mapa · Esc cancela</small>';
-      o.querySelector('.x').onclick = () => this.j.setTool(null);
-      o.querySelectorAll('.og button').forEach((b) => { b.onclick = () => { const x = sib[+b.dataset.n]; const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, x); if (bq) { this.j.aviso(x.nombre + ' — ' + bq); return; } this._elegir(x); }; });
-      o.classList.remove('oculto'); o.classList.remove('anim'); void o.offsetWidth; o.classList.add('anim');
-    },
+    _chip(it) { if (V3.NX) V3.NX.elegido(it); },
     accion(it) {
       if (it.accion === 'lineas') { const J = this.j; (J.lineasUI || (J.lineasUI = new V3.LineasUI(J))).abrir(); }
       else if (it.accion === 'nombres') { if (this.j.nombres) this.j.nombres.alternar(); }
