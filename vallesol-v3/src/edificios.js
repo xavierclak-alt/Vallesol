@@ -1400,11 +1400,11 @@
   V3.EdifU = { despunta, /* descuenta del mínimo y máximo de pisos los que ya ocupa el basamento; devuelve los límites anteriores para restaurarlos */ limites: (n) => { const a = [PMIN, PMAX]; if (Array.isArray(n)) { PMIN = n[0]; PMAX = n[1]; } else { if (PMIN) PMIN = Math.max(1, PMIN - n); if (PMAX) PMAX = Math.max(1, PMAX - n); } return a; }, perimetral, altaVariada, torreVidrio, torre, ORDEN_RES, ORDEN_COM, FL, VERDE: () => VERDE, inset, flip, recorte, frameOf, inside, balcon, coche, playa, PK, MV: () => MV, PARQ: () => PARQ };
   V3.Edif = {
     ctx, TIPOS_BAJA,
-    generar(lote, mundo, arboles) { /* cambia paletas y reglas por las del movimiento mientras dura el edificio */
+    generar(lote, mundo, arboles) { const ds = V3.persDe(lote); if (ds && ds.d && ds.d.s) lote.semilla = ds.d.s; /* un diseño del jugador sale igual que en la mesa */ /* cambia paletas y reglas por las del movimiento mientras dura el edificio */
       return this._conMov(lote, () => { const E = this._generar(lote, mundo, arboles); if (arboles && E.copas.length) arboles.ajustar(1000000 + lote.id, E.pies, lote.poly); E.info.mov = lote.zona === 3 ? '' : MV ? MV.n : V3.MOV.tradicional.n; return E; });
     },
     _conMov(lote, fn) {
-      const q = V3.persDe(lote), m = q && q.m && V3.MOV[q.m] ? V3.MOV[q.m] : V3.movimiento(lote), E0 = V3.ESTILO, P0 = V3.PINTURAS, T0 = V3.TEJAS;
+      const q = V3.persDe(lote), m = q && q.m && V3.MOV[q.m] ? V3.MOV[q.m] : q && q.d ? V3.MOV.tradicional : V3.movimiento(lote), E0 = V3.ESTILO, P0 = V3.PINTURAS, T0 = V3.TEJAS;
       MV = m && !m.base ? m : null; KEY = MV ? 'mv' : V3.estiloKey;
       if (q) { /* apariencia elegida por el alcalde: se monta sobre el movimiento del edificio */
         const b = MV || { n: V3.MOV.tradicional.n, est: { casaFac: E0.casaFac } }, v = MV = { ...b, est: { ...b.est } };
@@ -1431,6 +1431,8 @@
       const hb = (lote.bloque * 2654435761 >>> 0) / 4294967296; /* misma altura base por manzana */
       const est = 0, wealth = dens; /* lote.estilo = perfil socioeconómico (ya no es la tipología) */
       const palR = pick(R, V3.ESTILO.medio);
+      const DI = (V3.persDe(lote) || {}).d, di = DI && !MZ ? V3.Disenador.generar(E, lote, R, DI) : null; /* diseño del jugador: disenador.js */
+      if (di) { V3.Suelos.lote(E, lote, 1); E.cerrar(); E.info.pisos = di.pisos; E.info.zona = zona; E.info.dens = dens; return E; }
       const gB = V3.esManzana(lote) && !MZ ? TIPOS_BAJA.manzana(E, lote, R) : null, hil = !gB && lote.hilera && !MZ ? TIPOS_BAJA.hilera(E, lote, R) : null, mu = !gB && !hil && !MZ && zona !== 3 && (V3.cierraCuadra(lote) || (lote.hilera && lote.daCalle)) ? TIPOS_BAJA.muro(E, lote, R, { hb, palR, sc: lote.hilera ? 1 : sc }) : null;
       if (zona === 1) {
         if (gB || hil || mu) res = gB || hil || mu; else if (stackM) res = pila(E, lote, R, hb, palR, zona, MP, dens); else if (dens === 1) { const cc = () => casa(E, lote, R, { fac: 'estuco', pisos: R() < V3.ESTILO.pisos2 ? 2 : 1, garaje: R() < V3.ESTILO.garaje }); res = lote.area > 150 ? variedad(E, lote, R, {}, (V3.persDe(lote) || {}).nh ? [['base', 1]] : [['adosadas', 2], ['base', 4]], cc) : cc(); }

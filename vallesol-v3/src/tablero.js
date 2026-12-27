@@ -44,7 +44,7 @@
   }
   function pestana(k) {
     const t = tablero(), j = J(); tab = k; t.dataset.tab = k;
-    t.querySelectorAll('#tbTabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === k));
+    t.querySelectorAll('#tbTabs button').forEach((x) => x.classList.toggle('on', x.dataset.t === k)); if (V3.NX) V3.NX.mas($('tbTabs'));
     const P = $('panelEco');
     if (k === 'eco') { if (P.parentNode !== $('tbEco')) $('tbEco').appendChild(P); if (j) j._eco0(true); P.classList.remove('oculto'); }
     else { if (j && !P.classList.contains('oculto')) j._eco0(false); P.classList.add('oculto'); if (k === 'res') pintar(true); }

@@ -45,10 +45,11 @@
       for (const p of cand) { if (hechos >= 3 || intentos++ > 14) break; if (p.estado !== 'vacio') continue; const lo = sv && sv.CS ? sv.srvLocal(p.cx, p.cz) : { luz: 1, agua: 1 }, ok = Math.max(0.35, Math.min(1, 0.5 + 0.5 * Math.min(lo.luz, lo.agua) * 1.0)); /* sin luz ni agua en SU calle casi no se construye */
         { let d = D[p.zona] ? D[p.zona][(p.dens || 1) - 1] : 0.3; { const sc = ((p.reg | 0) >> 10) & 3; if (sc && sc !== p.zona && D[sc]) { const pc = V3.REGLAS.mezcla[((p.reg | 0) >> 12) & 3][1]; d = d * (1 - pc) + D[sc][(p.dens || 1) - 1] * pc; } } /* un lote mixto crece según la demanda de sus dos usos, ponderada por proporción */ if (Math.random() > Math.min(1, Math.max(0, (d + 0.15) / 0.4)) * ok) continue; } /* la demanda de cada tipo y nivel decide si se construye: sin demanda (≤ −15 %) no crece nada; con 25 % o más crece a toda velocidad */
         let lote = null;
-        { const ring = this._anillo(p); if (ring) { lote = V3.loteBloque(ring); if (!V3.anilloSirve(lote)) lote = null; } }
+        const dis = V3.Disenador.antes(this.j, p); /* diseño del jugador esperando en este lote */
+        if (!dis) { const ring = this._anillo(p); if (ring) { lote = V3.loteBloque(ring); if (!V3.anilloSirve(lote)) lote = null; } }
         if (lote) { if (ed.construir(lote) !== false) { hechos++; this._sumar(lote); continue; } for (const q of lote.parcelas) q.motivoBloque = 1; }
         const grupo = [p]; let cur = p;
-        while (cur.next && cur.next.estado === 'vacio' && !cur.next.sinAcceso && cur.next.zona === p.zona && cur.next.dens === p.dens && cur.next.bloque === p.bloque && grupo.length < (p.dens === 1 ? 1 : 2) && !cur.next.esq && !cur.esq && V3.enLinea(cur, cur.next)) { cur = cur.next; grupo.push(cur); }
+        while (!dis && cur.next && cur.next.estado === 'vacio' && !cur.next.sinAcceso && cur.next.zona === p.zona && cur.next.dens === p.dens && cur.next.bloque === p.bloque && grupo.length < (p.dens === 1 ? 1 : 2) && !cur.next.esq && !cur.esq && V3.enLinea(cur, cur.next)) { cur = cur.next; grupo.push(cur); }
         lote = V3.loteDe(grupo, V3.Manzanas, mz);
         if (lote.area < (p.dens === 1 ? 45 : 60)) { for (const q of grupo) q.motivo = 'demasiado pequeña'; continue; }
         if (ed.construir(lote) !== false) { hechos++; this._sumar(lote); }

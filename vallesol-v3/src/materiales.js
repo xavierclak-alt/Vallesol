@@ -288,6 +288,19 @@
       const color = ` vec4 rl = texture2D(uRel, vMapUv); vec2 cel = floor(vMapUv * ${o.local ? 'vec2(2.0, 4.0)' : '4.0'}); float w1 = h21(cel * 0.173 + 0.31), w2 = h21(cel.yx * 0.291 + 4.7), w3 = h21(cel * 0.377 + 9.1), vid = rl.g, real = step(0.5, uQ); vec3 mapa = diffuseColor.rgb;
  #include <color_fragment>
  diffuseColor.rgb = mix(diffuseColor.rgb, mapa * ${o.vidrio ? 'mix(vec3(1.0), vColor.rgb, 0.8)' : 'vec3(1.0)'} * ${o.local ? '1.0' : 'mix(1.0, 0.30 + 0.34 * w1, real)'}, vid * ${o.local ? '1.0' : '0.92'});
+ float intF = 0.0; vec3 inCol = vec3(1.0);
+ /* interior falso con paralaje: cada ventana es un cuarto (caja con fondo, techo, piso y paredes) que se desplaza al mover la cámara */
+ if (uQ > 0.5 && vid > 0.3) { float pxu2 = max(length(dFdx(vMapUv)), length(dFdy(vMapUv))); intF = (1.0 - smoothstep(0.012, 0.05, pxu2)) * smoothstep(0.3, 0.7, vid);
+  if (intF > 0.01) { vec3 Ng0 = normalize(cross(dFdx(-vViewPosition), dFdy(-vViewPosition))); vec3 Vv0 = normalize(vViewPosition); if (dot(Ng0, Vv0) < 0.0) Ng0 = -Ng0;
+   vec3 T0 = normalize(cross(uUpV, Ng0)), B0 = cross(Ng0, T0), rd = -Vv0, rt = vec3(dot(rd, T0), dot(rd, B0), -dot(rd, Ng0));
+   vec2 fq = fract(vMapUv * ${o.local ? 'vec2(2.0, 4.0)' : '4.0'}) - 0.5; vec3 ro = vec3(fq, 0.0); float Dp = 0.9;
+   vec3 tm = vec3(rt.x > 0.0 ? (0.5 - ro.x) / rt.x : (-0.5 - ro.x) / min(rt.x, -0.0001), rt.y > 0.0 ? (0.5 - ro.y) / rt.y : (-0.5 - ro.y) / min(rt.y, -0.0001), (Dp - ro.z) / max(rt.z, 0.001));
+   float tt = min(tm.x, min(tm.y, tm.z)); vec3 hp = ro + rt * tt; float rh = h21(cel * 0.713 + 2.3);
+   vec3 wall = mix(vec3(0.88, 0.82, 0.72), vec3(0.64, 0.76, 0.82), step(0.5, w3)); wall = mix(wall, vec3(0.88, 0.72, 0.74), step(0.75, rh)); vec3 ic;
+   if (tt >= tm.z) { ic = wall; float mueble = step(abs(hp.x - (w1 - 0.5) * 0.6), 0.17) * step(hp.y, -0.36 + 0.22 * w2); ic = mix(ic, vec3(0.34, 0.24, 0.17), mueble); ic = mix(ic, vec3(0.55, 0.65, 0.5), step(abs(hp.x + 0.2), 0.1) * step(abs(hp.y - 0.12), 0.08) * step(0.5, rh)); }
+   else if (tt >= tm.y) ic = rt.y > 0.0 ? vec3(0.93, 0.92, 0.9) : vec3(0.38, 0.28, 0.2); else ic = wall * 0.8;
+   ic *= clamp(1.15 - tt * 0.35, 0.5, 1.0); float litR = step(w2, 0.40); inCol = ic * mix(0.35, 1.0, litR);
+   diffuseColor.rgb = mix(diffuseColor.rgb, ic * 0.78, intF); } }
  { float gz = fb(vec2((vWP.x + vWP.z) * 0.09, vWP.y * 0.035)), gz2 = vn(vec2((vWP.x - vWP.z) * 0.8, vWP.y * 0.11)); diffuseColor.rgb *= 1.0 - uQ * (1.0 - vid) * ${F(o.mugre)} * (smoothstep(0.5, 0.85, gz) * 0.8 + gz2 * 0.35); float lm = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114)); diffuseColor.rgb = mix(vec3(lm), diffuseColor.rgb, 0.9); }`;
       const normal = `#include <normal_fragment_maps>
  vec3 Ng = normal; float pxu = max(length(dFdx(vMapUv)), length(dFdy(vMapUv)));
@@ -298,12 +311,12 @@
   float sn = dot(uSunV, Ng); if (sn > 0.02) { vec3 Tg = normalize(cross(uUpV, Ng)); vec2 of = vec2(dot(uSunV, Tg), dot(uSunV, uUpV)) / max(sn, 0.22) * vec2(0.078, 0.076) * ${F(o.hondo)} * 0.8; float hs = max(texture2D(uRel, vMapUv + of).r, texture2D(uRel, vMapUv + of * 0.5).r); diffuseColor.rgb *= 1.0 - 0.5 * smoothstep(0.12, 0.34, hs - rl.r) * (1.0 - smoothstep(0.02, 0.06, pxu)); }
  }`;
       const luz = `#include <emissivemap_fragment>
- { float fila = h21(vec2(cel.y * 0.61, floor(cel.x / 8.0) * 0.37)); float on = step(w2, ${o.local ? '0.86' : o.vidrio ? 'mix(0.12, 0.72, step(0.55, fila))' : '0.40'}); totalEmissiveRadiance *= rl.b * on * ${o.local ? '(mapa * 1.8 + 0.12)' : '1.0'} * mix(vec3(1.0, 0.72, 0.38), vec3(0.86, 0.92, 1.0), step(${o.vidrio ? '0.45' : '0.86'}, w3)) * (0.35 + 0.95 * w1 * w1); }`;
+ { float fila = h21(vec2(cel.y * 0.61, floor(cel.x / 8.0) * 0.37)); float on = step(w2, ${o.local ? '0.86' : o.vidrio ? 'mix(0.12, 0.72, step(0.55, fila))' : '0.40'}); totalEmissiveRadiance *= mix(vec3(1.0), inCol * 1.5, intF) * rl.b * on * ${o.local ? '(mapa * 1.8 + 0.12)' : '1.0'} * mix(vec3(1.0, 0.72, 0.38), vec3(0.86, 0.92, 1.0), step(${o.vidrio ? '0.45' : '0.86'}, w3)) * (0.35 + 0.95 * w1 * w1); }`;
       const refl = ` if (uQ > 0.5) { vec3 Vv = normalize(vViewPosition), Nv = normalize(mix(normal, Ng, vid) + vid * ((w1 - 0.5) * 0.035 * cross(uUpV, Ng) + (w3 - 0.5) * 0.03 * uUpV)); float ndv = clamp(dot(Nv, Vv), 0.0, 1.0); vec3 Rr = reflect(-Vv, Nv), Wr = inverseTransformDirection(Rr, viewMatrix);
   vec3 sk = mix(uSkyH * 1.05, uSkyT * 0.9, smoothstep(0.02, 0.75, Wr.y));
   float az = atan(Wr.z, Wr.x) * 11.0 + (vWP.x - vWP.z) * 0.006, ia = floor(az), alto = 0.06 + 0.42 * h21(vec2(ia * 0.17, 3.1)) - vWP.y * 0.0016; vec3 cd = mix(vec3(0.10, 0.10, 0.11), vec3(0.30, 0.26, 0.21), h21(vec2(ia * 0.31, 8.2))); cd *= 0.75 + 0.35 * step(0.45, fract(Wr.y * 46.0)); 
   sk = mix(sk, cd, (1.0 - smoothstep(alto - 0.012, alto + 0.012, Wr.y)) * 0.85); sk = mix(sk, vec3(0.11, 0.11, 0.11), smoothstep(0.0, -0.10, Wr.y));
-  float fr = pow(1.0 - ndv, 4.0), kv = ${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr, km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
+  float fr = pow(1.0 - ndv, 4.0), kv = (${F(o.reflejo)} + ${F(1 - o.reflejo)} * fr) * (1.0 - 0.55 * intF), km = ${F(o.brillo)} * (0.25 + fr); float sp = pow(max(dot(Rr, uSunV), 0.0), mix(14.0, 260.0, vid));
   outgoingLight = mix(outgoingLight, sk * uDia, mix(km, kv, vid) * 0.92) + uSunC * sp * mix(${F(o.brillo)} * 0.5, 1.6, vid) * uDia * clamp(dot(uSunV, Ng) * 6.0, 0.0, 1.0); }
 #include <opaque_fragment>`;
       sh.fragmentShader = cab + sh.fragmentShader.replace('#include <color_fragment>', color).replace('#include <normal_fragment_maps>', normal).replace('#include <emissivemap_fragment>', luz).replace('#include <opaque_fragment>', refl);
