@@ -52,7 +52,7 @@
       for (const k in cat) pon(cat[k][0], cat[k][1], cat[k][2]);
       const ar = j.mundo && j.mundo.arena ? j.mundo.arena.size : 0; pon('🏖️ Playas', Math.min(600, ar * 1.2)); /* una casilla de arena ≈ 64 m² */
       { const tl = (j.transporte && j.transporte.lineas) || [], n1 = tl.filter((l) => l.tipo === 'tele').length, n2 = tl.filter((l) => l.tipo === 'ferry').length; pon('🚡 Teleférico', Math.min(2, n1) * 90); pon('⛴️ Paseo en ferry', Math.min(2, n2) * 55); }
-      const tiene = (id) => S.items.some((i) => i.id === id), acc = 0.5 + 0.4 * ((j.vecinos && j.vecinos.factor) || 0) + (tiene('aeropuerto') ? 0.6 : 0) + (tiene('puerto') ? 0.15 : 0);
+      const tiene = (id) => S.items.some((i) => i.id === id), acc = 0.5 + 0.4 * ((j.vecinos && j.vecinos.factor) || 0) + (tiene('aeropuerto') ? 0.6 : 0) + (tiene('puerto') ? 0.15 : 0) + (V3.Vecindad.res ? 0.2 * Math.min(1, V3.Vecindad.res.tot.pop / 80000) : 0);
       const fama = Math.min(1.6, 0.5 + Math.sqrt((sim.pop || 0) / 20000) * 0.5), am = j.ambiente, malo = 1 - 0.5 * Math.min(1, (am && am.mp) || 0), cli = am && am.clima === 2 ? 0.8 : 1, seg = 1 - 0.4 * ((V3.Crimen.res && V3.Crimen.res.indice) || 0);
       const k = acc * fama * malo * cli * seg * Ord.k(sim, 'tur'), vis = (sim.pop || 0) < 200 ? 0 : sum * k, camas = hoteles * CAMAS, noche = Math.min(camas, vis * 0.35);
       const ing = (vis - noche) * DIA + noche * NOCHE; por.sort((a, b) => b[1] - a[1]);

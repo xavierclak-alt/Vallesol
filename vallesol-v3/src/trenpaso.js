@@ -24,7 +24,7 @@
     }
     _quita(b) { for (const c of b.cars) this.g.remove(c); }
     _nuevo(l, dir) {
-      const carga = rnd() < 0.5, ids = carga ? ['locomotora', ...Array.from({ length: 6 + (rnd() * 4 | 0) }, () => (rnd() < 0.5 ? 'vagonPlat' : 'furgonCarga'))] : ['locomotora', 'vagon', 'vagon', 'vagon', 'vagon', 'locomotora'], col = COLS[rnd() * COLS.length | 0], ln = ids.map(largo), off = [0]; for (let k = 1; k < ids.length; k++) off.push(off[k - 1] + (ln[k - 1] + ln[k]) / 2 + 1);
+      const carga = rnd() < 0.5 + Math.min(0.3, V3.Vecindad.tren() / 800), ids = carga ? ['locomotora', ...Array.from({ length: 6 + (rnd() * 4 | 0) }, () => (rnd() < 0.5 ? 'vagonPlat' : 'furgonCarga'))] : ['locomotora', 'vagon', 'vagon', 'vagon', 'vagon', 'locomotora'], col = COLS[rnd() * COLS.length | 0], ln = ids.map(largo), off = [0]; for (let k = 1; k < ids.length; k++) off.push(off[k - 1] + (ln[k - 1] + ln[k]) / 2 + 1);
       const cars = ids.map((id, k) => { const m = V3.Veh.suelto(id, id !== 'locomotora' ? col : carga ? 0xd9822b : 0xdadcde, true); if (id !== 'locomotora') m.userData.sinLuz = 1; if (!carga && k === ids.length - 1) { m.userData.inv = 1; m.userData.sinLuz = 1; } m.visible = false; this.g.add(m); return m; });
       l.buses.push({ dir, s: dir > 0 ? 0 : l.len, v: VEL, wait: 0, cars, off, ln, mesh: cars[0], fr: ln[0] / 2, ba: off[off.length - 1] + ln[ln.length - 1] / 2, par: 0 });
     }
@@ -39,7 +39,7 @@
       if (!dt) return; this.t = (this.t || 0) + dt; const mira = this.t > 0.25; if (mira) this.t = 0;
       for (const l of this.lineas) {
         if (mira) l.ot = this._otros(l);
-        for (const dir of [1, -1]) { l.prox[dir] -= dt; if (l.prox[dir] <= 0) { l.prox[dir] = 45 + rnd() * 60; if (l.buses.filter((b) => b.dir === dir).length < 2) this._nuevo(l, dir); } }
+        for (const dir of [1, -1]) { l.prox[dir] -= dt; if (l.prox[dir] <= 0) { l.prox[dir] = (45 + rnd() * 60) * (V3.Vecindad.tren() > 20 ? 0.65 : 1); if (l.buses.filter((b) => b.dir === dir).length < 2) this._nuevo(l, dir); } }
         for (const b of l.buses) {
           let libre = 1e9; for (const o of l.buses) if (o !== b && o.dir === b.dir) { const d = (o.s - b.s) * b.dir; if (d > 0) libre = Math.min(libre, d - o.ba - b.fr); } if (b.par < 60) for (const o of l.ot || []) if (o.dir === b.dir) { const d = (o.s - b.s) * b.dir; if (d > 0) libre = Math.min(libre, d - o.ba - b.fr); }
           const vt = Math.min(VEL, Math.sqrt(2 * 2.2 * Math.max(0, libre - 12))); b.v += Math.max(-4 * dt, Math.min(1.6 * dt, vt - b.v)); if (b.v < 0) b.v = 0; b.par = b.v < 0.3 ? b.par + dt : Math.max(0, b.par - dt * 0.5); b.wait = b.v < 0.3 ? 9 : 0; b.s += b.v * b.dir * dt;

@@ -375,7 +375,7 @@
         if (q.prod > q.dem) { const ch = Math.max(0, Math.min(rate, q.prod - q.dem, (cap - it.carga) / h)); it.carga += ch * h; q.dem += ch; it.fl = -ch; }
         else { const g = Math.max(0, Math.min(rate, q.dem - q.prod, it.carga / h)); it.carga -= g * h; q.prod += g; r.en.prod += g; it.fl = g; }
         r.bat.carga += it.carga; r.bat.cap += cap; }
-      V3.Tratos.aplicar(this, CS, get, r); r.mant += r.tratos.gasto;
+      V3.Tratos.aplicar(this, CS, get, r); r.mant += r.tratos.gasto; r.vec = V3.Vecindad.calcular(this.j);
       const PREC = { en: 90, ag: 0.06, al: 0.05 }; /* comprar a la red vecina: caro y limitado al 40 % de la demanda (en ciudades importadas, la red regional cubre todo hasta que construyas tus propias centrales) */
       for (const o of CS.values()) for (const k of K) { const q = o[k]; if (q.dem <= 0) { q.ratio = 1; continue; } const falta = Math.max(0, q.dem - q.prod); q.imp = Math.min(falta, (this.j.red ? 1 : 0.4) * q.dem); q.ratio = Math.min(1, (q.prod + q.imp) / q.dem); r.compra[k] += q.imp; r.cobCompra += q.imp * PREC[k]; }
       r.mant += r.cobCompra; this.CS = CS;
@@ -399,7 +399,7 @@
       if (am) am.calcular(L, r, pop);
       V3.Muertes.calcular(this.j, L, r, pop); V3.Ind.calcular(this.j, r, pop); V3.Calzada.calcular(this.j, L, r, pop); V3.Com.calcular(this.j, L, r, pop); V3.Plantas.calcular(this.j, r); V3.Distr.calcular(this.j, L, r); V3.Des.calcular(this.j, L, r, pop); V3.Inv.calcular(this.j, L, r, pop);
       V3.Crimen.calcular(this.j, L, pop, emp); /* antes del valor del suelo, la felicidad y el turismo, que lo usan */
-      { const q = V3.Ord.cuentas(sO, pop); r.ordG = q.gasto; r.ordI = q.ingreso; r.mant += q.gasto; r.ingreso += q.ingreso + r.tratos.ing; const t = V3.Turismo.calcular(this.j, r); r.tur = t; r.ingreso += t.ing; }
+      { const q = V3.Ord.cuentas(sO, pop); r.ordG = q.gasto; r.ordI = q.ingreso; r.mant += q.gasto; r.ingreso += q.ingreso + r.tratos.ing + r.vec.ing; const t = V3.Turismo.calcular(this.j, r); r.tur = t; r.ingreso += t.ing; }
       const hg = [0, 0, 0]; for (const l of L) { l.vivo = this.valorLote(l); if (l.v0 == null) l.v0 = l.valor == null ? l.vivo : l.valor; if ((l.info.zona === 1) && l.info.pop) hg[l.vivo < 0.4 ? 0 : l.vivo < 0.6 ? 1 : 2] += l.info.pop; } r.hogares = hg;
       { /* movilidad social: escuelas, salud y empleo. Mueve la demanda residencial por nivel (sim._demanda) y las mejoras de cada barrio (sim._evolucion) */
         const er = Math.min(1, emp / Math.max(1, pop)); let sm = 0, sp = 0; for (const l of L) { if (l.info.zona !== 1) { l.mov = null; continue; } l.mov = V3.movilidad(l, er); const w = l.info.pop || 0; sm += l.mov * w; sp += w; } this.movilidad = sp ? sm / sp : null; }

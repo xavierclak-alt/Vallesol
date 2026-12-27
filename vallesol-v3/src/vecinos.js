@@ -13,7 +13,7 @@
       const j = this.j, SZ = V3.CFG.SZ, B = 14, con = [];
       for (const c of j.calles.chains) { if (!c.pts || c.pts.length < 2) continue; const cls = c.cls === 'rail' ? 'rail' : c.cls === 'auto' ? 'auto' : 'via';
         for (const q of [c.pts[0], c.pts[c.pts.length - 1]]) { let l = null; if (q.x < B) l = 'O'; else if (q.x > SZ - B) l = 'E'; else if (q.z < B) l = 'N'; else if (q.z > SZ - B) l = 'S'; if (!l) continue;
-          const lado = LADOS.find((s) => s.k === l); if (!this.hayLado(lado)) continue; if (con.some((o) => o.l === l && o.cls === cls && Math.hypot(o.x - q.x, o.z - q.z) < 24)) continue;
+          const lado = LADOS.find((s) => s.k === l); if (!this.hayLado(lado) && !V3.Horizonte.salida(q.x, q.z)) continue; if (con.some((o) => o.l === l && o.cls === cls && Math.hypot(o.x - q.x, o.z - q.z) < 24)) continue;
           con.push({ l, cls, x: q.x, z: q.z, y: q.y, carriles: (c.tp && c.tp.carriles) || 2 }); } }
       this.con = con; V3.Horizonte.enlaces(j, con); this.cuenta = {}; for (const c of con) { const o = this.cuenta[c.l] || (this.cuenta[c.l] = { via: 0, auto: 0, rail: 0 }); o[c.cls]++; }
       const nVia = con.filter((c) => c.cls !== 'rail').length; this.factor = Math.min(1, nVia / 3 + (con.some((c) => c.cls === 'rail') ? 0.2 : 0));
@@ -27,15 +27,15 @@
         const y = (Number.isFinite(c.y) ? c.y : j.mundo.heightAt(c.x, c.z)); const h = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 11, 6), m); h.position.set(c.x, y + 5.5, c.z);
         const fl = new T.Mesh(new T.ConeGeometry(2.4, 6, 4), m); fl.position.set(c.x + lado.dx * 3, y + 10.5, c.z + lado.dz * 3); fl.rotation.z = -lado.dx * Math.PI / 2; fl.rotation.x = lado.dz * Math.PI / 2; this.g.add(h, fl); }
     }
-    update(dt) { this.t += dt; if (this.t > 10 && this.j.calles) { this.t = 0; try { this.escanear(); } catch (e) { console.error('[Vallesol] vecinos', e); } } }
+    update(dt) { this.t += dt; if (this.t > 10 && this.j.calles) { this.t = 0; try { this.escanear(); V3.Vecindad.mira(this.j); } catch (e) { console.error('[Vallesol] vecinos', e); } } }
     dispose() { this.j.scene.remove(this.g); const el = document.getElementById('panelVecinos'); if (el) el.classList.remove('on'); }
     async panel() {
       const j = this.j; let el = document.getElementById('panelVecinos'); if (!el) { el = document.createElement('div'); el.id = 'panelVecinos'; document.body.appendChild(el); }
       el.classList.toggle('on'); if (!el.classList.contains('on')) return; this.escanear(); const rg = await V3.Inicio.regionActual();
-      const fila = (l) => { const h = this.hayLado(l), c = this.cuenta[l.k] || { via: 0, auto: 0, rail: 0 }; if (!h) return `<div class="vecF off"><b>${l.n}</b><span>Borde de la región</span></div>`;
+      const fila = (l) => { const h = this.hayLado(l), c = this.cuenta[l.k] || { via: 0, auto: 0, rail: 0 }; if (!h && !(c.via + c.auto + c.rail)) return `<div class="vecF off"><b>${l.n}</b><span>Borde de la región</span></div>`;
         const o = rg && rg.ciudades && Object.values(rg.ciudades).find((q) => (q.comp || []).some((a) => q.sx + a[0] === h.x && q.sy + a[1] === h.y)) || null;
         const cx = [c.via ? c.via + ' calles' : '', c.auto ? c.auto + ' autopistas' : '', c.rail ? c.rail + ' vías de tren' : ''].filter(Boolean).join(' · ') || 'sin conexión';
-        return `<div class="vecF"><b>${l.n}</b><span>${o ? o.nombre : 'Parcela sin ciudad'}</span><small>${cx}</small>${o ? `<button class="btn" data-x="${h.x}" data-y="${h.y}">Ir</button>` : ''}</div>`; };
+        return `<div class="vecF"><b>${l.n}</b><span>${V3.Tratos.nombre(l.k)}</span><small>${cx}</small>${V3.Vecindad.linea(j, l.k)}${o ? `<button class="btn" data-x="${h.x}" data-y="${h.y}">Ir</button>` : ''}</div>`; };
       el.innerHTML = `<button class="x">×</button><h3>🧭 Mapas vecinos</h3>${LADOS.map(fila).join('')}<p class="peAyuda">Cada conexión por carretera o tren trae comercio (+${V3.fmtNum(this.ingreso)} Ⓥ/día ahora) y deja que tus habitantes trabajen en el mapa de al lado (hasta ${Math.round(25 * this.factor)} % sin empleo local). Sin conexiones, ese trabajo se pierde.</p>`;
       el.querySelector('.x').onclick = () => el.classList.remove('on');
       el.querySelectorAll('[data-x]').forEach((b) => { b.onclick = async () => { el.classList.remove('on'); await V3.Inicio.irAMapa(+b.dataset.x, +b.dataset.y); }; });
