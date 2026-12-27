@@ -3,7 +3,7 @@
    bosques y pueblos. No se simula ni se construye ahí. También dibuja el límite de lo construible y avisa al tocar fuera. */
 (function () {
   'use strict';
-  const T = THREE, V3 = window.V3, ST = 20, COLV = { autopista: 0x56585d, rail: 0x8a7f70, carretera: 0x5d5e62, rampa: 0x5d5e62, avenida: 0x5a5b60, calle: 0x66676a };
+  const T = THREE, V3 = window.V3, ST = 20, COLV = { autopista: 0x3d3d40, rail: 0x8a7f70, carretera: 0x47474a, rampa: 0x47474a, avenida: 0x444447, calle: 0x66676a };
   const HW = { autopista: 13, rail: 3.4, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [0xffffff, 0xe6efd2, 0xd2e4c0, 0xf2e8c4].map((c) => new T.Color(c));
   const MURO = [0xe8dfcf, 0xd9c7a8, 0xc9b9a6, 0xe3d3b8, 0xbfc4c4, 0xd8b59a].map((c) => new T.Color(c));
   let cache = null, matVia = null, matLim = null, S = null; /* S = lo que está dibujado ahora */
@@ -54,14 +54,14 @@
       if (an >= 0 && !(R[i - 1].bd && q.bd)) mete(C, parc((R[i - 1].x + q.x) / 2, (R[i - 1].z + q.z) / 2), an, an + 1, o, o, an + 1, o + 1); an = o;
     }
   }
-  function via(C, R, tipo, H, n) {
-    const w = HW[tipo] || 5.6, cerca = (q) => S.anillo(q.x, q.z) <= 2; franja(C, R, -w, w, 0, COLV[tipo] || COLV.carretera);
-    if (tipo === 'autopista') { franja(C, R, -1.2, 1.2, 0.35, 0x86966a); franja(C, R, -10.4, -9.6, 0.3, 0xdcdcdc, cerca); franja(C, R, 9.6, 10.4, 0.3, 0xdcdcdc, cerca); }
+  function via(C, R, tipo, H, n, alt) {
+    const hs = alt || ((x, z) => lee(H, n, x, z)), w = HW[tipo] || 5.6, cerca = (q) => S.anillo(q.x, q.z) <= 2; franja(C, R, -w, w, 0, COLV[tipo] || COLV.carretera);
+    if (tipo === 'autopista') { franja(C, R, -1.2, 1.2, 0.35, 0x9d978a); const raya = (q) => S.anillo(q.x, q.z) <= 1 && q.d % 40 < 21; for (const l of [-6.3, 6.3]) franja(C, R, l - 0.12, l + 0.12, 0.3, 0xcfcfcf, raya); franja(C, R, -10.4, -9.6, 0.3, 0xdcdcdc, cerca); franja(C, R, 9.6, 10.4, 0.3, 0xdcdcdc, cerca); }
     else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, 0xd6b64c, cerca); else if (tipo === 'rail') { franja(C, R, -1.3, -0.7, 0.3, 0x3d3d3f, cerca); franja(C, R, 0.7, 1.3, 0.3, 0x3d3d3f, cerca); }
     /* canto del puente y pilares donde la vía va en alto */
     const cl = new T.Color(0x9a988f); let ult = -99;
     for (let i = 1; i < R.length; i++) {
-      const a = R[i - 1], b = R[i]; if (a.in || b.in || (a.bd && b.bd)) continue; const ha = lee(H, n, a.x, a.z), hb = lee(H, n, b.x, b.z); if (a.y - ha < 2.2 && b.y - hb < 2.2) continue;
+      const a = R[i - 1], b = R[i]; if (a.in || b.in || (a.bd && b.bd)) continue; const ha = hs(a.x, a.z), hb = hs(b.x, b.z); if (a.y - ha < 2.2 && b.y - hb < 2.2) continue;
       const L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / L * w, nz = (b.x - a.x) / L * w, k = parc((a.x + b.x) / 2, (a.z + b.z) / 2);
       for (const s of [-1, 1]) { const o = C.pos.length / 3; C.pos.push(a.x + nx * s, a.y + 0.7, a.z + nz * s, a.x + nx * s, a.y - 1.7, a.z + nz * s, b.x + nx * s, b.y + 0.7, b.z + nz * s, b.x + nx * s, b.y - 1.7, b.z + nz * s); for (let q = 0; q < 4; q++) C.col.push(cl.r, cl.g, cl.b); mete(C, k, o, o + 1, o + 2, o + 2, o + 1, o + 3); }
       if (b.d - ult > 38 && b.y - hb > 3.5 && S.anillo(b.x, b.z) <= 3) { ult = b.d; const p = 1.1, W = w * 0.62, tx = (b.x - a.x) / L * p, tz = (b.z - a.z) / L * p, ux = nx / w * W, uz = nz / w * W, o = C.pos.length / 3, E = [[-1, -1], [1, -1], [1, 1], [-1, 1]]; for (const [e, f] of E) for (const y of [b.y - 1, hb - 3]) { C.pos.push(b.x + tx * e + ux * f, y, b.z + tz * e + uz * f); C.col.push(cl.r * 0.9, cl.g * 0.9, cl.b * 0.9); } for (let q = 0; q < 4; q++) { const s = o + q * 2, t = o + ((q + 1) % 4) * 2; mete(C, k, s, s + 1, t, t, s + 1, t + 1); } }
@@ -79,7 +79,7 @@
     quitarTodo(j); const reg = j.reg, RN = V3.CFG.RN, P = V3.CFG.PSZ, RS = RN * P, WL = V3.CFG.WL, n = RS / ST, nv = n + 1, mv = movil(), key = [reg.seed, reg.agua, reg.mundo, JSON.stringify(reg.gen)].join('|');
     if (!cache || cache.key !== key) { const H = new Float32Array(nv * nv); for (let b = 0; b < nv; b++) for (let a = 0; a < nv; a++) H[b * nv + a] = V3.Region.height(reg, a * ST, b * ST); cache = { key, H }; }
     const g = new T.Group(); g.name = 'horizonte'; const ox = j.sx * P, oz = j.sy * P, K = j.k || 1, X1 = ox + K * P, Z1 = oz + K * P; g.position.set(-ox, 0, -oz);
-    S = { j, g, ox, oz, X1, Z1, n, H0: cache.H.slice(), Kv: new Float32Array(nv * nv), quitadas: new Set(), suelo: new Map(), bosque: new Map(), casas: new Map(), vias: null, pts: [], agua: null, enl: null, enlK: '', limite: null,
+    S = { j, g, ox, oz, X1, Z1, n, H0: cache.H.slice(), Kv: new Float32Array(nv * nv), quitadas: new Set(), suelo: new Map(), bosque: new Map(), casas: new Map(), fuera: [], agua2: null, vias: null, pts: [], agua: null, enl: null, enlK: '', limite: null,
       dentro: (x, z, m) => x >= ox - m && x <= X1 + m && z >= oz - m && z <= Z1 + m, anillo: (x, z) => Math.max(0, Math.ceil(Math.max((ox - x) / P, (x - X1) / P, (oz - z) / P, (z - Z1) / P))) };
     /* junto al mapa abierto, el relieve lejano toma la altura del terreno de verdad (que ya puede estar editado) y se funde en 140 m */
     { const H = S.H0, M = 7, a0 = ox / ST, a1 = X1 / ST, b0 = oz / ST, b1 = Z1 / ST; for (let b = Math.max(0, b0 - M); b <= Math.min(n, b1 + M); b++) for (let a = Math.max(0, a0 - M); a <= Math.min(n, a1 + M); a++) { const ca = V3.clamp(a, a0, a1), cb = V3.clamp(b, b0, b1), d = Math.max(Math.abs(a - ca), Math.abs(b - cb)); if (a > a0 && a < a1 && b > b0 && b < b1) continue; const w = 1 - V3.smoothstep(0, M, d), e = cb * nv + ca, i = b * nv + a; H[i] += (j.mundo.heightAt(Math.min(ca * ST - ox, K * P - 0.01), Math.min(cb * ST - oz, K * P - 0.01)) - cache.H[e]) * w; } }
@@ -90,14 +90,57 @@
     /* pueblos: los que ya puso el generador; en regiones antiguas, sobre las carreteras */
     const pu = pueblos(reg, S), calles = []; for (const p of pu) calles.push(...callesPueblo(p, H, n, WL));
     for (const [R, t] of V) acomoda(R, HW[t] || 5.6, H, n); for (const [R, t] of V) via(C, R, t, H, n); for (const R of calles) { for (const q of R) q.y = lee(H, n, q.x, q.z) + 0.35; via(C, R, 'calle', H, n); }
+    const E = (S.E = mundoExterior(reg, H, n, WL)), vx = viasExterior(reg, C, E, WL, V); S.red = V.map((v) => v[0]).concat(vx); S.sal = new Map();
     matVia = matVia || new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 });
     S.cinta = C; if (C.pos.length) { S.vias = malla(C.pos, C.col, juntaIx(), matVia, g); }
     /* casillas de 20 m ocupadas por vías: ahí no van árboles ni casas */
     const oc = (S.oc = new Set()), marca = (R, w) => { const r = Math.ceil((w + 5) / ST); for (const q of R) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) if (Math.hypot(a, b) * ST < w + 14) oc.add(((q.z / ST | 0) + b) * nv + (q.x / ST | 0) + a); }; for (const [R, t] of V) marca(R, HW[t] || 5.6);
-    relieve(j, reg, H, n, WL, RN, P); agua(j, H, nv, RS, WL); const vis = poblar(reg, pu, H, n, WL, RN, P); arboles(reg, H, n, WL, RN, P, mv, vis);
+    relieve(j, reg, H, n, WL, RN, P); relieveExterior(j, reg, E, WL); agua(j, H, nv, RS, WL, E); arbolesExterior(reg, E, WL, mv, vx); const vis = poblar(reg, pu, H, n, WL, RN, P); arboles(reg, H, n, WL, RN, P, mv, vis);
     j.scene.add(g); return g;
   }
   function juntaIx() { const r = []; for (const [k, l] of S.cinta.ix) if (!S.quitadas.has(k)) for (const v of l) r.push(v); return r; }
+  /* ---------- mundo exterior: como en Cities: Skylines, el mapa generado es mucho más grande que el construible ----------
+     Rejilla de 80 m junto a la región que se abre hasta 400 m al fondo. Junto al borde continúa el relieve de la región (promedio cada vez más ancho,
+     para que no salgan rayas) y luego manda un relieve propio: tierra donde había tierra, mar donde había mar y montañas al fondo que tapan el final. */
+  const DM = 11000;
+  function mundoExterior(reg, H, n, WL) {
+    const nv = n + 1, RS = n * ST, eje = [], m = 4 * n, per = new Float32Array(m), sH = new Float64Array(3 * m + 1), sL = new Float64Array(3 * m + 1), sd = (reg.seed | 0) + 41;
+    { const af = []; let d = 0, p = 80; while (d < DM) { d = Math.min(DM, d + p); af.push(d); if (d >= 640) p = Math.min(400, p * 1.16); } for (let i = af.length - 1; i >= 0; i--) eje.push(-af[i]); for (let x = 0; x <= RS; x += 80) eje.push(x); for (const a of af) eje.push(RS + a); }
+    for (let q = 0; q < n; q++) { per[q] = H[q]; per[n + q] = H[q * nv + n]; per[2 * n + q] = H[n * nv + n - q]; per[3 * n + q] = H[(n - q) * nv]; }
+    for (let i = 0; i < 3 * m; i++) { const h = per[i % m]; sH[i + 1] = sH[i] + h; sL[i + 1] = sL[i] + (h > WL ? 1 : 0); }
+    const media = (S1, c, w) => { const a = m + c - w, b = m + c + w + 1; return (S1[b] - S1[a]) / (b - a); };
+    const alt = (x, z) => {
+      const cx = V3.clamp(x, 0, RS), cz = V3.clamp(z, 0, RS), d = Math.hypot(x - cx, z - cz), a = Math.round(cx / ST), b = Math.round(cz / ST), i = (b === 0 ? a : a === n ? n + b : b === n ? 2 * n + n - a : 3 * n + n - b) % m, hs = media(sH, i, Math.min(m >> 2, Math.round(d * 0.75 / ST))), ti = media(sL, i, Math.min(m >> 2, 60 + Math.round(d * 0.35 / ST)));
+      if (d < 1) return hs; const f1 = V3.fbm(x / 3400 + 7, z / 3400 + 3, sd, 4), f2 = V3.fbm(x / 850 + 1, z / 850 + 5, sd + 3, 3), cr = 1 - Math.abs(V3.fbm(x / 2100 + 2, z / 2100 + 9, sd + 7, 4) * 2 - 1), t2 = ti * ti;
+      const F = WL + (ti - 0.42) * 34 + (f1 - 0.5) * 64 + (f2 - 0.5) * 20 * (0.3 + ti) + t2 * V3.smoothstep(3800, 9000, d) * (30 + cr * cr * 260) - (1 - ti) * V3.smoothstep(5500, 8000, d) * 60; /* mar abierto al fondo */ return Math.max(WL - 18, hs + (F - hs) * V3.smoothstep(0, 1900, d));
+    };
+    const N = eje.length, G = new Float32Array(N * N); for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { const x = eje[a], z = eje[b]; if (x > 0 && x < RS && z > 0 && z < RS) continue; G[b * N + a] = alt(x, z); }
+    const busca = (v) => { let a = 0, b = N - 2; while (a < b) { const c = (a + b + 1) >> 1; if (eje[c] <= v) a = c; else b = c - 1; } return a; };
+    const lee2 = (x, z) => { const a = busca(x), b = busca(z), u = V3.clamp((x - eje[a]) / (eje[a + 1] - eje[a]), 0, 1), v = V3.clamp((z - eje[b]) / (eje[b + 1] - eje[b]), 0, 1), o = b * N + a; return (G[o] * (1 - u) + G[o + 1] * u) * (1 - v) + (G[o + N] * (1 - u) + G[o + N + 1] * u) * v; };
+    return { eje, N, G, lee: lee2, RS };
+  }
+  const bosqueFuera = (reg, x, z, h, WL) => V3.smoothstep(0.4, 0.58, V3.fbm(x / 620 + 5, z / 620 + 2, reg.seed + 3, 3)) * (1 - V3.smoothstep(WL + 70, WL + 130, h));
+  function relieveExterior(j, reg, E, WL) {
+    const { eje, N, G, RS } = E, c = new T.Color(), ver = new T.Color(0x3f5c2c), i0 = eje.indexOf(0), i1 = eje.indexOf(RS), cor = [0, i0, i1, N - 1];
+    for (let t = 0; t < 3; t++) for (let s = 0; s < 3; s++) { if (s === 1 && t === 1) continue; const a0 = cor[s], a1 = cor[s + 1], b0 = cor[t], b1 = cor[t + 1], w = a1 - a0 + 1, ps = [], cl = [], nr = [], ix = [];
+      for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) { const x = eje[a], z = eje[b], h = G[b * N + a], al = Math.max(0, a - 1), ar = Math.min(N - 1, a + 1), bu = Math.max(0, b - 1), bd = Math.min(N - 1, b + 1), v = (p, q) => { const X = eje[p], Z = eje[q]; return X > 0 && X < RS && Z > 0 && Z < RS ? h : G[q * N + p]; }, hx = (v(ar, b) - v(al, b)) / (eje[ar] - eje[al]), hz = (v(a, bd) - v(a, bu)) / (eje[bd] - eje[bu]), L = Math.hypot(hx, 1, hz);
+        V3.sueloColor(h, 1 / L, V3.fbm(x / 90, z / 90, reg.seed + 5, 3), WL, c); if (h > WL + 1.5) c.lerp(ver, 0.55 * bosqueFuera(reg, x, z, h, WL) * V3.smoothstep(600, 3000, Math.max(-x, x - RS, -z, z - RS))); ps.push(x, h, z); cl.push(c.r, c.g, c.b); nr.push(-hx / L, 1 / L, -hz / L); }
+      for (let b = 0; b < b1 - b0; b++) for (let a = 0; a < a1 - a0; a++) { const k = b * w + a; ix.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); }
+      const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); ge.setAttribute('normal', new T.Float32BufferAttribute(nr, 3)); ge.setAttribute('color', new T.Float32BufferAttribute(cl, 3)); ge.setIndex(ix); ge.computeBoundingSphere(); soltar(ge); const me = new T.Mesh(ge, V3.mat.terrenoLejos); S.g.add(me); S.fuera.push(me); }
+  }
+  /* las vías que llegan al borde de la región siguen por el mundo exterior con curvas suaves; si dan al mar, terminan en la orilla */
+  function viasExterior(reg, C, E, WL, V) {
+    const RS = E.RS, res = []; for (const [R, tipo] of V) { if (tipo === 'rampa' || R.length < 6) continue; for (const [q, p] of [[R[0], R[4]], [R[R.length - 1], R[R.length - 5]]]) {
+      if (Math.min(q.x, q.z, RS - q.x, RS - q.z) > 45 || q.in) continue; const nx = q.x < 45 ? -1 : q.x > RS - 45 ? 1 : 0, nz = nx ? 0 : q.z < 45 ? -1 : 1; let an = Math.atan2(q.z - p.z, q.x - p.x), x = q.x, z = q.z, d = 0, mar = 0; const an0 = Math.atan2(nz, nx), P = [{ x, z, y: q.y, d: 0 }], f = V3.azar2(q.x, q.z) * 9;
+      while (d < DM * 0.93) { const ob = an0 + Math.sin(d / 1500 + f) * 0.5, df = Math.atan2(Math.sin(ob - an), Math.cos(ob - an)); an += V3.clamp(df, -0.11, 0.11); x += Math.cos(an) * 45; z += Math.sin(an) * 45; d += 45; if (x > 0 && x < RS && z > 0 && z < RS) continue; const h = E.lee(x, z); mar = h < WL + 0.5 ? mar + 45 : 0; P.push({ x, z, y: h < WL + 1 ? WL + 6 : h + 1.6, d }); if (mar > 900) { P.length -= Math.min(P.length, 20); break; } }
+      if (P.length < 8) continue; for (let v = 0; v < 6; v++) for (let i = 1; i < P.length - 1; i++) { const h = E.lee(P[i].x, P[i].z); P[i].y = Math.max((P[i - 1].y + P[i].y * 2 + P[i + 1].y) / 4, h < WL ? WL + 5 : h + 1.2); } via(C, P, tipo, null, 0, E.lee); res.push(P); } }
+    return res;
+  }
+  function arbolesExterior(reg, E, WL, mv, vx) {
+    if (mv && V3.Calidad.nivel < 1) return; const RS = E.RS, R = V3.rng((reg.seed | 0) + 71), q = V3.RegionVista.recursos(), F = 3400, pa = mv ? 130 : 84, L = [[], [], [], []], oc = new Set(); for (const P of vx) for (const p of P) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) oc.add(Math.round(p.x / 40 + a) + ',' + Math.round(p.z / 40 + b));
+    for (let z = -F; z < RS + F; z += pa) for (let x = -F; x < RS + F; x += pa) { const X = x + R() * pa, Z = z + R() * pa, d = Math.max(-X, X - RS, -Z, Z - RS); if (d < 6 || R() < d / F * 0.7) continue; const h = E.lee(X, Z); if (h < WL + 2 || R() > 0.05 + bosqueFuera(reg, X, Z, h, WL) * 0.95 || oc.has(Math.round(X / 40) + ',' + Math.round(Z / 40))) continue; const w = 17 + R() * 13; L[Z < 0 ? 0 : Z > RS ? 1 : X < 0 ? 2 : 3].push([X, h - 1.5, Z, w, TONO[R() * 4 | 0]]); }
+    L.forEach((l) => { if (!l.length) return; const m = new T.InstancedMesh(q.copa, q.matCopa, l.length), M = m.instanceMatrix.array, C = new Float32Array(l.length * 3); l.forEach(([x, y, z, w, c], i) => { const o = i * 16; M[o] = M[o + 10] = w; M[o + 5] = w * 0.8; M[o + 12] = x; M[o + 13] = y; M[o + 14] = z; M[o + 15] = 1; C[i * 3] = c.r; C[i * 3 + 1] = c.g; C[i * 3 + 2] = c.b; }); m.instanceColor = new T.InstancedBufferAttribute(C, 3); m.computeBoundingSphere(); S.g.add(m); S.fuera.push(m); });
+  }
   /* una malla por parcela (fina junto al mapa, gruesa lejos) con faldón, y una franja exterior que sigue el borde hasta perderse en la niebla */
   function relieve(j, reg, H, n, WL, RN, P) {
     const nv = n + 1, c = new T.Color(), urb = new T.Color(0x9c938a), IX = {}, G = P / ST;
@@ -109,15 +152,15 @@
       let o = w * w; const falda = (F) => { for (let q = 0; q < w; q++, o++) { const i = F(q) * 3; for (let k = 0; k < 3; k++) { ps[o * 3 + k] = ps[i + k] - (k === 1 ? 9 : 0); nr[o * 3 + k] = nr[i + k]; cl[o * 3 + k] = cl[i + k]; } } }; falda((q) => q); falda((q) => m * w + q); falda((q) => q * w); falda((q) => q * w + m);
       const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(ps, 3)); ge.setAttribute('normal', new T.BufferAttribute(nr, 3)); ge.setAttribute('color', new T.BufferAttribute(cl, 3)); ge.setIndex(indice(m)); ge.computeBoundingSphere(); soltar(ge); const me = new T.Mesh(ge, V3.mat.terrenoLejos); S.g.add(me); S.suelo.set(t * RN + s, me);
     }
-    /* más allá de la región */
-    const ps = [], cl = [], ix = [], D = 9000, paso = 4; for (const [fx, sx, sz] of [[(q) => [q, 0], 0, -1], [(q) => [q, n], 0, 1], [(q) => [0, q], -1, 0], [(q) => [n, q], 1, 0]]) { let an = -1; for (let q = 0; q <= n; q += paso) { const [a, b] = fx(q), h = H[b * nv + a], o = ps.length / 3, f = (q / n - 0.5) * 2 * D; let s = 0, c1 = 0; for (let k = -96; k <= 96; k += 8) { const t = q + k; if (t >= 0 && t <= n) { const [e, g] = fx(t); s += H[g * nv + e] > WL ? 1 : 0; c1++; } } const fuera = s / c1 > 0.8 ? Math.min(h, WL + 6) : WL - 14; /* una punta de tierra suelta no se alarga hasta el infinito */ color(a, b, h); ps.push(a * ST, h, b * ST, a * ST + (sx ? sx * D : f), fuera, b * ST + (sz ? sz * D : f)); cl.push(c.r, c.g, c.b, c.r, c.g, c.b); if (an >= 0) ix.push(an, an + 1, o, o, an + 1, o + 1, an, o, an + 1, o, o + 1, an + 1); an = o; } }
-    const m = malla(ps, cl, ix, V3.mat.terrenoLejos, S.g), N = m.geometry.attributes.normal; for (let i = 0; i < N.count; i++) N.setXYZ(i, 0, 1, 0);
   }
-  /* una sola lámina de agua para toda la región: la profundidad sale del relieve y el mapa abierto queda recortado */
-  function agua(j, H, nv, RS, WL) {
-    if (!j.mundo.water || !H.some((h) => h < WL)) return; const z = { SZ: RS, N: nv, WL, H: H.slice() }; for (let i = 0; i < nv; i++) z.H[i] = z.H[(nv - 1) * nv + i] = z.H[i * nv] = z.H[i * nv + nv - 1] = WL - 12; /* fuera de la región todo lo bajo es mar; la tierra lo tapa sola */ const w = V3.Agua.crearLejos(z, -S.ox, -S.oz, j.mundo.water), D = 9000; w.geometry.dispose(); const ge = new T.PlaneGeometry(RS + 2 * D, RS + 2 * D, 40, 40); ge.rotateX(-Math.PI / 2); ge.translate(RS / 2, WL, RS / 2); w.geometry = ge; w.frustumCulled = false;
-    const m = w.material, f0 = m.onBeforeCompile, hu = { value: new T.Vector2(S.X1 - S.ox, S.Z1 - S.oz) }; m.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uHu = hu; sh.fragmentShader = 'uniform vec2 uHu;\n' + sh.fragmentShader.replace('void main(){', 'void main(){ if (vW.x > 0.0 && vW.x < uHu.x && vW.z > 0.0 && vW.z < uHu.y) discard;'); }; m.customProgramCacheKey = () => 'agua-horizonte'; w.renderOrder = 1;
-    S.agua = w; S.aguaZ = z; S.g.add(w);
+  /* dos láminas de agua, una para la región y otra para el mundo exterior; cada una se recorta donde manda la de dentro */
+  function lamina(j, z, x0, z0, hx, hz, hw, hd) {
+    const w = V3.Agua.crearLejos(z, x0 - S.ox, z0 - S.oz, j.mundo.water), m = w.material, f0 = m.onBeforeCompile, a = { value: new T.Vector2(hx - S.ox, hz - S.oz) }, b = { value: new T.Vector2(hx + hw - S.ox, hz + hd - S.oz) }; w.position.set(x0, 0, z0); w.frustumCulled = false; w.renderOrder = 1;
+    m.onBeforeCompile = (sh) => { f0(sh); sh.uniforms.uHa = a; sh.uniforms.uHb = b; sh.fragmentShader = 'uniform vec2 uHa, uHb;\n' + sh.fragmentShader.replace('void main(){', 'void main(){ if (vW.x > uHa.x && vW.x < uHb.x && vW.z > uHa.y && vW.z < uHb.y) discard;'); }; m.customProgramCacheKey = () => 'agua-horizonte'; S.g.add(w); return w;
+  }
+  function agua(j, H, nv, RS, WL, E) {
+    if (!j.mundo.water) return; if (H.some((h) => h < WL)) { S.aguaZ = { SZ: RS, N: nv, WL, H: H.slice() }; S.agua = lamina(j, S.aguaZ, 0, 0, S.ox, S.oz, S.X1 - S.ox, S.Z1 - S.oz); }
+    const SZ = RS + 2 * DM, N = 336, h = new Float32Array(N * N); let hay = false; for (let b = 0; b < N; b++) for (let a = 0; a < N; a++) { const x = a / (N - 1) * SZ - DM, z = b / (N - 1) * SZ - DM, v = x > 0 && x < RS && z > 0 && z < RS ? lee(H, nv - 1, x, z) : E.lee(x, z); h[b * N + a] = v; if (v < WL) hay = true; } if (hay) S.agua2 = lamina(j, { SZ, N, WL, H: h }, -DM, -DM, 3, 3, RS - 6, RS - 6); /* se montan 3 m para que no quede una junta */
   }
   /* ---------- pueblos ---------- */
   function pueblos(reg, S) {
@@ -158,7 +201,7 @@
   }
   /* ---------- salidas construidas por el jugador: la vía sigue fuera y se une a la red de la región ---------- */
   function enlaces(j, con) {
-    if (!S || S.j !== j) return; const SZ = V3.CFG.SZ, DIR = { N: [0, -1], S: [0, 1], E: [1, 0], O: [-1, 0] }, L = con.filter((c) => (c.cls !== 'via' || c.carriles >= 4 || con.every((q) => q.l !== c.l || q === c || (q.cls === 'via' && q.carriles < 4 && con.indexOf(q) > con.indexOf(c)))) && !S.pts.some((q) => Math.hypot(q[0] - S.ox - c.x, q[1] - S.oz - c.z) < 45)); const key = L.map((c) => [c.l, c.cls, Math.round(c.x), Math.round(c.z)].join()).join('|') + '#' + S.quitadas.size; if (key === S.enlK) return; S.enlK = key;
+    if (!S || S.j !== j) return; const SZ = V3.CFG.SZ, DIR = { N: [0, -1], S: [0, 1], E: [1, 0], O: [-1, 0] }, L = con.filter((c) => (c.cls !== 'via' || c.carriles >= 4 || con.length <= 10 || con.every((q) => q.l !== c.l || q === c || (q.cls === 'via' && q.carriles < 4 && con.indexOf(q) > con.indexOf(c)))) && !S.pts.some((q) => Math.hypot(q[0] - S.ox - c.x, q[1] - S.oz - c.z) < 45)); const key = L.map((c) => [c.l, c.cls, Math.round(c.x), Math.round(c.z)].join()).join('|') + '#' + S.quitadas.size; if (key === S.enlK) return; S.enlK = key; S.enlR = []; S.sal = new Map(); S.ver = (S.ver || 0) + 1;
     if (S.enl) { S.g.remove(S.enl); S.enl.geometry.dispose(); S.enl = null; } if (!L.length) return; const C = nuevaCinta(), H = S.H, n = S.n, WL = V3.CFG.WL;
     for (const c of L) {
       const [dx, dz] = DIR[c.l], x = c.x + S.ox, z = c.z + S.oz, tipo = c.cls === 'rail' ? 'rail' : c.cls === 'auto' ? 'autopista' : c.carriles >= 4 ? 'avenida' : 'carretera'; let m = null, dm = 5200;
@@ -166,14 +209,26 @@
       const ex = m ? m[0] : x + dx * 2600, ez = m ? m[1] : z + dz * 2600, D = Math.hypot(ex - x, ez - z) * 0.45, P = []; for (let i = 0; i <= 24; i++) { const t = i / 24, u = 1 - t, a = u * u * u, b = 3 * u * u * t, e = 3 * u * t * t, f = t * t * t; P.push([a * x + b * (x + dx * D) + e * (ex - dx * D * 0.5) + f * ex, a * z + b * (z + dz * D) + e * (ez - dz * D * 0.5) + f * ez]); }
       const R = densa(P, { x0: 0, x1: 0, z0: 0, z1: 0 }).filter((q) => q.x > 0 && q.z > 0 && q.x < n * ST && q.z < n * ST); if (R.length < 3) continue; alturas(j, R, H, n, WL, {}); const w = HW[tipo], y0 = c.y != null ? c.y + 0.12 : R[0].y, y1 = m ? m[2] : null;
       for (let i = 0; i < R.length; i++) { const q = R[i], a = R[Math.max(0, i - 1)], b = R[Math.min(R.length - 1, i + 1)], l = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / l * w, nz = (b.x - a.x) / l * w; q.y = Math.max(q.y, lee(H, n, q.x + nx, q.z + nz) + 0.6, lee(H, n, q.x - nx, q.z - nz) + 0.6, lee(H, n, q.x, q.z) + 0.6); q.y += (y0 - q.y) * (1 - V3.smoothstep(0, 60, q.d)); if (y1 != null) q.y += (y1 - q.y) * V3.smoothstep(R[R.length - 1].d - 80, R[R.length - 1].d, q.d); }
-      via(C, R, tipo, H, n); for (const [k, ms] of S.bosque) { if (S.quitadas.has(k)) continue; let t = false; const M = ms.instanceMatrix.array; for (let i = 0; i < ms.count; i++) { const o = i * 16; if (!M[o]) continue; for (const q of R) if (Math.abs(q.x - M[o + 12]) < w + 9 && Math.abs(q.z - M[o + 14]) < w + 9) { M[o] = M[o + 5] = M[o + 10] = 0; t = true; break; } } if (t) ms.instanceMatrix.needsUpdate = true; }
+      S.enlR.push(R); via(C, R, tipo, H, n); for (const [k, ms] of S.bosque) { if (S.quitadas.has(k)) continue; let t = false; const M = ms.instanceMatrix.array; for (let i = 0; i < ms.count; i++) { const o = i * 16; if (!M[o]) continue; for (const q of R) if (Math.abs(q.x - M[o + 12]) < w + 9 && Math.abs(q.z - M[o + 14]) < w + 9) { M[o] = M[o + 5] = M[o + 10] = 0; t = true; break; } } if (t) ms.instanceMatrix.needsUpdate = true; }
     }
     const ix = []; for (const [k, l] of C.ix) if (!S.quitadas.has(k)) for (const v of l) ix.push(v); if (ix.length) S.enl = malla(C.pos, C.col, ix, matVia, S.g);
+  }
+  /* camino que sigue fuera del mapa desde un final de vía en el borde (coordenadas del mapa abierto): por él se van y llegan los autos */
+  function salida(x, z) {
+    if (!S || !S.red) return null; const k = Math.round(x) + ',' + Math.round(z); if (S.sal.has(k)) return S.sal.get(k); const X = x + S.ox, Z = z + S.oz, MAX = 2600, cerca = (q, r) => Math.hypot(q.x - X, q.z - Z) < r; let L = null;
+    for (const R of S.enlR || []) if (cerca(R[0], 6)) { L = R.slice(); break; }
+    if (!L) for (const R of S.red) { const i = R.findIndex((q) => q.bd && cerca(q, 30)); if (i < 0) continue; const e = R[i + 1] && !R[i + 1].in && !R[i + 1].bd ? 1 : R[i - 1] && !R[i - 1].in && !R[i - 1].bd ? -1 : 0; if (!e) continue; L = []; for (let a = i; R[a] && !R[a].in && (a === i || !R[a].bd); a += e) L.push(R[a]); break; }
+    let P = null; if (L && L.length > 2) {
+      if (!cerca(L[0], 3)) { const y = L[0].y; while (L.length > 3 && cerca(L[0], 45)) L.shift(); L.unshift({ x: X, z: Z, y }); } /* el camino nace justo en la punta de la vía */
+      const largo = (A) => { let d = 0; for (let i = 1; i < A.length; i++) d += Math.hypot(A[i].x - A[i - 1].x, A[i].z - A[i - 1].z); return d; }, usados = new Set();
+      for (let v = 0; v < 4 && largo(L) < MAX; v++) { const u = L[L.length - 1], p = L[Math.max(0, L.length - 3)], hx = u.x - p.x, hz = u.z - p.z; let m = null; for (const R of S.red) { if (usados.has(R)) continue; let i = -1, dm = 26; for (let a = 0; a < R.length; a++) { const d = Math.hypot(R[a].x - u.x, R[a].z - u.z); if (d < dm && !R[a].in) { dm = d; i = a; } } if (i < 0) continue; for (const e of [1, -1]) { const q = R[i + 3 * e]; if (!q || q.in) continue; const g = ((q.x - u.x) * hx + (q.z - u.z) * hz) / (Math.hypot(q.x - u.x, q.z - u.z) * Math.hypot(hx, hz) || 1); if (g > 0.1 && (!m || g > m.g)) m = { R, i, e, g }; } } if (!m) break; usados.add(m.R); for (let a = m.i + m.e; m.R[a] && !m.R[a].in; a += m.e) L.push(m.R[a]); }
+      const N = V3.CFG.RN, Q = V3.CFG.PSZ; P = { p: [], L: 0 }; for (const q of L) { if (S.quitadas.has(parc(q.x, q.z)) && q.x > 0 && q.z > 0 && q.x < N * Q && q.z < N * Q) break; const o = P.p[P.p.length - 1], d = o ? Math.hypot(q.x - S.ox - o.x, q.z - S.oz - o.z) : 0; if (o && d < 0.5) continue; P.L += d; P.p.push({ x: q.x - S.ox, y: q.y, z: q.z - S.oz, s: P.L }); if (P.L > MAX) break; } if (P.p.length < 3 || P.L < 120) P = null; }
+    S.sal.set(k, P); return P;
   }
   /* donde hay una ciudad guardada, ella se dibuja a sí misma: se quita lo del horizonte (coordenadas del mapa abierto) */
   function quitar(x0, z0, SZ) {
     if (!S) return; const P = V3.CFG.PSZ, RN = V3.CFG.RN, a0 = Math.round((x0 + S.ox) / P), b0 = Math.round((z0 + S.oz) / P), k = Math.round(SZ / P);
-    for (let b = b0; b < b0 + k; b++) for (let a = a0; a < a0 + k; a++) { const i = b * RN + a; S.quitadas.add(i); for (const M of [S.suelo, S.bosque, S.casas]) { const m = M.get(i); if (m) { S.g.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); M.delete(i); } } }
+    S.sal = new Map(); S.ver = (S.ver || 0) + 1; for (let b = b0; b < b0 + k; b++) for (let a = a0; a < a0 + k; a++) { const i = b * RN + a; S.quitadas.add(i); for (const M of [S.suelo, S.bosque, S.casas]) { const m = M.get(i); if (m) { S.g.remove(m); if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); M.delete(i); } } }
     if (S.vias) S.vias.geometry.setIndex(juntaIx());
     if (S.agua) { const H = S.aguaZ.H, N = S.aguaZ.N, G = P / ST; for (let b = b0 * G; b <= (b0 + k) * G; b++) for (let a = a0 * G; a <= (a0 + k) * G; a++) H[b * N + a] = V3.CFG.WL + 9; V3.Agua.llenar(S.agua); }
   }
@@ -189,13 +244,18 @@
   let reloj = 0; const cierra = () => { const e = document.getElementById('hzPill'); if (e) e.classList.remove('on'); clearTimeout(reloj); };
   function tocar(p) {
     cierra(); if (!S || S.j.cargando) return false; const j = S.j, P = V3.CFG.PSZ, RN = V3.CFG.RN; j.mouse.set((p.x / innerWidth) * 2 - 1, -(p.y / innerHeight) * 2 + 1); j.ray.setFromCamera(j.mouse, j.cam); const o = j.ray.ray.origin, d = j.ray.ray.direction; let hit = null;
-    for (let t = 20; t < 16000; t += Math.max(6, t * 0.006)) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, X = x + S.ox, Z = z + S.oz; if (X < 0 || Z < 0 || X > RN * P || Z > RN * P) { if (y < V3.CFG.WL) break; continue; } if (y <= Math.max(V3.CFG.WL, S.dentro(X, Z, 0) ? j.mundo.heightAt(x, z) : lee(S.H, S.n, X, Z))) { hit = [X, Z]; break; } }
+    for (let t = 20; t < 16000; t += Math.max(6, t * 0.006)) { const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, X = x + S.ox, Z = z + S.oz; if (X < 0 || Z < 0 || X > RN * P || Z > RN * P) { if (y <= Math.max(V3.CFG.WL, S.E.lee(X, Z))) { hit = [X, Z]; break; } continue; } if (y <= Math.max(V3.CFG.WL, S.dentro(X, Z, 0) ? j.mundo.heightAt(x, z) : lee(S.H, S.n, X, Z))) { hit = [X, Z]; break; } }
     if (!hit) return false; const gi = Math.floor(hit[0] / P), gj = Math.floor(hit[1] / P); if (j.comp.has((gi - j.sx) + ',' + (gj - j.sy))) return false;
     const pl = j.planCompra(gi, gj), e = el(), b = e.querySelector('button'); e.querySelector('span').textContent = pl.ok ? 'Aquí no puedes construir todavía' : 'Aquí no puedes construir · ' + pl.razon; b.style.display = pl.ok ? '' : 'none'; b.textContent = 'Comprar · ' + V3.fmtNum(pl.precio) + ' Ⓥ'; b.onclick = () => { cierra(); j.comprarParcela(gi, gj); }; e.classList.add('on'); reloj = setTimeout(cierra, 7000); return true;
   }
   function quitarTodo(j) {
-    cierra(); if (!S) return; const s = S; S = null; for (const m of [...s.bosque.values(), ...s.casas.values()]) m.dispose(); for (const m of s.suelo.values()) m.geometry.dispose(); for (const m of [s.vias, s.enl]) if (m) m.geometry.dispose(); if (s.agua) { s.agua.userData.agua.tex.dispose(); s.agua.material.dispose(); s.agua.geometry.dispose(); } if (s.g.parent) s.g.parent.remove(s.g);
+    cierra(); if (!S) return; const s = S; S = null; for (const m of [...s.bosque.values(), ...s.casas.values()]) m.dispose(); for (const m of s.suelo.values()) m.geometry.dispose(); for (const m of s.fuera) { if (m.isInstancedMesh) m.dispose(); else m.geometry.dispose(); } for (const m of [s.vias, s.enl]) if (m) m.geometry.dispose(); for (const w of [s.agua, s.agua2]) if (w) { w.userData.agua.tex.dispose(); w.material.dispose(); w.geometry.dispose(); } if (s.g.parent) s.g.parent.remove(s.g);
   }
-  function update(j) { const ve = !document.getElementById('hud').classList.contains('oculto') && !(V3.Foto && V3.Foto.on); if (j._limMesh) j._limMesh.visible = ve; }
-  V3.Horizonte = { crear, quitar, quitarTodo, enlaces, limite, tocar, update, get estado() { return S; } };
+  /* el final del mundo nunca se ve: la niebla se cierra antes de llegar a él, al alejarse la cámara no puede mirar tan de lado y no pasa del borde */
+  const pitchMin = (d) => 0.25 + 0.33 * V3.smoothstep(1200, 6000, d);
+  function update(j) {
+    const ve = !document.getElementById('hud').classList.contains('oculto') && !(V3.Foto && V3.Foto.on); if (j._limMesh) j._limMesh.visible = ve; if (!S || j.subsuelo) return;
+    const d = j.camDist, f = j.scene.fog; if (f && f.near < 1e5) { f.far = DM * 0.9 + d * 0.9; f.near = Math.min(f.far * 0.62, Math.max(3800, d * 1.4)); } if (!(V3.Foto && V3.Foto.on)) { const p = pitchMin(d); if (j.camPitch < p) j.camPitch = p; }
+  }
+  V3.Horizonte = { crear, quitar, quitarTodo, enlaces, salida, limite, tocar, update, get estado() { return S; } };
 })();

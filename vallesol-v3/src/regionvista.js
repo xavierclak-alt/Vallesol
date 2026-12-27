@@ -105,7 +105,7 @@
       try { await V3.Inicio.irAMapa(c.sx + a[0], c.sy + a[1], { x, z, dist: Math.min(j.camDist, 1000), yaw: j.camYaw, pitch: j.camPitch }); } finally { this._yendo = false; }
     }
     update(dt) {
-      const j = this.j; uNoche.value = V3.nightK || 0; const f = j.scene.fog, dd = j.camDist; f.near = Math.max(4500, dd * 1.4); f.far = Math.max(15000, dd * 4); /* niebla solo a lo lejos: que no tape la región */
+      const j = this.j; uNoche.value = V3.nightK || 0; /* la niebla la lleva horizonte.js */
       if (!this.hay) return; for (const q of this.zonas) q.et.visible = j.camDist > 650;
       const t = j.camTarget; if (this.sel && Math.hypot(t.x - (this._cx || t.x), t.z - (this._cz || t.z)) > 400) this.sel = null; if (!this.sel) { this._cx = t.x; this._cz = t.z; }
       const q = this.zonaEn(t.x, t.z), s = this.sel || (q ? { q, x: t.x, z: t.z } : null); this._pill(s && !$('hud').classList.contains('oculto') && !j.cargando ? s : null);
