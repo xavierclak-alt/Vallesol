@@ -8600,7 +8600,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         }
         ch._nueva = dirty; this.chains.push(ch);
       }
-      this._perfiles();
+      this._perfiles(); for (const c of this.chains) if (c._nueva && !c.nivel) this._cotas(c);
       { const nv = this.chains.filter((c) => c._nueva); if (nv.length) { this._pasosNue = new Set(nv.flatMap((c) => c.segs)); V3.Pasos.previo(this, new Set(nv));
           /* donde la autopista se estrecha hasta carretera el terreno se corta con el ancho de la autopista */
           const anchas = []; for (const c of nv) if (c.cls === 'via' && !c.nivel) for (const id of [c.na, c.nb]) { const n = this.nodes.get(id); if (n.segs.size === 2 && [...n.segs].some((q) => TIPOS[this.segs.get(q).tipo].cls === 'auto')) { const e = id === c.na ? 0 : c.len; anchas.push({ pts: c.pts.filter((q) => Math.abs(q.s - e) < 80), hw: 12, tp: null }); } }
@@ -8641,6 +8641,30 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         for (let i = 0; i < n; i++) { const da = g * p[i].s, db = g * (L - p[i].s); p[i].y = Math.min(Math.max((hi[i] + lo[i]) / 2, ya - da, yb - db), ya + da, yb + db); if (p[i].bridge && p[i].y < G) p[i].y = G; }
         if (p.some((q) => q.bridge)) { for (let i = 1; i < n; i++) p[i].y = Math.max(p[i].y, Math.min(G, p[i - 1].y) - g * (p[i].s - p[i - 1].s)); for (let i = n - 2; i >= 0; i--) p[i].y = Math.max(p[i].y, Math.min(G, p[i + 1].y) - g * (p[i + 1].s - p[i].s)); }
       }
+    }
+    /* perfil por nodos: cada nodo con cota (altura fija puesta por el jugador) es un punto de control. Entre dos puntos la vía es una recta (altura fija si las cotas son iguales);
+       fuera de ellos sigue el terreno y se funde con la cota en la distancia que permite la pendiente de la norma. Después se redondean los quiebres (curva vertical). */
+    _cotas(c) {
+      const p = c.pts, n = p.length, cp = []; if (n < 3) return;
+      c.nodes.forEach((id, k) => { const nd = this.nodes.get(id); if (!nd || nd.cota == null) return; cp.push([this._idxNodo(c, k), nd.cota]); });
+      if (!cp.length) return; cp.sort((a, b) => a[0] - b[0]);
+      const y0 = p.map((q) => q.y), g = Math.max(0.02, V3.pendienteNorma(c.tipo) * 0.45), fijo = new Set(cp.map((q) => q[0]));
+      for (let i = 0; i < n; i++) {
+        if (p[i].bridge || p[i].tunel) continue; let y;
+        if (i <= cp[0][0]) { const d = cp[0][1] - y0[cp[0][0]], L = Math.max(70, Math.abs(d) / g); y = y0[i] + d * V3.smoothstep(Math.min(L, p[cp[0][0]].s - p[0].s + 0.01), 0, p[cp[0][0]].s - p[i].s); }
+        else if (i >= cp[cp.length - 1][0]) { const e = cp[cp.length - 1], d = e[1] - y0[e[0]], L = Math.max(70, Math.abs(d) / g); y = y0[i] + d * V3.smoothstep(Math.min(L, p[n - 1].s - p[e[0]].s + 0.01), 0, p[i].s - p[e[0]].s); } /* el extremo de la cadena conserva su altura: ahí empalma con las demás vías del cruce */
+        else { let k = 0; while (cp[k + 1][0] < i) k++; const a = cp[k], b = cp[k + 1], t = (p[i].s - p[a[0]].s) / Math.max(0.01, p[b[0]].s - p[a[0]].s); y = a[1] + (b[1] - a[1]) * t; }
+        p[i].y = y;
+      }
+      for (let it = 0; it < 3; it++) { const q = p.map((r) => r.y); for (let i = 1; i < n - 1; i++) if (!fijo.has(i) && !p[i].bridge && !p[i].tunel) p[i].y = (q[i - 1] + 2 * q[i] + q[i + 1]) / 4; }
+    }
+    /* índice del punto de la cadena que corresponde al nodo k: los extremos son el primero y el último; los demás, el más cercano */
+    _idxNodo(c, k) { const p = c.pts, n = p.length; if (k === 0) return 0; if (k === c.nodes.length - 1) return n - 1; const nd = this.nodes.get(c.nodes[k]); let bi = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(p[i].x - nd.x, p[i].z - nd.z); if (d < bd) { bd = d; bi = i; } } return bi; }
+    /* perfil de la cadena que pasa por un nodo, para el panel: s, terreno, vía, pendiente máxima */
+    perfilDe(id) {
+      const c = this.chains.find((q) => q.nodes.includes(id) && q.cls === 'via') || this.chains.find((q) => q.nodes.includes(id)); if (!c) return null;
+      const m = this.mundo, p = c.pts, nodos = c.nodes.map((nid, k) => ({ id: nid, i: this._idxNodo(c, k), cota: this.nodes.get(nid).cota }));
+      return { c, nodos, s: p.map((q) => q.s), y: p.map((q) => q.y), t: p.map((q) => m.heightAt(q.x, q.z)), norma: V3.pendienteNorma(c.tipo) };
     }
     /* al abrir una partida: las vías con escalones imposibles (de versiones anteriores) se vuelven a perfilar */
     /* un final de calle que cae dentro de otra calle sin tocarla (mapas importados, trazos viejos): se une a su eje con un cruce de verdad, en vez de dejar un cabo redondo encima */
@@ -8739,7 +8763,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     }
     /* ---------- guardado ---------- */
     toSave() {
-      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, 1] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1 };
+      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, 1] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
     }
     /* desgaste de cada tramo en centésimas, en el mismo orden que s; -1 = sin dato */
     _dsSave() { const L = [...this.segs.values()].map((s) => (s.ds == null ? -1 : Math.round(s.ds * 100))); return L.some((v) => v >= 0) ? L : undefined; }
@@ -8751,10 +8775,102 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       if (Array.isArray(d.ds)) d.s.forEach((q, i) => { const v = d.ds[i]; if (v >= 0) this.segs.get(q[0]).ds = Math.min(1, v / 100); });
       for (const [id, vl, cb] of Array.isArray(d.nr) ? d.nr : []) { const s = this.segs.get(id); if (s) { s.vl = vl | 0; s.cb = cb ? 1 : 0; } }
       this.peajes = (Array.isArray(d.pj) ? d.pj : []).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])).map((p) => ({ x: p[0], z: p[1], t: Math.max(1, Math.min(3, p[2] | 0)) }));
+      for (const [id, y] of Array.isArray(d.cotas) ? d.cotas : []) { const n = this.nodes.get(id); if (n && Number.isFinite(y)) n.cota = y; }
       this.nid = d.nid; this.sid = d.sid; this.rebuild(true);
     }
   }
   V3.Calles = Calles;
+})();
+
+/* Vallesol v3 — perfil de vía: cada nodo puede llevar una cota (altura fija); entre dos cotas la vía es una recta (plana si son iguales),
+   fuera de ellas sigue el terreno. Panel con la sección longitudinal (terreno, vía, pendiente en colores, avisos de choque) y herramientas:
+   cota exacta, cuentagotas, alinear al vecino, suavizar, copiar/pegar perfil. calles._cotas aplica las cotas al rehacer la vía. */
+(function () {
+  'use strict';
+  const V3 = window.V3, T = THREE, PV = (V3.PerfilVia = {});
+  let el = null, cv = null, st = null, gota = false, linea = null, plantilla = null, drag = null; const J = () => window.vallesol;
+  const css = '#perfilVia{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);z-index:60;background:rgba(24,28,34,.96);color:#eee;border:1px solid #455;border-radius:10px;padding:8px 10px;font:12px sans-serif;width:min(560px,94vw);box-shadow:0 4px 18px #0008}#perfilVia canvas{width:100%;height:130px;background:#12161b;border-radius:6px;touch-action:none}#perfilVia button{margin:3px 3px 0 0;padding:4px 8px;border-radius:6px;border:1px solid #567;background:#2b3440;color:#eee;font-size:12px}#perfilVia button.on{background:#c79a2b;color:#111}#perfilVia input{width:64px;background:#12161b;color:#eee;border:1px solid #567;border-radius:5px;padding:3px}#perfilVia .ok{color:#7ddc7a}#perfilVia .am{color:#f2c94c}#perfilVia .ro{color:#ff6b6b}';
+  function montar() {
+    if (el) return; const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s);
+    el = document.createElement('div'); el.id = 'perfilVia'; el.style.display = 'none';
+    el.innerHTML = '<b id="pvT">Perfil de vía</b> <span id="pvI"></span><canvas id="pvC" width="1040" height="260"></canvas><div id="pvA"></div><div>Cota <input id="pvN" type="number" step="0.5"> m <button id="pvSet">Fijar</button><button id="pvQ">Sin cota</button><button id="pvG">Cuentagotas</button><button id="pvV">Alinear al vecino</button><button id="pvS">Suavizar</button><button id="pvCo">Copiar perfil</button><button id="pvPe">Pegar perfil</button><button id="pvX">Cerrar</button></div>';
+    document.body.appendChild(el); cv = el.querySelector('#pvC');
+    const $ = (i) => el.querySelector('#' + i);
+    $('pvSet').onclick = () => { const v = parseFloat($('pvN').value); if (Number.isFinite(v)) aplicar(st.id, v); };
+    $('pvQ').onclick = () => aplicar(st.id, null);
+    $('pvG').onclick = () => { gota = !gota; $('pvG').classList.toggle('on', gota); J().aviso(gota ? 'Toca una vía: el nodo toma su altura' : 'Cuentagotas apagado'); };
+    $('pvV').onclick = () => { const q = vecino(st.id); if (q == null) J().aviso('No hay otra vía cerca para alinear'); else aplicar(st.id, q); };
+    $('pvS').onclick = () => suavizar();
+    $('pvCo').onclick = () => copiar(); $('pvPe').onclick = () => pegar(); $('pvX').onclick = () => J().setTool(null);
+    cv.addEventListener('pointerdown', (e) => { if (!st || !st.pf) return; const r = pos(e), k = cercano(r.x); if (k >= 0) { drag = { k, y: null }; cv.setPointerCapture(e.pointerId); st.sel = st.pf.nodos[k].id; $('pvN').value = (st.pf.nodos[k].cota != null ? st.pf.nodos[k].cota : st.pf.y[st.pf.nodos[k].i]).toFixed(1); dibuja(); } });
+    cv.addEventListener('pointermove', (e) => { if (!drag) return; const r = pos(e), g = geo(); drag.y = g.y0 + (1 - r.y) * (g.y1 - g.y0); $('pvN').value = drag.y.toFixed(1); dibuja(); });
+    cv.addEventListener('pointerup', () => { if (drag && drag.y != null) aplicar(st.pf.nodos[drag.k].id, Math.round(drag.y * 2) / 2); drag = null; });
+    setInterval(() => { const j = J(); if (el.style.display !== 'none' && (!j || !j.tool || j.tool.k !== 'perfil')) cerrar(); }, 400);
+  }
+  const pos = (e) => { const b = cv.getBoundingClientRect(); return { x: (e.clientX - b.left) / b.width, y: (e.clientY - b.top) / b.height }; };
+  const geo = () => { const p = st.pf, a = Math.min(...p.y, ...p.t) - 2, b = Math.max(...p.y, ...p.t) + 2; return { y0: a, y1: Math.max(b, a + 8), L: p.s[p.s.length - 1] || 1 }; };
+  const cercano = (fx) => { const g = geo(), p = st.pf; let k = -1, bd = 0.05; p.nodos.forEach((n, i) => { const d = Math.abs(p.s[n.i] / g.L - fx); if (d < bd) { bd = d; k = i; } }); return k; };
+  function vecino(id) {
+    const j = J(), C = j.calles, nd = C.nodes.get(id), ch = st.pf.c; let best = null, bd = 80;
+    for (const o of C.chains) { if (o === ch || o.cls === 'rail') continue; for (const q of o.pts) { const d = Math.hypot(q.x - nd.x, q.z - nd.z); if (d < bd && !q.bridge) { bd = d; best = q.y; } } } return best;
+  }
+  function aplicar(id, y) {
+    const j = J(), C = j.calles, nd = C.nodes.get(id); if (!nd) return; const f = j._foto ? j._foto() : null;
+    if (y == null) delete nd.cota; else nd.cota = y;
+    for (const o of C.chains) if (o.nodes.includes(id)) for (const sid of o.segs) { const sg = C.segs.get(sid); if (sg) sg.nuevo = true; }
+    C.rebuild(); C.version++; if (j.edificios) j.edificios.refrescarOverlay && j.edificios.refrescarOverlay();
+    if (f && j._obraLista) j._obraLista('Perfil de vía', f); abrir(id, true);
+  }
+  function suavizar() {
+    const p = st.pf, k = p.nodos.findIndex((n) => n.id === st.sel); if (k <= 0 || k >= p.nodos.length - 1) { J().aviso('Elige un nodo intermedio para suavizar'); return; }
+    const a = p.nodos[k - 1], b = p.nodos[k + 1], s0 = p.s[a.i], s1 = p.s[b.i], s = p.s[p.nodos[k].i], t = (s - s0) / Math.max(1, s1 - s0), y = p.y[a.i] + (p.y[b.i] - p.y[a.i]) * t;
+    aplicar(st.sel, Math.round(y * 10) / 10);
+  }
+  function copiar() { const p = st.pf, L = p.s[p.s.length - 1] || 1, b = p.y[0]; plantilla = p.nodos.map((n) => [p.s[n.i] / L, p.y[n.i] - b]); J().aviso('Perfil copiado (' + plantilla.length + ' nodos): elige otra vía y pulsa «Pegar perfil»'); }
+  function pegar() {
+    if (!plantilla) { J().aviso('Primero copia un perfil'); return; } const p = st.pf, L = p.s[p.s.length - 1] || 1, b = p.t[0], f = (t) => { let k = 0; while (k < plantilla.length - 2 && plantilla[k + 1][0] < t) k++; const A = plantilla[k], B = plantilla[k + 1] || A, u = B[0] === A[0] ? 0 : Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0]))); return A[1] + (B[1] - A[1]) * u; };
+    const j = J(), C = j.calles, fo = j._foto ? j._foto() : null; for (const n of p.nodos) C.nodes.get(n.id).cota = Math.round((b + f(p.s[n.i] / L)) * 10) / 10;
+    for (const sid of p.c.segs) C.segs.get(sid).nuevo = true; C.rebuild(); if (fo && j._obraLista) j._obraLista('Pegar perfil', fo); abrir(st.sel, true);
+  }
+  function avisos() {
+    const j = J(), C = j.calles, p = st.pf, out = []; let mx = 0;
+    for (let i = 1; i < p.s.length; i++) mx = Math.max(mx, Math.abs(p.y[i] - p.y[i - 1]) / Math.max(0.5, p.s[i] - p.s[i - 1]));
+    const pc = (mx * 100).toFixed(1), nm = (p.norma * 100).toFixed(0), cl = mx > p.norma * 1.05 ? 'ro' : mx > p.norma * 0.85 ? 'am' : 'ok'; out.push('<span class="' + cl + '">Pendiente máx. ' + pc + ' % (norma ' + nm + ' %)</span>');
+    const ch = p.c; let peor = null;
+    for (const o of C.chains) { if (o === ch || o.cls === 'rail' || o.nodes.some((n) => ch.nodes.includes(n))) continue; for (let i = 0; i < ch.pts.length; i += 2) { const q = ch.pts[i]; for (const r of o.pts) { if (Math.abs(r.x - q.x) > 7 || Math.abs(r.z - q.z) > 7) continue; const dy = q.y - r.y; if (Math.abs(dy) < 5 && (!peor || Math.abs(dy) < peor.d)) peor = { d: Math.abs(dy), x: q.x, z: q.z }; } } }
+    if (peor) out.push('<span class="' + (peor.d < 1 ? 'ro' : 'am') + '">Cruza otra vía con solo ' + peor.d.toFixed(1) + ' m de luz (mín. 5 m). Sube o baja un nodo.</span>');
+    else out.push('<span class="ok">Sin choques con otras vías</span>'); return out.join('<br>');
+  }
+  function dibuja() {
+    if (!st || !st.pf) return; const p = st.pf, g = geo(), W = cv.width, H = cv.height, c = cv.getContext('2d'), X = (s) => s / g.L * W, Y = (y) => (1 - (y - g.y0) / (g.y1 - g.y0)) * H;
+    c.clearRect(0, 0, W, H); c.fillStyle = '#5f8a37'; c.beginPath(); c.moveTo(0, H); p.s.forEach((s, i) => c.lineTo(X(s), Y(p.t[i]))); c.lineTo(W, H); c.fill();
+    c.lineWidth = 6; for (let i = 1; i < p.s.length; i++) { const m = Math.abs(p.y[i] - p.y[i - 1]) / Math.max(0.5, p.s[i] - p.s[i - 1]); c.strokeStyle = m > p.norma * 1.05 ? '#ff5c5c' : m > p.norma * 0.85 ? '#f2c94c' : '#e8e8e8'; c.beginPath(); c.moveTo(X(p.s[i - 1]), Y(p.y[i - 1])); c.lineTo(X(p.s[i]), Y(p.y[i])); c.stroke(); }
+    p.nodos.forEach((n, k) => { const y = drag && drag.k === k && drag.y != null ? drag.y : p.y[n.i]; c.fillStyle = n.id === st.sel ? '#ffd166' : n.cota != null ? '#4cc9f0' : '#ff6b6b'; c.beginPath(); c.arc(X(p.s[n.i]), Y(y), 11, 0, 7); c.fill(); });
+    c.fillStyle = '#ccc'; c.font = '20px sans-serif'; c.fillText(Math.round(g.L) + ' m', W - 80, 24);
+    el.querySelector('#pvA').innerHTML = avisos(); el.querySelector('#pvT').textContent = 'Perfil de vía · ' + (V3.PERFILES && V3.PERFILES[p.c.tipo] && V3.PERFILES[p.c.tipo].nombre || p.c.tipo);
+    el.querySelector('#pvI').textContent = '● rojo: sigue el terreno · ● azul: con cota · arrastra un punto arriba o abajo';
+    colores(p);
+  }
+  function colores(p) {
+    const j = J(); if (linea) { j.scene.remove(linea); linea.geometry.dispose(); linea = null; }
+    const pts = p.c.pts, pos = new Float32Array(pts.length * 3), col = new Float32Array(pts.length * 3);
+    pts.forEach((q, i) => { pos.set([q.x, q.y + 1.6, q.z], i * 3); const m = i ? Math.abs(q.y - pts[i - 1].y) / Math.max(0.5, q.s - pts[i - 1].s) : 0, c = m > p.norma * 1.05 ? [1, .3, .3] : m > p.norma * 0.85 ? [.95, .8, .2] : [.4, .9, .45]; col.set(c, i * 3); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('color', new T.BufferAttribute(col, 3));
+    linea = new T.Line(g, new T.LineBasicMaterial({ vertexColors: true, depthTest: false })); linea.renderOrder = 99; linea.frustumCulled = false; j.scene.add(linea);
+  }
+  function abrir(id, mantener) {
+    montar(); const j = J(), pf = j.calles.perfilDe(id); if (!pf) { j.aviso('Toca un nodo (cruce o extremo) de una vía'); return; }
+    st = { id, sel: id, pf }; el.style.display = 'block'; const n = pf.nodos.find((q) => q.id === id); el.querySelector('#pvN').value = (n && n.cota != null ? n.cota : pf.y[n ? n.i : 0]).toFixed(1); dibuja();
+  }
+  function cerrar() { if (el) el.style.display = 'none'; const j = J(); if (linea && j) { j.scene.remove(linea); linea = null; } st = null; gota = false; }
+  PV.clic = function (h) {
+    const j = J(), C = j.calles; montar();
+    if (gota && st) { const q = C.cercano(h.x, h.z, 30); if (q) { gota = false; el.querySelector('#pvG').classList.remove('on'); aplicar(st.id, Math.round(q.p.y * 10) / 10); } return; }
+    let best = null, bd = 30; for (const n of C.nodes.values()) { const d = Math.hypot(n.x - h.x, n.z - h.z); if (d < bd) { bd = d; best = n; } }
+    if (!best) { const q = C.cercano(h.x, h.z, 25); if (q) { let b2 = null, d2 = 1e9; for (const id of q.ch.nodes) { const n = C.nodes.get(id), d = Math.hypot(n.x - h.x, n.z - h.z); if (d < d2) { d2 = d; b2 = n; } } best = b2; } }
+    if (best) abrir(best.id); else j.aviso('Toca un nodo o una vía');
+  };
+  PV.cerrar = cerrar;
 })();
 
 /* Vallesol v3 — dibujo de la red de vías: calzada, aceras, cruces, cebras, señales, farolas, autopistas, puntos de borde y árboles. Son métodos de V3.Calles. */
@@ -21479,7 +21595,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
         { icon: '🚌', nombre: 'Autobús', items: [{ id: 'bus', icon: '🚌', nombre: 'Línea de autobús', desc: 'Haz clic junto a una calle para poner paradas. Enter o doble clic en la última parada termina la línea. Los buses recorren la ruta y las casas a 150 m de una parada la usan.', tool: { k: 'bus' } }] },
         { icon: '🚋', nombre: 'Tranvía', items: [{ id: 'tram', icon: '🚋', nombre: 'Línea de tranvía', desc: 'Haz clic en una calle con carril de tranvía (Transporte → Calles → Calle con tranvía) para poner andenes (2.500 Ⓥ). Los tranvías recorren solo calles con tranvía. Enter o doble clic en la última termina la línea.', tool: { k: 'bus', tipo: 'tranvia' } }] },
         { icon: '⛴️', nombre: 'Ferry y elevados', items: [{ id: 'ferry', icon: '⛴️', nombre: 'Ferry', desc: 'Toca la orilla para poner muelles (Ⓥ 7.000). El barco busca solo el camino por agua profunda y sirve a 320 m. Enter o doble toque en el último termina la línea.', tool: { k: 'bus', tipo: 'ferry' } }, { id: 'mono', icon: '🚝', nombre: 'Monorriel', desc: 'Toca calles de dos carriles o más para poner estaciones elevadas (Ⓥ 9.000, más Ⓥ 45 por metro). La viga va por encima de la calle y no quita carriles. Sirve a 270 m.', tool: { k: 'bus', tipo: 'mono' } }, { id: 'tele', icon: '🚡', nombre: 'Teleférico', desc: 'Toca terreno libre para poner estaciones (Ⓥ 5.000, más Ⓥ 15 por metro). El cable va recto y pasa por encima de edificios, ríos y lomas. Sirve a 240 m y atrae turistas.', tool: { k: 'bus', tipo: 'tele' } }] },
-        { icon: '🚦', nombre: 'Normas', items: [{ id: 'nv30', icon: '<b class="limS">30</b>', nombre: 'Límite 30', desc: 'Zona tranquila: muchos menos accidentes y ruido, pero los viajes tardan más. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 30 } }, { id: 'nv50', icon: '<b class="limS">50</b>', nombre: 'Límite 50', desc: 'El límite normal de una calle. En una avenida la hace más segura. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 50 } }, { id: 'nv70', icon: '<b class="limS">70</b>', nombre: 'Límite 70', desc: 'Avenida rápida: ahorra tiempo y suben los accidentes. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 70 } }, { id: 'nv90', icon: '<b class="limS">90</b>', nombre: 'Límite 90', desc: 'Para carreteras. En una calle con casas es peligroso. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 90 } }, { id: 'nv110', icon: '<b class="limS">110</b>', nombre: 'Límite 110', desc: 'Para autopistas. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 110 } }, { id: 'nv0', icon: '↩️', nombre: 'Quitar límite', desc: 'La calle vuelve a su límite normal.', tool: { k: 'norma', m: 'vel', v: 0 } }, { id: 'carrilbus', icon: '🚌', nombre: 'Carril bus', desc: 'Reserva el carril de afuera para los autobuses en calles de dos carriles por sentido: van más rápido y llevan más gente, pero queda un carril menos para los autos. Toca otra vez para quitarlo. Ⓥ 14 por metro.', tool: { k: 'norma', m: 'bus' } }, { id: 'peaje', icon: '🛂', nombre: 'Peaje', desc: 'Pórtico que cobra a cada auto (Ⓥ 6.000). Quien puede se desvía por otra calle. El precio se cambia en ⚖️ Gobierno → Tránsito.', tool: { k: 'norma', m: 'peaje' } }] },
+        { icon: '🚦', nombre: 'Normas', items: [{ id: 'perfilVia', icon: '📈', nombre: 'Perfil de vía', desc: 'Toca un nodo: fija su altura (cota), arrástrala en la sección, copia la de otra vía, alinéala al vecino o suaviza. Entre dos cotas la vía es recta; pendiente en colores y aviso de choques.', tool: { k: 'perfil' } }, { id: 'nv30', icon: '<b class="limS">30</b>', nombre: 'Límite 30', desc: 'Zona tranquila: muchos menos accidentes y ruido, pero los viajes tardan más. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 30 } }, { id: 'nv50', icon: '<b class="limS">50</b>', nombre: 'Límite 50', desc: 'El límite normal de una calle. En una avenida la hace más segura. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 50 } }, { id: 'nv70', icon: '<b class="limS">70</b>', nombre: 'Límite 70', desc: 'Avenida rápida: ahorra tiempo y suben los accidentes. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 70 } }, { id: 'nv90', icon: '<b class="limS">90</b>', nombre: 'Límite 90', desc: 'Para carreteras. En una calle con casas es peligroso. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 90 } }, { id: 'nv110', icon: '<b class="limS">110</b>', nombre: 'Límite 110', desc: 'Para autopistas. Toca una calle o arrastra por varias. Ⓥ 60 por tramo.', tool: { k: 'norma', m: 'vel', v: 110 } }, { id: 'nv0', icon: '↩️', nombre: 'Quitar límite', desc: 'La calle vuelve a su límite normal.', tool: { k: 'norma', m: 'vel', v: 0 } }, { id: 'carrilbus', icon: '🚌', nombre: 'Carril bus', desc: 'Reserva el carril de afuera para los autobuses en calles de dos carriles por sentido: van más rápido y llevan más gente, pero queda un carril menos para los autos. Toca otra vez para quitarlo. Ⓥ 14 por metro.', tool: { k: 'norma', m: 'bus' } }, { id: 'peaje', icon: '🛂', nombre: 'Peaje', desc: 'Pórtico que cobra a cada auto (Ⓥ 6.000). Quien puede se desvía por otra calle. El precio se cambia en ⚖️ Gobierno → Tránsito.', tool: { k: 'norma', m: 'peaje' } }] },
         { icon: '🚧', nombre: 'Reparar', items: V3.Servicios.items('cl').concat([{ id: 'reasfaltar', icon: '🛠️', nombre: 'Reasfaltar', desc: 'Deja como nueva la calle que toques. Cuanto más rota, más cuesta. Arrastra para varias.', tool: { k: 'norma', m: 'asfalto' } }]) },
         { icon: '📋', nombre: 'Líneas', items: [{ id: 'lineas', icon: '📋', nombre: 'Panel de líneas', desc: 'Crea líneas de metro, tren, tranvía, autobús, ferry, monorriel y teleférico, cámbiales nombre y color, añade o quita paradas y estaciones, y elige cuántos vehículos circulan.', accion: 'lineas' }] },
         { icon: '⚓', nombre: 'Puertos y aeropuertos', items: V3.Servicios.items('tp') },
@@ -24372,6 +24488,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       return out;
     }
     _toolUp(p, click) { const h = this._pick(p) || this.hoverPt; const t = this.tool; if (!t) return;
+      if (t.k === 'perfil') { if (click && h) V3.PerfilVia.clic(h); return; }
       if (t.k === 'lote') { if (click && h) this._loteClick(h); return; } if (t.k === 'disenar') { if (click && h) V3.Disenador.toca(h); return; }
       if (t.k === 'parque') { if (this.servicios.parqueUp(click, h)) return; if (click && h) this.servicios.parqueClic(h); return; }
       if (t.k === 'via') {

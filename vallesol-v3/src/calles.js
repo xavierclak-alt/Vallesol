@@ -389,7 +389,7 @@
         }
         ch._nueva = dirty; this.chains.push(ch);
       }
-      this._perfiles();
+      this._perfiles(); for (const c of this.chains) if (c._nueva && !c.nivel) this._cotas(c);
       { const nv = this.chains.filter((c) => c._nueva); if (nv.length) { this._pasosNue = new Set(nv.flatMap((c) => c.segs)); V3.Pasos.previo(this, new Set(nv));
           /* donde la autopista se estrecha hasta carretera el terreno se corta con el ancho de la autopista */
           const anchas = []; for (const c of nv) if (c.cls === 'via' && !c.nivel) for (const id of [c.na, c.nb]) { const n = this.nodes.get(id); if (n.segs.size === 2 && [...n.segs].some((q) => TIPOS[this.segs.get(q).tipo].cls === 'auto')) { const e = id === c.na ? 0 : c.len; anchas.push({ pts: c.pts.filter((q) => Math.abs(q.s - e) < 80), hw: 12, tp: null }); } }
@@ -430,6 +430,30 @@
         for (let i = 0; i < n; i++) { const da = g * p[i].s, db = g * (L - p[i].s); p[i].y = Math.min(Math.max((hi[i] + lo[i]) / 2, ya - da, yb - db), ya + da, yb + db); if (p[i].bridge && p[i].y < G) p[i].y = G; }
         if (p.some((q) => q.bridge)) { for (let i = 1; i < n; i++) p[i].y = Math.max(p[i].y, Math.min(G, p[i - 1].y) - g * (p[i].s - p[i - 1].s)); for (let i = n - 2; i >= 0; i--) p[i].y = Math.max(p[i].y, Math.min(G, p[i + 1].y) - g * (p[i + 1].s - p[i].s)); }
       }
+    }
+    /* perfil por nodos: cada nodo con cota (altura fija puesta por el jugador) es un punto de control. Entre dos puntos la vía es una recta (altura fija si las cotas son iguales);
+       fuera de ellos sigue el terreno y se funde con la cota en la distancia que permite la pendiente de la norma. Después se redondean los quiebres (curva vertical). */
+    _cotas(c) {
+      const p = c.pts, n = p.length, cp = []; if (n < 3) return;
+      c.nodes.forEach((id, k) => { const nd = this.nodes.get(id); if (!nd || nd.cota == null) return; cp.push([this._idxNodo(c, k), nd.cota]); });
+      if (!cp.length) return; cp.sort((a, b) => a[0] - b[0]);
+      const y0 = p.map((q) => q.y), g = Math.max(0.02, V3.pendienteNorma(c.tipo) * 0.45), fijo = new Set(cp.map((q) => q[0]));
+      for (let i = 0; i < n; i++) {
+        if (p[i].bridge || p[i].tunel) continue; let y;
+        if (i <= cp[0][0]) { const d = cp[0][1] - y0[cp[0][0]], L = Math.max(70, Math.abs(d) / g); y = y0[i] + d * V3.smoothstep(Math.min(L, p[cp[0][0]].s - p[0].s + 0.01), 0, p[cp[0][0]].s - p[i].s); }
+        else if (i >= cp[cp.length - 1][0]) { const e = cp[cp.length - 1], d = e[1] - y0[e[0]], L = Math.max(70, Math.abs(d) / g); y = y0[i] + d * V3.smoothstep(Math.min(L, p[n - 1].s - p[e[0]].s + 0.01), 0, p[i].s - p[e[0]].s); } /* el extremo de la cadena conserva su altura: ahí empalma con las demás vías del cruce */
+        else { let k = 0; while (cp[k + 1][0] < i) k++; const a = cp[k], b = cp[k + 1], t = (p[i].s - p[a[0]].s) / Math.max(0.01, p[b[0]].s - p[a[0]].s); y = a[1] + (b[1] - a[1]) * t; }
+        p[i].y = y;
+      }
+      for (let it = 0; it < 3; it++) { const q = p.map((r) => r.y); for (let i = 1; i < n - 1; i++) if (!fijo.has(i) && !p[i].bridge && !p[i].tunel) p[i].y = (q[i - 1] + 2 * q[i] + q[i + 1]) / 4; }
+    }
+    /* índice del punto de la cadena que corresponde al nodo k: los extremos son el primero y el último; los demás, el más cercano */
+    _idxNodo(c, k) { const p = c.pts, n = p.length; if (k === 0) return 0; if (k === c.nodes.length - 1) return n - 1; const nd = this.nodes.get(c.nodes[k]); let bi = 0, bd = 1e9; for (let i = 0; i < n; i++) { const d = Math.hypot(p[i].x - nd.x, p[i].z - nd.z); if (d < bd) { bd = d; bi = i; } } return bi; }
+    /* perfil de la cadena que pasa por un nodo, para el panel: s, terreno, vía, pendiente máxima */
+    perfilDe(id) {
+      const c = this.chains.find((q) => q.nodes.includes(id) && q.cls === 'via') || this.chains.find((q) => q.nodes.includes(id)); if (!c) return null;
+      const m = this.mundo, p = c.pts, nodos = c.nodes.map((nid, k) => ({ id: nid, i: this._idxNodo(c, k), cota: this.nodes.get(nid).cota }));
+      return { c, nodos, s: p.map((q) => q.s), y: p.map((q) => q.y), t: p.map((q) => m.heightAt(q.x, q.z)), norma: V3.pendienteNorma(c.tipo) };
     }
     /* al abrir una partida: las vías con escalones imposibles (de versiones anteriores) se vuelven a perfilar */
     /* un final de calle que cae dentro de otra calle sin tocarla (mapas importados, trazos viejos): se une a su eje con un cruce de verdad, en vez de dejar un cabo redondo encima */
@@ -528,7 +552,7 @@
     }
     /* ---------- guardado ---------- */
     toSave() {
-      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, 1] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1 };
+      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, 1] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
     }
     /* desgaste de cada tramo en centésimas, en el mismo orden que s; -1 = sin dato */
     _dsSave() { const L = [...this.segs.values()].map((s) => (s.ds == null ? -1 : Math.round(s.ds * 100))); return L.some((v) => v >= 0) ? L : undefined; }
@@ -540,6 +564,7 @@
       if (Array.isArray(d.ds)) d.s.forEach((q, i) => { const v = d.ds[i]; if (v >= 0) this.segs.get(q[0]).ds = Math.min(1, v / 100); });
       for (const [id, vl, cb] of Array.isArray(d.nr) ? d.nr : []) { const s = this.segs.get(id); if (s) { s.vl = vl | 0; s.cb = cb ? 1 : 0; } }
       this.peajes = (Array.isArray(d.pj) ? d.pj : []).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])).map((p) => ({ x: p[0], z: p[1], t: Math.max(1, Math.min(3, p[2] | 0)) }));
+      for (const [id, y] of Array.isArray(d.cotas) ? d.cotas : []) { const n = this.nodes.get(id); if (n && Number.isFinite(y)) n.cota = y; }
       this.nid = d.nid; this.sid = d.sid; this.rebuild(true);
     }
   }

@@ -639,6 +639,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       return out;
     }
     _toolUp(p, click) { const h = this._pick(p) || this.hoverPt; const t = this.tool; if (!t) return;
+      if (t.k === 'perfil') { if (click && h) V3.PerfilVia.clic(h); return; }
       if (t.k === 'lote') { if (click && h) this._loteClick(h); return; } if (t.k === 'disenar') { if (click && h) V3.Disenador.toca(h); return; }
       if (t.k === 'parque') { if (this.servicios.parqueUp(click, h)) return; if (click && h) this.servicios.parqueClic(h); return; }
       if (t.k === 'via') {
