@@ -13,8 +13,15 @@
 
   const host = () => $('pantallas');
   const li = (k, s) => V3.Ico.li(k, s || 20);
+  let pase = 0, foto = 0;
   /* todas usan la misma columna de la izquierda; a la derecha va la ciudad en miniatura o el mapa */
-  function pantalla(html, c) { const h = host(); h.innerHTML = `<div class="pantalla ${c || ''}"><div class="inArte">${V3.Ico.escena()}</div><div class="caja">${html}</div></div>`; return h; }
+  function pantalla(html, c) {
+    const h = host(), P = V3.PORTADAS || []; clearInterval(pase); /* capturas del propio juego que van pasando */
+    const arte = c === 'inJuego' || c === 'inMapa' ? '' : `<div class="inArte">${P.map((q, i) => `<img src="${q[1]}" alt="Captura del juego: ${q[0]}" class="${i === foto ? 'on' : ''}">`).join('')}<span>${P.length ? P[foto][0] : ''}</span></div>`;
+    h.innerHTML = `<div class="pantalla ${c || ''}">${arte}<div class="caja">${html}</div></div>`;
+    if (arte && P.length > 1) pase = setInterval(() => { const L = h.querySelectorAll('.inArte img'); if (!L.length) { clearInterval(pase); return; } L[foto].classList.remove('on'); foto = (foto + 1) % P.length; L[foto].classList.add('on'); h.querySelector('.inArte span').textContent = P[foto][0]; }, 7000);
+    return h;
+  }
   function cerrar() { host().innerHTML = ''; }
   const esc = (t) => String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); /* los nombres pueden venir de un archivo importado */
 
@@ -155,7 +162,7 @@
         <button class="btn" id="importar">${li('sube')}<span>Importar .json</span></button>
         <button class="btn" id="seguir">${li('play')}<span>Seguir jugando</span></button>
         <button class="btn" id="salir">${li('sal')}<span>Salir al inicio</span></button>
-        <p class="sub" id="msg"></p>`);
+        <p class="sub" id="msg"></p>`, 'inJuego');
       $('seguir').onclick = cerrar;
       $('guardar').onclick = async () => { await this.guardar(); $('msg').textContent = 'Partida guardada.'; };
       $('salir').onclick = async () => { await this.guardar(); this.portada(); };

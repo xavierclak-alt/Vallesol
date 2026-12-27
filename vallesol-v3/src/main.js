@@ -92,7 +92,7 @@
         else if (drag.mode === 'tool') this._toolDrag(p);
         last = p; });
       cv.addEventListener('pointerleave', () => { if (this.cur) this.cur.visible = false; });
-      cv.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { const estaba = toques.size; toques.delete(e.pointerId); if (estaba >= 2) { gest = null; if (toques.size === 1) { drag = { mode: 'pan' }; last = [...toques.values()][0]; moved = 99; } else drag = null; return; } } if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'via' && (this.viaPts.length || this.dragVia)) this._viaAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'parque') this.servicios.parqueAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'lote' && this.lotePts.length) { this.lotePts.pop(); this._cursor(); } if (drag && drag.mode === 'tool') this._toolUp(pos(e), moved < 6); else if (drag && moved < 6 && !this.tool && e.button === 0 && this.regVista) { if (!this.regVista.tocar(pos(e))) V3.Horizonte.tocar(pos(e)); else V3.Horizonte.tocar({ x: -9, y: -9 }); } this._pincelFin(); drag = null; });
+      cv.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { const estaba = toques.size; toques.delete(e.pointerId); if (estaba >= 2) { gest = null; if (toques.size === 1) { drag = { mode: 'pan' }; last = [...toques.values()][0]; moved = 99; } else drag = null; return; } } if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'via' && (this.viaPts.length || this.dragVia)) this._viaAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'parque') this.servicios.parqueAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'lote' && this.lotePts.length) { this.lotePts.pop(); this._cursor(); } if (drag && drag.mode === 'tool') this._toolUp(pos(e), moved < 6); else if (drag && moved < (e.pointerType === 'touch' ? 12 : 6) && !this.tool && e.button === 0) this._selecciona(pos(e)); this._pincelFin(); drag = null; });
       cv.addEventListener('pointercancel', (e) => { if (e && e.pointerId !== undefined) toques.delete(e.pointerId); gest = null; this._pincelFin(); drag = null; });
       cv.addEventListener('wheel', (e) => { e.preventDefault(); this._zoomEn(1 + Math.sign(e.deltaY) * 0.12, pos(e)); }, { passive: false });
       this.keys = {};
@@ -150,7 +150,7 @@
       let el = $('ayuda'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'ayuda';
 const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${t}</dd>`).join('') + '</dl>', sec = (t, h, o) => `<details${o ? ' open' : ''}><summary>${t}</summary>${h}</details>`, dedo = this._tactil || matchMedia('(pointer:coarse)').matches;
       el.innerHTML = '<button class="x">×</button><h3>Ayuda</h3>'
-        + sec('Mover la cámara', dedo ? '<p>Un dedo mueve el mapa. Con dos dedos acercas, alejas y giras.</p>' : tec([['W A S D', 'Mover'], ['Q E', 'Girar'], ['Rueda', 'Acercar y alejar'], ['Arrastrar', 'Agarrar el mapa'], ['Clic\u00a0der.', 'Girar e inclinar'], ['Mayús', 'Ir más rápido']]), 1)
+        + sec('Mover la cámara', dedo ? '<p>Toca un edificio, una calle o un servicio para seleccionarlo. Un dedo mueve el mapa. Con dos dedos acercas, alejas y giras.</p>' : tec([['Clic', 'Seleccionar lo que toques'], ['W A S D', 'Mover'], ['Q E', 'Girar'], ['Rueda', 'Acercar y alejar'], ['Arrastrar', 'Agarrar el mapa'], ['Clic\u00a0der.', 'Girar e inclinar'], ['Mayús', 'Ir más rápido']]), 1)
         + sec('Construir', '<p>Elige una categoría en la barra de la izquierda y toca el mapa.</p>' + (dedo ? '<p>Cuando traces una calle, el botón verde la construye y la equis la cancela.</p>' : tec([['Clic', 'Construir o poner un punto'], ['Clic\u00a0der.', 'Quitar el último punto'], ['Esc', 'Soltar la herramienta'], ['Ctrl+Z', 'Deshacer'], ['Mayús', 'Trazar cada 15 grados'], ['B', 'Cómo se marcan los lotes']])), 1)
         + (dedo ? '' : sec('Tiempo y vistas', tec([['Espacio', 'Pausa'], ['1 2 3', 'Velocidad'], ['V', 'Mapas de datos'], ['T', 'Rutas de transporte'], ['X', 'Bajo tierra'], ['L', 'Líneas del terreno'], ['M', 'Silenciar']])))
         + sec('Lotes y edificios', '<p>En Zonas eliges el uso y marcas lotes junto a la calle. Los edificios salen solos cuando hay demanda, que ves en las barras de la esquina.</p><p>Con «Diseñar un lote» le das las medidas y armas el edificio tú.</p><p>Necesitan luz, agua y alcantarillado, que viajan por las calles. Los servicios llegan por distancia de calle y tienen un cupo.</p>')
@@ -808,6 +808,21 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (c) { const ch = c.ch, niv = ch.nivel | 0; this.setTool({ k: 'via', tipo: ch.tipo }); this.setNivel(niv); if (V3.UI && V3.UI._chip) V3.UI._chip({ icon: '🛣️', nombre: (V3.PERFILES[ch.tipo] && V3.PERFILES[ch.tipo].n) || 'Vía' }); this.aviso('Vía copiada: traza para dibujar otra igual'); return; }
       this.aviso('Ahí no hay nada que copiar (servicio, lote o vía)');
     }
+    /* sin herramienta elegida, un clic o un toque selecciona lo que haya debajo; en terreno vacío se quita la selección */
+    _selecciona(p) {
+      if (V3.Foto.on || (V3.Manejo && V3.Manejo.on)) return; const h = this._pick(p), RV = this.regVista;
+      if (RV && RV.tocar(p)) { V3.Horizonte.tocar({ x: -9, y: -9 }); return; } if (RV) V3.Horizonte.tocar(p); if (!h) return;
+      const c = this.calles.cercano(h.x, h.z, 30), hay = this.servicios.en(h.x, h.z, 0.5) || this._loteEn(h.x, h.z) || (c && c.borde < 1) || this.manz.parcelaEn(h.x, h.z), el = $('inspector');
+      if (hay) this._inspeccionar(h.x, h.z); else if (el) el.classList.remove('on');
+    }
+    /* contorno amarillo de lo seleccionado: el lote, el servicio o el tramo de calle; se quita al cerrar la ficha */
+    _marcaSel(P, abierta) {
+      if (this._selM) { this.scene.remove(this._selM); this._selM.geometry.dispose(); this._selM = null; } if (!P || P.length < 2) return;
+      const mb = new V3.MB(), m = this.mundo, c = new T.Color(0xffc83d), w = 0.55, n = P.length;
+      for (let i = 0; i < (abierta ? n - 1 : n); i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue; const nx = -dz / L * w, nz = dx / L * w, k = Math.max(1, Math.ceil(L / 6)), y = (q, x, z) => (q[2] != null ? q[2] : m.heightAt(x, z)) + 0.8;
+        for (let s = 0; s < k; s++) { const ax = a[0] + dx * s / k, az = a[1] + dz * s / k, bx = a[0] + dx * (s + 1) / k, bz = a[1] + dz * (s + 1) / k, ya = y(a, ax, az), yb = y(b, bx, bz); mb.quad([ax - nx, ya, az - nz], [bx - nx, yb, bz - nz], [bx + nx, yb, bz + nz], [ax + nx, ya, az + nz], c, 1, 1); } }
+      this._selM = new T.Mesh(mb.geometry(), new T.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide })); this._selM.renderOrder = 29; this._selM.frustumCulled = false; this.scene.add(this._selM);
+    }
     _inspeccionar(x, z) {
       const ZN = { 1: 'Residencial', 2: 'Comercial', 3: 'Industrial' }, DN = { 1: 'baja', 2: 'media', 3: 'alta' }, esc = (s) => String(s).replace(/[<>&]/g, ''), F = (n) => Math.round(n).toLocaleString('es'), fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
       let h = '', cab = '';
@@ -841,6 +856,9 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         const y = m.heightAt(x, z), sl = Math.hypot(m.heightAt(x + 8, z) - m.heightAt(x - 8, z), m.heightAt(x, z + 8) - m.heightAt(x, z - 8)) / 16, agua = y < m.WL;
         cab = agua ? '🌊 Agua' : '⛰️ Terreno'; h += fila('Altura', y.toFixed(1) + ' m') + fila('Pendiente', Math.round(Math.atan(sl) * 180 / Math.PI) + '°');
       }
+      if (sv && !sobreVia) this._marcaSel(sv.pw || V3.obbCorners(sv, 0.6));
+      else if (sobreVia) { const S = c.ch.pts, hw = c.ch.tp.hw; const L = [], D = []; if (S) S.forEach((p1, i) => { const a1 = S[Math.max(0, i - 1)], b1 = S[Math.min(S.length - 1, i + 1)], dx = b1.x - a1.x, dz = b1.z - a1.z, l1 = Math.hypot(dx, dz) || 1; L.push([p1.x - dz / l1 * hw, p1.z + dx / l1 * hw, p1.y]); D.unshift([p1.x + dz / l1 * hw, p1.z - dx / l1 * hw, p1.y]); }); this._marcaSel(L.concat(D)); }
+      else this._marcaSel(l && l.poly || p && p.poly || null);
       let el = document.getElementById('inspector'); if (!el) { el = document.createElement('div'); el.id = 'inspector'; document.body.appendChild(el); }
       el.innerHTML = '<button class="x" title="Cerrar">×</button><h4>' + cab + '</h4><table>' + h + '</table>' + (sv && !sobreVia ? this.servicios.panelMods(sv) : '') + (edf ? '<button class="gbP seg" id="insCiud">👤 Conocer a ' + (edf.info.pop > 0 ? 'un vecino' : 'alguien que trabaja aquí') + '</button>' + '<div class="insAcc"><button data-ac="mover">' + V3.Ico.li('mv') + 'Mover</button><button data-ac="disenar">' + V3.Ico.li('lapiz') + 'Diseñar</button><button data-ac="demoler">' + V3.Ico.li('bo') + 'Demoler</button></div>' + this._panelEstilo(edf) : '') + '<small>x ' + Math.round(x) + ' · z ' + Math.round(z) + '</small>'; el.classList.add('on'); if (edf) { this._ligarEstilo(el, edf); el.querySelectorAll('[data-ac]').forEach((b) => { b.onclick = () => V3.NX.accionEdif(b.dataset.ac, edf); }); $('insCiud').onclick = () => { el.classList.remove('on'); this.setTool(null); V3.Ciud.clic(this, edf.cx, edf.cz); }; }
       el.querySelector('.x').onclick = () => el.classList.remove('on'); if (sv && !sobreVia) { const ref = () => { const y = el.scrollTop; this._inspeccionar(sv.x, sv.z); el.scrollTop = y; }; el.querySelectorAll('.mod').forEach((b) => { b.onclick = () => { this.setTool({ k: 'modulo', it: sv, m: b.dataset.m }); ref(); }; }); el.querySelectorAll('[data-v]').forEach((b) => { b.onclick = () => { this.servicios.vehiculo(sv, +b.dataset.v); ref(); }; }); }

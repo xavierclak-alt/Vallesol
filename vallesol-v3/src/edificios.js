@@ -243,7 +243,7 @@
       const a = poly[fl ? e : i], b = poly[fl ? i : e];
       const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, tx = dx / L, tz = dz / L, nx = -dz / L, nz = dx / L;
       const h = o.h || 2.2, y = (o.y != null ? o.y : E.y0) + 0.04; if (L < w + 1.6) return null; E.info.puertas = (E.info.puertas || 0) + 1;
-      const tt = Math.max((w / 2 + 0.6) / L, Math.min(1 - (w / 2 + 0.6) / L, t)), c = [a[0] + dx * tt, a[1] + dz * tt]; E.puertas.push({ x: c[0], z: c[1], nx, nz, w, garaje: !!o.garaje || h < 4.6 && w > 2.3 && !o.vidrio, fuera: o.garaje || o.step === false ? 0 : 0.5 }); E.huecos.push([c[0], c[1], w / 2 + (o.porche ? 1.5 : o.marquesina ? 1.05 : 0.3), y + h + (o.garaje ? 1.6 : 0.65), y]);
+      const tt = Math.max((w / 2 + 0.6) / L, Math.min(1 - (w / 2 + 0.6) / L, t)), c = [a[0] + dx * tt, a[1] + dz * tt]; E.puertas.push({ x: c[0], z: c[1], nx, nz, w, h, y, vidrio: !!o.vidrio, col: o.col, garaje: !!o.garaje || h < 4.6 && w > 2.3 && !o.vidrio, fuera: o.garaje || o.step === false ? 0 : 0.5 }); E.huecos.push([c[0], c[1], w / 2 + (o.porche ? 1.5 : o.marquesina ? 1.05 : 0.3), y + h + (o.garaje ? 1.6 : 0.65), y]);
       const mb = E.mb('plain'), P = (u, d, yy) => [c[0] + tx * u + nx * d, yy, c[1] + tz * u + nz * d], q = (u, d) => [c[0] + tx * u + nx * d, c[1] + tz * u + nz * d];
       const fw = w / 2 + 0.12;
       if (o.garaje) { /* acceso a estacionamiento subterráneo: boca oscura con cinta amarilla y cartel P */
