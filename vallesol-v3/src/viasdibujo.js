@@ -389,7 +389,7 @@
           for (let k = 0; k < ring.length; k++) upTri(c0, ring[(k + 1) % ring.length], ring[k]);
           continue;
         }
-        if (n.segs.size === 1) { /* final de calle: bulbo redondo con bordillo y acera que lo rodea */
+        if (n.segs.size === 1 && !(n.x < 6 || n.z < 6 || n.x > V3.CFG.SZ - 6 || n.z > V3.CFG.SZ - 6)) { /* final de calle: bulbo redondo con bordillo y acera que lo rodea (no en el borde del mapa: ahí la vía sigue en el mapa vecino) */
           let dch = null, dend = 0; for (const ch of extremo.get(n.id) || nada) { if (ch.cls !== 'via') continue; if (ch.na === n.id) { dch = ch; dend = 0; break; } if (ch.nb === n.id) { dch = ch; dend = 1; break; } }
           if (dch) {
             const qq = dend ? dch.pts[dch.pts.length - 1] : dch.pts[0], ox = dend ? qq.tx : -qq.tx, oz = dend ? qq.tz : -qq.tz, a0 = Math.atan2(oz, ox), rr = dch.tp.hwCalz || dch.hw, aw = Math.max(0, dch.hw - rr), yS = y + 0.28;

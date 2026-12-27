@@ -171,7 +171,7 @@
         if (TIPOS[s.tipo].cls !== cls || (s.nivel | 0) !== nv) continue;
         const a = this.nodes.get(s.a), b = this.nodes.get(s.b);
         const pa = (a.x - P.x) * ux + (a.z - P.z) * uz, pb = (b.x - P.x) * ux + (b.z - P.z) * uz;
-        if (Math.abs(-(a.x - P.x) * uz + (a.z - P.z) * ux) > 1.2 || Math.abs(-(b.x - P.x) * uz + (b.z - P.z) * ux) > 1.2) continue;
+        const tol = Math.max(1.2, Math.min(6, TIPOS[s.tipo].hw * 0.8)); /* trazar encima de una calle curva: vale desviarse hasta casi media calle */ if (Math.abs(-(a.x - P.x) * uz + (a.z - P.z) * ux) > tol || Math.abs(-(b.x - P.x) * uz + (b.z - P.z) * ux) > tol) continue;
         const lo = Math.min(pa, pb) / L, hi = Math.max(pa, pb) / L;
         if ((Math.min(hi, 1) - Math.max(lo, 0)) * L < 1.5) continue;
         out.push({ s, lo, hi });
@@ -189,14 +189,14 @@
       const ux = dx / L, uz = dz / L, D = 7, E = 1.5 / L, mover = new Map();
       const lat = (n) => -(n.x - na.x) * uz + (n.z - na.z) * ux, tt = (n) => ((n.x - na.x) * ux + (n.z - na.z) * uz) / L;
       for (const s of this.segs.values()) {
-        if (s.fijo || TIPOS[s.tipo].cls !== cls || (s.nivel | 0) !== nv) continue;
+        if (TIPOS[s.tipo].cls !== cls || (s.nivel | 0) !== nv) continue;
         const a = this.nodes.get(s.a), b = this.nodes.get(s.b), la = lat(a), lb = lat(b);
         if (Math.abs(la) > D || Math.abs(lb) > D || (Math.abs(la) < 1.2 && Math.abs(lb) < 1.2)) continue;
         const ta = tt(a), tb = tt(b); if ((Math.min(Math.max(ta, tb), 1) - Math.max(Math.min(ta, tb), 0)) * L < 1.5) continue;
         const sx = b.x - a.x, sz = b.z - a.z, sl = Math.hypot(sx, sz); if (sl < 1 || Math.abs(sx * ux + sz * uz) / sl < 0.94) continue; /* casi paralela (<20°) */
         for (const n of [a, b]) { if (n === na || n === nb) continue; const t = tt(n); if (t <= E || t >= 1 - E) continue; mover.set(n.id, n); }
       }
-      for (const n of mover.values()) { let ok = true; for (const q of n.segs) { const e = this.segs.get(q); if (e.fijo || (e.nivel | 0) !== nv) { ok = false; break; } } if (!ok) continue; const l = lat(n); n.x -= -uz * l; n.z -= ux * l;
+      for (const n of mover.values()) { let ok = true; for (const q of n.segs) { const e = this.segs.get(q); if ((e.nivel | 0) !== nv) { ok = false; break; } } if (!ok) continue; const l = lat(n); n.x -= -uz * l; n.z -= ux * l;
         /* si el plan ya creó un nodo en ese punto, se funden (si no, quedarían dos nodos y dos calzadas encima) */
         let o = null, od = 1.2; for (const m of this.nodes.values()) { if (m.id === n.id) continue; const d = Math.hypot(m.x - n.x, m.z - n.z); if (d < od) { od = d; o = m; } } if (!o) continue;
         for (const q of [...n.segs]) { const e = this.segs.get(q); if (!e) continue; const otro = e.a === n.id ? e.b : e.a;
@@ -294,7 +294,7 @@
     demoler(x, z, r) {
       const quitar = [];
       for (const s of this.segs.values()) {
-        if (s.fijo) continue; const a = this.nodes.get(s.a), b = this.nodes.get(s.b);
+        const a = this.nodes.get(s.a), b = this.nodes.get(s.b);
         if (V3.ptSeg(x, z, a.x, a.z, b.x, b.z).d < r + TIPOS[s.tipo].hw) quitar.push(s);
       }
       for (const s of quitar) { this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id); }
