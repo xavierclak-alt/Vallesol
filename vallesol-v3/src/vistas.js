@@ -9,6 +9,7 @@
     ['Transporte', [['@transporte', '🚌', 'Rutas y paradas (T)'], ['@subte', '🚇', 'Subterránea (X)']]],
   ];
   const LEY = { desg: 'verde bien · rojo rota', lim: 'verde lento · rojo rápido', tr: 'verde fluido · rojo atasco', cont: 'más marrón = más contaminado', ruido: 'más violeta = más ruido', val: 'verde alto · rojo bajo', soc: 'verde = más oportunidades', cri: 'verde bajo · rojo alto', rec: 'amarillo fértil · verde bosque · rojizo mineral · morado petróleo · rosado calor', en: 'verde abastecido · rojo falta', ag: 'verde abastecido · rojo falta', al: 'verde tratada · rojo falta' };
+  const ICO = { pol: 'escudo', bom: 'fuego', sal: 'cruz', edu: 'libro', par: 'arbol', cul: 'copa', gob: 'ley', fun: 'guarda', cor: 'caja', net: 'nube', ref: 'hogar', cal: 'sol', qn: 'auto', en: 'rayo', ag: 'gota', al: 'bas', tr: 'auto', desg: 'ruta', lim: 'sem', cont: 'nube', ruido: 'onda', val: 'graf', soc: 'gente', cri: 'avi', rec: 'capa', '@transporte': 'metro', '@subte': 'metro' };
   let abierto = false, timer = 0;
   function actual(J) { const S = J.servicios, T = J.transporte; return (T && T.vista) ? '@' + T.vista : (S && S.vista) || ''; }
   function pintar(J) {
@@ -25,11 +26,10 @@
   }
   function crear(J) {
     const p = document.createElement('div'); p.id = 'panelVistas'; p.className = 'oculto';
-    p.innerHTML = '<h4><span>👁 Vistas</span><button class="vx" title="Apagar vista">Normal</button></h4>' + GRUPOS.map((g) => `<section><label>${g[0]}</label><div class="vrej">${g[1].map((x) => `<button class="vc" data-k="${x[0]}"><i>${x[1]}</i>${x[2]}</button>`).join('')}</div></section>`).join('') + '<small class="vley"></small>';
+    p.innerHTML = '<h4><span>Mapas</span></h4><button class="vx" title="Apagar el mapa de colores">Ver la ciudad normal</button>' + GRUPOS.map((g) => `<section><label>${g[0]}</label><div class="vrej">${g[1].map((x) => `<button class="vc" data-k="${x[0]}">${V3.Ico.li(ICO[x[0]] || 'ojo', 20)}<span>${V3.Ico.limpio(x[2])}</span></button>`).join('')}</div></section>`).join('') + '<small class="vley"></small>';
     $('hud').appendChild(p);
     p.querySelectorAll('.vc').forEach((b) => b.onclick = () => elegir(J, b.dataset.k));
     p.querySelector('.vx').onclick = () => { const S = J.servicios, T = J.transporte; if (T && T.vista) T.setVista(T.vista); if (S.vista) { S.vista = null; S._vistaMalla(); } pintar(J); };
-    document.addEventListener('pointerdown', (e) => { if (abierto && !p.contains(e.target) && !e.target.closest('#vistaBtn')) cerrar(); }, true);
     return p;
   }
   function cerrar() { abierto = false; const p = $('panelVistas'); if (p) p.classList.add('oculto'); clearInterval(timer); }

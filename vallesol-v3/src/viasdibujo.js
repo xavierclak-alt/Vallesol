@@ -212,7 +212,8 @@
                 const M = 7; /* sin parqueo a menos de 7 m de un cruce: la acera se ensancha (extensión de esquina) */
                 const lb = ch.entL && ((s) => junto(ch, f.c, s, 4)); if (lb) strip(ch, o1, o2, lf, asf, null, false, 0, (s) => !lb(s)); /* nadie se estaciona frente a la boca de un callejón */
                 strip(ch, o1, o2, lf, V3.tint('asfalto', 0.07), null, false, M, lb); strip(ch, f.c < 0 ? o2 - 0.12 : o1, f.c < 0 ? o2 : o1 + 0.12, lf + 0.03, bla, null, false, M, lb);
-                for (let s0 = 3; s0 < ch.len; s0 += 6) if ((!ch.cutA || s0 > ch.cutA + M) && (!ch.cutB || s0 < ch.len - ch.cutB - M) && !(lb && lb(s0))) cross(o1 + 0.1, o2 - 0.1, s0, 0.14, bla, lf + 0.03);
+                if (f.ang) { /* en ángulo (60°): rayas inclinadas; se entra de frente desde el carril de ese lado */ const enp = (s) => { let i = 0; while (i < pc.length - 2 && pc[i + 1].s < s) i++; const A = pc[i], B = pc[i + 1], t = V3.clamp((s - A.s) / Math.max(1e-6, B.s - A.s), 0, 1), q = { ...A }; for (const c of ['x', 'y', 'z', 'tx', 'tz', 's']) q[c] = A[c] + (B[c] - A[c]) * t; return q; }, v = f.c < 0 ? 1 : -1, g = (o2 - o1) * 0.55, a0 = f.c < 0 ? o1 : o2, b0 = f.c < 0 ? o2 : o1; for (let s0 = 3; s0 < ch.len - 4; s0 += 3) { const s1 = s0 + v * g; if ((ch.cutA && Math.min(s0, s1) < ch.cutA + M) || (ch.cutB && Math.max(s0, s1) > ch.len - ch.cutB - M) || (lb && lb(s0)) || s1 < 1 || s1 > ch.len - 1) continue; const qa = enp(s1), qb = enp(s0), qa2 = enp(s1 + 0.14), qb2 = enp(s0 + 0.14), y0 = lf + 0.03, A = [P3(qa, a0, y0), P3(qb, b0, y0), P3(qb2, b0, y0), P3(qa2, a0, y0)]; if (f.c < 0) mb.quad(A[0], A[1], A[2], A[3], bla, 1, 1); else mb.quad(A[3], A[2], A[1], A[0], bla, 1, 1); } }
+                else for (let s0 = 3; s0 < ch.len; s0 += 6) if ((!ch.cutA || s0 > ch.cutA + M) && (!ch.cutB || s0 < ch.len - ch.cutB - M) && !(lb && lb(s0))) cross(o1 + 0.1, o2 - 0.1, s0, 0.14, bla, lf + 0.03);
                 if (ch.cutA || ch.cutB) { const ei = f.c < 0 ? o2 : o1, ac = V3.col('acera'), bo = V3.col('bordillo');
                   for (let i = 0; i < pc.length - 1; i++) {
                     const q0 = pc[i], q1 = pc[i + 1]; if (!((ch.cutA && q0.s < ch.cutA + M) || (ch.cutB && q1.s > ch.len - ch.cutB - M))) continue;
@@ -466,6 +467,11 @@
           for (let o = -hwm + 1; o < hwc - 0.9; o += 1.15) {
             const a = P3(q, o, ly), b = P3(q, o + 0.6, ly), c = P3(q2, o + 0.6, ly), d = P3(q2, o, ly);
             const vs = [a, b, c, d].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, bla)); upTri(vs[0], vs[1], vs[2]); upTri(vs[0], vs[2], vs[3]);
+          }
+          /* rebajes de bordillo accesibles (ADA 705): franja de aviso amarilla con botones táctiles, de 0,9 m, en cada extremo del paso de cebra */
+          for (const [o0, o1] of [[-hwm + 0.1, -hwm + 1.0], [hwc - 1.0, hwc - 0.1]]) {
+            const a = P3(q, o0, ly + 0.01), b = P3(q, o1, ly + 0.01), c = P3(q2, o1, ly + 0.01), d = P3(q2, o0, ly + 0.01);
+            const vs = [a, b, c, d].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, amar)); upTri(vs[0], vs[1], vs[2]); upTri(vs[0], vs[2], vs[3]);
           }
           /* línea de pare (MUTCD 3B.16): barra blanca de 0,5 m a 1,5 m antes de la cebra, solo en los carriles que llegan al cruce; en una rotonda se cede el paso y no se pinta */
           if (!(armsDe.get(nid) || []).some((m) => m.ch.rot)) {

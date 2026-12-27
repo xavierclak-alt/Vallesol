@@ -107,7 +107,10 @@
       const L = this.aparc = []; this.libres = []; this.mn = []; /* huecos libres y maniobras: parqueo.js */ this.ocE = 0.42 + 0.4 * Math.min(1, (this.j.edificios ? this.j.edificios.lotes.size : 0) / 3000); /* en una ciudad grande casi no hay dónde estacionar */
       for (const ch of this.chV) {
         if (ch.cls !== 'via' || !ch.tp.estac || !ch.tp.estac.length) continue;
-        for (const e of ch.tp.estac) for (let s = ch.cutA + 9 + (ch.tap && ch.tap[0] ? ch.tap[0].L : 0), k = 0; s < ch.len - ch.cutB - 9 - (ch.tap && ch.tap[1] ? ch.tap[1].L : 0); s += 6.4, k++) {
+        for (const e of ch.tp.estac) if (e.ang) { /* parqueo en ángulo: un auto cada 3 m, de frente a la acera; se llena más que el de línea */
+          const v = e.o < 0 ? 1 : -1, sg = v, g = e.w * 0.275; for (let s = ch.cutA + 13, k = 0; s < ch.len - ch.cutB - 13; s += 3, k++) { if ((ch.pasos && V3.Pasos.en(ch, s, 14)) || hash(ch.id * 2.3 + e.o, k) > this.ocE + 0.14) continue; const sl = Math.floor((s - 3) / 3) * 3 + 4.5, q = samp(ch, sl + v * g); if (q.tunel) continue;
+            const an = 0.5236 + (hash(ch.id, k * 3) - 0.5) * 0.05, ax = Math.sign(e.o) * Math.cos(an), at = sg * Math.sin(an), hx = q.tx * at - q.tz * ax, hz = q.tz * at + q.tx * ax, l = Math.hypot(hx, hz) || 1; L.push([q.x - q.tz * e.o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * e.o, hx / l, hz / l, PARK[(hash(k * 1.7, ch.id) * PARK.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0]]); } }
+        for (const e of ch.tp.estac) if (!e.ang) for (let s = ch.cutA + 9 + (ch.tap && ch.tap[0] ? ch.tap[0].L : 0), k = 0; s < ch.len - ch.cutB - 9 - (ch.tap && ch.tap[1] ? ch.tap[1].L : 0); s += 6.4, k++) {
           if (ch.pasos && V3.Pasos.en(ch, s, 14)) continue; /* nada estacionado junto a la vía del tren */
           if (hash(ch.id * 3.1 + e.o, k) > this.ocE) { this.libres.push({ ch, s, o: e.o, sg: e.o < 0 ? 1 : -1 }); continue; } const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.8); if (q.tunel) continue;
           const o = e.o + (hash(k, e.o) - 0.5) * 0.24, sg = e.o < 0 ? 1 : -1, yaw = (hash(ch.id, k * 3) - 0.5) * 0.06, hx = sg * q.tx, hz = sg * q.tz, c = Math.cos(yaw), sn = Math.sin(yaw);

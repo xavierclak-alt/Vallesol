@@ -257,7 +257,8 @@
       mb.quad(P(-w / 2, 0.08, y), P(w / 2, 0.08, y), P(w / 2, 0.08, y + h), P(-w / 2, 0.08, y + h), o.col || col(0x6b4a2f), 1, 1);
       if (o.vidrio) { mb.quad(P(-w / 2 + 0.12, 0.1, y + 0.25), P(w / 2 - 0.12, 0.1, y + 0.25), P(w / 2 - 0.12, 0.1, y + h - 0.1), P(-w / 2 + 0.12, 0.1, y + h - 0.1), col(0x4a5f6c), 1, 1); mb.quad(P(-0.03, 0.11, y + 0.25), P(0.03, 0.11, y + 0.25), P(0.03, 0.11, y + h - 0.1), P(-0.03, 0.11, y + h - 0.1), V3.col('lineaBlanca'), 1, 1); }
       else mb.quad(P(w / 2 - 0.28, 0.1, y + 1.0), P(w / 2 - 0.16, 0.1, y + 1.0), P(w / 2 - 0.16, 0.1, y + 1.12), P(w / 2 - 0.28, 0.1, y + 1.12), col(0xd4b24a), 1, 1);
-      if (o.step !== false) E.box([q(-w / 2 - 0.4, 0), q(w / 2 + 0.4, 0), q(w / 2 + 0.4, 0.9), q(-w / 2 - 0.4, 0.9)], y - 0.05, y + 0.16, V3.col('concreto'));
+      if (o.step !== false) E.box([q(-w / 2 - 0.4, 0), q(w / 2 + 0.4, 0), q(w / 2 + 0.4, 1.5), q(-w / 2 - 0.4, 1.5)], y - 0.05, y + 0.013, V3.col('concreto')); /* entrada a nivel: umbral de 1,3 cm y descanso de 1,5 m (ADA 404: máx. 1,3 cm, descanso ≥ 1,5 m); la puerta de 1,1 m deja ≥ 0,81 m libres */
+      mb.quad(P(-0.3, 0.12, y + h + 0.08), P(0.3, 0.12, y + h + 0.08), P(0.3, 0.12, y + h + 0.26), P(-0.3, 0.12, y + h + 0.26), col(0x2fbf71), 1, 1); /* rótulo verde de salida sobre la puerta */
       if (o.porche) { const pd = 2.2, pw = w / 2 + 1.3; E.box([q(-pw, 0), q(pw, 0), q(pw, pd), q(-pw, pd)], y + h + 0.45, y + h + 0.6, o.techo || V3.col('tejaOscura')); for (const sd of [-1, 1]) { const px = sd * (pw - 0.15); E.box([q(px - 0.1, pd - 0.25), q(px + 0.1, pd - 0.25), q(px + 0.1, pd - 0.05), q(px - 0.1, pd - 0.05)], y, y + h + 0.45, V3.col('lineaBlanca')); } E.box([q(-pw, 0.05), q(pw, 0.05), q(pw, pd), q(-pw, pd)], y - 0.05, y + 0.12, V3.col('concreto')); }
       else if (o.marquesina) E.box([q(-w / 2 - 0.9, 0), q(w / 2 + 0.9, 0), q(w / 2 + 0.9, 1.5), q(-w / 2 - 0.9, 1.5)], y + h + 0.3, y + h + 0.42, o.techo || V3.col('metal'));
       return c;

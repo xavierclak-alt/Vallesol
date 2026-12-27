@@ -7,11 +7,11 @@
   const barras = (L, col) => { const mx = Math.max(...L.map((a) => a[1]), 1e-9); return L.map((a) => `<div class="gbF"><span>${a[0]}</span><em><u style="width:${Math.round(100 * a[1] / mx)}%;background:${col}"></u></em><b>${F(a[1])}</b></div>`).join(''); };
   const kpi = (L) => `<div class="gbK">${L.map((a) => `<div><b class="${a[2] || ''}">${a[0]}</b><small>${a[1]}</small></div>`).join('')}</div>`;
   const Gob = {
-    tab: 'leyes', grupo: 'Todas', pines: [],
+    TABS, tab: 'leyes', grupo: 'Todas', pines: [],
     abierto() { const e = $('panelGob'); return !!e && !e.classList.contains('oculto'); },
     abrir(j, tab) {
       let el = $('panelGob'); if (!el) { el = document.createElement('div'); el.id = 'panelGob'; el.className = 'oculto'; $('hud').appendChild(el); addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.abierto()) V3.UI.cerrar(); }); }
-      if (!this.abierto()) { j.setTool(null); const n = $('riel') && [...$('riel').children][V3.UI.menu.findIndex((m) => m.id === 'gestion')]; if (n) n.classList.add('act'); }
+      if (!this.abierto()) { j.setTool(null); }
       this.j = j; this.tab = tab; el.classList.remove('oculto'); this._vista(tab === 'crimen' ? 'cri' : tab === 'industria' ? 'rec' : tab === 'calles' ? 'desg' : tab === 'transito' ? 'lim' : tab === 'correo' ? 'net' : tab === 'emerg' && j.servicios.items.some((i) => i.id === 'e_refugio') ? 'ref' : null); j.ambiente.mostrarDistritos(tab === 'distritos'); if (tab === 'vecinos') V3.Tratos.nombres(j).then(() => { if (this.abierto() && this.tab === 'vecinos') this.pintar(); }); this.pintar(); el.scrollTop = 0; if (!this._raf) this._mover();
     },
     cerrar() { if (!this.abierto()) return; $('panelGob').classList.add('oculto'); this._vista(null); if (this.j.ambiente && !(this.j.tool && this.j.tool.k === 'distrito')) this.j.ambiente.mostrarDistritos(false); this._pines([]); },
@@ -24,9 +24,10 @@
     refrescar() { if (this.abierto() && !(document.activeElement && document.activeElement.tagName === 'INPUT' && $('panelGob').contains(document.activeElement))) this.pintar(); },
     pintar() {
       const el = $('panelGob'), j = this.j, y = el.scrollTop; el.classList.toggle('ancho', this.tab === 'leyes' || (this.tab === 'distritos' && j.ambiente.dist.size > 0));
-      el.innerHTML = `<h3>⚖️ Gobierno<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>` + this['_' + this.tab](j);
+      el.innerHTML = `<h3>Ciudad<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${[['res', 'Resumen'], ['eco', 'Dinero'], ['hit', 'Hitos']].map((t) => `<button class="pest" data-tb="${t[0]}">${t[1]}</button>`).join('')}${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${V3.Ico.limpio(t[1])}</button>`).join('')}</div>` + this['_' + this.tab](j);
       el.scrollTop = y; { const t = el.querySelector('.gbT'), on = t.querySelector('.on'); if (on) t.scrollLeft = on.offsetLeft - t.offsetLeft - 60; } el.querySelector('.x').onclick = () => V3.UI.cerrar();
       el.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => this.abrir(j, b.dataset.t); });
+      el.querySelectorAll('[data-tb]').forEach((b) => { b.onclick = () => { V3.UI.cerrar(); V3.Tablero.alternar(true, b.dataset.tb); }; });
       el.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { this.grupo = b.dataset.g; this.pintar(); }; });
       el.querySelectorAll('[data-ley]').forEach((b) => { b.onclick = () => { const S = j.sim, o = b.dataset.ley; V3.Ord.poner(S, o, !V3.Ord.activa(S, o)); S._demanda(); j.servicios.calcular(S.pop, S.empleos); /* calcular vuelve a pintar este panel */ if (!$('panelEco').classList.contains('oculto')) j.panelEco(true); }; });
       el.querySelectorAll('[data-ir]').forEach((b) => { b.onclick = () => { const [x, z] = b.dataset.ir.split(',').map(Number); j.irA(x, z); if (b.dataset.pon) this._poner(j, b.dataset.pon); }; });
@@ -34,7 +35,7 @@
       el.querySelectorAll('[data-of]').forEach((b) => { b.onclick = () => { if (V3.Tratos.aceptar(j, b.dataset.of)) j.servicios.calcular(j.sim.pop, j.sim.empleos); this.pintar(); }; });
       el.querySelectorAll('[data-rom]').forEach((b) => { b.onclick = () => { if (this._seguro !== b.dataset.rom) { this._seguro = b.dataset.rom; setTimeout(() => { this._seguro = null; }, 6000); this.pintar(); return; } this._seguro = null; V3.Tratos.romper(j, +b.dataset.rom); j.servicios.calcular(j.sim.pop, j.sim.empleos); this.pintar(); }; });
       el.querySelectorAll('[data-asf]').forEach((b) => { b.onclick = () => { const c = V3.Calzada, ch = j.calles.chains.find((q) => q.id === +b.dataset.asf); if (ch && c.reasfaltar(j, ch, true)) { j.servicios.calcular(j.sim.pop, j.sim.empleos); j.servicios._vistaMalla(); } }; });
-      el.querySelectorAll('[data-nor]').forEach((b) => { b.onclick = () => { const it = V3.UI.menu.find((m) => m.id === 'transporte').subs.flatMap((s) => s.items).find((q) => q.id === b.dataset.nor), no = V3.Desbloqueo.bloqueo(j, it); if (no) { j.aviso(no); return; } V3.UI.cerrar(); j.setTool(it.tool); if (V3.UI._chip) V3.UI._chip(it); j.aviso(it.nombre + ': toca una calle'); }; });
+      el.querySelectorAll('[data-nor]').forEach((b) => { b.onclick = () => { const it = V3.UI.menu.flatMap((m) => m.subs || []).flatMap((s) => s.items).find((q) => q.id === b.dataset.nor), no = V3.Desbloqueo.bloqueo(j, it); if (no) { j.aviso(no); return; } V3.UI.cerrar(); j.setTool(it.tool); if (V3.UI._chip) V3.UI._chip(it); j.aviso(it.nombre + ': toca una calle'); }; });
       el.querySelectorAll('[data-tar]').forEach((b) => { b.onclick = () => { const [i, t] = b.dataset.tar.split(',').map(Number), p = (j.calles.peajes || [])[i]; if (!p) return; if (t) V3.Calzada.tarifa(j, p, t); else V3.Calzada.quitarPeaje(j, p); j.servicios.calcular(j.sim.pop, j.sim.empleos); this.pintar(); }; });
       if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); if (this.tab === 'alcalde') V3.Elec.enlazar(j, this, el); if (this.tab === 'emerg') V3.Des.enlazar(j, this, el); if (this.tab === 'invierno') V3.Inv.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
       el.querySelectorAll('[data-ren]').forEach((b) => { b.onclick = () => { const t = V3.Tratos.L[+b.dataset.ren]; if (t) t.a = !t.a; this.pintar(); }; });

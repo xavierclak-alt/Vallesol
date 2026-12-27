@@ -1,0 +1,200 @@
+/* Vallesol v3 — interfaz: riel con siete categorías a la izquierda y UNA sola columna. En la columna se construye (calles y lotes se cambian tocando su dibujo)
+   y en ese mismo sitio se abren los demás paneles (mapas, avisos, ciudad, ficha de edificio, menú): nunca hay dos a la vez. A la derecha, el mapa libre.
+   Los paneles de otros módulos no se mueven de sitio en el código: el CSS los clava en la columna y aquí se cuida que solo quede uno. */
+(function () {
+  'use strict';
+  const V3 = window.V3, $ = (id) => document.getElementById(id), Ic = V3.Ico, li = Ic.li;
+  const J = () => window.vallesol, jugando = () => { const j = J(); return !!(j && j.mundo && !j.cargando && j.sim && $('hud') && !$('hud').classList.contains('oculto')); };
+  const F = (n) => V3.fmtNum(Math.round(n)), mk = (id, clase, html, padre) => { const d = document.createElement('div'); d.id = id; d.className = clase || ''; d.innerHTML = html || ''; (padre || $('hud')).appendChild(d); return d; };
+  const quita = (id) => { const e = $(id); if (e) e.classList.remove('on'); }, oculta = (id) => { const e = $(id); if (e) e.classList.add('oculto'); }, equis = (s) => { const b = document.querySelector(s); if (b) b.click(); };
+  /* paneles que viven en la columna: cómo se cierra cada uno */
+  const PANELES = { panelGob: () => V3.Gob.cerrar(), panelVistas: () => V3.Vistas.cerrar(), consejo: () => V3.Consejeros.cerrar(), tablero: () => V3.Tablero.alternar(false), inspector: () => quita('inspector'), panelTraf: () => equis('#panelTraf h3 button') || oculta('panelTraf'), panelVecinos: () => quita('panelVecinos'), panelNombres: () => equis('#panelNombres .x'), panelCiud: () => equis('#panelCiud .x'), panelDemanda: () => equis('#panelDemanda .x'), panelEtapas: () => equis('#panelEtapas .x'), panelSubte: () => { const t = J().transporte; if (t.vista === 'subte') t.setVista('subte'); }, lineasP: () => equis('#lineasP .x'), calidad: () => { const e = $('calidad'); if (e) e.remove(); }, audioPanel: () => oculta('audioPanel'), ayuda: () => { const e = $('ayuda'); if (e) e.remove(); }, nxMenu: () => oculta('nxMenu') };
+  const vis = (e) => !!e && e.getClientRects().length > 0 && getComputedStyle(e).display !== 'none' && e.childNodes.length > 0;
+  const seg = (L, act, d) => `<div class="nxSeg">${L.map(([v, t, tit]) => `<button data-${d}="${v}" class="${String(v) === String(act) ? 'on' : ''}"${tit ? ` title="${tit}" aria-label="${tit}"` : ''}>${t}</button>`).join('')}</div>`;
+  const fila = (t, c) => `<div class="nxF"><span>${t}</span>${c}</div>`, paso = (v, d) => `<div class="nxPaso"><button data-${d}="-1" aria-label="Menos">${li('men', 18)}</button><b>${v}</b><button data-${d}="1" aria-label="Más">${li('mas', 18)}</button></div>`;
+  const chips = (L, act, d) => `<div class="nxCh">${L.map(([v, t]) => `<button data-${d}="${v}" class="${String(v) === String(act) ? 'on' : ''}">${t}</button>`).join('')}</div>`;
+  const deSel = (id, act) => chips([...$(id).options].map((o) => [o.value, o.textContent.replace(/^(Autom.tic[oa]|Automático)$/, 'Auto')]), act != null ? act : $(id).value, 'sel="' + id + '" data-v');
+  const COB = { Seguridad: 'pol', Salud: 'sal', 'Educación': 'edu', Parques: 'par', Cultura: 'cul', Gobierno: 'gob', Cementerios: 'fun', 'Correo e internet': 'cor', Emergencias: 'ref' }, RED = { 'Energía': 'en', Agua: 'ag', Basura: 'ba' };
+
+  const NX = (V3.NX = {
+    parte: 'C', parteL: 'edificio', mas: false, it: null, panel: null,
+    init(j) {
+      if (this.j) return; this.j = j; document.body.id = 'nx'; j.unionVia = 'centro'; j.tamPincel = 0;
+      mk('nxAlm', 'oculto'); const fly = $('fly'); mk('nxOp', '', '', fly); mk('ficha', '', '', fly); fly.insertBefore($('flyBus'), $('nivel2'));
+      const X = document.createElement('button'); X.id = 'nxX'; X.onclick = () => this.cerrar(); $('hud').appendChild(X);
+      const L = document.createElement('button'); L.id = 'nxLupa'; L.innerHTML = li('mira', 20); L.title = 'Buscar'; L.onclick = () => { fly.classList.toggle('busca'); if (fly.classList.contains('busca')) $('flyBus').focus(); else { $('flyBus').value = ''; $('flyBus').oninput({ target: $('flyBus') }); } }; fly.appendChild(L);
+      /* ciudad, dinero, hora y velocidad */
+      const inf = mk('nxInfo', '', `<button id="nxCara" title="Cómo va la ciudad"></button><button id="nxCiu" title="La ciudad"><b></b><small></small></button><button id="nxDin" title="Dinero"><b></b><small></small></button><div id="nxHora"><b></b><small></small></div>`); inf.appendChild($('velBtns'));
+      [['0', 'pausa'], ['1', 'play'], ['2', 'rapido'], ['4', 'max']].forEach(([v, k]) => { const b = document.querySelector(`#velBtns [data-v="${v}"]`); if (b) b.innerHTML = li(k, 18); });
+      $('nxCara').onclick = $('nxCiu').onclick = () => this.ciudad('res'); $('nxDin').onclick = () => this.ciudad('eco');
+      mk('nxTop', '', `<button data-g="vel" title="Pausa o seguir"></button><button data-g="mapas" title="Mapas">${li('capa', 22)}</button><button data-g="avisos" title="Avisos">${li('avi', 22)}<i class="nxN"></i></button><button data-g="menu" title="Menú">${li('menu', 22)}</button>`).onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) this.global(b.dataset.g); };
+      const u = document.createElement('button'); u.id = 'nxUndo'; u.title = 'Deshacer (Ctrl+Z)'; u.innerHTML = li('un', 22); u.onclick = () => j._atrasToque(); $('hud').appendChild(u);
+      mk('nxMapa', '', '<canvas width="368" height="248"></canvas><div class="nxDem" title="Qué pide la ciudad"></div>'); this._mapa();
+      mk('nxSi', 'oculto', `<button data-s="no" aria-label="Cancelar">${li('x', 26)}</button><button data-s="si" aria-label="Construir">${li('ok', 26)}</button>`).onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) this.sino(b.dataset.s === 'si'); };
+      mk('nxFin', 'oculto', '').onclick = () => { j._finToque(); };
+      mk('nxCam', '', `<button data-c="1" title="Ver más desde arriba">${li('arriba', 20)}</button><button data-c="-1" title="Ver más de lado">${li('abajo', 20)}</button>`).onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) j.camPitch = V3.clamp(j.camPitch + 0.15 * +b.dataset.c, 0.25, 1.45); };
+      document.body.insertAdjacentHTML('beforeend', '<svg id="nxGiros" aria-hidden="true"></svg>');
+      const st = j.setTool; j.setTool = function (t) { const r = st.apply(this, arguments); NX.alHerramienta(); return r; };
+      for (const m of ['setCarriles', 'setNivel', 'setModoVia']) { const f = j[m]; j[m] = function () { const r = f.apply(this, arguments); NX.pintaOp(); return r; }; }
+      { const p = j._previewMulti, q = j._hideGhost; j._previewMulti = function (h) { const x = p.apply(this, arguments), P = this.viaPts, n = P.length; NX.giros(n && P[n - 1], n && h && this._snapPt(h)); return x; }; j._hideGhost = function () { NX.giros(); return q.apply(this, arguments); }; }
+      fly.addEventListener('click', (e) => this._clic(e)); this._tactil();
+      const mq = matchMedia('(max-width:760px),(max-height:520px)'), tel = () => document.body.classList.toggle('nx-tel', mq.matches); mq.addEventListener('change', tel); tel(); document.body.classList.toggle('nx-dedo', matchMedia('(pointer:coarse)').matches);
+      setInterval(() => this._uno(), 120); setInterval(() => this._info(), 300);
+      addEventListener('keydown', (e) => { if (e.key !== 'Escape' || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (this.pend) { this.sino(false); return; } if (!j.tool && this.panel) this.cerrar(); });
+    },
+    /* Mapas, Avisos y Menú, al pie del riel */
+    riel(r) {
+      const g = document.createElement('div'); g.className = 'nxPie'; g.innerHTML = [['nxMapas', 'mapas', 'capa', 'Mapas'], ['nxAvisos', 'avisos', 'avi', 'Avisos'], ['nxBMenu', 'menu', 'menu', 'Menú']].map(([id, k, i, n]) => `<button id="${id}" data-g="${k}">${li(i, 22)}<span>${n}</span>${k === 'avisos' ? '<i class="nxN"></i>' : ''}</button>`).join(''); r.appendChild(g);
+      g.onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) this.global(b.dataset.g); };
+    },
+    global(k) {
+      const j = this.j; if (k === 'vel') { j.setVel(j.vel ? 0 : 1); return; } const id = { mapas: 'panelVistas', avisos: 'consejo', menu: 'nxMenu' }[k]; if (this.panel === id) { this.cerrar(); return; } j.setTool(null); this.soloFly();
+      if (k === 'mapas') V3.Vistas.alternar(j); else if (k === 'avisos') V3.Consejeros.abrir(); else this.menu(); this._uno();
+    },
+    ciudad(t) { const T = $('tablero'); if (this.panel === 'tablero' && T.dataset.tab === t) { this.cerrar(); return; } this.j.setTool(null); this.soloFly(); V3.Tablero.alternar(true, t); this._uno(); },
+    menu() {
+      const j = this.j, M = $('nxMenu') || mk('nxMenu', 'oculto'), dios = V3.UI.modo === 'dios', b = (k, ic, n, d) => `<button data-m="${k}">${li(ic, 20)}<span>${n}${d ? `<small>${d}</small>` : ''}</span></button>`;
+      M.innerHTML = '<h3>Menú</h3><div class="nxL">' + b('partida', 'guarda', 'Partida', 'Guardar, exportar, abrir y salir') + b('foto', 'foto', 'Modo foto') + b('auto', 'ojo', 'Paseo automático') + b('manejar', 'auto', 'Manejar') + b('seguir', 'gente', 'Seguir a un ciudadano') + b('inspeccionar', 'mira', 'Inspeccionar', 'Toca cualquier cosa del mapa') + b('gota', 'gotero', 'Copiar del mapa', 'Una calle, un lote o un servicio')
+        + '</div><h4>Ciudad</h4><div class="nxL">' + b('vecinos', 'brujula', 'Ciudades vecinas') + b('hitos', 'copa', 'Hitos y desastres') + b('dios', 'sol', dios ? 'Volver a ser alcalde' : 'Modo dios', dios ? '' : 'Paisaje, desastres y hora del día') + '</div><h4>Ajustes</h4><div class="nxL">' + b('audio', 'onda', 'Sonido y música') + b('calidad', 'graf', 'Calidad gráfica') + b('lineas', 'gri', 'Líneas del terreno') + (document.documentElement.requestFullscreen ? b('pantalla', 'max', 'Pantalla completa') : '') + b('tuto', 'libro', 'Tutorial') + b('ayuda', 'ayuda', 'Ayuda y teclas') + '</div>';
+      M.classList.remove('oculto'); M.onclick = (e) => { const q = e.target.closest('[data-m]'); if (!q) return; const k = q.dataset.m, U = V3.UI, abre = (id, s) => { const c = U.menu.find((x) => x.id === id || x.id === 'd_' + id); U.clicCat(c); if (s) U.clicSub(c.subs.find((x) => x.nombre === s), $('nivel2').children[c.subs.findIndex((x) => x.nombre === s)]); }, bot = (id) => { const x = $(id); if (x) x.click(); };
+        oculta('nxMenu');
+        if (k === 'partida') $('menuBtn').click(); else if (k === 'foto') V3.Foto.abrir(j); else if (k === 'auto') V3.Auto.abrir(j); else if (k === 'manejar') abre('explorar', 'Manejar'); else if (k === 'seguir') abre('explorar', 'Vecinos');
+        else if (k === 'inspeccionar') j.setTool({ k: 'inspeccionar' }); else if (k === 'gota') this.gota(); else if (k === 'vecinos') bot('vecBtn'); else if (k === 'hitos') bot('hitBtn'); else if (k === 'dios') U.modoDios(!dios);
+        else if (k === 'audio') bot('audioBtn'); else if (k === 'calidad') bot('calBtn'); else if (k === 'lineas') bot('lineasBtn'); else if (k === 'tuto') bot('tutoBtn'); else if (k === 'ayuda') bot('ayudaBtn'); else if (k === 'pantalla') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } };
+    },
+    gota() { this.j.setTool({ k: 'gota' }); this.j.aviso('Toca una calle, un lote o un servicio para copiarlo'); },
+    soloFly() { const f = $('fly'); if (!f.classList.contains('oculto')) V3.UI.cerrar(); },
+    cerrar() { const j = this.j; if (this.panel && this.panel !== 'fly') PANELES[this.panel](); else { j.setTool(null); V3.UI.cerrar(); } this._uno(); },
+    /* un solo panel en la columna: el último que se abre cierra al anterior */
+    _uno() {
+      const abiertos = Object.keys(PANELES).filter((id) => vis($(id))), fly = vis($('fly')), hay = abiertos.concat(fly ? ['fly'] : []); let nuevo = null;
+      for (const id of hay) if (!(this._av || []).includes(id)) nuevo = id; if (!nuevo) nuevo = hay.includes(this.panel) ? this.panel : hay[0] || null;
+      if (nuevo && hay.length > 1) for (const id of hay) if (id !== nuevo) { if (id === 'fly') { $('fly').classList.add('oculto'); V3.UI.cat = V3.UI.sub = null; document.querySelectorAll('#riel .cir').forEach((e) => e.classList.remove('act')); } else PANELES[id](); }
+      this._av = nuevo ? [nuevo] : []; if (this.panel === nuevo && this._b) return; this._b = 1; this.panel = nuevo; const b = document.body.classList; b.toggle('nx-col', !!nuevo); b.toggle('nx-pan', !!nuevo && nuevo !== 'fly');
+      $('nxX').innerHTML = `<span class="pc">${li('x', 20)}</span><span class="te">${li('izq', 22)}</span>`; $('nxX').title = 'Cerrar';
+      for (const [k, id] of [['mapas', 'panelVistas'], ['avisos', 'consejo'], ['menu', 'nxMenu']]) document.querySelectorAll(`[data-g="${k}"]`).forEach((e) => e.classList.toggle('on', nuevo === id));
+    },
+    _info() {
+      const on = jugando(); document.body.classList.toggle('nx-on', on); if (!on) return; const j = this.j, S = j.sim, r = j.servicios.res, P = j.servicios.problemas || [], g = P.some((q) => (q.g || 1) >= 2) ? 2 : P.length ? 1 : 0, bal = r ? r.ingreso - r.mant : 0;
+      const pon = (e, t) => { if (e && e._t !== t) { e._t = t; e.innerHTML = t; } }, q = (s) => document.querySelector(s);
+      pon($('nxCara'), `<svg width="38" height="38" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="${['#ffc83d', '#ffb03d', '#ff7a66'][g]}"/><path d="M10 13v1M22 13v1M9 ${['19c3 5 11 5 14 0', '21c4 1 10 1 14 0', '23c3-5 11-5 14 0'][g]}" stroke="#3a2a02" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>`);
+      const nom = document.createElement('i'); nom.textContent = $('hCiudad').textContent; pon(q('#nxCiu b'), nom.innerHTML); pon(q('#nxCiu small'), F(S.pop) + ' habitantes'); pon(q('#nxDin b'), S.ilimitado ? 'Ⓥ∞' : 'Ⓥ' + V3.fmtNum(S.dinero)); pon(q('#nxDin small'), `<span class="${bal < 0 ? 'neg' : ''}">${bal < 0 ? '−' : '+'}Ⓥ${F(Math.abs(bal))} al día</span>`); pon(q('#nxHora b'), $('hHora').textContent); pon(q('#nxHora small'), j.fechaTexto().replace(' · ', ', '));
+      const n = ($('consBtn') && $('consBtn').dataset.n) || ''; document.querySelectorAll('.nxN').forEach((e) => { pon(e, String(n)); e.style.display = n ? '' : 'none'; }); pon(q('#nxTop [data-g=vel]'), li(j.vel ? 'pausa' : 'play', 22));
+      const D = S.demanda; if (D) pon(q('.nxDem'), [[1, 'Vivienda', '#d2603f'], [2, 'Comercio', '#3f86d8'], [3, 'Industria', '#e0b02c']].map(([z, t, c]) => `<div><span>${t}</span><u><i style="width:${Math.round(100 * V3.clamp(Math.max(...D[z]) / 0.6, 0, 1))}%;background:${c}"></i></u></div>`).join(''));
+      if (V3.UI.cat && V3.UI.cat.id === 'servicios') this._cobertura(); this._pintaMapa();
+      const f = $('nxFin'), t = j.tool, nt = t && ((t.k === 'via' && j.viaPts.length && ['continua', 'curva'].includes(j.viaModo)) ? 'Terminar calle' : t.k === 'bus' && j.transporte.cur && j.transporte.cur.paradas.length > 1 ? 'Terminar línea' : t.k === 'lote' && t.m === 'poly' && j.lotePts.length >= 3 ? 'Cerrar lote' : ''); f.classList.toggle('oculto', !nt || !!this.pend); if (nt) pon(f, li('ok', 20) + nt);
+    },
+    /* ---------- minimapa: agua, terreno, calles y lotes; el marco es lo que ve la cámara ---------- */
+    _mapa() { const c = $('nxMapa').firstChild, ir = (e) => { const r = c.getBoundingClientRect(), S = V3.CFG.SZ, [ox, oz, k] = this._mk(); this.j.camTarget.x = V3.clamp(ox + (e.clientX - r.left) * 368 / r.width / k, 0, S); this.j.camTarget.z = V3.clamp(oz + (e.clientY - r.top) * 248 / r.height / k, 0, S); this.j._clampTarget(); }; c.onpointerdown = (e) => { c.setPointerCapture(e.pointerId); this._mv = 1; ir(e); }; c.onpointermove = (e) => { if (this._mv) ir(e); }; c.onpointerup = c.onpointercancel = () => { this._mv = 0; }; $('nxMapa').lastChild.onclick = () => this.ciudad('res'); },
+    _mk() { const S = V3.CFG.SZ, k = 368 / Math.min(S, 1500), w = 368 / k, h = 248 / k, t = this.j.camTarget; return [w >= S ? 0 : V3.clamp(t.x - w / 2, 0, S - w), h >= S ? 0 : V3.clamp(t.z - h / 2, 0, S - h), k]; },
+    _pintaMapa() {
+      const e = $('nxMapa'); if (!vis(e)) return; const j = this.j, c = e.firstChild, g = c.getContext('2d'), [ox, oz, k] = this._mk(), m = j.mundo, S = V3.CFG.SZ, N = 96, key = j.calles.version + ':' + j.manz.version + ':' + j.edificios.lotes.size + ':' + (m.turno || 0), t = performance.now();
+      if (this._fk !== key && t - (this._ft || 0) > 2500 || !this._fo || this._fs !== S) { /* fondo de todo el terreno, solo cuando algo cambió */
+        this._fk = key; this._ft = t; this._fs = S; const o = this._fo || (this._fo = document.createElement('canvas')), q = 0.5; o.width = o.height = S * q; const x = o.getContext('2d'), im = x.createImageData(N, N);
+        for (let i = 0; i < N * N; i++) { const h = m.heightAt((i % N + .5) * S / N, ((i / N | 0) + .5) * S / N), a = h < m.WL, l = Math.min(1, Math.max(0, (h - m.WL) / 60)); im.data.set(a ? [74, 150, 190, 255] : [112 + l * 40, 144 - l * 6, 78 + l * 26, 255], i * 4); }
+        const p = document.createElement('canvas'); p.width = p.height = N; p.getContext('2d').putImageData(im, 0, 0); x.imageSmoothingEnabled = true; x.drawImage(p, 0, 0, S * q, S * q); x.scale(q, q);
+        for (const l of j.manz.parcelas) { if (!l.zona) continue; x.fillStyle = ['', '#d97a5c', '#5a96dc', '#dfb545'][l.zona]; x.beginPath(); l.poly.forEach((v, i) => (i ? x.lineTo(v[0], v[1]) : x.moveTo(v[0], v[1]))); x.fill(); } x.fillStyle = '#e9eef2'; for (const s of j.servicios.items) x.fillRect(s.x - s.w / 2, s.z - s.d / 2, s.w, s.d);
+        for (const ch of j.calles.chains) { x.strokeStyle = ch.cls === 'rail' ? '#6b4f35' : ch.cls === 'auto' ? '#f0a03c' : '#333a42'; x.lineWidth = Math.max(7, ch.hw * 1.5); x.beginPath(); ch.pts.forEach((v, i) => (i ? x.lineTo(v.x, v.z) : x.moveTo(v.x, v.z))); x.stroke(); }
+      }
+      g.drawImage(this._fo, ox * .5, oz * .5, 184 / k, 124 / k, 0, 0, 368, 248); const r = j.renderer.domElement.getBoundingClientRect(), P = [[0, .12], [1, .12], [1, 1], [0, 1]].map(([a, b]) => { const v = new THREE.Vector3(a * 2 - 1, 1 - b * 2, .5).unproject(j.cam).sub(j.cam.position); const y = j.camTarget.y, s = v.y < -1e-3 ? Math.min((y - j.cam.position.y) / v.y, 4000 / v.length()) : 4000 / v.length(); return [(j.cam.position.x + v.x * s - ox) * k, (j.cam.position.z + v.z * s - oz) * k]; });
+      g.strokeStyle = '#fff'; g.lineWidth = 3; g.beginPath(); P.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.stroke();
+    },
+    /* ---------- categorías ---------- */
+    abreCat(c) { this.mas = false; $('fly').classList.remove('busca'); $('fly').dataset.cat = c.id; this.it = null; const j = this.j; if (j.tool) { this._mudo = 1; j.setTool(null); this._mudo = 0; } this.pintaOp(); },
+    /* en Servicios se abre lo que más falta */
+    primera(c) { if (c.id !== 'servicios' || !this.j.sim || !this.j.sim.pop) return 0; let k = 0, b = 101; c.subs.forEach((s, i) => { const p = this._pct(s.nombre); if (p != null && p < b) { b = p; k = i; } }); return k; },
+    _pct(n) { const r = this.j.servicios && this.j.servicios.res; if (!r) return null; if (COB[n]) { const v = r.cob && r.cob[COB[n]]; return v == null ? null : v; } const q = r[RED[n]]; return !q || q.dem < 0.01 ? null : Math.min(100, Math.round(100 * q.prod / q.dem)); },
+    _cobertura() { const c = V3.UI.cat; [...$('nivel2').children].forEach((e, i) => { const p = c.subs[i] && this._pct(c.subs[i].nombre); let u = e.querySelector('u'); if (p == null) { if (u) u.remove(); return; } if (!u) { u = document.createElement('u'); e.appendChild(u); } const col = p >= 80 ? '#4fc27a' : p >= 50 ? '#ffc83d' : '#ff7a66', t = p + ' %'; if (u.textContent !== t) { u.textContent = t; u.style.color = col; } }); },
+    sub(s) { const j = this.j; if (V3.UI.modo === 'dios') return; if (s.nombre === 'Calles' && !(j.tool && j.tool.k === 'via')) this.usa(this._via || 'calle'); else if (s.nombre === 'Tipo de zona' && !(j.tool && j.tool.k === 'lote')) V3.UI._elegir(s.items.find((i) => i.id === (this._tz || 'tz1'))); else this.pintaOp(); if (V3.UI.cat && V3.UI.cat.id === 'servicios') this._cobertura(); },
+    precio(it) { const s = it.tool && it.tool.k === 'servicio' && V3.Servicios.DEFS.find((d) => d.id === it.tool.s); return s && s.costo ? `<small>${V3.fmtMoney(s.costo)}</small>` : ''; },
+    elegido(it) { this.it = it; if (it && /^tz/.test(it.id || '')) this._tz = it.id; },
+    alHerramienta() {
+      const j = this.j, t = j.tool; if (this._mudo) return; this._soltar(true); if (!t) { this.it = null; this.pintaOp(); return; }
+      if (t.k === 'via') { this._via = t.tipo; if (!V3.UI.cat || V3.UI.cat.id !== 'calles') { if (t.tipo !== 'rail' && t.tipo !== 'malecon' && !(V3.UI.cat && V3.UI.cat.id === 'paisaje')) { const c = V3.UI.menu.find((x) => x.id === 'calles'); if (c && V3.UI.cat !== c && !this._abr) { this._abr = 1; V3.UI.clicCat(c); this._abr = 0; j.setTool(t); return; } } } else if (V3.UI.sub && V3.UI.sub.nombre === 'Calles') V3.UI._tarjetas(V3.UI.sub.items); }
+      else if (t.k === 'lote' && !V3.UI.cat && !this._abr) { this._abr = 1; const c = V3.UI.menu.find((x) => x.id === 'zonas'); if (c) { V3.UI.clicCat(c); this._abr = 0; j.setTool(t); return; } this._abr = 0; }
+      this.pintaOp();
+    },
+    usa(tipo) { const tp = V3.TIPOS_VIA[tipo] || V3.resolverPerfil(tipo) && V3.TIPOS_VIA[tipo]; if (!tp) return; this.it = null; this.j.setTool({ k: 'via', tipo }); },
+    /* ---------- lista de calles ---------- */
+    lista(items) {
+      const U = V3.UI, n3 = $('nivel3'); n3.classList.remove('filas'); if (!U.sub || U.sub.nombre !== 'Calles' || items !== U.sub.items) return false; U._items = items; n3.classList.add('filas');
+      const t = this.j.tool, act = t && t.k === 'via' ? t.base || t.tipo : '', P = V3.PERFILES, f = (id, n, d) => `<button class="nxVia${act === id ? ' on' : ''}" data-id="via-${id}" data-via="${id}">${Ic.calle(P[id])}<span>${n}<small>${d}</small></span></button>`;
+      const mias = Object.values(P).filter((p) => p.custom).concat((this.j.perfilesCustom || []).filter((p) => /^mz-/.test(p.id) && P[p.id]).map((p) => ({ ...P[p.id], nombre: p.nombre }))), otras = Object.values(P).filter((p) => !p.derivado && !p.custom && !['calle', 'avenida', 'callejon'].includes(p.id));
+      n3.innerHTML = f('calle', 'Calle', '2 carriles') + f('avenida', 'Avenida', '4 carriles, con isleta') + f('callejon', 'Callejón', 'Entrada de servicio') + `<div class="nxCh ancho"><button data-mas="otras" class="${this.mas === 'otras' ? 'on' : ''}">Más tipos</button><button data-mas="mias" class="${this.mas === 'mias' ? 'on' : ''}">Mis calles</button></div>` + (this.mas ? `<div class="nxG">${(this.mas === 'mias' ? mias : otras).map((p) => f(p.id, p.nombre, Math.round(p.ancho) + ' m')).join('') || '<p class="nxDes">Cambia una calle abajo y toca «Guardar en Mis calles».</p>'}</div>` : ''); return true;
+    },
+    /* ---------- opciones de lo elegido ---------- */
+    pintaOp() {
+      const O = $('nxOp'); if (!O || this._mudo) return; const j = this.j, t = j.tool, alm = $('nxAlm'); O.querySelectorAll('.nxGuest').forEach((e) => [...e.children].forEach((x) => alm.appendChild(x)));
+      const it = this.it; let h = '';
+      if (t && t.k === 'via' && V3.TIPOS_VIA[t.tipo]) h = this._via_(t); else if (t && t.k === 'lote') h = this._zona(t);
+      else if (t && (t.k === 'terreno' || t.k === 'flora')) { const v = j.tamPincel || (t.k === 'terreno' ? 26 : 28); h = fila('Tamaño', paso(v + ' m', 'pin')); }
+      if (!h || (t && (t.k === 'terreno' || t.k === 'flora'))) h = (it && it.desc && t && t.k !== 'servicio' ? `<p class="nxDes">${it.desc}</p>` : '') + h;
+      O.innerHTML = h; const G = (s, id) => { const g = O.querySelector(s), e = $(id); if (g && e) g.appendChild(e); };
+      if (t && t.k === 'via') { const a = document.querySelector('.ajus'); if (a) { const g = O.querySelector('.nxGuest'); if (g) { a.open = !!this._aj; a.ontoggle = () => { this._aj = a.open; }; g.appendChild(a); } } } if (t && t.k === 'lote') G('.nxGuest', 'reglasZona');
+    },
+    _via_(t) {
+      const j = this.j, tp = V3.TIPOS_VIA[t.tipo], mo = j.viaModo, est = [['recta', 'rec', 'Recta'], ['curva', 'cur', 'Curva'], ['continua', 'con', 'Continua'], ['grid', 'gri', 'Cuadrícula']], her = [['rotonda', 'rot', 'Rotonda'], ['mover', 'mv', 'Mover cruce'], ['isleta', 'dem', 'Isleta'], ['semaforo', 'sem', 'Semáforo']];
+      let h = seg(est.map(([k, i, n]) => [k, li(i, 20), n]), mo, 'modo'); const op = tp.franjas && V3.MEDIDA.leer(tp); this.op = op;
+      if (tp.franjas) h += Ic.corte(tp, op ? this.parte : '') + `<p class="nxPie2">${tp.medida ? tp.nombre + ' · ' : ''}${tp.ancho.toFixed(1)} m de ancho · Ⓥ${Math.round(tp.costo)} por metro</p>`;
+      if (op) { const p = this.parte, s = op[p]; h += seg([['L', 'Izquierda'], ['C', 'Carriles'], ['R', 'Derecha']], p, 'parte');
+        if (p === 'C') { const dos = op.nb && op.nf; h += fila(dos ? 'Carriles por sentido' : 'Carriles', paso(op.nb || op.nf, 'carr')) + fila('En el centro', seg([[0, 'Nada'], [1, 'Isleta'], [2, 'Tranvía']], op.ce, 'ce')) + fila('Un solo sentido', `<button class="nxSw${dos ? '' : ' on'}" data-uno="1" role="switch" aria-checked="${!dos}" aria-label="Un solo sentido"><i></i></button>`); }
+        else h += fila('Acera', seg([[0, 'No'], [1, 'Normal'], [2, 'Ancha'], [3, 'Paseo']], s.ac, 'ac')) + fila('Parqueo', seg([[0, 'No'], [1, 'En línea'], [2, 'En ángulo']], s.pk, 'pk')) + fila('Árboles', `<button class="nxSw${s.ar ? ' on' : ''}" data-ar="1" role="switch" aria-checked="${!!s.ar}" aria-label="Árboles"><i></i></button>`) + fila('Ciclovía', `<button class="nxSw${s.ci ? ' on' : ''}" data-ci="1" role="switch" aria-checked="${!!s.ci}" aria-label="Ciclovía"><i></i></button>`) + '<button class="nxB2" data-igual="1">Poner igual el otro lado</button>'; }
+      h += '<h5>Altura</h5>' + seg([[-1, 'Túnel'], [0, 'A nivel'], [1, '+1'], [2, '+2'], [3, '+3']], j.nivelVia | 0, 'niv');
+      if (tp.cls === 'via' && !(j.nivelVia | 0)) h += `<h5>Unión con una avenida</h5><div class="nxU"><button data-un="centro" class="${j.unionVia !== 'lado' ? 'on' : ''}">${Ic.union(1, 92)}Al centro</button><button data-un="lado" class="${j.unionVia === 'lado' ? 'on' : ''}">${Ic.union(0, 92)}Un carril</button></div>`;
+      return h + `<h5>Cruces</h5><div class="nxHe">${her.map(([k, i, n]) => `<button data-modo="${k}" class="${mo === k ? 'on' : ''}">${li(i, 20)}<span>${n}</span></button>`).join('')}</div><div class="nxGuest"></div>` + (tp.medida && !(j.perfilesCustom || []).some((p) => p.id === tp.id) ? '<button class="nxB2" data-guarda="1">Guardar en Mis calles</button>' : '') + '<button class="nxB3" data-gota="1">Copiar una calle del mapa</button>';
+    },
+    _zona(t) {
+      const j = this.j, v = (id) => +$(id).value | 0, p = this.parteL, forma = t.m === 'hilera' && $('rzLlenar').value === 'toda' ? 'cuadra' : t.m, mn = v('rzPmin'), dens = v('rzDens') || 1, pal = document.querySelector('#rzPal .act'), col = pal && +pal.dataset.i ? '#' + [0, 0xf0e3c4, 0xe8c9a0, 0xd9b9a6, 0xefd9d0, 0xf4f0e6, 0xdfe6d0, 0xa9cdee, 0x8d98a6, 0xb3392e][+pal.dataset.i].toString(16).padStart(6, '0') : ['#c1705a', '#c1705a', '#9db7cc', '#d3b25a'][t.zona || 1];
+      if (t.m === 'quitar') return this._formas(forma) + '<p class="nxDes">Toca un lote para borrarlo con su edificio.</p>';
+      let h = Ic.corteLote({ pisos: v('rzPmax') || mn || [2, 2, 4, 8][dens], verde: v('rzVerde'), parq: v('rzParq'), huella: [1, .7, .5, .35][v('rzHuella')], col }, p) + seg([['jardin', 'Jardín'], ['edificio', 'Edificio'], ['patio', 'Patio'], ['parqueo', 'Parqueo']], p, 'pl');
+      if (p === 'edificio') h += fila('Pisos', paso(mn || 'Auto', 'pisos')) + fila('Densidad', seg([[1, 'Baja'], [2, 'Media'], [3, 'Alta']], dens, 'sel="rzDens" data-v')) + fila('Ingreso', seg([[0, 'Auto'], [1, 'Bajo'], [2, 'Medio'], [3, 'Alto']], v('rzSocio'), 'ing')) + fila('Color', '<div class="nxCol2">' + [...document.querySelectorAll('#rzPal button')].map((b) => `<button data-pal="${b.dataset.i}" class="${b.classList.contains('act') ? 'on' : ''}" style="${+b.dataset.i ? b.getAttribute('style') : ''}" aria-label="Color ${b.dataset.i}">${+b.dataset.i ? '' : 'A'}</button>`).join('') + '</div>');
+      else if (p === 'jardin') h += '<h5>Distancia a la calle</h5>' + deSel('rzRetr') + '<h5>Árboles</h5>' + deSel('rzVerde'); else if (p === 'patio') h += '<h5>Cuánto ocupa el edificio</h5>' + deSel('rzHuella') + '<h5>Árboles</h5>' + deSel('rzVerde'); else h += '<h5>Dónde se parquea</h5>' + deSel('rzParq');
+      h += (V3.Disenador ? `<button class="nxB1" data-dis="1">${li('lapiz', 20)}Diseñar el edificio</button>` : '') + this._formas(forma); if (t.m === 'hilera') h += fila('Ancho de cada lote', paso(v('rzAncho') + ' m', 'anc')) + (forma === 'cuadra' ? '' : fila('Fondo', seg([['media', 'Llenar'], ['fijo', 'Fijo']], $('rzLlenar').value, 'sel="rzLlenar" data-v'))) + ($('rzLlenar').value === 'fijo' ? fila('Metros de fondo', paso(v('rzFondo') + ' m', 'fon')) : '');
+      return h + `<details class="nxMas"${this._mz ? ' open' : ''}><summary>Estilos de barrio y más ajustes</summary><div class="nxGuest"></div></details>` + '<button class="nxB3" data-gotal="1">Copiar un lote del mapa</button>';
+    },
+    _formas(f) { return '<h5>Cómo marcar los lotes</h5>' + chips([['hilera', 'Varios lotes'], ['rect', 'Un solo lote'], ['cuadra', 'Llenar la cuadra'], ['poly', 'Punto a punto'], ['editar', 'Cambiar uno'], ['quitar', 'Quitar']], f, 'forma'); },
+    _clic(e) {
+      const b = e.target.closest('button,.pz,summary'); if (!b || !$('fly').contains(b) || b.closest('#reglasZona')) { if (b && b.closest('#reglasZona')) setTimeout(() => this.pintaOp(), 0); return; } const d = b.dataset, j = this.j, t = j.tool; if (b.tagName === 'SUMMARY') { if (b.parentNode.className === 'nxMas') this._mz = !b.parentNode.open; return; }
+      if (d.p) { if (t && t.k === 'via') { if (this.op) this.parte = d.p; } else this.parteL = d.p; return this.pintaOp(); }
+      if (d.mas) { this.mas = this.mas === d.mas ? false : d.mas; V3.UI._tarjetas(V3.UI.sub.items); return; } if (d.via) { this.usa(d.via); return; } if (d.modo) { j.setModoVia(d.modo); return; } if (d.parte) { this.parte = d.parte; return this.pintaOp(); } if (d.pl) { this.parteL = d.pl; return this.pintaOp(); }
+      if (d.niv) { j.setNivel(+d.niv); return; } if (d.un) { j.unionVia = d.un; if (j.viaPts.length && j.hoverPt) j._previewMulti(j.hoverPt); return this.pintaOp(); } if (d.gota) { this.gota(); return; }
+      if (d.guarda) { const n = (j.perfilesCustom = j.perfilesCustom || []).length + 1, tp = V3.TIPOS_VIA[t.tipo]; j.perfilesCustom.push({ id: tp.id, nombre: tp.nombre }); j.aviso('Guardada en Mis calles (' + n + ')'); this.mas = 'mias'; V3.UI._tarjetas(V3.UI.sub.items); return this.pintaOp(); }
+      const o = this.op; if (o && t && t.k === 'via' && (d.carr || d.ce || d.uno || d.ac || d.pk || d.ar || d.ci || d.igual)) { const s = o[this.parte];
+        if (d.carr) { const n = V3.clamp((o.nb || o.nf) + +d.carr, 1, 4); if (o.nb) o.nb = n; if (o.nf) o.nf = n; } else if (d.ce) { o.ce = +d.ce; if (o.ce && !(o.nb && o.nf)) o.nb = o.nf = Math.max(1, Math.round((o.nb + o.nf) / 2)); } else if (d.uno) { if (o.nb && o.nf) { o.nb = Math.min(4, o.nb + o.nf); o.nf = 0; o.ce = 0; } else o.nb = o.nf = Math.max(1, Math.round((o.nb + o.nf) / 2)); }
+        else if (d.ac) s.ac = +d.ac; else if (d.pk) s.pk = +d.pk; else if (d.ar) s.ar = 1 - s.ar; else if (d.ci) s.ci = 1 - s.ci; else if (d.igual) o[this.parte === 'L' ? 'R' : 'L'] = { ...s };
+        this.usa(V3.MEDIDA.crear(o)); return; }
+      const cambia = (id, v) => { $(id).value = v; $(id).dispatchEvent(new Event('change', { bubbles: true })); if (j.tool && j.tool.k === 'lote') j._cursor(); this.pintaOp(); };
+      if (d.sel) return cambia(d.sel, d.v); if (d.pisos) { const n = V3.clamp((+$('rzPmin').value || 0) + +d.pisos, 0, 60); $('rzPmax').value = n; return cambia('rzPmin', n); } if (d.anc) return cambia('rzAncho', V3.clamp((+$('rzAncho').value || 14) + 2 * +d.anc, 6, 60)); if (d.fon) return cambia('rzFondo', V3.clamp((+$('rzFondo').value || 24) + 2 * +d.fon, 8, 60));
+      if (d.ing) { const q = document.querySelector(`#rzIng [data-i="${d.ing}"]`); if (q) q.click(); return this.pintaOp(); } if (d.pal) { const q = document.querySelector(`#rzPal [data-i="${d.pal}"]`); if (q) q.click(); return this.pintaOp(); }
+      if (d.forma) { const f = d.forma; if (f === 'editar' || f === 'quitar') j.setTool({ k: 'lote', m: f }); else { if (f !== 'cuadra' && $('rzLlenar').value === 'toda') $('rzLlenar').value = 'media'; if (f === 'cuadra') $('rzLlenar').value = 'toda'; j.setTool({ k: 'lote', forma: f === 'cuadra' ? 'hilera' : f }); } return; }
+      if (d.gotal) { $('rzGota').click(); return; } if (d.dis) { V3.Disenador.abrir(); return; } if (d.pin) { j.tamPincel = V3.clamp((j.tamPincel || (t && t.k === 'terreno' ? 26 : 28)) + 6 * +d.pin, 8, 116); j._cursor(); return this.pintaOp(); }
+    },
+    /* botones de la ficha de un edificio */
+    accionEdif(a, l) {
+      const j = this.j; quita('inspector'); if (a === 'mover') { j.setTool({ k: 'mover', m: 'mover' }); j.aviso('Toca el edificio y luego el sitio nuevo'); } else if (a === 'demoler') { j._pincelIni(); j._pin = j._foto(0); j._pin.n = 'demolición'; j._pin.din = j.sim.gastado || 0; j._pin.v = j.calles.version; j._apuntar(l); j.edificios.demoler(l); j.edificios.dirtyOverlay = true; j._pincelFin(); j.aviso('Edificio demolido. Se puede deshacer'); } else if (a === 'disenar' && V3.Disenador) V3.Disenador.abrir(l);
+    },
+    /* ---------- dedo: lo que se coloca espera con ✗ y ✓ al lado; con ratón, un clic construye ---------- */
+    _tactil() {
+      const j = this.j, vc = j._viaClick, lc = j._loteClick, ta = j._toolApply, tv = j._trazarVia, si = (f, h) => { this.pend = { f, h }; this._sino(); };
+      j._viaClick = function (h) { if (!this._tactil || !h || NX._ya || !this.viaPts.length || !['recta', 'curva'].includes(this.viaModo) || (this.viaModo === 'curva' && this.viaPts.length < 2)) return vc.call(this, h); si(() => vc.call(this, NX.pend0.h), h); this._previewMulti(h); };
+      if (tv) j._trazarVia = function (a, b) { if (!this._tactil || NX._ya) return tv.apply(this, arguments); this.viaPts = [a]; const p = { ...b }; setTimeout(() => { this.viaPts = [a]; this.dragVia = null; si(() => vc.call(this, NX.pend0.h), p); this._previewMulti(p); }, 0); };
+      j._loteClick = function (h) { const t = this.tool, n = t.m === 'hilera' && !this._entera() ? 1 : t.m === 'rect' ? 2 : -1; if (!this._tactil || NX._ya || this._cuentagotas || this.lotePts.length !== n) return lc.call(this, h); si(() => lc.call(this, NX.pend0.h), h); this.hoverPt = h; this._cursor(); };
+      j._toolApply = function (h, first) { if (!this._tactil || NX._ya || !first || this.tool.k !== 'servicio') return ta.call(this, h, first); si(() => ta.call(this, NX.pend0.h, true), { ...h }); this.hoverPt = h; this._cursor(); };
+    },
+    _sino() { const p = this.pend, e = $('nxSi'); if (!p) { e.classList.add('oculto'); return; } const j = this.j, v = new THREE.Vector3(p.h.x, j.mundo.heightAt(p.h.x, p.h.z), p.h.z).project(j.cam); e.classList.remove('oculto'); e.style.left = V3.clamp((v.x * .5 + .5) * innerWidth, 80, innerWidth - 80) + 'px'; e.style.top = V3.clamp((.5 - v.y * .5) * innerHeight + 34, 70, innerHeight - 76) + 'px'; requestAnimationFrame(() => { if (this.pend) this._sino(); }); },
+    sino(ok) { const p = this.pend, j = this.j; if (!p) return; this.pend = null; this._sino(); if (ok) { this.pend0 = p; this._ya = 1; try { p.f(); } finally { this._ya = 0; } } else if (j.tool && j.tool.k === 'via') j._viaFin(); else if (j.tool && j.tool.k === 'lote') { j.lotePts = []; j.hoverPt = null; j._cursor(); } else { j.hoverPt = null; if (j.servicios) j.servicios.ocultarFantasma(); } },
+    _soltar() { if (this.pend) { this.pend = null; this._sino(); } },
+    /* flechas de los giros que permite la unión elegida, mientras se traza */
+    giros(a, b) {
+      const S = $('nxGiros'), j = this.j; let h = ''; const C = j.calles, tp = V3.TIPOS_VIA[j.tool && j.tool.tipo];
+      if (a && b && tp && tp.cls === 'via' && !(j.nivelVia | 0)) for (const [p, o] of [[a, b], [b, a]]) { const s = C.segNear(p.x, p.z, 'via', 16, 0); if (!s) continue; const T = V3.TIPOS_VIA[s.seg.tipo]; if (!T.franjas || !T.franjas.some((f) => f.t === 'mediana')) continue;
+        const A = C.nodes.get(s.seg.a), B = C.nodes.get(s.seg.b), L = Math.hypot(B.x - A.x, B.z - A.z) || 1; let tx = (B.x - A.x) / L, tz = (B.z - A.z) / L, dx = o.x - s.q.x, dz = o.z - s.q.z; const lo = -dx * tz + dz * tx > 0 ? 1 : -1; const nx = -tz * lo, nz = tx * lo; if (Math.abs(dx * tx + dz * tz) > .85 * Math.hypot(dx, dz)) continue;
+        /* se circula por la derecha: el lado cercano corre hacia u = tx·lo */
+        const ux = -tx * lo, uz = -tz * lo, W = T.hwCalz, P = (u, n) => { const x = s.q.x + ux * u + nx * n, z = s.q.z + uz * u + nz * n, v = new THREE.Vector3(x, j.mundo.heightAt(x, z) + .6, z).project(j.cam); return ((v.x * .5 + .5) * innerWidth).toFixed(1) + ' ' + ((.5 - v.y * .5) * innerHeight).toFixed(1); }, c = W * .55, r = tp.hwCalz * .5;
+        const cur = (q, col) => `<path d="M${q[0]}Q${q[1]} ${q[2]}" class="b"/><path d="M${q[0]}Q${q[1]} ${q[2]}" stroke="${col}" marker-end="url(#fl${col === '#fff' ? 1 : 0})"/>`;
+        h += cur([P(r, W + 14), P(r, c), P(r + 26, c)], '#ffc83d') + cur([P(-r - 26, c), P(-r, c), P(-r, W + 14)], '#fff'); if (j.unionVia !== 'lado') h += cur([P(r, W + 14), P(r * .6, -c), P(-28, -c)], '#ffc83d') + cur([P(30, -c), P(-r, -c), P(-r, W + 14)], '#fff'); }
+      S.innerHTML = h ? '<defs>' + ['#ffc83d', '#fff'].map((c, i) => `<marker id="fl${i}" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0l10 5L0 10z" fill="${c}"/></marker>`).join('') + '</defs>' + h : '';
+    },
+  });
+  V3.NX.PANELES = PANELES;
+})();

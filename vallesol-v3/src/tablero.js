@@ -36,9 +36,10 @@
   function tablero() {
     let t = $('tablero'); if (!t) {
       t = document.createElement('div'); t.id = 'tablero'; t.className = 'oculto'; $('hud').appendChild(t);
-      t.innerHTML = '<h4><span class="tbTit">📊 Tablero de la ciudad</span><nav id="tbTabs"><button data-t="res">Resumen</button><button data-t="eco">💰 Economía</button><button data-t="hit">🏆 Hitos</button></nav><button class="tx" title="Cerrar">×</button></h4><div id="tbRes"></div><div id="tbEco"></div><div id="tbHit"></div>';
+      t.innerHTML = '<h4><span class="tbTit">Ciudad</span><nav id="tbTabs"><button data-t="res">Resumen</button><button data-t="eco">Dinero</button><button data-t="hit">Hitos</button>' + V3.Gob.TABS.map((q) => `<button data-gob="${q[0]}">${V3.Ico.limpio(q[1])}</button>`).join('') + '</nav><button class="tx" title="Cerrar">×</button></h4><div id="tbRes"></div><div id="tbEco"></div><div id="tbHit"></div>';
       t.querySelector('.tx').onclick = () => alternar(false);
-      t.querySelectorAll('#tbTabs button').forEach((x) => { x.onclick = () => pestana(x.dataset.t); });
+      t.querySelectorAll('#tbTabs [data-gob]').forEach((x) => { x.onclick = () => { alternar(false); V3.Gob.abrir(J(), x.dataset.gob); }; });
+      t.querySelectorAll('#tbTabs [data-t]').forEach((x) => { x.onclick = () => pestana(x.dataset.t); });
     } return t;
   }
   function pestana(k) {
@@ -104,5 +105,5 @@
   }
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto) { alternar(false); e.stopImmediatePropagation(); } }, true);
   setInterval(() => { enlazar(); if (!jugando()) { const b = $('salud'); if (b) b.style.display = 'none'; return; } const b = $('salud'); if (b) b.style.display = ''; muestrear(); boton(); pintar(); }, 700);
-  V3.Tablero = { alternar };
+  V3.Tablero = { alternar, abierto: () => abierto };
 })();

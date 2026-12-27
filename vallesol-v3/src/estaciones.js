@@ -91,18 +91,55 @@
     const a = w * 0.17; C.add(cx - w / 2, cx - w / 2 + a, y0, y0 + h, z0, z1, 0xf6f6f2, 'l'); C.add(cx + w / 2 - a, cx + w / 2, y0, y0 + h, z0, z1, 0xf6f6f2, 'l');
     const n = 5, iw = (w - 2 * a) / 2 / n; for (let k = 0; k < n; k++) for (const s of [-1, 1]) { const x0 = cx + s * (w / 2 - a - (k + 1) * iw), x1 = cx + s * (w / 2 - a - k * iw), yy = y0 + h - (k + 1) * (h * 0.62 / n); C.add(Math.min(x0, x1), Math.max(x0, x1), yy, yy + h * 0.2, z0, z1, 0xf6f6f2, 'l'); }
   }
+  /* ---------- acceso vertical normado (ADA / IBC): escalera de dos tramos con descanso + ascensor de vidrio ----------
+     Alzada máx 0,18 m y huella 0,30 m (≥ 0,28), descanso de 1,6 m entre tramos (nunca más de 3,7 m de desnivel sin descanso), barandas de vidrio de 1,0 m
+     (≥ 0,9 m), ancho libre por tramo 1,5 m (≥ 1,1 m) y ascensor de 2 × 2 m (cabina de camilla ≥ 1,07 × 1,98 m). Todo corre a lo largo de x; el lado «lateral» va en z.
+     o = { aT: x del borde de la plataforma superior hacia las escaleras, s: sentido de bajada (±1 en x), b0: z de partida, t: sentido lateral (±1), yT, yB, col } */
+  function accesoVertical(C, o) {
+    const { aT, s, b0, t, yT, yB } = o, w = 1.5, LL = 1.6, run = 0.3, nS = Math.ceil((yT - yB) / 0.18), n1 = Math.ceil(nS / 2), n2 = nS - n1, rise = (yT - yB) / nS, tw = 2 * w + 0.2, rEnd = n1 * run + LL, yM = yT - n1 * rise, TL = 4.6;
+    const A = (r) => aT + s * r, Bz = (l) => b0 + t * l;
+    const bx = (r0, r1, y0, y1, l0, l1, c, k) => { const a0 = A(r0), a1 = A(r1), z0 = Bz(l0), z1 = Bz(l1); C.add(Math.min(a0, a1), Math.max(a0, a1), y0, y1, Math.min(z0, z1), Math.max(z0, z1), c, k); };
+    const pil = (r, l, y1) => bx(r - 0.08, r + 0.08, yB, y1, l - 0.08, l + 0.08, 0x4a525a);
+    const rail = (r0, r1, l, yHi, yLo, alto) => { /* baranda de vidrio inclinada entre r0 (extremo alto) y r1 (extremo bajo) */
+      const aLo = Math.min(A(r0), A(r1)), aHi = Math.max(A(r0), A(r1)), z0 = Bz(l - 0.02), z1 = Bz(l + 0.02), D = yHi - yLo, altoEn = A(r0) < A(r1);
+      C.v.push([aLo, aHi, (altoEn ? yHi : yLo) + 0.05, (altoEn ? yHi : yLo) + alto, Math.min(z0, z1), Math.max(z0, z1), 0xbfe0ea, 'x', altoEn ? -D : D]);
+      C.s.push([aLo, aHi, (altoEn ? yHi : yLo) + alto - 0.05, (altoEn ? yHi : yLo) + alto + 0.03, Math.min(z0, z1) - 0.03, Math.max(z0, z1) + 0.03, 0x4a525a, 'x', altoEn ? -D : D]); /* pasamanos */ };
+    bx(-TL, 0, yT - 0.18, yT, 0, tw, 0x7a828a); for (const r of [-TL + 0.08, -0.08]) for (const l of [0.08, tw - 0.08]) pil(r, l, yT - 0.18);
+    bx(n1 * run, rEnd, yM - 0.18, yM, 0, tw, 0x7a828a); for (const r of [n1 * run + 0.08, rEnd - 0.08]) for (const l of [0.08, tw - 0.08]) pil(r, l, yM - 0.18);
+    for (let i = 0; i < n1; i++) { const y = yT - (i + 1) * rise; bx(i * run, (i + 1) * run, y - 0.12, y, 0, w, 0x8a929a); if (i < n1 - 1) bx((i + 1) * run - 0.02, (i + 1) * run, y, y + rise, 0, w, 0xe0c030); }
+    for (let j = 0; j < n2; j++) { const y = yM - (j + 1) * rise; bx(rEnd - (j + 1) * run, rEnd - j * run, y - 0.12, y, w + 0.2, tw, 0x8a929a); }
+    bx(0, n1 * run, yM - 0.3, yT - 0.18, w, w + 0.2, 0x6a727a); /* viga central bajo los tramos */
+    rail(0, n1 * run, -0.03, yT, yM, 1.0); rail(0, n1 * run, w + 0.1, yT, yM, 1.0); rail(rEnd, rEnd - n2 * run, tw + 0.03, yM, yM - n2 * rise, 1.0); rail(rEnd, rEnd - n2 * run, w + 0.1, yM, yM - n2 * rise, 1.0);
+    /* barandas de los descansos */
+    const baranda = (r0, r1, l0, l1, y) => { const a0 = A(r0), a1 = A(r1), z0 = Bz(l0), z1 = Bz(l1); C.v.push([Math.min(a0, a1) - 0.02, Math.max(a0, a1) + 0.02, y + 0.05, y + 1.0, Math.min(z0, z1) - 0.02, Math.max(z0, z1) + 0.02, 0xbfe0ea, 'x', 0]); };
+    baranda(-TL, 0, -0.03, -0.03, yT); baranda(-TL, 0, tw + 0.03, tw + 0.03, yT); baranda(-TL, -TL, 0, tw, yT); baranda(n1 * run, rEnd, -0.03, -0.03, yM); baranda(n1 * run, rEnd, tw + 0.03, tw + 0.03, yM); baranda(rEnd, rEnd, 0, tw, yM);
+    /* ascensor de vidrio de 2 × 2 m con cabina, luces y puertas (nivel inferior y superior) */
+    const r0 = -TL + 0.1, r1 = r0 + 2.0, l0 = 0.1, l1 = 2.1, yTop = yT + 2.5;
+    for (const r of [r0, r1]) for (const l of [l0, l1]) bx(r - 0.07, r + 0.07, yB, yTop, l - 0.07, l + 0.07, 0x4a525a);
+    for (const r of [r0, r1]) bx(r - 0.01, r + 0.01, yB + 0.1, yTop, l0, l1, 0xbfe0ea, 'v'); for (const l of [l0, l1]) bx(r0, r1, yB + 0.1, yTop, l - 0.01, l + 0.01, 0xbfe0ea, 'v');
+    bx(r0 - 0.1, r1 + 0.1, yTop, yTop + 0.15, l0 - 0.1, l1 + 0.1, 0x555d66); bx(r0, r1, yB, yB + 0.1, l0, l1, 0x7a828a);
+    bx(r0 + 0.2, r1 - 0.2, yB + 0.1, yB + 2.3, l0 + 0.2, l1 - 0.2, 0xd5d9dd); bx(r0 + 0.3, r1 - 0.3, yB + 2.15, yB + 2.25, l0 + 0.3, l1 - 0.3, 0xfff1c8, 'l');
+    bx(r1 - 0.03, r1 + 0.03, yB + 0.1, yB + 2.1, l0 + 0.45, l1 - 0.45, 0x55f08a, 'l'); bx(r1 - 0.03, r1 + 0.03, yT, yT + 2.1, l0 + 0.45, l1 - 0.45, 0x55f08a, 'l'); /* puertas iluminadas, a nivel de andén y de pasarela */
+    bx(r1 + 0.02, r1 + 0.3, yT + 2.15, yT + 2.45, l0 + 0.55, l1 - 0.55, 0x1d4f9a, 'l'); /* pictograma de accesibilidad */
+  }
+  /* rampa de fin de andén: pendiente 1:12 (máx ADA 8,33 %) desde la altura del andén hasta el suelo, a ambos extremos, con baranda. mode 0 = ambos extremos */
+  function rampaFin(C, z0, W, H, nl, mode) {
+    const y0 = -0.55, L = (H - y0) * 12, a = z0 + 0.9, b = z0 + W - 0.6;
+    C.s.push([nl, nl + L, -2.2, H, a, b, 0xaaa69c, 'x', -(H - y0)], [-nl - L, -nl, -2.2, y0, a, b, 0xaaa69c, 'x', H - y0]);
+    for (const [x0, x1, dir] of [[nl, nl + L, -1], [-nl - L, -nl, 1]]) for (const z of [a, b - 0.04]) C.v.push([x0, x1, dir < 0 ? H + 0.05 : y0 + 0.05, dir < 0 ? H + 1.0 : y0 + 1.0, z, z + 0.04, 0xbfe0ea, 'x', dir * (H - y0)]);
+  }
   /* ---------- estación de tren: andén con marquesina larga, edificio de la estación, relojes y bancos ---------- */
   function parteAnden(j, q, c, col, lado2) {
-    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, W = 5.5, nl = 46; /* doble vía: el andén empieza pasado el lecho de la vía exterior (a 2,6 + 1,9 m del eje) */
-    C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + W, 0x9d9a92); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.4, 0xe0c030); for (let x = -nl; x < nl; x += 1.6) C.add(x, x + 0.8, H, H + 0.018, z0 + 0.4, z0 + 0.8, 0x6a6a68);
-    C.add(-nl, nl, H, H + 0.008, z0 + 0.8, z0 + W, 0xaaa69c);
+    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.2, W = 5.5, nl = 46; /* vía a 2,6 m del eje + medio ancho del tren 1,5 m = 4,1 m: el borde del andén a 4,2 m deja un hueco de 0,1 m (norma: ≤ 0,075 m con tren detenido, aquí 0,1 m por la holgura del dibujo) */
+    C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + W, 0x9d9a92); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.6, 0xe0c030); for (let x = -nl; x < nl; x += 0.4) for (let zz = 0.1; zz < 0.6; zz += 0.2) C.add(x + 0.1, x + 0.25, H + 0.014, H + 0.03, z0 + zz, z0 + zz + 0.1, 0xb89a20); /* franja de aviso de 0,6 m con botones tactiles */
+    C.add(-nl, nl, H, H + 0.008, z0 + 0.6, z0 + W, 0xaaa69c);
     /* marquesina: columnas cada 8 m, viga y cubierta */
     const zc = z0 + 3.6; for (let x = -30; x <= 30; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, 0x3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, 0x3b424a); }
     C.add(-32, 32, 4.6, 4.75, z0 - 0.2, zc + 2.0, 0x555d66); C.add(-32, 32, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-32, 32, 4.4, 4.55, zc + 1.5, zc + 1.6, 0x585f66);
     if (lado2) { /* andén del otro lado: solo losa, marquesina y bancos, para los trenes que llegan por la otra vía */
-      C.add(-nl, -nl + 3, -2.2, H * 0.5, z0 - 0.6, z0 + W, 0x9d9a92); C.add(nl - 3, nl, -2.2, H * 0.5, z0 - 0.6, z0 + W, 0x9d9a92);
       for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); }
       const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? -1 : 1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
+      accesoVertical(C, { aT: -40.9, s: 1, b0: z0 + 0.6, t: 1, yT: H + 5.9, yB: -0.55 }); rampaFin(C, z0, W, H, nl, 1);
       const P = parte('and', p.x, y, p.z, nx * s, nz * s, C, { puerta: z0 - 0.3, alto: H, lado: 1 }); for (const x of [-26, -20, -15, -9, -4, 4, 9, 15, 20, 26]) slot(P, x, z0 + 1.1 + rnd() * 0.6, 0, -1); P.ent = [0, z0 + 2]; P.sal = [0, z0 + 2]; return P; }
     for (let x = -28; x <= 28; x += 14) C.add(x - 0.5, x + 0.5, 4.0, 4.15, z0 + 0.3, z0 + 0.34, 0xfff1c8, 'l');
     /* edificio de la estación al fondo: cuerpo, tejado a cuatro aguas escalonado, ventanales, puerta y cartel */
@@ -116,11 +153,11 @@
     for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); }
     for (const x of [-34, 34]) { C.pil(x, z0 + 4.5, H, H + 3.4, 0.04, 0x4a5058); C.add(x - 0.9, x + 0.9, H + 3.0, H + 3.8, z0 + 4.45, z0 + 4.55, 0x1d4f9a, 'l'); C.add(x - 0.9, x + 0.9, H + 3.7, H + 3.8, z0 + 4.44, z0 + 4.56, lc, 'l'); }
     /* pasarela peatonal sobre las vías, con torre de escaleras en el andén, barandas y cartel de la estación */
-    { const px = 36, zA = -(z0 + W) + 0.3, zB = z0 + W - 0.3, hy = H + 5.6; C.add(px - 1.1, px + 1.1, hy, hy + 0.3, zA, zB, 0x6a727a); for (const sx of [-1.1, 1.1]) C.add(px + sx - 0.04, px + sx + 0.04, hy + 0.3, hy + 1.3, zA, zB, 0x9aa0a6);
+    { const px = 42, zA = -(z0 + W) + 0.3, zB = z0 + W - 0.3, hy = H + 5.6; C.add(px - 1.1, px + 1.1, hy, hy + 0.3, zA, zB, 0x6a727a); for (const sx of [-1.1, 1.1]) C.add(px + sx - 0.04, px + sx + 0.04, hy + 0.3, hy + 1.3, zA, zB, 0x9aa0a6);
       C.add(px - 1.1, px + 1.1, hy + 1.9, hy + 2.05, zA, zB, 0x555d66); for (const z of [zA + 0.2, zB - 0.2]) for (const sx of [-1.1, 1.1]) C.pil(px + sx, z, -2.2, hy + 1.9, 0.07, 0x4a525a); for (let z = zA + 4; z < zB - 2; z += 7) for (const sx of [-1.1, 1.1]) C.pil(px + sx, z, -2.2, hy, 0.06, 0x4a525a);
-      C.add(px - 1.4, px + 1.4, H, hy, zB - 2.2, zB + 1.0, 0xbfe0ea, 'v'); C.add(px - 1.5, px + 1.5, hy, hy + 0.3, zB - 2.3, zB + 1.1, 0x6a727a); for (let i = 0; i < 12; i++) C.add(px - 0.9, px + 0.9, H + i * 0.4, H + i * 0.4 + 0.4, zB - 2.1 + i * 0.15, zB - 1.95 + i * 0.15, 0x7a828a);
+      accesoVertical(C, { aT: px - 1.1, s: -1, b0: z0 + 0.6, t: 1, yT: hy + 0.3, yB: -0.55 });
       C.add(px - 2.8, px + 2.8, hy + 2.4, hy + 3.4, zA + 0.4, zA + 0.6, 0x1d4f9a, 'l'); C.add(px - 2.8, px + 2.8, hy + 3.3, hy + 3.4, zA + 0.38, zA + 0.62, lc, 'l'); }
-    C.add(-nl, -nl + 3, -2.2, H * 0.5, z0 - 0.6, z0 + W, 0x9d9a92); C.add(nl - 3, nl, -2.2, H * 0.5, z0 - 0.6, z0 + W, 0x9d9a92);
+    rampaFin(C, z0, W, H, nl, 0);
     const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? 1 : -1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
     const Nx = nx * s, Nz = nz * s, P = parte('and', p.x, y, p.z, Nx, Nz, C, { puerta: z0 - 0.3, alto: H, lado: 1 });
     for (const x of [-26, -20, -15, -9, -4, 4, 9, 15, 20, 26]) slot(P, x, z0 + 1.1 + rnd() * 0.6, 0, -1); for (const x of [-12, 12, 22, -22]) slot(P, x + 0.2, zc + 1.0, 0, -1);
@@ -228,7 +265,7 @@
       for (const x of [-30, -3, 22]) { C.add(x - 0.9, x + 0.9, 1.9, 3.1, sg * (W - 0.58), sg * (W - 0.5), 0xfff1c8, 'l'); C.add(x - 0.95, x + 0.95, 1.85, 3.15, sg * (W - 0.6), sg * (W - 0.58), 0x4a5058); }
       for (let x = -34; x <= 34; x += 2) C.add(x, x + 0.5, 0.99, 1.04, sg * 4.45 - 0.05, sg * 4.45 + 0.05, 0x55f08a, 'l');
       for (let x = -33; x <= 33; x += 6.6) { C.add(x - 0.18, x + 0.18, 5.9, 7.0, sg * 6.2 - 0.18, sg * 6.2 + 0.18, 0xdfe3e6); C.add(x, x + 3.2, 6.7, 7.0, sg * 6.2 - 0.18, sg * 6.2 + 0.18, 0xdfe3e6); C.add(x, x + 3.2, 6.4, 6.7, sg * 3.4, sg * 8.6, 0xcfd3d7); }
-      C.add(-37.6, -37.2, 1.0, 5.0, sg * 5.0 - 1.1, sg * 5.0 + 1.1, 0x555d66); C.add(37.2, 37.6, 1.0, 5.0, sg * 5.0 - 1.1, sg * 5.0 + 1.1, 0x555d66);
+      C.add(-37.6, -37.2, 1.0, 5.0, sg * 5.0 - 1.1, sg * 5.0 + 1.1, 0x555d66); C.add(37.2, 37.6, 1.0, 5.0, sg * 5.0 - 1.1, sg * 5.0 + 1.1, 0x555d66); /* salidas de emergencia en las dos cabeceras (recorrido máx. 100 m, NFPA 130): puerta con barra antipánico y letrero verde */ for (const xe of [-37.55, 37.55]) { C.add(xe - 0.06, xe + 0.06, 3.5, 4.0, sg * 5.0 - 0.7, sg * 5.0 + 0.7, 0x55f08a, 'l'); C.add(xe - 0.05, xe + 0.05, 1.0, 1.1, sg * 5.0 - 0.8, sg * 5.0 + 0.8, 0xb8bcc2); }
     }
     for (let x = -33; x <= 33; x += 6.6) for (const z of [-5.8, 0, 5.8]) C.add(x + 0.6, x + 2.6, 6.85, 6.92, z - 0.15, z + 0.15, 0xfff1c8, 'l');
     for (const x of [-12, 12]) for (const sg of [-1, 1]) { C.add(x - 0.8, x + 0.8, 1.0, 1.9, sg * (W - 1.0), sg * (W - 0.6), 0x2e4d6a); C.add(x - 0.7, x + 0.7, 1.1, 1.8, sg * (W - 1.02), sg * (W - 0.98), 0x9ac6e6, 'l'); }
@@ -236,7 +273,7 @@
     }
     const sta = armar(C, true), o = new T.Group(); sta.rotation.y = Math.atan2(-tz, tx); o.add(sta); o.position.set(sx, g, sz); o.userData.y = g; o.userData.sta = sta;
     /* escaleras: de cada entrada baja un graderío hasta el andén */
-    for (const e of ents || []) { const dx = sx - e[0], dz = sz - e[1], D = Math.max(6, Math.hypot(dx, dz) - 7), K = new Cajas(), n = 18; for (let i = 0; i < n; i++) { const h = PROF - 0.5 * (i + 1); K.add(i * D / n, (i + 1) * D / n + 0.02, h, h + 0.14, -1.1, 1.1, 0x9a9890); } K.add(0, D, 0, 0.12, -1.1, 1.1, 0x6a6f75); for (const z of [-1.2, 1.2]) K.add(0, D, 0, PROF + 1, z - 0.06, z + 0.06, 0xbfc6cc, 'v');
+    for (const e of ents || []) { const dx = sx - e[0], dz = sz - e[1]; let D = Math.max(6, Math.hypot(dx, dz) - 7); const K = new Cajas(), n = Math.ceil(PROF / 0.18), rs = PROF / n; let xx = 0; for (let i = 0; i < n; i++) { const h = PROF - rs * (i + 1); K.add(xx, xx + 0.3, h, h + 0.14, -1.1, 1.1, 0x9a9890); xx += 0.3; if ((i + 1) % 20 === 0 && i < n - 1) { K.add(xx, xx + 1.6, h, h + 0.14, -1.1, 1.1, 0x8a8880); xx += 1.6; } } D = xx; K.add(0, D, 0, 0.12, -1.1, 1.1, 0x6a6f75); /* alzada 0,17 m, huella 0,30 m, descanso de 1,6 m cada 20 escalones (3,4 m) */ for (const z of [-1.2, 1.2]) K.add(0, D, 0, PROF + 1, z - 0.06, z + 0.06, 0xbfc6cc, 'v');
       const st = armar(K, true); st.position.set(e[0] - sx, 0, e[1] - sz); st.rotation.y = Math.atan2(-dz, dx); o.add(st); }
     return o;
   }
@@ -265,8 +302,8 @@
     const lc = hexOf(col), C = new Cajas(), g = j.mundo.heightAt(sx, sz), nl = 40;
     C.add(-nl - 8, nl + 8, -0.4, 0.15, -6.0, 6.0, 0x7a736a); for (const sg of [-3, 3]) { C.add(-nl - 8, nl + 8, 0.15, 0.22, sg - 1.5, sg + 1.5, 0x5e584f); for (const o of [-0.72, 0.72]) C.add(-nl - 8, nl + 8, 0.22, 0.34, sg + o - 0.07, sg + o + 0.07, 0xb4bac0); } for (let x = -nl - 7; x < nl + 7; x += 1.3) C.add(x, x + 0.28, 0.2, 0.26, -4.4, 4.4, 0x3e342b);
     for (const sg of [-1, 1]) {
-      const a = sg * 4.4, b = sg * 9.6; C.add(-nl, nl, -0.4, 1.0, Math.min(a, b), Math.max(a, b), 0xc8c4ba); C.add(-nl, nl, 1.0, 1.02, sg > 0 ? 4.4 : -4.9, sg > 0 ? 4.9 : -4.4, 0xe0c030); for (let x = -nl + 1; x < nl; x += 1.5) C.add(x, x + 0.7, 1.02, 1.03, sg * 5.4 - 0.25, sg * 5.4 + 0.25, 0xa09a8e);
-      C.add(-nl, nl, 1.0, 1.04, sg * 9.5 - 0.1, sg * 9.5 + 0.1, 0x9a948a); C.add(-nl - 6, -nl, -0.4, 0.5, Math.min(a, b), Math.max(a, b), 0xc8c4ba); C.add(nl, nl + 6, -0.4, 0.5, Math.min(a, b), Math.max(a, b), 0xc8c4ba); /* rampas de borde */
+      const a = sg * 4.4, b = sg * 9.6; C.add(-nl, nl, -0.4, 1.0, Math.min(a, b), Math.max(a, b), 0xc8c4ba); C.add(-nl, nl, 1.0, 1.02, sg > 0 ? 4.4 : -5.0, sg > 0 ? 5.0 : -4.4, 0xe0c030); /* franja de aviso de 0,6 m */ for (let x = -nl + 1; x < nl; x += 1.5) C.add(x, x + 0.7, 1.02, 1.03, sg * 5.4 - 0.25, sg * 5.4 + 0.25, 0xa09a8e);
+      C.add(-nl, nl, 1.0, 1.04, sg * 9.5 - 0.1, sg * 9.5 + 0.1, 0x9a948a); C.s.push([nl, nl + 12, -0.4, 1.0, Math.min(a, b) + 0.6, Math.max(a, b) - 0.6, 0xc8c4ba, 'x', -1.0], [-nl - 12, -nl, -0.4, 0, Math.min(a, b) + 0.6, Math.max(a, b) - 0.6, 0xc8c4ba, 'x', 1.0]); /* rampas de borde 1:12 */
       for (let x = -nl + 4; x <= nl - 4; x += 8) { C.pil(x, sg * 8.8, 1.0, 5.0, 0.13, 0xe8eaec); C.add(x - 4, x + 4, 5.0, 5.35, sg * 8.8 - 0.25, sg * 8.8 + 0.25, 0x6a727a); }
       C.add(-nl + 2, nl - 2, 5.05, 5.12, sg * 4.6, sg * 10.0, 0x8a929a); C.add(-nl + 2, nl - 2, 5.12, 5.2, sg * 4.6, sg * 10.0, 0xbfe0ea, 'v'); C.add(-nl + 2, nl - 2, 5.0, 5.05, sg * 4.55, sg * 4.65, lc, 'l'); /* cubierta con vidrio */
       for (let x = -nl + 5; x < nl - 4; x += 8) C.add(x + 0.2, x + 7.8, 1.1, 3.4, sg * 9.45 - 0.03, sg * 9.45 + 0.03, 0xbfe0ea, 'v'); /* cortavientos */
@@ -274,10 +311,9 @@
       for (let x = -nl + 8; x < nl - 6; x += 16) { C.add(x - 1.4, x + 1.4, 3.3, 4.0, sg * 5.0 - 0.04, sg * 5.0 + 0.04, 0x1d4f9a, 'l'); C.add(x - 1.4, x + 1.4, 3.9, 4.0, sg * 5.0 - 0.05, sg * 5.0 + 0.05, lc, 'l'); } /* cartel de andén colgado */
       for (let x = -nl + 6; x < nl - 4; x += 8) C.add(x - 1.2, x + 1.2, 4.9, 4.96, sg * 7.0 - 0.3, sg * 7.0 + 0.3, 0xfff1c8, 'l');
     }
-    /* pasarela peatonal con escaleras cubiertas de vidrio a cada andén */
+    /* pasarela peatonal sobre las vías; en cada extremo, escalera normada de dos tramos con descanso y ascensor de vidrio hasta la calle (los andenes se alcanzan por las rampas 1:12 de sus extremos) */
     { const px = -14; C.add(px - 1.8, px + 1.8, 6.2, 6.5, -10.4, 10.4, 0x6a727a); for (const s2 of [-1.8, 1.8]) C.add(px + s2 - 0.04, px + s2 + 0.04, 6.5, 7.6, -10.4, 10.4, 0xbfe0ea, 'v'); C.add(px - 2, px + 2, 7.6, 7.8, -10.6, 10.6, 0x555d66);
-      for (const sg of [-1, 1]) { C.add(px - 2.2, px + 2.2, 1.0, 6.5, sg * 9.2, sg * 10.7, 0xbfe0ea, 'v'); for (let i = 0; i < 14; i++) C.add(px - 1.4, px + 1.4, 1.0 + i * 0.38, 1.0 + i * 0.38 + 0.38, sg * (8.0 + i * 0.0) - 0.4 + sg * 0.0, sg * 8.0 + 0.4, 0x8a929a); C.add(px - 1.8, px + 1.8, 0.0, 6.2, sg * 10.6 - 0.2, sg * 10.6 + 0.2, 0x8a929a); }
-      for (const sg of [-1, 1]) C.pil(px, sg * 10.4, -0.4, 6.2, 0.18, 0x6a727a); }
+      for (const sg of [-1, 1]) accesoVertical(C, { aT: px + 1.8, s: 1, b0: sg * 10.4, t: sg, yT: 6.5, yB: 0 }); }
     /* torres con el distintivo en ambos extremos */
     for (const x of [-nl - 6, nl + 6]) { C.pil(x, 11.2, -0.4, 10, 0.1, 0x3a4048); C.add(x - 1.4, x + 1.4, 8.0, 11.3, 10.9, 11.5, 0x1d4f9a, 'l'); C.add(x - 1.4, x + 1.4, 11.2, 11.4, 10.85, 11.55, lc, 'l'); C.add(x - 1.4, x + 1.4, 7.9, 8.1, 10.85, 11.55, lc, 'l'); glifoM(C, x, 8.5, 2.0, 2.4, 10.82, 10.88); glifoM(C, x, 8.5, 2.0, 2.4, 11.52, 11.58); }
     for (const x of [-nl - 4, nl + 4]) for (const z of [-5.2, 5.2]) { C.pil(x, z, 0, 5, 0.04, 0x4a5058); C.add(x - 0.4, x + 0.4, 5.0, 5.2, z - 0.15, z + 0.15, 0xfff1c8, 'l'); }
