@@ -613,7 +613,7 @@
         /* solo extremos y cruces; los nodos de paso de una curva (2 tramos iguales) no llevan aro, y tampoco los de puentes o túneles */
         const L = [...n.segs].map((sid) => this.calles.segs.get(sid)).filter(Boolean); if (!L.length) continue;
         if (L.every((q) => (q.nivel | 0) !== 0)) continue;
-        if (L.length === 2 && L[0].tipo === L[1].tipo && !n.sem && !n.isl) continue;
+        if (L.length === 2 && L[0].tipo === L[1].tipo && !n.sem && !n.isl) continue; if (this.calles.entradas && this.calles.entradas.has(n.id)) continue;
         let hw = 2; for (const q of L) hw = Math.max(hw, V3.TIPOS_VIA[q.tipo].hw);
         const r = L.length >= 3 ? hw + 1.2 : Math.max(2.2, hw * 0.55), w = 0.28;
         for (let i = 0; i < N; i++) { const a0 = i / N * 6.2832, a1 = (i + 1) / N * 6.2832, Q = (a, rr) => { const x = n.x + Math.cos(a) * rr, z = n.z + Math.sin(a) * rr; return [x, m.heightAt(x, z) + 0.9, z]; }; mb.quad(Q(a0, r - w), Q(a1, r - w), Q(a1, r), Q(a0, r), c, 1, 1); }
