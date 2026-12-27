@@ -7404,15 +7404,17 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* corta o rellena el terreno bajo varias vías a la vez: cada celda obedece a la vía más cercana (hechas una por una, la siguiente cuadra aplanaba la punta de la anterior y dejaba un escalón).
        vias = [{pts, hw}] nuevas; fijas = vías que ya estaban: su franja no se toca */
     carve(vias, fijas) {
+      const RAMPA = 28;
       const best = new Map(); let bx0 = 1e9, bx1 = -1e9, bz0 = 1e9, bz1 = -1e9;
       for (const { pts, hw, tp } of vias) {
         const R = hw + 17, pu = pts.filter((p) => p.bridge);
         for (const p of pts) {
           if (p.bridge || p.tunel) continue; const orilla = pu.length > 0 && pu.some((q) => Math.abs(q.x - p.x) < R && Math.abs(q.z - p.z) < R);
-          bx0 = Math.min(bx0, p.x - R); bx1 = Math.max(bx1, p.x + R); bz0 = Math.min(bz0, p.z - R); bz1 = Math.max(bz1, p.z + R);
-          const i0 = Math.floor((p.x - R) / CS), i1 = Math.ceil((p.x + R) / CS), j0 = Math.floor((p.z - R) / CS), j1 = Math.ceil((p.z + R) / CS);
+          const Rp = orilla ? hw + RAMPA : R; /* junto a un paso elevado el corte se funde en más distancia: sin meseta ni escalón */
+          bx0 = Math.min(bx0, p.x - Rp); bx1 = Math.max(bx1, p.x + Rp); bz0 = Math.min(bz0, p.z - Rp); bz1 = Math.max(bz1, p.z + Rp);
+          const i0 = Math.floor((p.x - Rp) / CS), i1 = Math.ceil((p.x + Rp) / CS), j0 = Math.floor((p.z - Rp) / CS), j1 = Math.ceil((p.z + Rp) / CS);
           for (let j = Math.max(0, j0); j <= Math.min(N, j1); j++) for (let i = Math.max(0, i0); i <= Math.min(N, i1); i++) {
-            const d = Math.hypot(i * CS - p.x, j * CS - p.z); if (d > R) continue;
+            const d = Math.hypot(i * CS - p.x, j * CS - p.z); if (d > Rp) continue;
             const k = j * NV + i, cur = best.get(k), e = d - hw;
             if (cur && e >= cur.e) continue; let mar = 0;
             if (tp && tp.malecon) { const q = pts.indexOf(p), a = pts[Math.max(0, q - 1)], b = pts[Math.min(pts.length - 1, q + 1)]; if ((i * CS - p.x) * -(b.z - a.z) + (j * CS - p.z) * (b.x - a.x) > 0) mar = 1; }
@@ -7441,8 +7443,9 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
           const t = Math.max(Math.min(v.y - 0.3, WL + 0.5), v.y - 0.3 - 1.9 * V3.smoothstep(3.5, 7, v.e)), h = this.H[k]; if (h > t) this.H[k] = V3.lerp(h, t, V3.smoothstep(17, 9, v.e));
           const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j); continue;
         }
-        const w = v.e <= 6.5 ? 1 : V3.smoothstep(17, 6.5, v.e); /* corredor plano: ningún triángulo del terreno queda por encima de la vía */
-        this.H[k] = V3.lerp(this.H[k], v.y - 0.3, w);
+        let w = v.e <= 6.5 ? 1 : V3.smoothstep(17, 6.5, v.e), ty = v.y - 0.3; /* corredor plano: ningún triángulo del terreno queda por encima de la vía */
+        if (v.orilla) { w = v.e <= 4.5 ? 1 : V3.smoothstep(RAMPA, 4.5, v.e); if (v.e > 4.5) ty = Math.max(this.H[k] - 3, Math.min(this.H[k] + 3, ty)); } /* rampa: el terreno sube o baja poco a poco, nunca más de 3 m fuera de la calzada */
+        this.H[k] = V3.lerp(this.H[k], ty, w);
         const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j);
       }
       if (c >= 0) this.refresh(a, b, c, e);
@@ -8033,10 +8036,16 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       for (let k = 0; k < 4; k++) { const a = q[k], b = q[(k + 1) % 4]; mb.quad(C(A, a[0], a[1]), C(A, b[0], b[1]), C(B, b[0], b[1]), C(B, a[0], a[1]), col, 1, 1); }
     };
     /* pilar orientado con la vía: ancho transversal wa, largo wl */
-    const pilar = (q, off, wa, wl, y0, y1, col) => {
+    let pilar = (q, off, wa, wl, y0, y1, col) => {
       const cx = q.x - q.tz * off, cz = q.z + q.tx * off, ux = q.tx, uz = q.tz, vx = -q.tz, vz = q.tx, a = wl / 2, b = wa / 2;
       const K = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [cx + ux * a * i + vx * b * j, cz + uz * a * i + vz * b * j]);
       for (let k = 0; k < 4; k++) { const A = K[k], B = K[(k + 1) % 4]; mb.quad([A[0], y0, A[1]], [B[0], y0, B[1]], [B[0], y1, B[1]], [A[0], y1, A[1]], col, 1, 1); }
+    };
+    /* zapata: base de concreto más ancha y baja en el pie de cada pilar alto (se ve asentado al suelo, no clavado) */
+    const pilar0 = pilar;
+    pilar = (q, off, wa, wl, y0, y1, col) => {
+      pilar0(q, off, wa, wl, y0, y1, col);
+      if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(0x8f8c84, 0)); }
     };
     const fondo = (q, off) => Math.min(sue(q, off), q.y + lf - 1);
     /* ---------- tablero (todas las vías con puente) ---------- */
@@ -8066,7 +8075,12 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         }
       }
       if (!rampa && !st.sinCostado) { const w = st.taper ? hw * 0.72 : hw; mb.quad(P3(q0, -w, lf - d), P3(q1, -w, lf - d), P3(q1, w, lf - d), P3(q0, w, lf - d), st.col ? V3.tint(st.col.getHex(), -0.3) : oscuro, 1, 1); }
-      if (!run && !rampa && q0.bridge && Math.round(q0.s / SP) % 8 === 0) { /* pilares de la viga sencilla */
+      /* suelo bajo el viaducto: losa de grava/concreto oscura con la sombra del tablero, en vez de tierra suelta */
+      if (!rail && zona[i] && zona[i + 1] && !mojado(q0) && !mojado(q1)) {
+        const w = hw + 2.2, y = (q, o) => H(q.x - q.tz * o, q.z + q.tx * o) + 0.14, g = (q, o) => [q.x - q.tz * o, y(q, o), q.z + q.tx * o], sc = V3.tint(0x5d5a53, 0);
+        mb.quad(g(q0, -w), g(q1, -w), g(q1, w), g(q0, w), sc, 1, 1); mb.quad(g(q0, w), g(q1, w), g(q1, -w), g(q0, -w), sc, 1, 1);
+      }
+      if (!run && !rampa && q0.bridge && q0.y - H(q0.x, q0.z) >= 3 && Math.round(q0.s / SP) % 8 === 0) { /* pilares de la viga sencilla */
         for (const sd of [-1, 1]) pilar(q0, sd * hw * 0.55, 1.4, 1.4, sue(q0, sd * hw * 0.55), q0.y + lf - 1.1, conc);
       }
     }
@@ -24224,7 +24238,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       reg.dinero = d.reg.dinero; reg.prestamo = d.reg.prestamo; this.reg = reg; this.sx = d.sx; this.sy = d.sy; this.nombre = d.nombre || 'Vallesol'; this.regionNombre = d.regionNombre || this.nombre; this.id = d.id || 'c_' + Date.now() + '_' + d.sx + d.sy;
       const k0 = d.k || 1; V3.CFG.setK(k0); this.k = k0; this.comp = new Set((d.comp || [[0, 0]]).map((a) => a[0] + ',' + a[1]));
       { const sc = this.sun.shadow.camera; sc.left = -SZ * 0.6; sc.right = SZ * 0.6; sc.top = SZ * 0.6; sc.bottom = -SZ * 0.6; sc.updateProjectionMatrix(); }
-      this.mundo = new V3.Mundo(this.scene, reg, d.sx, d.sy); this.mundo.comp = this.comp; V3.valorSuelo = (x, z) => this._valorSuelo(x, z); this.mundo.protegido = (x, z) => this.calles && this.calles.holgura(x, z) < 9; this.mundo.viaY = (x, z) => { const c = this.calles && this.calles.cercano(x, z, 40); return c && c.borde < 9 && !c.p.bridge && !c.p.tunel ? c.p.y : -1e9; }; /* al despejar un lote, el terreno junto a la calle no baja de ella */ const ex = d.expandir; /* ex = {k, di, dj}: el mapa guardado era más chico y va desplazado */
+      this.mundo = new V3.Mundo(this.scene, reg, d.sx, d.sy); this.mundo.comp = this.comp; V3.valorSuelo = (x, z) => this._valorSuelo(x, z); this.mundo.protegido = (x, z) => { const c = this.calles && this.calles.cercano(x, z, 60); return !!c && (c.borde < 9 || (c.p.bridge && c.borde < 14)); }; /* bajo y junto a un paso elevado ningún edificio mueve el suelo */ this.mundo.viaY = (x, z) => { const c = this.calles && this.calles.cercano(x, z, 40); return c && c.borde < 9 && !c.p.bridge && !c.p.tunel ? c.p.y : -1e9; }; /* al despejar un lote, el terreno junto a la calle no baja de ella */ const ex = d.expandir; /* ex = {k, di, dj}: el mapa guardado era más chico y va desplazado */
       this.arboles = new V3.Arboles(this.scene); this.arboles.terrain = this.mundo;
       this.calles = new V3.Calles(this.scene, this.mundo, this.arboles);
       this.manz = new V3.Manzanas(this.mundo, this.calles);
