@@ -78,6 +78,7 @@
     const out = P.map((q) => { if (esF(q)) return [q[0] + n[0] * rt, q[1] + n[1] * rt]; const v = dep(q), d = v * k - v; return [q[0] + n[0] * d, q[1] + n[1] * d]; });
     if (V3.simplePoly && !V3.simplePoly(out)) return null; return Math.abs(V3.polyArea(out)) >= 45 ? out : null;
   }
+  V3.reglasForma = reglasForma;
   function reglasForma(lote) {
     const rg = lote.reg | 0, rt = V3.REGLAS.retr[(rg >> 6) & 3][1], hu = V3.REGLAS.huella[(rg >> 8) & 3][1];
     if (!rt && hu >= 1) return; const out = formaPoly(lote, rt, hu); if (out) { lote.poly = out; lote.area = Math.abs(V3.polyArea(out)); lote.forma = 1; }
@@ -242,10 +243,15 @@
         e = k % n; }
       const a = poly[fl ? e : i], b = poly[fl ? i : e];
       const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz) || 1, tx = dx / L, tz = dz / L, nx = -dz / L, nz = dx / L;
-      const h = o.h || 2.2, y = (o.y != null ? o.y : E.y0) + 0.04; if (L < w + 1.6) return null; E.info.puertas = (E.info.puertas || 0) + 1;
-      const tt = Math.max((w / 2 + 0.6) / L, Math.min(1 - (w / 2 + 0.6) / L, t)), c = [a[0] + dx * tt, a[1] + dz * tt]; E.puertas.push({ x: c[0], z: c[1], nx, nz, w, h, y, vidrio: !!o.vidrio, col: o.col, garaje: !!o.garaje || h < 4.6 && w > 2.3 && !o.vidrio, fuera: o.garaje || o.step === false ? 0 : 0.5 }); E.huecos.push([c[0], c[1], w / 2 + (o.porche ? 1.5 : o.marquesina ? 1.05 : 0.3), y + h + (o.garaje ? 1.6 : 0.65), y]);
+      const h = o.h || 2.2, y = (o.y != null ? o.y : E.y0) + 0.04; if (L < w + (o.cochera ? 0.4 : 1.6)) return null; E.info.puertas = (E.info.puertas || 0) + 1;
+      const mg = o.cochera ? 0.2 : 0.6, tt = Math.max((w / 2 + mg) / L, Math.min(1 - (w / 2 + mg) / L, t)), c = [a[0] + dx * tt, a[1] + dz * tt]; E.puertas.push({ x: c[0], z: c[1], nx, nz, w, h, y, vidrio: !!o.vidrio, col: o.col, garaje: !!o.garaje || h < 4.6 && w > 2.3 && !o.vidrio, fuera: o.garaje || o.step === false ? 0 : 0.5 }); E.huecos.push([c[0], c[1], w / 2 + (o.porche ? 1.5 : o.marquesina ? 1.05 : 0.3), y + h + (o.garaje ? 1.6 : 0.65), y]);
       const mb = E.mb('plain'), P = (u, d, yy) => [c[0] + tx * u + nx * d, yy, c[1] + tz * u + nz * d], q = (u, d) => [c[0] + tx * u + nx * d, c[1] + tz * u + nz * d];
       const fw = w / 2 + 0.12;
+      if (o.cochera) { /* portón de casa: hojas horizontales con ventanitas arriba */
+        const bl = o.frame || V3.col('lineaBlanca'), ho = o.col || col(0xe6e2d8), ra = ho.clone().multiplyScalar(0.72); mb.quad(P(-fw, 0.04, y), P(fw, 0.04, y), P(fw, 0.04, y + h + 0.12), P(-fw, 0.04, y + h + 0.12), bl, 1, 1); mb.quad(P(-w / 2, 0.08, y), P(w / 2, 0.08, y), P(w / 2, 0.08, y + h), P(-w / 2, 0.08, y + h), ho, 1, 1);
+        for (let k = 1; k < 4; k++) mb.quad(P(-w / 2, 0.095, y + h * k / 4 - 0.03), P(w / 2, 0.095, y + h * k / 4 - 0.03), P(w / 2, 0.095, y + h * k / 4 + 0.03), P(-w / 2, 0.095, y + h * k / 4 + 0.03), ra, 1, 1);
+        const nv = Math.max(2, Math.round(w / 0.8)), av = w / nv; for (let k = 0; k < nv; k++) { const u = -w / 2 + av * k + av * 0.18; mb.quad(P(u, 0.1, y + h * 0.8), P(u + av * 0.64, 0.1, y + h * 0.8), P(u + av * 0.64, 0.1, y + h * 0.94), P(u, 0.1, y + h * 0.94), col(0x4a5f6c), 1, 1); } return c;
+      }
       if (o.garaje) { /* acceso a estacionamiento subterráneo: boca oscura con cinta amarilla y cartel P */
         mb.quad(P(-fw, 0.04, y), P(fw, 0.04, y), P(fw, 0.04, y + h + 0.12), P(-fw, 0.04, y + h + 0.12), col(0xd6b020), 1, 1);
         mb.quad(P(-w / 2, 0.08, y), P(w / 2, 0.08, y), P(w / 2, 0.08, y + h), P(-w / 2, 0.08, y + h), col(0x14181c), 1, 1);
