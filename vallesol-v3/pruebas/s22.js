@@ -1,0 +1,6 @@
+/* láminas: servicios en cada región con todas sus versiones (cada versión se registra como región propia) */
+module.exports=async({p})=>{ const r=await p.evaluate(()=>{window.__draw=true;const G=V3.Regional,out=[],er=[];const ce=console.error;console.error=(...a)=>er.push(a.map((x)=>x&&x.stack||String(x)).join(' ').slice(0,400));
+ const D=V3.Servicios.DEFS,k0=V3.estiloKey,R0=Object.keys(G.REG);
+ for(const r of R0) for(const [id,n] of [['primaria',9],['ayuntamiento',4],['policia',3],['bomberos',1],['clinica',1],['museo',1]]){const d=D.find(q=>q.id===id);if(!d){er.push('no '+id);continue}const L=G.lista(d,r),paso=Math.max(1,L.length/n);for(let i=0;i<L.length&&i<n;i++){const q=L[Math.floor(i*paso)],k=r+'_'+id+i;G.REG[k]=[{...q.v,plantas:[q.p]}];V3.estiloKey=k;try{out.push([k,V3.Guia.imagen({tool:{k:'servicio',s:id}})])}catch(e){er.push(e.stack.slice(0,300))}delete G.REG[k]}}
+ V3.estiloKey=k0;console.error=ce;return{out,er}});console.log(r.out.length,'\n',[...new Set(r.er)].slice(0,8).join('\n'));
+ const fs=require('fs');fs.rmSync('/tmp/t/m',{recursive:true,force:true});fs.mkdirSync('/tmp/t/m');r.out.forEach((o,i)=>o[1]&&fs.writeFileSync('/tmp/t/m/'+String(i).padStart(3,'0')+'_'+o[0]+'.jpg',Buffer.from(o[1].split(',')[1],'base64'))); };
