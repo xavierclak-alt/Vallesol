@@ -248,8 +248,8 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const PRE = [['Baja', { rzDens: 1, rzPisos: 1, rzParq: 2, rzVerde: 3, rzRetr: 2, rzHuella: 2 }], ['Media', { rzDens: 2, rzPisos: 0, rzParq: 2, rzVerde: 2, rzRetr: 0, rzHuella: 0 }], ['Alta', { rzDens: 3, rzPisos: 3, rzParq: 3, rzVerde: 1, rzRetr: 0, rzHuella: 0 }]];
       $('rzGota').onclick = () => { this._cuentagotas = !this._cuentagotas; $('rzGota').classList.toggle('act', this._cuentagotas); if (this._cuentagotas) this.aviso('Haz clic en un lote para copiar sus ajustes'); };
       /* estilos de manzana (manzanasestilo.js): rellenan todo el panel y fijan el estilo de arquitectura de los lotes que se creen */
-      V3.movLote = null; V3.tpLote = null; this._estAct = null;
-      const estB = () => $('rzEst').querySelectorAll('button'), limpiaEst = () => { V3.movLote = null; V3.sinHilera = false; V3.tpLote = null; this._estAct = null; estB().forEach((x) => x.classList.remove('act')); $('rzEstD').textContent = ''; };
+      V3.movLote = null; V3.tpLote = null; V3.medLote = null; this._estAct = null;
+      const estB = () => $('rzEst').querySelectorAll('button'), limpiaEst = () => { V3.medLote = null; V3.sueltoLote = false; V3.movLote = null; V3.sinHilera = false; V3.tpLote = null; this._estAct = null; estB().forEach((x) => x.classList.remove('act')); $('rzEstD').textContent = ''; };
       /* solo se muestran los estilos del uso que se está zonificando (residencial, comercial u oficinas, industrial) */
       this._pintaEst = (t) => { const z = (t && t.zona) || 1, L = V3.ESTILOS_MANZANA.filter((q) => (q.z || 1) === z), act = this._estAct; $('rzEst').innerHTML = L.map((q) => `<button type="button" data-id="${q.id}" class="${act === q.id ? 'act' : ''}" title="${q.d}">${q.ic} ${q.n}</button>`).join('');
         estB().forEach((b) => b.onclick = () => this._estilo(V3.ESTILOS_MANZANA.find((q) => q.id === b.dataset.id)));
@@ -257,8 +257,10 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this._estilo = (q) => { this.setTool({ k: 'lote', tipo: q.t });
         set('rzDens', q.dd); set('rzPisos', q.pi); set('rzParq', q.pa); set('rzVerde', q.ve); set('rzRetr', q.re); set('rzHuella', q.hu); set('rzSocio', q.so); set('rzPmin', q.mn); set('rzPmax', q.mx); set('rzAncho', q.an); set('rzFondo', q.fo); set('rzLlenar', q.ll); $('rzLlenar').dispatchEvent(new Event('change', { bubbles: true })); if (q.sec != null) { set('rzSec', q.sec); set('rzPct', q.pct); }
         $('rzIng').querySelectorAll('button').forEach((x) => x.classList.toggle('act', x.dataset.i === String(q.so)));
-        $('rzPre').querySelectorAll('button').forEach((x) => x.classList.remove('act')); this._estAct = q.id; V3.movLote = q.mov; V3.sinHilera = !!q.nh; V3.tpLote = q.tp || null; this._pintaEst(this.tool);
+        $('rzPre').querySelectorAll('button').forEach((x) => x.classList.remove('act')); this._estAct = q.id; V3.movLote = q.mov; V3.sinHilera = !!q.nh; V3.tpLote = q.tp || null; V3.medLote = V3.medPers(q); V3.sueltoLote = !!q.su; this._pintaEst(this.tool);
         $('reglasZona').dispatchEvent(new Event('change')); this.aviso(q.n + ': ahora crea lotes con Varios lotes o Un lote'); };
+      /* tamaño suelto (manzanasestilo.js TAMANOS): pone sus medidas sin fijar arquitectura */
+      this._tamano = (k) => { const q = V3.TAMANOS[k]; if (!q) return; for (const [id, v] of [['rzRetr', q.re], ['rzHuella', q.hu], ['rzPmin', q.mn], ['rzPmax', q.mx], ['rzAncho', q.an], ['rzFondo', q.fo], ['rzLlenar', q.ll]]) set(id, v); $('rzLlenar').dispatchEvent(new Event('change', { bubbles: true })); V3.medLote = V3.medPers(q); $('reglasZona').dispatchEvent(new Event('change')); };
       this._pintaEst(this.tool);
       $('rzPre').innerHTML = PRE.map((q, i) => `<button type="button" data-i="${i}" title="${['Casas con jardín, pocos pisos','Edificios medianos, mezcla de usos','Torres y mucha gente'][i]}">${q[0]}</button>`).join('');
       $('rzPre').querySelectorAll('button').forEach((b) => b.onclick = () => { limpiaEst(); const q = PRE[+b.dataset.i][1]; for (const k in q) set(k, q[k]); $('rzPre').querySelectorAll('button').forEach((x) => x.classList.toggle('act', x === b)); $('reglasZona').dispatchEvent(new Event('change')); });
@@ -293,7 +295,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     _entera(t) { t = t || this.tool; return !!t && t.k === 'lote' && t.m === 'hilera' && $('rzLlenar').value === 'toda'; }
     /* la manzana bajo el cursor, repartida entera. Se guarda la última: mover el ratón dentro de ella no la recalcula */
     _manzanaPolys(h) {
-      const M = this.manz, w = V3.clamp(+$('rzAncho').value || 14, 6, 60), k = M.version + ':' + this.calles.version + ':' + w, c = this._mzC; if (c && c.k === k && c.C && V3.insidePoly(c.C, h.x, h.z)) return c.L;
+      const M = this.manz, w = V3.clamp(+$('rzAncho').value || 14, 4, 120), k = M.version + ':' + this.calles.version + ':' + w, c = this._mzC; if (c && c.k === k && c.C && V3.insidePoly(c.C, h.x, h.z)) return c.L;
       const C = M.contornoEn(h.x, h.z), ocupados = C ? M._cerca(h.x, h.z, 420).filter((p) => p.estado !== 'vacio' && V3.insidePoly(C, p.cx, p.cz)) : [], L = C && M.repartirManzana(C, () => w, ocupados.map((p) => p.poly)); /* lo ya construido se respeta: los lotes nuevos se ajustan a su alrededor */
       this._mzC = { k, C, L: L ? L.filter((p) => !ocupados.some((q) => M._solapan(p.poly, q.poly) || M._solapan(q.poly, p.poly))).map((p) => p.poly.map((q) => [q[0], q[1]])) : [] }; return this._mzC.L;
     }
@@ -305,19 +307,19 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const A = pts[0], B = pts[1], L = Math.hypot(B.x - A.x, B.z - A.z); if (L < 4) return [];
       const tx = (B.x - A.x) / L, tz = (B.z - A.z) / L; let nx = -tz, nz = tx, d;
       if (t.m === 'hilera') { /* la franja crece hacia el lado contrario a la calle más cercana */
-        d = V3.clamp(+$('rzFondo').value || 24, 8, 60); const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, c = this.calles.cercano(mx, mz, 30, (ch) => V3.TIPOS_VIA[ch.tipo].lotes);
+        d = V3.clamp(+$('rzFondo').value || 24, 8, 120); const mx = (A.x + B.x) / 2, mz = (A.z + B.z) / 2, c = this.calles.cercano(mx, mz, 30, (ch) => V3.TIPOS_VIA[ch.tipo].lotes);
         if (c && (mx - c.p.x) * nx + (mz - c.p.z) * nz < 0) { nx = -nx; nz = -nz; }
       } else { const C = pts[2]; d = (C.x - A.x) * nx + (C.z - A.z) * nz; if (d < 0) { nx = -nx; nz = -nz; d = -d; } d = V3.clamp(d, 6, 130); }
-      const n = t.m === 'hilera' ? Math.max(1, Math.round(L / V3.clamp(+$('rzAncho').value || 14, 6, 60))) : 1, out = [], llenar = t.m === 'hilera' && $('rzLlenar').value === 'media';
-      for (let i = 0; i < n; i++) { const u0 = L * i / n, u1 = L * (i + 1) / n; if (llenar) d = this._fondoCuadra(A.x + tx * (u0 + u1) / 2, A.z + tz * (u0 + u1) / 2, nx, nz); out.push([[A.x + tx * u0, A.z + tz * u0], [A.x + tx * u1, A.z + tz * u1], [A.x + tx * u1 + nx * d, A.z + tz * u1 + nz * d], [A.x + tx * u0 + nx * d, A.z + tz * u0 + nz * d]]); }
+      const n = t.m === 'hilera' ? Math.max(1, Math.round(L / V3.clamp(+$('rzAncho').value || 14, 4, 120))) : 1, out = [], llenar = t.m === 'hilera' && $('rzLlenar').value === 'media', d0 = d;
+      for (let i = 0; i < n; i++) { const u0 = L * i / n, u1 = L * (i + 1) / n; if (llenar || t.m === 'hilera') d = this._fondoCuadra(A.x + tx * (u0 + u1) / 2, A.z + tz * (u0 + u1) / 2, nx, nz, llenar ? 0 : d0); out.push([[A.x + tx * u0, A.z + tz * u0], [A.x + tx * u1, A.z + tz * u1], [A.x + tx * u1 + nx * d, A.z + tz * u1 + nz * d], [A.x + tx * u0 + nx * d, A.z + tz * u0 + nz * d]]); }
       return out;
     }
     /* fondo que llena la cuadra: hasta la mitad si enfrente hay otra calle, o hasta topar con otro lote, el agua o un servicio (12-42 m) */
-    _fondoCuadra(x, z, nx, nz) {
-      const M = this.manz, G = V3.CFG.SZ / V3.Manzanas.RC, cerca = M._cerca(x + nx * 40, z + nz * 40, 110).filter((p) => p.zona);
-      for (let d = 3; d < 90; d += 1) { const px = x + nx * d, pz = z + nz * d, i = (px / V3.Manzanas.RC) | 0, j = (pz / V3.Manzanas.RC) | 0, m = i < 0 || j < 0 || i >= G || j >= G ? 3 : M.mask ? M.mask[j * G + i] : 0;
-        if (m) return V3.clamp(m === 1 ? d / 2 - 0.2 : d - 1.5, 12, 42); if (d > 6 && cerca.some((p) => V3.insidePoly(p.poly, px, pz))) return V3.clamp(d - 1.1, 10, 42); }
-      return 34;
+    _fondoCuadra(x, z, nx, nz, lim) { /* lim: fondo fijo pedido; se acorta solo si antes hay otra calle, un lote o agua */
+      const M = this.manz, G = V3.CFG.SZ / V3.Manzanas.RC, cerca = M._cerca(x + nx * 40, z + nz * 40, lim ? 170 : 110).filter((p) => p.zona);
+      for (let d = 3; d < (lim || 90); d += 1) { const px = x + nx * d, pz = z + nz * d, i = (px / V3.Manzanas.RC) | 0, j = (pz / V3.Manzanas.RC) | 0, m = i < 0 || j < 0 || i >= G || j >= G ? 3 : M.mask ? M.mask[j * G + i] : 0;
+        if (m && lim) return Math.max(12, d - 1.5); if (m) return V3.clamp(m === 1 ? d / 2 - 0.2 : d - 1.5, 12, 42); if (d > 6 && cerca.some((p) => V3.insidePoly(p.poly, px, pz))) return V3.clamp(d - 1.1, 10, lim || 42); }
+      return lim || 34;
     }
     _lotePreview(dashL, h, T) { this._loteInfo = ''; const mal = this._lotePreview0(dashL, h, T), inf = $('rzInfo'); this._tipLote(mal); if (inf) { const q = this._loteInfo || ''; if (inf.textContent !== q) inf.textContent = q; inf.style.display = q ? '' : 'none'; } const el = $('rzAyuda'); if (el && this._rzBase != null) { const txt = mal ? '⚠ ' + mal : this._rzBase ? '💡 ' + this._rzBase : ''; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('mal', !!mal); el.style.display = txt ? '' : 'none'; } }
     _lotePreview0(dashL, h, T) {

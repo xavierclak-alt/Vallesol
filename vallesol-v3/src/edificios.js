@@ -80,7 +80,8 @@
   }
   V3.reglasForma = reglasForma;
   function reglasForma(lote) {
-    const rg = lote.reg | 0, rt = V3.REGLAS.retr[(rg >> 6) & 3][1], hu = V3.REGLAS.huella[(rg >> 8) & 3][1];
+    const rg = lote.reg | 0, md = V3.medDe(lote); if (md && (lote.hilera || lote.zona === 1 && lote.dens === 1)) return; /* las casas usan todo el lote y miden solas su retiro */
+    const rt = md ? md[1] : V3.REGLAS.retr[(rg >> 6) & 3][1], hu = md ? 1 : V3.REGLAS.huella[(rg >> 8) & 3][1];
     if (!rt && hu >= 1) return; const out = formaPoly(lote, rt, hu); if (out) { lote.poly = out; lote.area = Math.abs(V3.polyArea(out)); lote.forma = 1; }
   }
 
@@ -473,7 +474,7 @@
   const ctr0 = (poly) => { let x = 0, z = 0; for (const p of poly) { x += p[0]; z += p[1]; } return [x / poly.length, z / poly.length]; };
   function perimetral(E, lote, R, o) {
     o = { fh: 3.4, gh: 4, pisos: 3, prof: 15, ...o }; /* valores por defecto: nunca NaN */
-    const Mz = V3.Manzanas; const db = Math.min(lote.d, o.prof);
+    const Mz = V3.Manzanas; const db = Math.min(lote.d, o.podio ? o.prof : mide(lote, 4, o.prof));
     const fo = o.pie ? null : fondoDe(lote, db, 0.35), poly = o.pie ? o.pie.poly : fo.poly;
     const nf = o.pie ? o.pie.nf : fo.nf, front = (i) => i < nf - 1, y0 = E.y0;
     const pisos = o.podio ? Math.max(2, Math.min(PMAX || 99, Math.round(Math.max(1, o.pisos * Math.min(KP, 1.5)) * V3.ESTILO.pisosK))) /* el basamento no sube con los pisos mínimos del lote: eso es de la torre */ : PX(Math.max(2, Math.round(PK(o.pisos) * V3.ESTILO.pisosK)) + (lote.esq ? 1 : 0)), gh = KEY === 'caribe' ? Math.max(o.gh, 4.2) : o.gh, yG = y0 + gh;
@@ -560,7 +561,7 @@
   }
   function torreVidrio(E, lote, R, o) {
     const f = frameOf(lote), y0 = E.y0, W = f.u1 - f.u0, uc = (f.u0 + f.u1) / 2, dv0 = Math.max(f.v0, 0) + 2;
-    const D = f.v1 - dv0 - 2, w1 = Math.min(W - 3, 40), d1 = Math.min(D, 30);
+    const D = f.v1 - dv0 - 2, w1 = Math.min(W - 3, mide(lote, 2, 40)), d1 = Math.min(D, mide(lote, 4, 30));
     if (w1 < 10 || d1 < 10) return perimetral(E, lote, R, { ...o, prof: 14, pisos: Math.min(o.pisos, 9) });
     const vc = dv0 + d1 / 2;
     const base = f.rect(uc - w1 / 2, uc + w1 / 2, vc - d1 / 2, vc + d1 / 2);
@@ -662,7 +663,7 @@
       accesos(E, lote, wings[0], f, {}); arbolesAlrededor(E, lote, f, c, R, 5); E.info.h = h + 3; return { huella: L * wing * 2.2, pisos: PK(o.pisos) };
     },
     ushape(E, lote, R, o, G) { /* bloque en U alrededor de un patio */
-      const { f, W, uc, dv0, D } = G, w = Math.min(W - 4, 40), d = Math.min(D - 3, 30); if (w < 17 || d < 14) return null;
+      const { f, W, uc, dv0, D } = G, w = Math.min(W - 4, mide(lote, 2, 40)), d = Math.min(D - 3, mide(lote, 4, 30)); if (w < 17 || d < 14) return null;
       const cv = dv0 + d / 2 + 1, t = Math.max(6, Math.min(10, w * 0.3)), y0 = E.y0, h = PK(o.pisos) * o.fh, u0 = uc - w / 2, u1 = uc + w / 2, v0 = cv - d / 2, v1 = cv + d / 2;
       const P = (u, v) => f.P(u, v), poly = [P(u0, v0), P(u1, v0), P(u1, v1), P(u1 - t, v1), P(u1 - t, v0 + t), P(u0 + t, v0 + t), P(u0 + t, v1), P(u0, v1)];
       if (!inside(lote.poly, poly)) return null;
@@ -757,6 +758,9 @@
   }
 
   /* ---------- variedad en baja/media densidad, comercio e industria ---------- */
+  /* ancho (k 2) o fondo (k 4) del edificio: el real del barrio si el lote lo trae (V3.medDe); si no, el de siempre. Fijo por semilla */
+  let MED_OK = true;
+  function mide(lote, k, def) { const m = MED_OK ? V3.medDe(lote) : null; if (!m || !m[k + 1]) return def; const h = (Math.imul((lote.semilla | 0) + k * 977, 48271) >>> 0) / 4294967296; return m[k] + (m[k + 1] - m[k]) * h; }
   function lote2(lote) { const f = frameOf(lote); return { f, W: f.u1 - f.u0, uc: (f.u0 + f.u1) / 2, v0: Math.max(f.v0, 0), D: f.v1 }; }
   /* playa de estacionamiento con autos en un rectángulo (u0..u1, v0..v1) del marco del lote */
   function playa(E, lote, f, u0, u1, v0, v1, R, lleno) {
@@ -892,7 +896,7 @@
       E.info.h = 9.6; E.info.tipo = 'gasolinera'; return { huella: 160, pisos: 1 };
     },
     stripmall(E, lote, R, o) { /* hilera de locales con toldos de colores y estacionamiento delante */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 54), d = Math.min(D - v0 - 12, 10); if (w < 18 || d < 6) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 54)), d = Math.min(D - v0 - 12, mide(lote, 4, 10)); if (w < 18 || d < 6) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 4.6;
       E.block(r, y0, y0 + h, { fac: 'concreto', tint: col(pick(R, V3.PINTURAS.concreto)), floorH: 4.6, roof: V3.tint('concreto', -0.1) }); E.base(r, y0);
       const n = Math.max(3, Math.floor(w / 9)); for (let i = 0; i < n; i++) { const t0 = (i + 0.08) / n, t1 = (i + 0.92) / n; E.vitrina(r, 0, t0, t1 - (t1 - t0) * 0.28, { toldo: col(pick(R, TOLDOS)), h: 2.6 }); E.door(r, 0, t1 - (t1 - t0) * 0.14, { w: 1.2, h: 2.3, vidrio: true, col: col(0x2b3a4a), step: false }); }
@@ -917,7 +921,7 @@
       E.info.h = 4.7; E.info.tipo = 'cafe'; return { huella: w * d, pisos: 1 };
     },
     mall(E, lote, R, o) { /* centro comercial bajo con techo de dientes de sierra y gran playa */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 64), d = Math.min(D - v0 - 14, 24); if (w < 26 || d < 12) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 64)), d = Math.min(D - v0 - 14, mide(lote, 4, 24)); if (w < 26 || d < 12) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 8;
       E.block(r, y0, y0 + h, { fac: 'piedra', tint: WHITE, floorH: 8, roof: V3.tint('concreto', -0.1) }); E.base(r, y0);
       const vid = col(0xa9cdee), tc = col(pick(R, TOLDOS)), pt = portada(E, f, uc, 14, vs, d * 0.55, h + 3, 'vidrio', vid, tc, true); /* atrio de entrada acristalado */
@@ -927,7 +931,7 @@
       playa(E, lote, f, uc - w / 2, uc + w / 2, v0 + 1, vs - 1.2, R, 0.5); E.info.h = h + 5; E.info.tipo = 'mall'; return { huella: w * d, pisos: 1 };
     },
     dientes(E, lote, R, o) { /* nave con cubierta en dientes de sierra */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 50), d = Math.min(D - v0 - 6, 28); if (w < 18 || d < 12) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 50)), d = Math.min(D - v0 - 6, mide(lote, 4, 28)); if (w < 18 || d < 12) return null;
       const vs = v0 + 5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 7;
       const tint = col(pick(R, V3.PINTURAS.metal)); E.facade(r, y0, y0 + h, 'metal', tint, 3.5); E.base(r, y0); E.flat(r, y0 + h, V3.col('tejaGris'));
       const n = Math.max(3, Math.floor(w / 7)), mb = E.mb('plain'), yt = y0 + h; for (let i = 0; i < n; i++) { const q = (k, v, y) => { const p = f.P(uc - w / 2 + (w * k) / n, v); return [p[0], y, p[1]]; }, v1 = vs + d;
@@ -937,8 +941,17 @@
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0, vs), y0 + 0.06, V3.col('concreto')); playa(E, lote, f, uc - w / 2, uc - w / 2 + 12, 0.8, vs - 0.8, R, 0.6);
       E.info.h = h + 2.6; E.info.tipo = 'dientes'; return { huella: w * d, pisos: 1 };
     },
+    molino(E, lote, R, o) { /* fábrica textil de ladrillo de varias plantas: cuerpo largo y estrecho, tejado bajo, torre de escalera y chimenea */
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3, mide(lote, 2, 44)), d = Math.min(D - v0 - 8, 15); if (w < 18 || d < 9) return null;
+      const vs = v0 + 3.4, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d), tw = f.rect(uc - 3, uc + 3, vs - 3.2, vs + 3); if (!inside(lote.poly, r) || !inside(lote.poly, tw)) return null;
+      const y0 = E.y0, fh = 3.9, pisos = PK(3 + Math.floor(R() * 3)), h = pisos * fh, tint = col(pick(R, [0xffffff, 0xe3cbbd, 0xd9b9a6])), techo = V3.col('tejaGris');
+      E.facade(r, y0, y0 + h, 'ladrillo', tint, fh); E.base(r, y0); E.gable([r[1], r[2], r[3], r[0]], y0 + h, 2.2, techo, tint);
+      E.facade(tw, y0, y0 + h + 4.6, 'ladrillo', tint, fh); E.base(tw, y0); E.hip(tw, y0 + h + 4.6, 3.2, techo, 0.35); E.door(tw, 0, 0.5, { w: 2.4, h: 2.9, col: col(0x4a3a2c), marquesina: true, techo });
+      E.door(r, 0, 0.12, { w: 3, h: 3.2, col: col(0x5a4632), step: false }); const c = f.P(uc + w / 2 - 4, vs + d + 4); if (V3.insidePoly(lote.poly, c[0], c[1])) { E.cyl(c[0], y0, c[1], 1.3, h + 9, V3.col('ladrillo'), 0.85); E.info.humo.push([c[0], y0 + h + 9, c[1]]); }
+      E.flat(f.rect(f.u0 + 1, f.u1 - 1, vs + d + 0.4, D - 1), y0 + 0.06, V3.col('concreto')); E.info.h = h + 7.8; E.info.tipo = 'molino'; return { huella: w * d, pisos };
+    },
     muelles(E, lote, R, o) { /* almacén con muelles de carga y camiones */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 46), d = Math.min(D - v0 - 14, 22); if (w < 20 || d < 10) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 46)), d = Math.min(D - v0 - 14, mide(lote, 4, 22)); if (w < 20 || d < 10) return null;
       const vs = D - d - 1, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 9;
       const tint = col(pick(R, V3.PINTURAS.metal)); E.facade(r, y0, y0 + h, 'metal', tint, 4.5); E.base(r, y0); E.gable(r, y0 + h, 1.6, col(pick(R, [0x8a8f94, 0xa7a39a, 0x6c6f75])), tint);
       const n = Math.max(3, Math.floor(w / 7)); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; E.door(r, 0, t, { w: 3.0, h: 3.6, col: col(0x6a737b), step: false, y: y0 + 1.1 });
@@ -947,12 +960,13 @@
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0, vs), y0 + 0.06, V3.col('concreto')); E.info.h = h + 1.6; E.info.tipo = 'muelles'; return { huella: w * d, pisos: 1 };
     },
     tanques(E, lote, R, o) { /* parque de tanques y chimeneas */
-      const { f, W, uc, v0, D } = lote2(lote); if (W < 22 || D - v0 < 20) return null; const y0 = E.y0, n = Math.max(2, Math.min(5, Math.floor((W - 6) / 10)));
+      const { f, W, uc, v0, D: D0 } = lote2(lote), gr = D0 - v0 > 72, D = gr ? v0 + 36 : D0; if (W < 22 || D - v0 < 20) return null; const y0 = E.y0, n = Math.max(2, Math.min(gr ? 9 : 5, Math.floor((W - 6) / 10)));
       const gate = f.rect(uc - 5, uc + 5, v0 + 3, v0 + 8); E.facade(gate, y0, y0 + 3.2, 'concreto', WHITE, 3.2); E.flat(gate, y0 + 3.2, V3.col('metal')); E.door(gate, 0, 0.5, { w: 1.6, h: 2.3, col: col(0x3a3a3a) });
-      E.flat(f.rect(f.u0 + 1, f.u1 - 1, 1, D - 1), y0 + 0.06, V3.col('concreto'));
+      E.flat(f.rect(f.u0 + 1, f.u1 - 1, 1, D0 - 1), y0 + 0.06, V3.col('concreto'));
       for (let i = 0; i < n; i++) { const p = f.P(f.u0 + 5 + i * ((W - 10) / Math.max(1, n - 1)), D * 0.62), rr = 3.6 + R() * 1.6, hh = 6 + R() * 6; if (V3.insidePoly(lote.poly, p[0], p[1])) { E.cyl(p[0], y0, p[1], rr, hh, col(pick(R, [0xe8e8e0, 0xd8d3c4, 0xb3b9be]))); E.cone(p[0], y0 + hh, p[1], rr * 1.02, 1.1, V3.col('metal')); } }
       const ch = f.P(uc, D * 0.28); chimenea(E, ch[0], ch[1], 26, 1.1); E.info.humo.push([ch[0], y0 + 26, ch[1]]);
-      E.info.h = 26; E.info.cont = 1.5; E.info.tipo = 'tanques'; return { huella: W * D * 0.3, pisos: 2 };
+      if (gr) depositos(E, lote, R, f, D + 1, D0 - 3);
+      E.info.h = 26; E.info.cont = 1.5; E.info.tipo = 'tanques'; return { huella: W * D0 * 0.3, pisos: 2 };
     },
     invernadero(E, lote, R, o) { /* naves de invernadero con cubierta translúcida y casa del encargado */
       const { f, W, uc, v0, D } = lote2(lote); if (W < 14 || D - v0 < 16) return null; const y0 = E.y0, hs = rectLocal(f, f.u0 + 2, f.u0 + 9, v0 + 3, v0 + 9); if (!inside(lote.poly, hs)) return null;
@@ -996,28 +1010,32 @@
       E.info.h = 4; E.info.tipo = 'mercado'; return { huella: n * 14, pisos: 1 };
     },
     concesionario(E, lote, R, o) { /* sala de vidrio con autos expuestos y playa */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 26), d = Math.min(D - v0 - 14, 12); if (w < 14 || d < 7) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 26)), d = Math.min(D - v0 - 14, mide(lote, 4, 12)); if (w < 14 || d < 7) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, tc = col(pick(R, TOLDOS));
       E.facade(r, y0, y0 + 4.8, 'vidrio', col(0xa9cdee), 4.8); E.base(r, y0); E.flat(r, y0 + 4.8, V3.tint('concreto', -0.1)); const al = f.rect(uc - w / 2 - 0.6, uc + w / 2 + 0.6, vs - 1.8, vs + d * 0.4); if (inside(lote.poly, al)) E.box(al, y0 + 4.8, y0 + 5.4, tc);
       E.door(r, 0, 0.5, { w: 3.2, h: 3.0, vidrio: true, col: col(0x2b3a4a), step: false });
       const p = f.P(uc - w / 2 + 1.4, vs - 2.5); E.cyl(p[0], y0, p[1], 0.12, 7, V3.col('metal')); E.box([[p[0] - 1.2, p[1] - 0.2], [p[0] + 1.2, p[1] - 0.2], [p[0] + 1.2, p[1] + 0.2], [p[0] - 1.2, p[1] + 0.2]], y0 + 7, y0 + 8.3, tc);
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0.6, vs - 0.3), y0 + 0.06, V3.col('asfalto')); for (let k = 0; k < Math.floor((W - 4) / 3.2); k++) { if (R() < 0.8) { const q = f.P(f.u0 + 2.6 + k * 3.2, vs - 5); coche(E, q[0], q[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); } if (R() < 0.6) { const q = f.P(f.u0 + 2.6 + k * 3.2, vs - 10); if (vs > 14) coche(E, q[0], q[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); } }
+      for (let v = vs - 19; v > 5; v -= 9) for (let u = f.u0 + 3; u < f.u1 - 2.5; u += 3.2) if (R() < 0.7) { const q = f.P(u, v); if (V3.insidePoly(lote.poly, q[0], q[1])) coche(E, q[0], q[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); } /* lotes grandes: más filas de autos en venta */
       E.info.h = 8.3; E.info.tipo = 'concesionario'; return { huella: w * d, pisos: 1 };
     },
     oficinasL(E, lote, R, o) { /* oficinas en L: dos alas de alturas distintas, cornisa y torreón de escalera */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 34), d = Math.min(D - v0 - 6, 24); if (w < 18 || d < 14) return null; const y0 = E.y0, fh = 3.6, vs = v0 + 4;
-      const a = f.rect(uc - w / 2, uc + w / 2, vs, vs + 11);
-      const left = R() < 0.5, ub0 = left ? uc - w / 2 : uc + w / 2 - 12, rb = f.rect(ub0, ub0 + 12, vs + 11, vs + d); if (!inside(lote.poly, a) || !inside(lote.poly, rb)) return null;
-      const fac = pick(R, ['piedra', 'ladrillo', 'concreto', 'vidrio']), tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), pa = 3 + Math.floor(R() * 2), pb = pa + 1 + Math.floor(R() * 2);
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 34)), d = Math.min(D - v0 - 6, mide(lote, 4, 24)); if (w < 18 || d < 14) return null; const y0 = E.y0, fh = 3.6, vs = v0 + 4;
+      const a = f.rect(uc - w / 2, uc + w / 2, vs, vs + Math.min(d - 3, Math.max(11, Math.min(20, w * 0.27))));
+      const left = R() < 0.5, ub0 = left ? uc - w / 2 : uc + w / 2 - 12, rb = f.rect(ub0, ub0 + 12, vs + Math.min(d - 3, Math.max(11, Math.min(20, w * 0.27))), vs + d); if (!inside(lote.poly, a) || !inside(lote.poly, rb)) return null;
+      const fac = pick(R, ['piedra', 'ladrillo', 'concreto', 'vidrio']), tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), pa = PX(3 + Math.floor(R() * 2)), pb = PX(pa + 1 + Math.floor(R() * 2)), al = Math.max(11, Math.min(20, w * 0.27)); /* al: fondo de cada ala */
       E.block(a, y0, y0 + pa * fh + 1, { fac, tint, floorH: fh, gh: 4.4, roof: V3.tint('concreto', -0.1), facBase: 'vidrio', tintBase: col(0xa9cdee) }); E.base(a, y0);
       E.block(rb, y0, y0 + pb * fh + 1, { fac, tint, floorH: fh, gh: 4.4, roof: V3.tint('concreto', -0.1) }); E.base(rb, y0);
       const cor = f.rect(uc - w / 2 - 0.4, uc + w / 2 + 0.4, vs - 0.4, vs + 11.4); if (inside(lote.poly, cor)) E.plainWalls(cor, y0 + pa * fh + 1, y0 + pa * fh + 1.6, V3.tint('piedra', 0.1));
       E.door(a, 0, 0.5, { w: 2.6, h: 3.0, vidrio: true, col: col(0x2b3a4a), marquesina: true, techo: V3.col('metal'), step: true });
+      if (w > 45) { /* parque de oficinas: césped y árboles al frente, con camino de entrada */
+        for (const [a0, b0] of [[f.u0 + 1.5, uc - 2.5], [uc + 2.5, f.u1 - 1.5]]) { E.flat(f.rect(a0, b0, 1.5, vs - 2.5), y0 + 0.07, V3.col('pasto')); for (let u = a0 + 4; u < b0 - 2; u += 9) for (let v = 5; v < vs - 5; v += 8) if (R() < 0.75) { const q = f.P(u + R() * 3, v + R() * 2); E.tree(q[0], q[1]); } }
+        const p0 = vs + d + 2; if (D - p0 > 16) playa(E, lote, f, uc - w / 2, uc + w / 2, p0, D - 1.5, R, 0.55); }
       playa(E, lote, f, left ? uc + w / 2 - 14 : uc - w / 2 + 2, left ? uc + w / 2 + 0 : uc - w / 2 + 16, vs + 12, vs + d, R, 0.55); const p = f.P(uc, vs - 2); if (V3.insidePoly(lote.poly, p[0], p[1])) E.tree(p[0], p[1]);
       E.info.h = pb * fh + 1; E.info.tipo = 'oficinasL'; return { huella: w * 11 + 12 * (d - 11), pisos: Math.round((pa + pb) / 2) };
     },
     hotel(E, lote, R, o) { /* zócalo ancho con torre retranqueada, marquesina y remate a cuatro aguas */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 30), d = Math.min(D - v0 - 6, 20); if (w < 16 || d < 12) return null; const y0 = E.y0, vs = v0 + 4;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 30)), d = Math.min(D - v0 - 6, mide(lote, 4, 20)); if (w < 16 || d < 12) return null; const y0 = E.y0, vs = v0 + 4;
       const pod = f.rect(uc - w / 2, uc + w / 2, vs, vs + d), tw = f.rect(uc - w / 2 + 3, uc + w / 2 - 3, vs + 3, vs + d - 3); if (!inside(lote.poly, pod)) return null;
       const fac = pick(R, FL(['piedra', 'estuco', 'ladrillo'])), tint = col(pick(R, V3.PINTURAS[fac])), np = Math.max(3, Math.round(PK(3 + Math.floor(R() * 4)) * V3.ESTILO.pisosK));
       E.block(pod, y0, y0 + 8.4, { fac: 'piedra', tint: V3.tint('piedra', 0.1), floorH: 4.2, roof: V3.tint('concreto', -0.05) }); E.base(pod, y0);
@@ -1048,15 +1066,17 @@
     },
     /* ---- propios de algunos movimientos ---- */
     villaModerna(E, lote, R, o) { /* volúmenes blancos apilados, voladizo, vidrio corrido y piscina */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3.5, 13), d = Math.min(D - v0 - 9, 9); if (w < 7.5 || d < 5.5) return null; const y0 = E.y0, vs = v0 + 5, s = R() < 0.5 ? 1 : -1;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3.5, mide(lote, 2, 13)), d = Math.min(D - v0 - 9, mide(lote, 4, 9)); if (w < 7.5 || d < 5.5) return null; const y0 = E.y0, md = V3.medDe(lote), bajo = PMAX === 1, vs = v0 + (md && md[3] ? md[1] - 1.2 : 5), s = R() < 0.5 ? 1 : -1;
       const a = f.rect(uc - w / 2, uc + w / 2, vs + 1.2, vs + d); if (!inside(lote.poly, a)) return null; const w2 = w * 0.62, c2 = uc + s * (w - w2) / 2, b = f.rect(c2 - w2 / 2, c2 + w2 / 2, vs - 0.6, vs + d * 0.8), t = col(pick(R, [0xffffff, 0xf0ece4, 0xd9d4ca])), mad = col(pick(R, [0x9a6a42, 0x7a5236, 0x4a4f54]));
-      E.plainWalls(a, y0, y0 + 3.1, t); E.base(a, y0); E.box(f.rect(uc - w / 2 - 0.5, uc + w / 2 + 0.5, vs + 0.5, vs + d + 0.5), y0 + 3.1, y0 + 3.45, col(0xf4f1ea)); if (inside(lote.poly, b)) { E.plainWalls(b, y0 + 3.4, y0 + 6.58, R() < 0.5 ? mad : t); { const al = inset(b, -0.35) || b; E.box(al, y0 + 6.3, y0 + 6.6, col(0xf4f1ea)); E.flat(al, y0 + 6.3, col(0xd8d4cb)); } }
+      E.plainWalls(a, y0, y0 + 3.1, t); E.base(a, y0); E.box(f.rect(uc - w / 2 - 0.5, uc + w / 2 + 0.5, vs + 0.5, vs + d + 0.5), y0 + 3.1, y0 + 3.45, col(0xf4f1ea)); if (!bajo && inside(lote.poly, b)) { E.plainWalls(b, y0 + 3.4, y0 + 6.58, R() < 0.5 ? mad : t); { const al = inset(b, -0.35) || b; E.box(al, y0 + 6.3, y0 + 6.6, col(0xf4f1ea)); E.flat(al, y0 + 6.3, col(0xd8d4cb)); } }
       const vid = (u0, u1, v, ya, yb) => { const p = f.P(u0, v - 0.05), q = f.P(u1, v - 0.05), mb = E.mb('vidrio'), n = Math.max(1, Math.round((u1 - u0) / 2.4)); mb.quad([p[0], ya, p[1]], [q[0], ya, q[1]], [q[0], yb, q[1]], [p[0], yb, p[1]], col(0xa9cdee), n / 4, 0.25); };
-      const du = uc - s * w * 0.32; vid(Math.min(uc - s * w * 0.18, uc + s * w * 0.46), Math.max(uc - s * w * 0.18, uc + s * w * 0.46), vs + 1.2, y0 + 0.3, y0 + 2.8); vid(c2 - w2 * 0.42, c2 + w2 * 0.42, vs - 0.6, y0 + 3.9, y0 + 5.9); vid(c2 - w2 * 0.3, c2 + w2 * 0.3, vs + d * 0.8 + 0.1, y0 + 3.9, y0 + 5.9);
+      const du = uc - s * w * 0.32; vid(Math.min(uc - s * w * 0.18, uc + s * w * 0.46), Math.max(uc - s * w * 0.18, uc + s * w * 0.46), vs + 1.2, y0 + 0.3, y0 + 2.8);
+      if (!bajo) { vid(c2 - w2 * 0.42, c2 + w2 * 0.42, vs - 0.6, y0 + 3.9, y0 + 5.9); vid(c2 - w2 * 0.3, c2 + w2 * 0.3, vs + d * 0.8 + 0.1, y0 + 3.9, y0 + 5.9); }
+      else { /* una sola planta: lucernario sobre el salón, muro de madera junto a la puerta y cochera para dos autos */ const lu = f.rect(uc + s * w * 0.14 - w * 0.2, uc + s * w * 0.14 + w * 0.2, vs + d * 0.35, vs + d * 0.7); E.plainWalls(lu, y0 + 3.45, y0 + 4.2, col(0xa9cdee)); E.box(inset(lu, -0.5) || lu, y0 + 4.2, y0 + 4.4, col(0xf4f1ea)); if (w > 18) { E.box(f.rect(uc - s * w * 0.32 - 2.2, uc - s * w * 0.32 - 1.1, vs + 0.7, vs + 1.25), y0, y0 + 3.1, mad); const g = uc - s * (w / 2 - 3.2); if (Math.abs(g - du) > 3.6) { E.door(a, 0, (g - (uc - w / 2)) / w, { w: 4.8, h: 2.3, col: mad, step: false, garaje: true }); E.flat(f.rect(g - 2.7, g + 2.7, 0.2, vs + 1.1), y0 + 0.07, V3.col('concreto')); } } }
       E.door(a, 0, (du - (uc - w / 2)) / w, { w: 1.1, h: 2.3, col: mad, frame: col(0x3a4046), porche: false }); E.flat(f.rect(du - 0.8, du + 0.8, 0.3, vs + 0.3), y0 + 0.07, V3.col('concreto'));
-      { const p = f.P(c2 + s * (w2 / 2 - 0.3), vs - 0.4); E.cyl(p[0], y0, p[1], 0.09, 3.45, col(0x3a4046)); }
+      { const p = f.P(c2 + s * (w2 / 2 - 0.3), vs - 0.4); if (!bajo) E.cyl(p[0], y0, p[1], 0.09, 3.45, col(0x3a4046)); }
       const pi = f.rect(uc - 3.2, uc + 3.2, vs + d + 2.4, vs + d + 5.2); if (inside(lote.poly, pi)) { E.flat(f.rect(uc - 4.2, uc + 4.2, vs + d + 0.5, vs + d + 6.1).map((p) => p), y0 + 0.06, col(0xcfc8ba)); E.flat(pi, y0 + 0.1, col(0x4fb0c4)); }
-      for (let k = 0; k < 2; k++) { const p = f.P(uc + (k ? 1 : -1) * (W / 2 - 1.6), D - 2.5); if (V3.insidePoly(lote.poly, p[0], p[1])) E.tree(p[0], p[1]); } E.info.h = 6.6; return { huella: w * d, pisos: 2 };
+      for (let k = 0; k < 2; k++) { const p = f.P(uc + (k ? 1 : -1) * (W / 2 - 1.6), D - 2.5); if (V3.insidePoly(lote.poly, p[0], p[1])) E.tree(p[0], p[1]); } E.info.h = bajo ? 4.4 : 6.6; return { huella: w * d, pisos: bajo ? 1 : 2 };
     },
     casaPatio(E, lote, R, o) { /* cuatro crujías alrededor de un patio con galería y fuente */
       const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 2, 17), d = Math.min(D - v0 - 4, 17), g = Math.min(4.2, Math.min(w, d) * 0.3); if (w < 10.5 || d < 11) return null; const y0 = E.y0, vs = v0 + 1.8, fac = pick(R, FL(['estuco'])), tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), te = col(pick(R, V3.TEJAS)), h = 3.7;
@@ -1106,7 +1126,7 @@
     },
     /* ---- industria nueva ---- */
     taller(E, lote, R, o) { /* taller mecánico: nave pequeña con cubierta a un agua, portón, rótulo y patio de autos */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 20), d = Math.min(D - v0 - 8, 12); if (w < 10 || d < 7) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 20)), d = Math.min(D - v0 - 8, mide(lote, 4, 12)); if (w < 10 || d < 7) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, tint = col(pick(R, [0xb9b4a6, 0x9aa3a8, 0xcfc6b0, 0xa88a72]));
       E.facade(r, y0, y0 + 5.2, 'estuco', tint, 5.2); E.base(r, y0); { const mb = E.mb('plain'), q = (k, y) => [r[k][0], y, r[k][1]], a = y0 + 5.2, b2 = y0 + 7.4, tj = V3.col('tejaGris'); mb.quad(q(3, a), q(2, a), q(1, b2), q(0, b2), tj, 1, 1); mb.quad(q(0, a), q(1, a), q(1, b2), q(0, b2), tint, 1, 1); mb.tri(q(1, a), q(2, a), q(1, b2), tint); mb.tri(q(3, a), q(0, a), q(0, b2), tint); }
       for (let k = 0; k < 2; k++) E.door(r, 0, 0.28 + k * 0.4, { w: 3.4, h: 3.4, col: col(pick(R, [0x6a737b, 0x8a3a2d, 0x2f4f6b])), step: false, y: y0 }); E.door(r, 0, 0.92, { w: 1.0, h: 2.1, col: col(0x3a3a3a), step: true });
@@ -1133,14 +1153,15 @@
       E.info.h = alt + 3; E.info.tipo = 'silos'; return { huella: W * D * 0.3, pisos: 1 };
     },
     quimica(E, lote, R, o) { /* planta química: torres de reacción, tuberías elevadas, chimenea con antorcha y laboratorio */
-      const { f, W, uc, v0, D } = lote2(lote); if (W < 26 || D - v0 < 22) return null; const y0 = E.y0, lab = f.rect(uc - 7, uc + 7, v0 + 3, v0 + 11); if (!inside(lote.poly, lab)) return null;
+      const { f, W, uc, v0, D: D0 } = lote2(lote), gr = D0 - v0 > 72, D = gr ? v0 + 46 : D0; if (W < 26 || D - v0 < 22) return null; const y0 = E.y0, lab = f.rect(uc - 7, uc + 7, v0 + 3, v0 + 11); if (!inside(lote.poly, lab)) return null;
       E.block(lab, y0, y0 + 6.4, { fac: 'concreto', tint: WHITE, floorH: 3.2, roof: V3.tint('concreto', -0.1) }); E.base(lab, y0); E.door(lab, 0, 0.5, { w: 1.8, h: 2.4, vidrio: true, col: col(0x2b3a4a), marquesina: true, techo: V3.col('metal') });
-      E.flat(f.rect(f.u0 + 1, f.u1 - 1, 1, D - 1), y0 + 0.06, V3.col('concreto')); const n = Math.max(3, Math.min(6, Math.floor((W - 6) / 6))), cs = [0xe8e8e0, 0xb3b9be, 0xd8d3c4, 0x9fb0b8];
+      E.flat(f.rect(f.u0 + 1, f.u1 - 1, 1, D0 - 1), y0 + 0.06, V3.col('concreto')); const n = Math.max(3, Math.min(gr ? 14 : 6, Math.floor((W - 6) / 6))), cs = [0xe8e8e0, 0xb3b9be, 0xd8d3c4, 0x9fb0b8];
       for (let i = 0; i < n; i++) { const p = f.P(f.u0 + 4 + i * ((W - 8) / Math.max(1, n - 1)), D * 0.55 + (i % 2) * 5), hh = 8 + R() * 14, rr = 1.4 + R() * 1.5; if (!V3.insidePoly(lote.poly, p[0], p[1])) continue; E.cyl(p[0], y0, p[1], rr, hh, col(pick(R, cs))); E.dome(p[0], y0 + hh, p[1], rr, col(pick(R, cs)));
         { const u = f.u0 + 4 + i * ((W - 8) / Math.max(1, n - 1)); E.box(f.rect(u - 0.18, u + 0.18, D * 0.55 - 7, D * 0.55 + (i % 2) * 5), y0 + 4.05, y0 + 4.4, V3.col('metal')); } }
       const pr = f.rect(f.u0 + 3, f.u1 - 3, D * 0.55 - 7, D * 0.55 - 6.4); if (inside(lote.poly, pr)) { E.box(pr, y0 + 4, y0 + 4.5, col(0xc8372d)); E.box(f.rect(f.u0 + 3, f.u1 - 3, D * 0.55 - 7.7, D * 0.55 - 7.2), y0 + 5.2, y0 + 5.6, col(0x2f62b8)); for (let u = f.u0 + 4; u <= f.u1 - 3.5; u += 6) { E.box(f.rect(u - 0.15, u + 0.15, D * 0.55 - 7.9, D * 0.55 - 6.2), y0 + 5.6, y0 + 5.8, V3.col('metal')); for (const v of [-7.9, -6.2]) { const p = f.P(u, D * 0.55 + v); E.cyl(p[0], y0, p[1], 0.13, 5.8, V3.col('metal')); } } }
       const ch = f.P(f.u1 - 4, D - 6); if (V3.insidePoly(lote.poly, ch[0], ch[1])) { E.cyl(ch[0], y0, ch[1], 0.8, 34, V3.col('metal')); E.cone(ch[0], y0 + 34, ch[1], 0.5, 1.6, col(0xe07a2a)); E.info.humo.push([ch[0], y0 + 34, ch[1]]); }
-      E.info.h = 34; E.info.cont = 2; E.info.tipo = 'quimica'; return { huella: W * D * 0.3, pisos: 2 };
+      if (gr) depositos(E, lote, R, f, D + 1, D0 - 3);
+      E.info.h = 34; E.info.cont = 2; E.info.tipo = 'quimica'; return { huella: W * D0 * 0.3, pisos: 2 };
     },
     avicola(E, lote, R, o) { /* galpones largos de cría con ventiladores, silo de pienso y casa */
       const { f, W, uc, v0, D } = lote2(lote); if (W < 16 || D - v0 < 20) return null; const y0 = E.y0, n = Math.max(2, Math.min(4, Math.floor((W - 6) / 7))); let ok = 0;
@@ -1150,7 +1171,7 @@
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0.5, v0 + 8), y0 + 0.06, V3.tint('tierra', -0.1)); E.info.h = 9; E.info.emp = 5; E.info.tipo = 'avicola'; return { huella: ok * 5.6 * (D - v0 - 11), pisos: 1 };
     },
     almacenL(E, lote, R, o) { /* almacén en L: nave alta con muelles y ala de oficinas con cubierta distinta */
-      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, 44), d = Math.min(D - v0 - 14, 22); if (w < 24 || d < 12) return null;
+      const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 44)), d = Math.min(D - v0 - 14, mide(lote, 4, 22)); if (w < 24 || d < 12) return null;
       const vs = D - d - 1, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d), of = f.rect(uc - w / 2, uc - w / 2 + 12, vs - 7, vs); if (!inside(lote.poly, r) || !inside(lote.poly, of)) return null; const y0 = E.y0, h = 10 + R() * 3, tint = col(pick(R, V3.PINTURAS.metal));
       E.facade(r, y0, y0 + h, 'metal', tint, 5); E.base(r, y0); E.gable(r, y0 + h, 1.8, col(pick(R, [0x8a8f94, 0xa7a39a])), tint);
       E.block(of, y0, y0 + 7, { fac: 'concreto', tint: col(pick(R, V3.PINTURAS.concreto)), floorH: 3.5, roof: V3.tint('concreto', -0.1) }); E.base(of, y0); E.door(of, 0, 0.5, { w: 1.8, h: 2.4, vidrio: true, col: col(0x2b3a4a), marquesina: true, techo: V3.col('metal') });
@@ -1161,15 +1182,22 @@
     },
   };
   const rectLocal = (f, u0, u1, v0, v1) => f.rect(u0, u1, v0, v1);
-  function variedad(E, lote, R, o, tabla, base) { const qp = V3.persDe(lote), pool = qp && qp.tp ? qp.tp.map((x) => x.slice()).concat([['base', 1]]) : tabla.concat((MV && MV.tipos && MV.tipos[lote.zona * 10 + lote.dens]) || []); let tot = pool.reduce((a, p) => a + p[1], 0);
-    while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
+  function variedad(E, lote, R, o, tabla, base) { const qp = V3.persDe(lote), pool = qp && qp.tp ? qp.tp.map((x) => x.slice()).concat([['base', qp.r ? 0.01 : 1]]) : tabla.concat((MV && MV.tipos && MV.tipos[lote.zona * 10 + lote.dens]) || []); let tot = pool.reduce((a, p) => a + p[1], 0);
+    while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; MED_OK = !qp || !qp.tp || k === qp.tp[0][0] || lote.zona === 3; /* las medidas del barrio son las de su edificio típico */ if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
     return base(); }
+  /* patio de tanques de los terrenos grandes de industria pesada: filas de depósitos de unos 20 m de diámetro, cada uno con su dique */
+  function depositos(E, lote, R, f, v0, v1) {
+    const W = f.u1 - f.u0 - 8, y0 = E.y0, nu = Math.floor(W / 27), nv = Math.floor((v1 - v0) / 27); if (nu < 1 || nv < 1) return; const du = W / nu, dv = (v1 - v0) / nv;
+    for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const u = f.u0 + 4 + du * (i + 0.5), v = v0 + dv * (j + 0.5), q = 12.3, rc = f.rect(u - q, u + q, v - q, v + q); if (!inside(lote.poly, rc)) continue; const p = f.P(u, v), rr = 8.5 + R() * 2, hh = 9 + R() * 4, c = col(pick(R, [0xe8e8e0, 0xd8d3c4, 0xb3b9be]));
+      E.cyl(p[0], y0, p[1], rr, hh, c); E.cone(p[0], y0 + hh, p[1], rr * 1.01, 1.3, V3.col('metal')); for (let k = 0; k < 4; k++) { const a = rc[k], b = rc[(k + 1) % 4], l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l * 0.25, nz = (b[0] - a[0]) / l * 0.25; E.box([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], y0, y0 + 0.9, V3.col('concreto')); } }
+  }
   const PUERTAS = [0x6b4a2f, 0x2f4f6b, 0x7a2e2e, 0x2f6b4a, 0x3a3a3a, 0xb8862b, 0x4a3a6b];
   function casa(E, lote, R, o) {
     const f = frameOf(lote), y0 = E.y0, W = f.u1 - f.u0, uc = (f.u0 + f.u1) / 2;
-    let hw = Math.min(W - 5, 8 + R() * 5), hd = 6.5 + R() * 3.5, v0 = Math.max(f.v0, 0) + 5.5 + R() * 1.5;
+    let hw = Math.min(W - 5, 8 + R() * 5), hd = 6.5 + R() * 3.5, v0 = Math.max(f.v0, 0) + 5.5 + R() * 1.5; const md = V3.medDe(lote);
+    if (md && md[3]) { v0 = Math.max(f.v0, 0) + md[1]; hw = mide(lote, 2, hw); if (o.garaje && hw > 11.4) hw -= 3.6; /* la medida real incluye el garaje */ hw = Math.min(W - (o.garaje ? 6.4 : 2.8), hw); hd = Math.min(f.v1 - v0 - 4, mide(lote, 4, hd)); }
     if (hw < 5 || v0 + hd > f.v1 - 1.5) { hd = Math.max(4, f.v1 - 1.5 - v0); hw = Math.max(4, Math.min(hw, W - 3)); }
-    const gar = o.garaje && hw > 7.5, sh = gar ? -1.7 : (R() - 0.5) * 2; /* con garaje la casa se corre a un lado */
+    const gar = o.garaje && hw > 7.5, sh = md && md[3] ? (gar ? -1.8 : 0) : gar ? -1.7 : (R() - 0.5) * 2; /* con garaje la casa se corre a un lado */
     let rc = f.rect(uc + sh - hw / 2, uc + sh + hw / 2, v0, v0 + hd);
     for (let i = 0; i < 5 && !inside(lote.poly, rc); i++) { hw *= 0.88; hd *= 0.92; rc = f.rect(uc + sh - hw / 2, uc + sh + hw / 2, v0, v0 + hd); }
     if (!inside(lote.poly, rc)) { E.info.pop = 0; return { huella: 30, pisos: 1 }; }
@@ -1398,12 +1426,12 @@
   }
 
   /* nombre legible de cada tipo (inspector) */
-  V3.TIPO_NOMBRE = { chaflan: 'Torre de esquinas cortadas', jardines: 'Torre jardín', nucleo: 'Torre con núcleo', curva: 'Torre de esquinas curvas', adosadas: 'Casas adosadas', walkup: 'Apartamentos pequeños', resL: 'Apartamentos en L', terrazas: 'Apartamentos en terrazas', gasolinera: 'Gasolinera', stripmall: 'Locales en hilera', supermercado: 'Supermercado', cafe: 'Cafetería', esquina: 'Tienda de esquina', restaurante: 'Restaurante', mercado: 'Mercado al aire libre', concesionario: 'Concesionario de autos', mall: 'Centro comercial', oficinasL: 'Oficinas', hotel: 'Hotel', dientes: 'Fábrica textil', muelles: 'Centro logístico', almacenL: 'Almacén con oficinas', aserradero: 'Aserradero', taller: 'Taller mecánico', silos: 'Molino y silos', tanques: 'Depósito de combustibles', quimica: 'Planta química', invernadero: 'Invernaderos', ganado: 'Granja ganadera', avicola: 'Granja avícola', villaModerna: 'Villa moderna', casaPatio: 'Casa con patio', casaTrad: 'Casa tradicional de madera', claustro: 'Apartamentos con patio', cineDeco: 'Cine art déco', bar: 'Bar' };
+  V3.TIPO_NOMBRE = { chaflan: 'Torre de esquinas cortadas', jardines: 'Torre jardín', nucleo: 'Torre con núcleo', curva: 'Torre de esquinas curvas', adosadas: 'Casas adosadas', walkup: 'Apartamentos pequeños', resL: 'Apartamentos en L', terrazas: 'Apartamentos en terrazas', gasolinera: 'Gasolinera', stripmall: 'Locales en hilera', supermercado: 'Supermercado', cafe: 'Cafetería', esquina: 'Tienda de esquina', restaurante: 'Restaurante', mercado: 'Mercado al aire libre', concesionario: 'Concesionario de autos', mall: 'Centro comercial', oficinasL: 'Oficinas', hotel: 'Hotel', dientes: 'Fábrica textil', molino: 'Fábrica de ladrillo', muelles: 'Centro logístico', almacenL: 'Almacén con oficinas', aserradero: 'Aserradero', taller: 'Taller mecánico', silos: 'Molino y silos', tanques: 'Depósito de combustibles', quimica: 'Planta química', invernadero: 'Invernaderos', ganado: 'Granja ganadera', avicola: 'Granja avícola', villaModerna: 'Villa moderna', casaPatio: 'Casa con patio', casaTrad: 'Casa tradicional de madera', claustro: 'Apartamentos con patio', cineDeco: 'Cine art déco', bar: 'Bar' };
   /* apariencia propia de un lote {m: arquitectura, c: techo, f: fachada, p: pintura, t: tejas, v: cerca}. Vive en su primera parcela: se conserva si el edificio se renueva */
   V3.persDe = (lote) => { const p = lote.parcelas && lote.parcelas[0]; return p && p.pers ? p.pers : null; };
   V3.TECHOS = { tejado: 'Tejado inclinado', plano: 'Plano', atico: 'Con ático', cuerpos: 'Cuerpos de distinta altura', mansarda: 'Mansarda' };
   V3.FACHADAS = { ladrillo: 'Ladrillo', estuco: 'Estuco', piedra: 'Piedra', concreto: 'Concreto', vidrio: 'Vidrio', cinta: 'Ventanas en cinta', arco: 'Arcos', madera: 'Tablas de madera', panel: 'Paneles', entramado: 'Entramado', celosia: 'Celosía de madera' };
-  V3.EdifU = { despunta, /* descuenta del mínimo y máximo de pisos los que ya ocupa el basamento; devuelve los límites anteriores para restaurarlos */ limites: (n) => { const a = [PMIN, PMAX]; if (Array.isArray(n)) { PMIN = n[0]; PMAX = n[1]; } else { if (PMIN) PMIN = Math.max(1, PMIN - n); if (PMAX) PMAX = Math.max(1, PMAX - n); } return a; }, perimetral, altaVariada, torreVidrio, torre, ORDEN_RES, ORDEN_COM, FL, VERDE: () => VERDE, inset, flip, recorte, frameOf, inside, balcon, coche, playa, PK, MV: () => MV, PARQ: () => PARQ };
+  V3.EdifU = { despunta, mide, /* descuenta del mínimo y máximo de pisos los que ya ocupa el basamento; devuelve los límites anteriores para restaurarlos */ limites: (n) => { const a = [PMIN, PMAX]; if (Array.isArray(n)) { PMIN = n[0]; PMAX = n[1]; } else { if (PMIN) PMIN = Math.max(1, PMIN - n); if (PMAX) PMAX = Math.max(1, PMAX - n); } return a; }, perimetral, altaVariada, torreVidrio, torre, ORDEN_RES, ORDEN_COM, FL, VERDE: () => VERDE, inset, flip, recorte, frameOf, inside, balcon, coche, playa, PK, MV: () => MV, PARQ: () => PARQ };
   V3.Edif = {
     ctx, TIPOS_BAJA,
     generar(lote, mundo, arboles) { const ds = V3.persDe(lote); if (ds && ds.d && ds.d.s) lote.semilla = ds.d.s; /* un diseño del jugador sale igual que en la mesa */ /* cambia paletas y reglas por las del movimiento mientras dura el edificio */
@@ -1433,7 +1461,7 @@
       const sc = (rg >> 10) & 3, MP = (sc && sc !== lote.zona) ? V3.REGLAS.mezcla[(rg >> 12) & 3][1] : 0; let MZ = MP ? sc : 0;
       const stackM = !!MZ && lote.dens >= 2 && ((lote.zona === 1 && MZ === 2) || (lote.zona === 2 && MZ === 1)), poly0 = lote.poly; let anM = null;
       if (MZ && !stackM) { anM = planAnexo(lote, MZ, lote.dens); if (anM) lote.poly = anM.poly; else MZ = 0; }
-      const R = V3.rng(lote.semilla), E = ctx(lote, mundo, arboles); const { zona, dens } = lote; let res;
+      const R = V3.rng(lote.semilla), E = ctx(lote, mundo, arboles); const { zona, dens } = lote; let res; MED_OK = true;
       const hb = (lote.bloque * 2654435761 >>> 0) / 4294967296; /* misma altura base por manzana */
       const est = 0, wealth = dens; /* lote.estilo = perfil socioeconómico (ya no es la tipología) */
       const palR = pick(R, V3.ESTILO.medio);

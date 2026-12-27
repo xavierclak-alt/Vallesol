@@ -240,7 +240,7 @@
         if (tot && mal / tot > (guardado ? 0.45 : 0) + (razon === 1 ? 0.15 : 0.08)) return { motivo: razon === 1 ? 'El lote pisa una calle o su acera' : razon === 4 ? 'El lote pisa un servicio' : 'El lote cae sobre agua, pendiente o terreno sin comprar' };
       }
       let best = -1, bd = 1e9, vf = V3.viaFrente, callejon = false;
-      const busca = () => { for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 5) continue; const c = this.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, vf); const d = c ? c.borde : 1e9; if (d < bd - (best >= 0 ? 0.8 : 0)) { bd = d; best = i; } } }; busca(); /* en una esquina manda el primer lado: el frente que eligió quien lo trazó */
+      const busca = () => { for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 4) continue; const c = this.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, vf); const d = c ? c.borde : 1e9; if (d < bd - (best >= 0 ? 0.8 : 0)) { bd = d; best = i; } } }; busca(); /* en una esquina manda el primer lado: el frente que eligió quien lo trazó */
       /* el frente nunca da a un callejón. Un lote guardado de antes que solo tiene callejón se conserva, pero no se vuelve a construir en él */
       if ((best < 0 || bd > 14) && !forzar) { best = -1; bd = 1e9; vf = (ch) => V3.TIPOS_VIA[ch.tipo].lotes; busca(); if (best >= 0 && bd <= 14) { if (!guardado) return { motivo: 'El lote solo da a un callejón: el frente necesita una calle (por el callejón van el servicio y la basura)' }; callejon = true; } }
       if (forzar) { best = 0; bd = 0; } /* girar: el frente es el primer lado, tal cual */
@@ -507,6 +507,7 @@
       if (p.estado !== 'vacio') return;
       if (zona && V3.paletaLote != null) p.pers = { ...(p.pers || {}), p: V3.paletaLote }; /* color elegido en el panel */
       if (zona && (V3.tpLote || V3.movLote && V3.MOV[V3.movLote])) p.pers = { ...(p.pers || {}), ...(V3.movLote && V3.MOV[V3.movLote] ? { m: V3.movLote } : {}), ...(V3.sinHilera ? { nh: 1 } : {}), ...(V3.tpLote ? { tp: V3.tpLote } : {}) }; /* estilo de manzana elegido en el panel */
+      if (zona && V3.medLote) p.pers = { ...(p.pers || {}), r: V3.medLote, ...(V3.sueltoLote ? { suelto: 1 } : {}) }; else if (p.pers && p.pers.r) { p.pers = { ...p.pers }; delete p.pers.r; } /* medidas reales del barrio o del tamaño elegido */
       const q = this._zonaDe(p), v = q.v;
       if (p.zona !== v >> 2 || p.dens !== (v & 3) || p.estilo !== (q.est & 3) || p.reg !== (q.est >> 2)) { p.zona = v >> 2; p.dens = v & 3; p.estilo = q.est & 3; p.reg = q.est >> 2; cambiadas.push(p); }
     }

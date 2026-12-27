@@ -13,14 +13,14 @@
   B.hilera = function (E, lote, R) {
     let f = U.frameOf(lote); const y0 = E.y0, W = f.u1 - f.u0, D = f.v1; if (W < 5 || D < 13) return null;
     const MV = U.MV(), key = V3.estiloKey, bh = hash(lote.bloque | 0, 77), rl = V3.rng(((lote.bloque | 0) * 7919 + 13) | 0), socio = lote.estilo | 0;
-    const vr = Math.max(f.v0, 0), vs = vr + (lote.dens === 1 ? 3.2 : 1.7) + (bh < 0.35 ? 1.6 : 0), vd = Math.min(12.5, Math.max(8, D * 0.42), D - vs - 3); if (vd < 6.5) return null;
+    const md = V3.medDe(lote), vr = Math.max(f.v0, 0), vs = vr + (md ? Math.max(1.2, md[1]) : (lote.dens === 1 ? 3.2 : 1.7) + (bh < 0.35 ? 1.6 : 0)), vd = md && md[5] ? Math.min(md[4] + (md[5] - md[4]) * bh, D - vs - 3) : Math.min(12.5, Math.max(8, D * 0.42), D - vs - 3); /* medidas reales del barrio, iguales en toda la cuadra */ if (vd < 6.5) return null;
     /* franja útil: donde el fondo y el frente de las casas caben a la vez */
     const cabe = (u) => [vs + 0.2, vs + vd - 0.2].every((v) => { const p = f.P(u, v); return V3.insidePoly(lote.poly, p[0], p[1]); });
     /* las medianeras siguen los linderos: en un lote sesgado o en cuña las casas se inclinan con él, así la hilera queda cerrada y nadie sale de su lote */
     const corte = (v) => { let u0 = 1e9, u1 = -1e9; const P = lote.poly.map((q) => { const x = q[0] - f.m[0], z = q[1] - f.m[1]; return [x * f.t[0] + z * f.t[1], x * f.n[0] + z * f.n[1]]; }); P.forEach((p, i) => { const q = P[(i + 1) % P.length]; if ((p[1] - v) * (q[1] - v) > 0 || Math.abs(p[1] - q[1]) < 1e-6) return; const u = p[0] + (q[0] - p[0]) * (v - p[1]) / (q[1] - p[1]); u0 = Math.min(u0, u); u1 = Math.max(u1, u); }); return [u0 + 0.03, u1 - 0.03]; };
     const c0 = corte(vs + 0.05), c1 = corte(vs + vd - 0.05), a = c0[0], b = c0[1], ancho = b - a; if (!(ancho >= 4.4) || !(c1[1] - c1[0] >= ancho * 0.6) || Math.max(Math.abs(c1[0] - a), Math.abs(c1[1] - b)) > vd * 1.1) return null;
     { const g = f, P = (u, v) => { const k = (v - vs) / vd, A = a + (c1[0] - a) * k, B = b + (c1[1] - b) * k; return g.P(A + (u - a) / ancho * (B - A), v); }; f = { ...g, P, rect: (p, q, r, s) => [P(p, r), P(q, r), P(q, s), P(p, s)] }; }
-    const n = Math.max(1, Math.round(ancho / (5.3 + bh * 0.8))), uw = ancho / n; for (let i = 0; i <= n; i++) if (!cabe(Math.min(b - 0.02, Math.max(a + 0.02, a + i * uw)))) return null; /* lote quebrado: lo resuelve el edificio entre medianeras */
+    const n = Math.max(1, Math.round(ancho / (md && md[3] ? (md[2] + md[3]) / 2 : 5.3 + bh * 0.8))), uw = ancho / n; for (let i = 0; i <= n; i++) if (!cabe(Math.min(b - 0.02, Math.max(a + 0.02, a + i * uw)))) return null; /* lote quebrado: lo resuelve el edificio entre medianeras */
     /* la cuadra manda en el carácter; cada casa, en su color */
     const muros = MV && MV.fac ? MV.fac.map((k) => k === 'taller' ? 'ladrillo' : k).filter((k) => !['vidrio', 'cinta', 'bruto', 'concreto', 'metal'].includes(k)) : key === 'norte' || key === 'europa' ? ['ladrillo', 'ladrillo', 'ladrillo', 'estuco'] : ['estuco', 'estuco', 'ladrillo'];
     const F0 = muros.length ? muros[(rl() * muros.length) | 0] : 'ladrillo', planoOb = MV && MV.plano, remate = planoOb ? 'plano' : rl() < 0.55 ? 'cornisa' : 'dosaguas', porches = rl() < 0.42 && remate !== 'plano', base = lote.dens === 1 ? 2 : rl() < 0.6 ? 3 : 2, claro = V3.tint('piedra', 0.14);
@@ -86,7 +86,7 @@
     const fuera = (a, b) => { const L = dist(a, b) || 1; return [(b[1] - a[1]) / L * sg, -(b[0] - a[0]) / L * sg]; }, mira = (a, b) => { const v = fuera(a, b); return v[0] * n0[0] + v[1] * n0[1]; }; /* -1 = hacia la calle principal, 1 = hacia el fondo */
     const cal = P.map((a, i) => lote.daCalle(a, P[(i + 1) % P.length]) || mira(a, P[(i + 1) % P.length]) < -0.8), esquina = P.some((a, i) => cal[i] && mira(a, P[(i + 1) % P.length]) > -0.6);
     /* fondo del cuerpo: la esquina se construye entera; entre vecinos queda patio detrás */
-    const prof = alta ? D - 3 : com ? 19 + o.hb * 5 : 14.5 + o.hb * 2.5; if (!esquina && D - prof > 5.5 || alta && !esquina || esquina && D > 48) { const c = f.P(0, f.v0 + (esquina ? 32 : prof)), /* una esquina muy honda tampoco se llena entera */ q = U.recorte(P, [-n0[0], -n0[1]], -(c[0] * n0[0] + c[1] * n0[1])); if (q) P = limpio(q, 0.05); }
+    const prof = alta && !(V3.medDe(lote) && D > 24) ? D - 3 : U.mide(lote, 4, com ? 19 + o.hb * 5 : 14.5 + o.hb * 2.5); if (!esquina && D - prof > 5.5 || alta && !esquina || esquina && D > 48) { const c = f.P(0, f.v0 + (esquina ? 32 : prof)), /* una esquina muy honda tampoco se llena entera */ q = U.recorte(P, [-n0[0], -n0[1]], -(c[0] * n0[0] + c[1] * n0[1])); if (q) P = limpio(q, 0.05); }
     /* cadena de lados a la calle, seguida, empezando por la principal */
     const m = P.length, C = P.map((a, i) => { const b = P[(i + 1) % m]; return lote.daCalle(a, b) || mira(a, b) < -0.8; }); let i0 = -1, bl = 0; for (let i = 0; i < m; i++) { const l = dist(P[i], P[(i + 1) % m]); if (C[i] && mira(P[i], P[(i + 1) % m]) < -0.7 && l > bl) { bl = l; i0 = i; } } if (i0 < 0) return null;
     let a = i0, b = i0; while (b - a < m - 2 && C[(((a - 1) % m) + m) % m]) a--; while (b - a < m - 2 && C[(((b + 1) % m) + m) % m]) b++;
@@ -113,9 +113,9 @@
     let P = poly.slice(); for (let it = 0; it < 60 && P.length > 4; it++) { let bi = -1, bd = tol; for (let i = 0; i < P.length; i++) { const a = P[(i + P.length - 1) % P.length], q = P[i], b = P[(i + 1) % P.length], L = dist(a, b) || 1, d = Math.abs((b[0] - a[0]) * (a[1] - q[1]) - (a[0] - q[0]) * (b[1] - a[1])) / L; if (d < bd) { bd = d; bi = i; } } if (bi < 0) break; P.splice(bi, 1); }
     return P;
   }
-  V3.esManzana = (lote) => { if (lote.dens < 2 || lote.zona === 3 || lote.area < 1500 || (((lote.reg | 0) >> 10) & 3) === 1) return false; const f = U.frameOf(lote); return Math.min(f.u1 - f.u0, f.v1 - (lote.manzanaCompleta ? f.v0 : Math.max(0, f.v0))) >= (lote.manzanaCompleta ? 32 : 36); };
+  V3.esManzana = (lote) => { { const q = V3.persDe(lote); if (q && (q.suelto || q.r && !lote.manzanaCompleta)) return false; } /* barrio de edificios sueltos, o lote con medidas propias */ if (lote.dens < 2 || lote.zona === 3 || lote.area < 1500 || (((lote.reg | 0) >> 10) & 3) === 1) return false; const f = U.frameOf(lote); return Math.min(f.u1 - f.u0, f.v1 - (lote.manzanaCompleta ? f.v0 : Math.max(0, f.v0))) >= (lote.manzanaCompleta ? 32 : 36); };
   /* ¿conviene un solo edificio en esta manzana? No si es barrio de casas en hilera ni si es tan angosta que no cabe patio o basamento */
-  V3.anilloSirve = (lote) => { if (lote.area < 1500 || lote.area > 14000) return false; if (lote.zona === 3) return lote.area > 2200 && lote.area < 5500; if (V3.esHilera({ ...lote, manzanaCompleta: false, frente: 20 })) return false; return Math.min(lote.frente, lote.fondoB) >= (lote.zona === 1 ? 46 : 32); };
+  V3.anilloSirve = (lote) => { const qp = V3.persDe(lote); if (qp && qp.suelto) return false; if (lote.area < 1500 || lote.area > 14000) return false; if (lote.zona === 3) return lote.area > 2200 && lote.area < 5500; if (V3.esHilera({ ...lote, manzanaCompleta: false, frente: 20 })) return false; return Math.min(lote.frente, lote.fondoB) >= (lote.zona === 1 ? 46 : 32); };
   B.manzana = function (E, lote, R) {
     const y0 = E.y0, com = lote.zona === 2, alta = lote.dens === 3, P0 = U.inset(limpio(lote.poly, 1.3), 0.7); if (!P0) return null;
     const prof = alta ? 17 : 14 + R() * 2, MV = U.MV(), lista = MV && MV.fac ? MV.fac : com ? ['ladrillo', 'piedra', 'concreto', 'vidrio', 'ladrillo'] : ['ladrillo', 'ladrillo', 'estuco', 'piedra'], acc = V3.tint('piedra', 0.12);
