@@ -42,6 +42,22 @@ const ISO = {
   mv_mover: sello(edif, '#ffc83d'), mv_girar: sello(casa, '#4aa9d6'), comprar: base(pas) + pol([I(-22, -22), I(0, -22), I(0, 0), I(-22, 0)], '#ffc83d') + lin([I(0, -22), I(0, 22)], '#fff', 1.4) + lin([I(-22, 0), I(22, 0)], '#fff', 1.4),
   nv30: disco(30), nv50: disco(50), nv70: disco(70), nv90: disco(90), nv110: disco(110), carrilbus: bus, reasfaltar: ruta, nm_nombrar: letra(ruta, 'A'), nm_ver: letra(zon, 'A'), lineas: letra(bus, 'L'),
 };
+{ /* desastres, hora del día y explorar */
+  const cielo = (c, s) => `<rect x="-24" y="-22" width="48" height="44" rx="9" fill="${c}"/>${s}`, disc = (x, y, r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`, elp = (x, y, a, b, c) => `<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}"/>`, suelo = (c) => `<path d="M-24 12h48v1a9 9 0 01-9 9h-30a9 9 0 01-9-9z" fill="${c}"/>`;
+  const llama = (k) => `<path transform="scale(${k})" d="M0-22c3 8 11 11 11 21a11 11 0 01-22 0c0-6 4-8 5-13 3 2 4 4 4 7 3-4 3-9 2-15z" fill="#ff8a3d"/><path transform="scale(${k})" d="M0-7c2 4 5 6 5 10a5 5 0 01-10 0c0-4 4-5 5-10z" fill="#ffd45e"/>`;
+  const tor = base(pas) + [[0, -20, 17, 5], [2, -13, 13, 4], [-1, -7, 9, 3.2], [1, -2, 6, 2.4], [0, 3, 3, 1.6]].map((q, i) => elp(...q, i % 2 ? '#8f9ba6' : '#b9c3cb')).join('');
+  Object.assign(ISO, {
+    x_tornado: tor, d_desastres: tor, x_incendio: base('#8d6b48') + bx(-11, -9, 0, 22, 18, 10, '#a85a48') + `<g transform="translate(0 -9)">${llama(.72)}</g>`,
+    x_inundacion: base('#3f86d8') + bx(-10, -10, 0, 20, 18, 7, '#f3e6cf') + techo(-12, -12, 7, 24, 22, 10, '#d2603f') + lin([I(-22, 16, 1), I(-8, 14, 3), I(6, 17, 1), I(22, 14, 3)], '#cfe6fb', 2.4),
+    x_terremoto: base('#8d6b48') + bx(-16, -12, 0, 12, 18, 18, '#c9ccc8') + bx(6, -8, -3, 12, 16, 11, '#b9b6aa') + `<path d="M-6-8l5 7-6 5 7 8-3 8" fill="none" stroke="#2b1d10" stroke-width="3.4" stroke-linejoin="round"/>`,
+    x_meteorito: base('#8d6b48') + `<path d="M18-25L-4-4l6 6z" fill="#ffc83d" opacity=".85"/><path d="M12-24L-3-6l4 4z" fill="#ff8a3d"/>` + disc(-2, 0, 7, '#5a4a42') + disc(-4, -2, 2, '#7d6a60'),
+    x_apagon: base('#26323c') + bx(-13, -11, 0, 13, 20, 20, '#4a5663') + bx(4, -9, 0, 11, 16, 13, '#5b6874') + `<path d="M4-22L-5-7h6l-2 11L9-12H2z" fill="#ffc83d" stroke="#1f2934" stroke-width="1.6"/>`,
+    h7: cielo('#f0a36b', disc(0, 11, 11, '#ffe08a') + suelo('#6b8f5a')), h12: cielo('#6db7e6', disc(0, -3, 9, '#ffd84d') + suelo('#79a653')), h18: cielo('#c65a4a', disc(10, 9, 10, '#ffb04d') + suelo('#4b5a44')), h23: cielo('#22304e', '<path d="M4-14a11 11 0 107 17 13 13 0 01-7-17z" fill="#f3e6cf"/>' + disc(-14, -12, 1.4, '#fff') + disc(-8, 3, 1.2, '#fff') + suelo('#1a2a2a')),
+    d_tiempo: cielo('#6db7e6', '<path d="M0-22h15a9 9 0 019 9v26a9 9 0 01-9 9H0z" fill="#22304e"/><path d="M0-10a9 9 0 000 18z" fill="#ffd84d"/><path d="M0-10a9 9 0 010 18z" fill="#f3e6cf"/>'), cong: cielo('#3a4856', '<path d="M-14-9l12 9-12 9zM4-9h4V9H4zM12-9h4V9h-4z" fill="#ffc83d"/>'),
+    ex_seguir: base('#c9ccc8') + elp(0, 3, 9, 4, '#0003') + `<path d="M-8 3c0-14 16-14 16 0z" fill="#8a4fa0"/>` + disc(0, -13, 6, '#8a5a3c'), ex_azar: bx(-13, -13, -4, 26, 26, 24, '#f6f2e9') + [[-6, 13, 14], [6, 13, 2], [0, 13, 8]].map((q) => disc(...I(...q), 2.4, '#cf4a38')).join('') + [[13, -5, 4], [13, 5, 14]].map((q) => disc(...I(...q), 2.4, '#26323c')).join('') + elp(...I(0, 0, 20), 3.4, 2, '#cf4a38'),
+    ex_auto: ruta + bx(-14, -3, 0, 20, 9, 6, '#cf4a38') + bx(-9, -2, 6, 10, 7, 5, '#dff3f7'), ex_foto: bx(-18, -8, -2, 34, 16, 20, '#3a4856') + bx(-6, -6, 18, 12, 12, 5, '#2a3642') + (() => { const c = I(-1, 8, 8); return disc(c[0], c[1], 8, '#1b242e') + disc(c[0], c[1], 5, '#8fb6d6'); })(),
+  });
+}
 ['diamante', 'trebol', 'trompeta', 'turbina', 'apilado'].forEach((k) => { ISO['ic_' + k] = null; });
 [['#cf4a38'], ['#3f86d8'], ['#ffc83d'], ['#4fc27a'], ['#8a63c9'], ['#4aa9d6']].forEach(([c], i) => { ISO['dist' + (i + 1)] = base(c); }); ISO.distQ = base('#6b7177');
 const COCHE = ['#c0392b', '#f0f0ec', '#2f5fa8', '#2b2f35', '#d9a928', '#7f8c8d'], CF = { acera: '#d8d4c8', paseo: '#cdb98f', arbol: '#7da450', estac: '#4b5159', ciclo: '#3f9a63', carril: '#373c43', hombro: '#454b53', mediana: '#6f9a48', tranvia: '#5a5e66', muro: '#9aa0a5' };
@@ -86,8 +102,31 @@ function corteLote(o, sel, W = 304, H = 104) {
     marco += `<rect class="pz" data-p="${k}" x="${x + 1.5}" y="1.5" width="${w - 3}" height="${H - 3}" rx="6" fill="#fff" fill-opacity="0" stroke="${sel === k ? '#ffc83d' : 'none'}" stroke-width="3" style="cursor:pointer;pointer-events:all"/>`; x += w; }
   return `<svg class="corte" viewBox="0 0 ${W} ${H}" role="group" aria-label="Corte del lote: toca una parte para cambiarla">${s}${marco}</svg>`;
 }
-Object.assign(LI, KK, K, { gira: 'M20 12a8 8 0 11-3-6M20 3v5h-5', foto: 'M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z', mira: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', brujula: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z', ayuda: 'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18v.1', sal: 'M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10', sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19', gotero: 'M14 6l4 4M12 8l4 4-8 8H4v-4zM16 4a2.500 2.500 0 014 4l-2 2-4-4z', pausa: K.pa, play: K.pl, rapido: K.ff, max: 'M3 6l5 6-5 6zM9 6l5 6-5 6zM15 6l5 6-5 6z', arriba: 'M6 15l6-6 6 6', abajo: 'M6 9l6 6 6-6' });
+Object.assign(LI, KK, K, { cand: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', dado: 'M4 4h16v16H4zM8.500 8.500v.1M15.500 15.500v.1M12 12v.1M15.500 8.500v.1M8.500 15.500v.1', baja: 'M12 4v11M7 10l5 5 5-5M4 20h16', sube: 'M12 16V4M7 9l5-5 5 5M4 20h16', mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', edif: 'M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18', nube: 'M7 18a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 18z', lluvia: 'M7 14a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 14zM8 18l-1 3M13 18l-1 3M18 18l-1 3', nieve: 'M12 3v18M4.500 7.500l15 9M19.500 7.500l-15 9', bocina: 'M4 10v4h4l7 5V5l-7 5zM18.500 9a4 4 0 010 6', lista: 'M5 4h14v17H5zM9 9h6M9 13h6M9 17h3', robot: 'M5 9h14v10H5zM12 9V5M9 13.500v.1M15 13.500v.1',  gira: 'M20 12a8 8 0 11-3-6M20 3v5h-5', foto: 'M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z', mira: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', brujula: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z', ayuda: 'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18v.1', sal: 'M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10', sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19', gotero: 'M14 6l4 4M12 8l4 4-8 8H4v-4zM16 4a2.500 2.500 0 014 4l-2 2-4-4z', pausa: K.pa, play: K.pl, rapido: K.ff, max: 'M3 6l5 6-5 6zM9 6l5 6-5 6zM15 6l5 6-5 6z', arriba: 'M6 15l6-6 6 6', abajo: 'M6 9l6 6 6-6' });
 const li = (k, s = 20, c = 'currentColor') => tz(LI[k] || LI.ojo, c, s);
 const EMO = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{23E9}-\u{23FA}]\u{FE0F}?/gu;
-V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], calle, corte, corteLote, union: esq, limpio: (t) => String(t).replace(EMO, '').replace(/\u200d/g, '').trim(), som, bx, pol, lin, I, svg: ic, techo, arb };
+/* escena de portada: una ciudad en miniatura hecha con los mismos bloques de los iconos */
+function escena() {
+  const G = 8, C = 46, L = [], az = (i, k) => { const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5; return v - Math.floor(v); }; let s = bx(-G * C / 2, -G * C / 2, -14, G * C, G * C, 14, pas);
+  const calleI = (i) => i === 2 || i === 5, w0 = -G * C / 2;
+  for (const i of [2, 5]) { const a = w0 + i * C; s += pol([I(a, w0), I(a + C, w0), I(a + C, -w0), I(a, -w0)], '#c9ccc8') + pol([I(w0, a), I(-w0, a), I(-w0, a + C), I(w0, a + C)], '#c9ccc8'); }
+  for (const i of [2, 5]) { const a = w0 + i * C + 7, b = a + C - 14; s += pol([I(a, w0), I(b, w0), I(b, -w0), I(a, -w0)], '#3b4149') + pol([I(w0, a), I(-w0, a), I(-w0, b), I(w0, b)], '#3b4149'); }
+  for (const i of [2, 5]) { const m = w0 + i * C + C / 2; for (let q = 0; q < G * 2; q++) { const c = Math.floor(q / 2); if (calleI(c)) continue; const t = w0 + q * C / 2 + 5; s += pol([I(m - 1, t), I(m + 1, t), I(m + 1, t + 12), I(m - 1, t + 12)], '#ffc83d') + pol([I(t, m - 1), I(t + 12, m - 1), I(t + 12, m + 1), I(t, m + 1)], '#ffc83d'); } }
+  const P = ['#d2603f', '#e9d3a8', '#8fb6d6', '#c98468', '#f3e6cf', '#7f8fd0', '#e0b02c'];
+  for (let i = 0; i < G; i++) for (let k = 0; k < G; k++) L.push([i, k]);
+  L.sort((a, b) => a[0] + a[1] - b[0] - b[1]);
+  for (const [i, k] of L) {
+    const x = w0 + i * C, y = w0 + k * C, r = az(i, k), r2 = az(k + 9, i + 3);
+    if (calleI(i) || calleI(k)) { if (calleI(i) !== calleI(k) && r > .45) { const c = COCHE[Math.floor(r2 * 6)]; s += calleI(i) ? bx(x + (r2 > .5 ? 11 : 27), y + 12, 1, 8, 16, 5, c) + bx(x + (r2 > .5 ? 12 : 28), y + 16, 6, 6, 8, 4, '#dff3f7') : bx(x + 12, y + (r2 > .5 ? 11 : 27), 1, 16, 8, 5, c) + bx(x + 16, y + (r2 > .5 ? 12 : 28), 6, 8, 6, 4, '#dff3f7'); } continue; }
+    const d = Math.hypot(i - 3.5, k - 3.5);
+    if (r < .13) { s += arb(x + 12, y + 14, 9) + arb(x + 32, y + 12, 8) + arb(x + 14, y + 34, 8) + arb(x + 34, y + 34, 10); continue; }
+    if (d > 3.6) { s += bx(x + 9, y + 9, 0, 28, 24, 15, '#f3e6cf') + techo(x + 6, y + 6, 15, 34, 30, 14, P[Math.floor(r2 * 4)]) + arb(x + 40, y + 40, 6); continue; }
+    const h = Math.round((d < 1.6 ? 96 : d < 2.8 ? 58 : 32) * (.75 + r * .7)), c = P[Math.floor(r2 * 7)], a = 5, b = C - 10;
+    s += bx(x + a, y + a, 0, b, b, h, c);
+    for (let z = 8; z < h - 5; z += 11) { s += pol([I(x + a + 4, y + a + b, z), I(x + a + b - 4, y + a + b, z), I(x + a + b - 4, y + a + b, z + 5), I(x + a + 4, y + a + b, z + 5)], '#dff0f5', 'opacity=".8"') + pol([I(x + a + b, y + a + 4, z), I(x + a + b, y + a + b - 4, z), I(x + a + b, y + a + b - 4, z + 5), I(x + a + b, y + a + 4, z + 5)], '#26323c', 'opacity=".55"'); }
+    s += bx(x + a + 6, y + a + 6, h, 12, 12, 7, som(c, .9));
+  }
+  return `<svg viewBox="-330 -215 660 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
+}
+V3.Ico = { li, escena, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], calle, corte, corteLote, union: esq, limpio: (t) => String(t).replace(EMO, '').replace(/\u200d/g, '').trim(), som, bx, pol, lin, I, svg: ic, techo, arb };
 })();

@@ -200,7 +200,7 @@
         else { ph.innerHTML = `<span class="ic">${it.icon}</span>`; if (V3.Guia && V3.Guia.imagen && it.tool) pend.push([ph, it]); }
         const nm = document.createElement('div'); nm.className = 'nm'; nm.innerHTML = `${it.nombre}${V3.Guia ? V3.Guia.marcaDemanda(it) : ''}` + (V3.NX ? V3.NX.precio(it) : '');
         t.appendChild(ph); t.appendChild(nm);
-        const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, it); if (bq) { t.classList.add('bloq'); t.insertAdjacentHTML('beforeend', '<span class="cand">🔒</span>'); }
+        const bq = V3.Desbloqueo && V3.Desbloqueo.bloqueo(this.j, it); if (bq) { t.classList.add('bloq'); t.insertAdjacentHTML('beforeend', '<span class="cand">' + V3.Ico.li('cand', 16) + '</span>'); }
         if (this.item === it.id) t.classList.add('act');
         t.dataset.id = it.id; t.onclick = () => { if (bq) { this.j.aviso(it.nombre + ' — ' + bq); return; } if (it.accion) { this.accion(it); return; } this._elegir(it); };
         t.onmouseenter = () => this.tip(bq ? '🔒 ' + bq : it.perfil ? it.nombre + ' — ' + (it.desc || '') : (it.desc || it.nombre), t, V3.Guia ? '' : ''); t.onmouseleave = () => this.tip(null);
