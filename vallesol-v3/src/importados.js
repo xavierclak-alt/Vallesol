@@ -212,23 +212,48 @@
   }
   /* medidas con una escala y un giro, sin construir nada (para la vista previa del diálogo) */
   Imp.medidas = (leido, esc, giro) => { const c = cajaDe(leido.pos, giro, esc); return { w: c.x1 - c.x0, h: c.y1 - c.y0, d: c.z1 - c.z0, ...c }; };
+  /* quita lo que no es el edificio: suelos y losas, jardineras, árboles, farolas, bancos (piezas sueltas y chicas pegadas al suelo) */
+  Imp.limpiar = function (l, esc) {
+    const n = l.col.length / 3, P = l.pos, pa = [], idx = new Map(), cel = 0.02; const kk = (x, y, z) => ((Math.round(x * esc / cel) + 40000) * 80000 + (Math.round(y * esc / cel) + 40000)) * 80000 + Math.round(z * esc / cel) + 40000;
+    const f = (i) => { while (pa[i] !== i) { pa[i] = pa[pa[i]]; i = pa[i]; } return i; }, tv = new Int32Array(n * 3);
+    for (let t = 0; t < n; t++) for (let k = 0; k < 3; k++) { const i = (t * 3 + k) * 3, key = kk(P[i], P[i + 1], P[i + 2]); let v = idx.get(key); if (v == null) { v = pa.length; idx.set(key, v); pa.push(v); } tv[t * 3 + k] = v; }
+    for (let t = 0; t < n; t++) { const a = f(tv[t * 3]), b = f(tv[t * 3 + 1]), c = f(tv[t * 3 + 2]); if (a !== b) pa[b] = a; const b2 = f(a), c2 = f(c); if (b2 !== c2) pa[c2] = b2; }
+    const B = new Map(); /* caja de cada pieza, en metros */
+    for (let t = 0; t < n; t++) { const r = f(tv[t * 3]); let o = B.get(r); if (!o) { o = { x0: 1e30, x1: -1e30, y0: 1e30, y1: -1e30, z0: 1e30, z1: -1e30 }; B.set(r, o); } for (let k = 0; k < 3; k++) { const i = (t * 3 + k) * 3, x = P[i] * esc, y = P[i + 1] * esc, z = P[i + 2] * esc; if (x < o.x0) o.x0 = x; if (x > o.x1) o.x1 = x; if (y < o.y0) o.y0 = y; if (y > o.y1) o.y1 = y; if (z < o.z0) o.z0 = z; if (z > o.z1) o.z1 = z; } }
+    let ymin = 1e30; for (const o of B.values()) ymin = Math.min(ymin, o.y0);
+    const dim = (o) => ({ h: o.y1 - o.y0, ancho: Math.max(o.x1 - o.x0, o.z1 - o.z0), pie: o.y0 - ymin < 0.8 }), pequena = (o) => { const d = dim(o); return d.ancho < 8 && d.h < 14; };
+    let g0 = 1e30, g1 = -1e30, h0 = 1e30, h1 = -1e30; for (const o of B.values()) { const d = dim(o); if (d.pie && (d.h < 2.2 || pequena(o))) continue; if (pequena(o)) continue; g0 = Math.min(g0, o.x0); g1 = Math.max(g1, o.x1); h0 = Math.min(h0, o.z0); h1 = Math.max(h1, o.z1); } /* caja de lo que sí es edificio */
+    const fuera = (o) => { const d = dim(o); if (d.pie && (d.h < 2.2 || pequena(o))) return true; if (pequena(o) && g1 > g0) { const cx = (o.x0 + o.x1) / 2, cz = (o.z0 + o.z1) / 2; return cx < g0 - 1 || cx > g1 + 1 || cz < h0 - 1 || cz > h1 + 1; } return false; };
+    const pos = [], col = []; let q = 0;
+    for (let t = 0; t < n; t++) { if (fuera(B.get(f(tv[t * 3])))) continue; for (let k = 0; k < 9; k++) pos.push(P[t * 9 + k]); col.push(l.col[t * 3], l.col[t * 3 + 1], l.col[t * 3 + 2]); q++; }
+    if (q < n * 0.05 || !q) return l; /* si se llevaría casi todo, es que el modelo es una sola cosa: se deja entero */
+    return { ...l, pos: Float32Array.from(pos), col: Uint8Array.from(col) };
+  };
+  /* colores principales (por área) para el cambio de materiales; se agrupan en pasos de 16 */
+  const k16 = (r, g, b) => hex(Math.min(255, (r >> 4) * 16 + 8), Math.min(255, (g >> 4) * 16 + 8), Math.min(255, (b >> 4) * 16 + 8));
+  Imp.paleta = function (l) {
+    const n = l.col.length / 3, A = new Map(), P = l.pos; let tot = 0;
+    for (let t = 0; t < n; t++) { const i = t * 9, ux = P[i + 3] - P[i], uy = P[i + 4] - P[i + 1], uz = P[i + 5] - P[i + 2], vx = P[i + 6] - P[i], vy = P[i + 7] - P[i + 1], vz = P[i + 8] - P[i + 2], a = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2, k = k16(l.col[t * 3], l.col[t * 3 + 1], l.col[t * 3 + 2]); A.set(k, (A.get(k) || 0) + a); tot += a; }
+    return [...A].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([k, a]) => ({ k, f: a / (tot || 1) })).filter((e) => e.f > 0.01);
+  };
   Imp.construir = function (leido, o) {
+    if (o.limpiar) leido = Imp.limpiar(leido, o.esLimp || o.escala);
     const c = cajaDe(leido.pos, o.giro || 0, o.escala), w = c.x1 - c.x0, h = c.y1 - c.y0, d = c.z1 - c.z0, cx = (c.x0 + c.x1) / 2, cz = (c.z0 + c.z1) / 2, mx = Math.max(w, h, d) || 1, q = mx / 32000;
-    const idx = new Map(), V = [], I = [], cols = [], n = leido.col.length / 3, pal = [], palI = new Map();
+    const idx = new Map(), V = [], I = [], cols = [], n = leido.col.length / 3, pal = [], palI = new Map(), cell = [0, 0.25, 0.6][o.calidad || 0], pm = {};
     /* paleta: si hay más de 255 colores se agrupan en pasos de 8 y luego de 16 */
     let paso = 1; const cuenta = (sh) => { const s = new Set(); for (let t = 0; t < n; t++) s.add((leido.col[t * 3] >> sh) << 16 | (leido.col[t * 3 + 1] >> sh) << 8 | (leido.col[t * 3 + 2] >> sh)); return s.size; };
     if (cuenta(0) > 255) paso = cuenta(3) > 255 ? 16 : 8;
     for (let t = 0; t < n; t++) {
       const ids = [];
-      for (let k = 0; k < 3; k++) { const i = (t * 3 + k) * 3, X = Math.round((c.o[i] - cx) / q), Y = Math.round((c.o[i + 1] - c.y0) / q) - 16000, Z = Math.round((c.o[i + 2] - cz) / q), key = X + ',' + Y + ',' + Z; let vi = idx.get(key); if (vi == null) { vi = V.length / 3; idx.set(key, vi); V.push(X, Y, Z); } ids.push(vi); }
+      for (let k = 0; k < 3; k++) { const i = (t * 3 + k) * 3, sn = (v) => (cell ? Math.round(v / cell) * cell : v), X = Math.round(sn(c.o[i] - cx) / q), Y = Math.round(sn(c.o[i + 1] - c.y0) / q) - 16000, Z = Math.round(sn(c.o[i + 2] - cz) / q), key = X + ',' + Y + ',' + Z; let vi = idx.get(key); if (vi == null) { vi = V.length / 3; idx.set(key, vi); V.push(X, Y, Z); } ids.push(vi); }
       if (ids[0] === ids[1] || ids[1] === ids[2] || ids[0] === ids[2]) continue; /* triángulo degenerado tras redondear */
       let r = leido.col[t * 3], g = leido.col[t * 3 + 1], b = leido.col[t * 3 + 2]; if (paso > 1) { r = Math.min(255, Math.round(r / paso) * paso); g = Math.min(255, Math.round(g / paso) * paso); b = Math.min(255, Math.round(b / paso) * paso); }
-      const hx = hex(r, g, b); let pi = palI.get(hx); if (pi == null) { if (pal.length < 255) { pi = pal.length; pal.push(hx); palI.set(hx, pi); } else pi = 0; }
+      const hx = hex(r, g, b); let pi = palI.get(hx); if (pi == null) { if (pal.length < 255) { pi = pal.length; pal.push(hx); palI.set(hx, pi); } else pi = 0; } if (o.mats) { const kd = o.mats[k16(leido.col[t * 3], leido.col[t * 3 + 1], leido.col[t * 3 + 2])]; if (kd) pm[pi] = kd; }
       I.push(ids[0], ids[1], ids[2]); cols.push(pi);
     }
     if (!I.length) throw new Error('El modelo quedó vacío');
     const v16 = new Int16Array(V), big = V.length / 3 > 65535, ix = big ? new Uint32Array(I) : new Uint16Array(I);
-    return { id: o.id || 'imp_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), n: o.nombre || leido.nombre || 'Modelo', w: Math.max(2, +w.toFixed(2)), d: Math.max(2, +d.toFixed(2)), h: +h.toFixed(2), costo: o.costo == null ? 2000 : o.costo, fn: o.fn, mant: o.mant, q, big, v: b64(new Uint8Array(v16.buffer)), i: b64(new Uint8Array(ix.buffer)), c: b64(Uint8Array.from(cols)), pal, tris: cols.length, fecha: Date.now() };
+    return { id: o.id || 'imp_' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36), n: o.nombre || leido.nombre || 'Modelo', w: Math.max(2, +w.toFixed(2)), d: Math.max(2, +d.toFixed(2)), h: +h.toFixed(2), costo: o.costo == null ? 2000 : o.costo, fn: o.fn, mant: o.mant, pm: Object.keys(pm).length ? pm : undefined, park: o.park || 0, strip: [0, 11, 16][o.park || 0], suelo: o.suelo || undefined, q, big, v: b64(new Uint8Array(v16.buffer)), i: b64(new Uint8Array(ix.buffer)), c: b64(Uint8Array.from(cols)), pal, tris: cols.length, fecha: Date.now() };
   };
 
   /* ---------- decodificar para dibujar (con caché) ---------- */
@@ -239,8 +264,25 @@
   /* dibujo dentro del motor de servicios: u = −x del modelo, v = −z (así el frente +Z queda hacia la calle) */
   V3.ModelosServ = V3.ModelosServ || {};
   V3.ModelosServ.importado = (E, def, SV, H) => {
-    const mod = Imp.modelos.get(def.id); if (!mod) return; const D = dec(mod), mb = H.mb, q = D.q, P = (i) => { const p = H.P(-D.v[i * 3] * q, -D.v[i * 3 + 2] * q); return [p[0], H.y0 + (D.v[i * 3 + 1] + 16000) * q, p[1]]; };
-    for (let t = 0; t < D.ix.length / 3; t++) mb.tri(P(D.ix[t * 3]), P(D.ix[t * 3 + 1]), P(D.ix[t * 3 + 2]), D.cc[D.cols[t]] || D.cc[0]);
+    const mod = Imp.modelos.get(def.id); if (!mod) return; const D = dec(mod), mb = H.mb, q = D.q, st = mod.strip || 0, vo = st / 2, W = SV.w, Dd = SV.d, y0 = H.y0, R = H.R, P2 = H.P;
+    const cu = V3.col, tint = V3.tint;
+    if (mod.suelo) E.flat(R(-W / 2, W / 2, -Dd / 2, Dd / 2), y0 + 0.03, mod.suelo === 'cesped' ? tint('hojaClara', -0.1) : tint('concreto', -0.05));
+    if (st) { /* parqueo delante: asfalto, rayas, plazas y una senda peatonal hasta la puerta */
+      const rayas = (u0, u1, v0, v1) => { const a = P2(u0, v0), b = P2(u1, v0), c = P2(u1, v1), d = P2(u0, v1), y = y0 + 0.09; mb.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], new T.Color(0xf2f2ee), 1, 1); };
+      E.flat(R(-W / 2 + 0.4, W / 2 - 0.4, -Dd / 2, -Dd / 2 + st - 0.4), y0 + 0.06, cu('asfalto'));
+      const cs = Math.cos(SV.rot), sn = Math.sin(SV.rot), tu = [cs, sn], nv = [-sn, cs], filas = mod.park === 2 ? [-Dd / 2, -Dd / 2 + 11] : [-Dd / 2]; if (E.info) E.info.plazas = E.info.plazas || []; const PL = E.info ? E.info.plazas : [];
+      for (const v0 of filas) for (let u = -W / 2 + 3; u < W / 2 - 3; u += 2.6) { if (Math.abs(u + 1.3) < 2.4) continue; rayas(u - 0.06, u + 0.06, v0, v0 + 5); const p = P2(u + 1.3, v0 + 2.5); PL.push({ x: p[0], z: p[1], tx: tu[0], tz: tu[1], nx: nv[0], nz: nv[1] }); }
+      E.flat(R(-1.6, 1.6, -Dd / 2, -Dd / 2 + st), y0 + 0.08, tint('concreto', 0.12));
+    }
+    const P = (i) => { const p = P2(-D.v[i * 3] * q, -D.v[i * 3 + 2] * q + vo); return [p[0], y0 + (D.v[i * 3 + 1] + 16000) * q + 0.1, p[1]]; };
+    for (let t = 0; t < D.ix.length / 3; t++) {
+      const a = P(D.ix[t * 3]), b = P(D.ix[t * 3 + 1]), c = P(D.ix[t * 3 + 2]), col = D.cc[D.cols[t]] || D.cc[0], kd = mod.pm && mod.pm[D.cols[t]];
+      if (kd && V3.mat.facade[kd]) { /* material del juego en las paredes: la textura se reparte por metros reales */
+        const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
+        if (Math.abs(ny) < 0.6) { const tl = Math.hypot(nz, nx) || 1, tx = nz / tl, tz = -nx / tl, m2 = E.mb(kd), cc = new T.Color(1, 1, 1).lerp(col, 0.45), i0 = m2.p.length / 3;
+          for (const p of [a, b, c]) m2.vert(p[0], p[1], p[2], nx, ny, nz, (p[0] * tx + p[2] * tz) / 4, (p[1] - y0) / 3.4, cc); m2.i.push(i0, i0 + 1, i0 + 2); continue; } }
+      mb.tri(a, b, c, col);
+    }
   };
 
   /* ---------- registro como servicio decorativo ---------- */
@@ -250,12 +292,12 @@
   Imp.bases = () => S.DEFS.filter((d) => !d.imp && !d.libre && !d.unico && !d.hidro && !d.costero && !d.neg && !d.pieza && !d.campus && (d.cob || d.en || d.ag || d.al || d.ba || d.bat) && d.cat !== 'cl');
   const NEGX = () => (V3.Negocios && V3.Negocios.X) || {};
   const defNeg = (m, e) => { /* negocio con su propio terreno y demanda: copia los valores del tipo base (clientes, empleos, impuestos) */
-    const X = NEGX(), L = V3.Negocios.LISTA, o = { ...e, ...(m.neg || {}), id: m.id, n: m.n, w: m.w, d: m.d, costo: m.costo, ic: e.ic, modelo: 1 }; if (X[m.id]) Object.assign(X[m.id], o); else { X[m.id] = o; L.push(o); }
-    return { id: m.id, cat: 'co', n: m.n, ic: e.ic, w: m.w, d: m.d, costo: m.costo, mant: 0, r: o.r, neg: e.t, m: 'importado', imp: 1, fn: m.fn, desc: (m.txt || e.q) + ' (modelo importado, ' + m.tris.toLocaleString('es') + ' triángulos.)' };
+    const X = NEGX(), L = V3.Negocios.LISTA, o = { ...e, ...(m.neg || {}), id: m.id, n: m.n, w: m.w, d: m.d + (m.strip || 0), costo: m.costo, ic: e.ic, modelo: 1 }; if (X[m.id]) Object.assign(X[m.id], o); else { X[m.id] = o; L.push(o); }
+    return { id: m.id, cat: 'co', n: m.n, ic: e.ic, w: m.w, d: m.d + (m.strip || 0), costo: m.costo, mant: 0, r: o.r, neg: e.t, m: 'importado', imp: 1, fn: m.fn, desc: (m.txt || e.q) + ' (modelo importado, ' + m.tris.toLocaleString('es') + ' triángulos.)' };
   };
   const defDe = (m) => {
     if (m.fn && /^n_/.test(m.fn) && NEGX()[m.fn] && !NEGX()[m.fn].modelo) return defNeg(m, NEGX()[m.fn]);
-    const b = m.fn && !/^n_/.test(m.fn) && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w, d: m.d, costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
+    const b = m.fn && !/^n_/.test(m.fn) && S.DEFS.find((d) => d.id === m.fn && !d.imp), o = { id: m.id, cat: b ? b.cat : 'im', n: m.n, ic: '📦', w: m.w, d: m.d + (m.strip || 0), costo: m.costo, mant: m.mant != null ? m.mant : Math.round(m.costo * 0.004), m: 'importado', imp: 1, fn: b ? b.id : undefined };
     if (b) for (const k of Object.keys(b)) if (!SKIP[k]) o[k] = b[k];
     o.desc = 'Modelo importado (' + m.tris.toLocaleString('es') + ' triángulos, ' + m.w.toFixed(0) + '×' + m.d.toFixed(0) + '×' + m.h.toFixed(0) + ' m). ' + (b ? 'Funciona como ' + b.n + ': ' + (V3.Servicios.descripcion ? V3.Servicios.descripcion(o) : '') : 'Decoración: no produce ni cubre nada.');
     return o;
@@ -291,7 +333,7 @@
   }
   Imp.abrir = function (J) {
     Imp.cerrar(); if (!$('impCss')) { const s = document.createElement('style'); s.id = 'impCss'; s.textContent = CSS; document.head.appendChild(s); }
-    const dlg = document.createElement('div'); dlg.id = 'impDlg'; document.body.appendChild(dlg); let leido = null, giro = 0, nuevo = false;
+    const dlg = document.createElement('div'); dlg.id = 'impDlg'; document.body.appendChild(dlg); let leido = null, giro = 0, nuevo = false, opt = { limp: false, cal: 0, park: 0, suelo: '', mats: {} };
     const lib = () => [...Imp.modelos.values()].sort((a, b) => b.fecha - a.fecha).map((m) => `<div class="lib"><span>📦 ${m.n.replace(/</g, '&lt;')} · ${m.w.toFixed(0)}×${m.d.toFixed(0)}×${m.h.toFixed(0)} m · ${V3.fmtMoney(m.costo)}</span><span><button class="bt" data-pon="${m.id}">Colocar</button> ${m.inc ? '' : `<button class="bt" data-bor="${m.id}">🗑</button>`}</span></div>`).join('') || '<div class="nota">Aún no tienes modelos importados.</div>';
     const pinta = (msg) => {
       dlg.innerHTML = `<div class="im"><h3>📦 Importar modelo <button id="imX">✕</button></h3>
@@ -304,6 +346,11 @@
         <div class="fila"><label>Unidad</label><select id="imU"><option value="1">metros</option><option value="0.0254">pulgadas</option><option value="0.3048">pies</option><option value="0.01">centímetros</option><option value="0.001">milímetros</option></select><label style="width:auto">Alto (m)</label><input type="number" id="imAl" step="0.5" min="1" style="max-width:90px"></div>
         <div class="fila giro"><label>Frente</label>${[0, 1, 2, 3].map((k) => `<button class="bt" data-g="${k}">${['0°', '90°', '180°', '270°'][k]}</button>`).join('')}<span class="nota">Gira el modelo hasta que la flecha amarilla apunte a la calle.</span></div>
         <div class="fila"><label>Tamaño</label><b id="imTam"></b></div>
+        <div class="fila"><label>Limpieza</label><label style="width:auto;color:#eef2f6"><input type="checkbox" id="imL"${opt.limp ? ' checked' : ''}> Quitar suelo, jardines, árboles y farolas del modelo</label></div>
+        <div class="fila"><label>Peso</label><select id="imQ"><option value="0">Completo</option><option value="1">Ligero (más liviano)</option><option value="2">Muy ligero (tablet)</option></select><span class="nota" id="imQN"></span></div>
+        <div class="fila"><label>Materiales</label><span class="nota">Cambia los colores del modelo por materiales del juego (solo paredes):</span></div><div id="imMats"></div>
+        <div class="fila"><label>Parqueo</label><select id="imP"><option value="0">Sin parqueo</option><option value="1">1 fila delante (11 m)</option><option value="2">2 filas delante (16 m)</option></select><label style="width:auto">Suelo</label><select id="imS"><option value="">Ninguno</option><option value="pav">Pavimento</option><option value="cesped">Césped</option></select></div>
+        <div class="nota">El resto (jardines, parques, caminos) se pone después con las herramientas del juego alrededor del modelo.</div>
         <div class="fila"><label>Función</label><select id="imF"><option value="">Decoración (no hace nada)</option>${Imp.negocios().map((d) => `<option value="${d.id}">Negocio: ${d.n}</option>`).join('') + Imp.bases().map((d) => `<option value="${d.id}">Servicio: ${d.n}</option>`).join('')}</select></div>
         <div class="fila"><label>Costo Ⓥ</label><input type="number" id="imC" min="0" step="500"></div><div class="nota" id="imFN"></div>
         <div class="fila"><button class="bt p" id="imOk">✔ Importar y colocar</button><button class="bt" id="imNo">Cancelar</button></div>` : ''}
@@ -312,19 +359,21 @@
       $('imArch').onchange = async (e) => {
         const fs = [...e.target.files]; if (!fs.length) return; $('imNom').textContent = 'Leyendo…';
         try { leido = await Imp.leer(fs); const med = Imp.medidas(leido, leido.unidad, 0), mm = Math.max(med.w, med.h, med.d); /* unidad: si lo leído mide muy distinto de un edificio, se prueba la más probable */
-          giro = 0; nuevo = true; pinta(leido.pos.length / 9 > AVISO_TRIS ? 'Aviso: ' + (leido.pos.length / 9).toLocaleString('es') + ' triángulos. En tablet conviene un modelo más liviano.' : ''); void mm; }
+          giro = 0; opt = { limp: false, cal: 0, park: 0, suelo: '', mats: {} }; nuevo = true; pinta(leido.pos.length / 9 > AVISO_TRIS ? 'Aviso: ' + (leido.pos.length / 9).toLocaleString('es') + ' triángulos. En tablet conviene un modelo más liviano.' : ''); void mm; }
         catch (er) { leido = null; pinta(er.message || String(er)); }
       };
       dlg.querySelectorAll('[data-pon]').forEach((b) => { b.onclick = () => { Imp.cerrar(); J.setTool({ k: 'servicio', s: b.dataset.pon }); J.aviso('Haz clic junto a una calle para colocar el modelo'); }; });
       dlg.querySelectorAll('[data-bor]').forEach((b) => { b.onclick = async () => { const id = b.dataset.bor; if (J.servicios.items.some((i) => i.id === id)) { pinta('Hay ' + J.servicios.items.filter((i) => i.id === id).length + ' de ese modelo en la ciudad: demuélelos antes de borrarlo.'); return; } Imp.modelos.delete(id); const i = S.DEFS.findIndex((d) => d.id === id); if (i >= 0) S.DEFS.splice(i, 1); { const X = NEGX(), li = V3.Negocios.LISTA.findIndex((e) => e.id === id); if (li >= 0) V3.Negocios.LISTA.splice(li, 1); delete X[id]; } try { await Imp.borrar(id); } catch (e) { /* sigue */ } if (V3.UI && V3.UI.construir) V3.UI.construir(); pinta(); }; });
       if (!leido) return;
-      const act = () => { const u = +$('imU').value, al = +$('imAl').value, med0 = Imp.medidas(leido, u, giro); const esc = al > 0 && Math.abs(al - med0.h) > 0.01 ? u * al / (med0.h || 1) : u, med = Imp.medidas(leido, esc, giro); $('imTam').textContent = med.w.toFixed(1) + ' × ' + med.d.toFixed(1) + ' m, alto ' + med.h.toFixed(1) + ' m'; return { esc, med }; };
+      const vistaDe = (u) => (opt.limp ? Imp.limpiar(leido, u) : leido);
+      const act = () => { const u = +$('imU').value, al = +$('imAl').value, V0 = vistaDe(u), med0 = Imp.medidas(V0, u, giro); const esc = al > 0 && Math.abs(al - med0.h) > 0.01 ? u * al / (med0.h || 1) : u, med = Imp.medidas(V0, esc, giro); $('imTam').textContent = med.w.toFixed(1) + ' × ' + med.d.toFixed(1) + ' m, alto ' + med.h.toFixed(1) + ' m'; return { esc, med, u, V0 }; };
+      const pintaMats = () => { const V0 = vistaDe(+$('imU').value), pal = Imp.paleta(V0), kinds = ['', ...V3.FAC_KINDS.filter((k) => !/^med|^local/.test(k))]; $('imMats').innerHTML = pal.map((e) => `<div class="fila"><span style="width:26px;height:22px;border-radius:5px;background:#${e.k};border:1px solid rgba(255,255,255,.3)"></span><span class="nota" style="width:44px">${Math.round(e.f * 100)} %</span><select data-mk="${e.k}">${kinds.map((k) => `<option value="${k}"${opt.mats[e.k] === k ? ' selected' : ''}>${k || 'Color original'}</option>`).join('')}</select></div>`).join('') || '<div class="nota">Sin colores que cambiar</div>'; dlg.querySelectorAll('[data-mk]').forEach((x) => { x.onchange = () => { if (x.value) opt.mats[x.dataset.mk] = x.value; else delete opt.mats[x.dataset.mk]; }; }); };
       const ajusta = (primera) => { if (!$('imU')) return; if (primera) { /* la unidad del archivo, y un alto razonable si resulta absurdo */ const sel = $('imU'), o = [...sel.options].find((x) => Math.abs(+x.value - leido.unidad) < 1e-9); if (o) sel.value = o.value; else { sel.insertAdjacentHTML('afterbegin', `<option value="${leido.unidad}">unidad del archivo</option>`); sel.value = String(leido.unidad); }
-          const m = Imp.medidas(leido, +sel.value, 0); $('imAl').value = ''; if (m.h > 150 || m.h < 1.5) $('imAl').value = m.h > 150 ? 30 : 6; const r = act(); $('imC').value = Math.max(2000, Math.round(r.med.w * r.med.d * 25 / 500) * 500); } const r = act(); previa($('imCv'), leido, r.esc, giro); dlg.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', +b.dataset.g === giro)); };
-      if ($('imU')) { ajusta(nuevo); nuevo = false; $('imF').onchange = () => { const b = S.DEFS.find((d) => d.id === $('imF').value) || NEGX()[$('imF').value]; if (b) $('imC').value = b.costo; else $('imC').value = Math.max(2000, Math.round(Imp.medidas(leido, act().esc, giro).w * Imp.medidas(leido, act().esc, giro).d * 25 / 500) * 500); $('imFN').textContent = b ? 'Copia sus reglas: ' + (b.q || (S.descripcion ? S.descripcion(b) : b.n)) : ''; }; $('imU').onchange = () => { $('imAl').value = ''; ajusta(); }; $('imAl').oninput = () => ajusta(); dlg.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { giro = +b.dataset.g; ajusta(); }; }); $('imNo').onclick = () => { leido = null; pinta(); };
-        $('imOk').onclick = async () => { const r = act(); const mod = Imp.construir(leido, { escala: r.esc, giro, nombre: ($('imN').value || leido.nombre).trim().slice(0, 40), costo: Math.max(0, +$('imC').value || 0), fn: $('imF').value || undefined, mant: ($('imF').value && (S.DEFS.find((d) => d.id === $('imF').value) || {}).mant) || undefined });
+          const m = Imp.medidas(leido, +sel.value, 0); $('imAl').value = ''; if (m.h > 150 || m.h < 1.5) $('imAl').value = m.h > 150 ? 30 : 6; const r = act(); $('imC').value = Math.max(2000, Math.round(r.med.w * r.med.d * 25 / 500) * 500); } const r = act(); previa($('imCv'), r.V0, r.esc, giro); dlg.querySelectorAll('[data-g]').forEach((b) => b.classList.toggle('on', +b.dataset.g === giro)); };
+      if ($('imU')) { $('imQ').value = opt.cal; $('imP').value = opt.park; $('imS').value = opt.suelo; ajusta(nuevo); nuevo = false; pintaMats(); $('imL').onchange = () => { opt.limp = $('imL').checked; opt.mats = {}; ajusta(); pintaMats(); }; $('imQ').onchange = () => { opt.cal = +$('imQ').value; $('imQN').textContent = opt.cal ? 'Se funden detalles menores de ' + [0, 25, 60][opt.cal] + ' cm' : ''; }; $('imP').onchange = () => { opt.park = +$('imP').value; }; $('imS').onchange = () => { opt.suelo = $('imS').value; }; $('imF').onchange = () => { const b = S.DEFS.find((d) => d.id === $('imF').value) || NEGX()[$('imF').value]; if (b) $('imC').value = b.costo; else $('imC').value = Math.max(2000, Math.round(Imp.medidas(leido, act().esc, giro).w * Imp.medidas(leido, act().esc, giro).d * 25 / 500) * 500); $('imFN').textContent = b ? 'Copia sus reglas: ' + (b.q || (S.descripcion ? S.descripcion(b) : b.n)) : ''; }; $('imU').onchange = () => { $('imAl').value = ''; ajusta(); }; $('imAl').oninput = () => ajusta(); dlg.querySelectorAll('[data-g]').forEach((b) => { b.onclick = () => { giro = +b.dataset.g; ajusta(); }; }); $('imNo').onclick = () => { leido = null; pinta(); };
+        $('imOk').onclick = async () => { const r = act(); const mod = Imp.construir(leido, { escala: r.esc, esLimp: r.u, limpiar: opt.limp, calidad: opt.cal, park: opt.park, suelo: opt.suelo || undefined, mats: opt.mats, giro, nombre: ($('imN').value || leido.nombre).trim().slice(0, 40), costo: Math.max(0, +$('imC').value || 0), fn: $('imF').value || undefined, mant: ($('imF').value && (S.DEFS.find((d) => d.id === $('imF').value) || {}).mant) || undefined });
           if (mod.w > 260 || mod.d > 260) { pinta('El modelo mide ' + mod.w.toFixed(0) + '×' + mod.d.toFixed(0) + ' m: es más grande que cualquier servicio. Baja el alto o cambia la unidad.'); return; }
-          Imp.registrar(mod); try { await Imp.guardar(mod); } catch (e) { J.aviso('No se pudo guardar el modelo en este navegador, pero queda en esta partida'); } if (V3.UI && V3.UI.construir) V3.UI.construir(); Imp.cerrar(); J.setTool({ k: 'servicio', s: mod.id }); J.aviso(mod.n + ' importado (' + mod.tris.toLocaleString('es') + ' triángulos). Haz clic junto a una calle para colocarlo'); }; }
+          Imp.registrar(mod); try { await Imp.guardar(mod); } catch (e) { J.aviso('No se pudo guardar el modelo en este navegador, pero queda en esta partida'); } if (V3.UI && V3.UI.construir) V3.UI.construir(); Imp.cerrar(); J.setTool({ k: 'servicio', s: mod.id }); J.aviso(mod.n + ' importado (' + mod.tris.toLocaleString('es') + ' triángulos, ' + Math.round((mod.v.length + mod.i.length + mod.c.length) / 1024) + ' KB). Haz clic junto a una calle para colocarlo'); }; }
     };
     pinta(); dlg.addEventListener('pointerdown', (e) => { if (e.target === dlg) Imp.cerrar(); });
   };
