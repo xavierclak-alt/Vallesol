@@ -1031,6 +1031,67 @@ body#nx #fly #nivel3 .tile.card:has(.mues){flex-basis:142px;width:142px}body#nx 
 .dsPe{margin-bottom:9px;break-inside:avoid}.dsPe .nxCh{flex-wrap:nowrap}.dsPe .nxCh button{flex:1}
 .regArq label{display:block;margin:6px 0;font-size:12px;opacity:.95}
 .regArq select{display:block;width:100%;margin-top:3px;min-height:34px;border-radius:8px}
+
+/* =====================================================================================================
+   DISEÑOS DE PANTALLA (diseno.js): body[data-ui]. Sin atributo = «Noche», el de siempre.
+   Los colores valen en cualquier pantalla; la distribución nueva solo donde cabe, y en el teléfono se queda la de siempre.
+   ===================================================================================================== */
+.disL button{padding:9px 12px}.disL i{display:flex;flex:none;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px #8886}.disL u{width:16px;height:34px}.disL button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}
+body#nx[data-ui] :is(#riel,#fly,#nxPil){background:var(--p)!important}
+body#nx[data-ui] :is(button,select,input):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+body#nx[data-ui] #nxDemC{color:var(--tx)}body#nx[data-ui] .card.act .nm :is(small,em){color:var(--osc)!important}body#nx[data-ui].nx-pan #nxDemC{display:none}
+/* --fc lleva un 0,4 % de transparencia a propósito: sin aceleración de vídeo, un panel opaco deja una franja negra del mapa a su lado */
+/* ---------- Papel: claro, la barra flota ---------- */
+body#nx[data-ui=papel]{--p:#fbf8f1f7;--p2:#ece6d9;--p3:#ddd4c2;--pz:#ddd5c5;--fc:#fbf8f1fe;--tx:#22302e;--mu:#56635f;--b:#0000001c;--ac:#0f6b5c;--osc:#ffffff;--ok:#1f7a43;--mal:#b5341d}
+body#nx[data-ui=papel] :is(#riel,#fly,#nxPil,#nxInfo,#nxDemC,#nxUndo,#nxRel),body#nx[data-ui=papel] #nxTop>button{box-shadow:0 2px 10px #2b241433,0 0 0 1px #2b241414!important}
+body#nx[data-ui=papel] :is(.nxN,#nxFin){color:#fff}
+body#nx[data-ui=papel] :is(#aviso,#costo,#tip){color:var(--tx);box-shadow:0 2px 10px #2b241433}
+body#nx[data-ui=papel] input[type=range]{background-color:#cfc5b1!important}body#nx[data-ui=papel] .nxSw:not(.on){background:#b9b09d}
+@media (min-width:1000px) and (min-height:600px){
+body#nx[data-ui=papel]{--br:96px}
+body#nx[data-ui=papel] #riel{height:78px!important;bottom:14px!important;border-radius:26px;padding:6px 10px}
+body#nx[data-ui=papel] #riel .cir{border-radius:18px}
+body#nx[data-ui=papel] #nxInfo{border-radius:30px;padding:0 14px 0 8px}
+body#nx[data-ui=papel] #nxRel{border-radius:30px;padding-left:16px}body#nx[data-ui=papel] #velBtns{border-radius:22px}body#nx[data-ui=papel] #velBtns button,body#nx[data-ui=papel] :is(#nxTop>button,#nxUndo){border-radius:50%}
+body#nx[data-ui=papel] :is(#fly,#nxPil){border-radius:24px!important}
+}
+/* ---------- Lateral: herramientas en columna; lo que se construye se abre a su lado ---------- */
+body#nx[data-ui=lateral]{--p:#17203af5;--p2:#26335a;--p3:#34437a;--pz:#0d1428;--fc:#17203afe;--tx:#f3f5fc;--mu:#b2bcd8;--b:#ffffff18;--ac:#ff9466;--osc:#331303;--ok:#58c98a;--mal:#ff7d8a}
+@media (min-width:1000px) and (min-height:600px){
+body#nx[data-ui=lateral]{--br:14px}
+body#nx[data-ui=lateral] #riel{left:14px!important;translate:none!important;top:88px!important;bottom:76px!important;width:94px!important;min-width:0;height:auto!important;max-height:580px!important;flex-direction:column;border-radius:20px;padding:7px 6px;box-shadow:0 3px 14px #0006}
+body#nx[data-ui=lateral] #riel .cir{width:100%!important}
+body#nx[data-ui=lateral] #fly{left:118px!important;translate:none!important;top:88px!important;bottom:auto!important;width:318px!important;max-height:calc(100vh - 176px)!important;overflow:hidden!important;border-radius:20px!important}
+body#nx[data-ui=lateral] #fly:not(.oculto):not(.rec){display:flex;flex-direction:column}
+body#nx[data-ui=lateral] #fly:not(.op) #flyTit{display:flex!important;min-height:40px;margin:0 100px 8px 6px!important;font-size:18px!important}
+body#nx[data-ui=lateral] #fly #nivel2{flex-wrap:wrap;margin:0 0 10px!important;overflow:visible;flex:none}
+body#nx[data-ui=lateral] #fly #nivel2 .pest{height:34px;padding:0 10px;font-size:13px;flex:1 0 auto}
+body#nx[data-ui=lateral] #fly #nivel3{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:hidden auto;min-height:0;flex:0 1 auto;-webkit-mask:none!important;mask:none!important}
+body#nx[data-ui=lateral] #fly #nivel3 .tile.card{width:auto}
+body#nx[data-ui=lateral] #nxGr{flex-wrap:wrap;margin:0 0 8px;overflow:visible}
+body#nx[data-ui=lateral] #nxOp{columns:auto;height:auto;max-height:calc(100vh - 250px);overflow:hidden auto!important}
+body#nx[data-ui=lateral] #fly.busca #flyTit{display:none!important}
+body#nx[data-ui=lateral] #nxPil,body#nx[data-ui=lateral] #inspector:not(.mas){bottom:16px!important}
+body#nx[data-ui=lateral] :is(#tablero,#panelGob){left:118px!important;right:14px!important;margin:0!important;width:min(940px,100vw - 132px)!important}
+body#nx[data-ui=lateral] #tuto{left:118px!important}
+body#nx[data-ui=lateral] #nxUndo{width:94px;height:52px;border-radius:16px}
+}
+/* ---------- Tablero: ciudad, herramientas y tiempo en una sola franja; el mapa queda libre arriba ---------- */
+body#nx[data-ui=tablero]{--p:#202322f8;--p2:#303533;--p3:#434a47;--pz:#121413;--fc:#202322fe;--tx:#f1f4f2;--mu:#b4beb9;--b:#ffffff1a;--ac:#7fd6b4;--osc:#06281b;--ok:#7fd6b4;--mal:#ff8a75}
+body#nx[data-ui=tablero] :is(#riel .cir,#fly,#nxPil,.tile.card,.pest,#nxTop>button,#velBtns,#velBtns button,#nxDemC,#nxUndo,#inspector,#tablero,#panelVistas,#consejo,#panelGob,#nxMenu,.nxL button,#panelVistas .vc,#tbTabs button,.nxB1,.nxB2,.nxB3,#nxX,#nxLupa){border-radius:5px!important}
+@media (min-width:1180px) and (min-height:600px){
+body#nx[data-ui=tablero]{--br:76px;--arr:14px}
+body#nx[data-ui=tablero] #hud::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--br);background:var(--fc);box-shadow:0 -1px 0 #ffffff1f,0 -4px 16px #0005;z-index:10;pointer-events:none}
+body#nx[data-ui=tablero] :is(#nxInfo,#nxTop){top:auto;bottom:0;height:var(--br);background:none;box-shadow:none}
+body#nx[data-ui=tablero] #nxInfo{left:4px;width:286px;box-sizing:border-box;border-radius:0}body#nx[data-ui=tablero] #nxCiu{min-width:0;overflow:hidden}body#nx[data-ui=tablero] #nxCiu b{overflow:hidden;text-overflow:ellipsis}
+body#nx[data-ui=tablero] #nxTop{right:12px}body#nx[data-ui=tablero] #nxTop>button{width:44px;box-shadow:none;background:var(--p2)}body#nx[data-ui=tablero] #nxTop>button.on{background:var(--ac)!important}body#nx[data-ui=tablero] #nxRel{background:none;box-shadow:none;padding:0}
+body#nx[data-ui=tablero] #riel{left:290px!important;right:434px!important;translate:none!important;width:auto!important;min-width:0;border-radius:0;box-shadow:inset 1px 0 #ffffff1f,inset -1px 0 #ffffff1f;background:none!important;padding:4px 8px;gap:2px}
+body#nx[data-ui=tablero] #riel .cir .ci{height:38px}body#nx[data-ui=tablero] #riel .cir .cn{font-size:12.5px}
+body#nx[data-ui=tablero] :is(#nxUndo,#nxDemC,#nxCam){bottom:calc(var(--br) + 10px)}body#nx[data-ui=tablero] #nxUndo{left:10px}body#nx[data-ui=tablero] #nxDemC{right:12px}
+body#nx[data-ui=tablero] #globo{top:14px!important}
+}
+/* teléfono de pie: un saldo de nueve cifras no se monta sobre los botones */
+@media (max-width:480px) and (orientation:portrait){body#nx.nx-tel #nxInfo{max-width:calc(100vw - 222px);box-sizing:border-box}body#nx.nx-tel #nxDin{padding:6px 4px;min-width:0}body#nx.nx-tel #nxDin b{font-size:14.5px;letter-spacing:-.02em}body#nx.nx-tel #nxCara svg{width:30px;height:30px}}
 </style></head>
 <body id="nx"><script>(function(){if(!window.Android)return;const _f=window.fetch;window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('ciudades/')===0)u='https://xavierclak-alt.github.io/Vallesol/'+u;return _f.call(this,u,o)};const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -23635,6 +23696,30 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
   });
 })();
 
+/* Vallesol v3 — diseño de pantalla: el mismo juego con otra distribución y otros colores. Solo pone body[data-ui]; las reglas están al final de estilo.css.
+   Se elige en Menú → Diseño de pantalla y se recuerda en este navegador. */
+(function () {
+  const LISTA = [
+    { id: 'noche', n: 'Noche', d: 'El de siempre: oscuro, herramientas abajo', c: ['#1f2934', '#2a3642', '#ffc83d'] },
+    { id: 'papel', n: 'Papel', d: 'Claro, con la barra flotando', c: ['#fbf8f1', '#e9e2d4', '#0f6b5c'] },
+    { id: 'lateral', n: 'Lateral', d: 'Herramientas a la izquierda, en columna', c: ['#17203a', '#24304f', '#ff9466'] },
+    { id: 'tablero', n: 'Tablero', d: 'Todo en una sola franja abajo', c: ['#202322', '#2f3432', '#7fd6b4'] }
+  ], CLAVE = 'vallesol_diseno', ANCHO = matchMedia('(min-width:1000px) and (min-height:600px)');
+  V3.Diseno = {
+    LISTA,
+    get id() { return document.body.dataset.ui || 'noche'; },
+    get nombre() { return LISTA.find((q) => q.id === this.id).n; },
+    /* con las herramientas en columna lo de la izquierda no empuja los avisos hacia arriba */
+    get columna() { return this.id === 'lateral' && ANCHO.matches; },
+    pon(id) { if (!LISTA.some((q) => q.id === id)) id = 'noche'; if (id === 'noche') delete document.body.dataset.ui; else document.body.dataset.ui = id; try { localStorage.setItem(CLAVE, id); } catch (e) { /* sin almacenamiento: vale para esta visita */ } },
+    lista(M) {
+      M.innerHTML = '<h3>Diseño de pantalla</h3><div class="nxL disL">' + LISTA.map((q) => `<button data-ui-id="${q.id}" aria-pressed="${q.id === this.id}"><i>${q.c.map((c) => `<u style="background:${c}"></u>`).join('')}</i><span>${q.n}<small>${q.d}</small></span></button>`).join('') + '</div>';
+      M.scrollTop = 0; M.onclick = (e) => { const b = e.target.closest('[data-ui-id]'); if (!b) return; this.pon(b.dataset.uiId); M.querySelectorAll('[data-ui-id]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+    }
+  };
+  let g = null; try { g = localStorage.getItem(CLAVE); } catch (e) { /* sin almacenamiento */ } if (g) V3.Diseno.pon(g);
+})();
+
 /* Vallesol v3 — interfaz: barra con siete categorías abajo y, encima, una tira con lo que se puede construir. Al elegir, la tira se recoge y queda una pastilla
    con la herramienta; «Cambiar» abre sus opciones (calles y lotes se cambian tocando su dibujo). Lo que se toca en el mapa sale en una ficha corta sobre la barra.
    Los demás paneles (mapas, avisos, ciudad, menú) son de otros módulos: el CSS los pone a flotar y aquí se cuida que solo haya uno abierto. */
@@ -23720,7 +23805,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
     _pos() {
       for (const id of ['nivel2', 'nivel3', 'nxGr', 'nxOp', 'panelDis']) { const e = $(id); if (e) e.classList.toggle('sigue', e.scrollWidth - e.clientWidth - e.scrollLeft > 12); }
       const X = $('nxX'), e = this.panel && $(this.panel), q = e && vis(e) && e.getBoundingClientRect(); if (q) { const t = Math.round(q.right - 50) + 'px', u = Math.round(q.top + (q.height < 66 ? (q.height - 42) / 2 : 8)) + 'px'; if (X.style.left !== t) X.style.left = t; if (X.style.top !== u) X.style.top = u; }
-      let y = innerHeight; for (const id of ['riel', 'fly', 'nxPil', 'inspector']) { const o = $(id); if (o && vis(o) && !(id === 'inspector' && o.classList.contains('mas'))) y = Math.min(y, o.getBoundingClientRect().top); } const v = Math.round(innerHeight - y); if (v !== this.sob) { this.sob = v; document.body.style.setProperty('--sob', v + 'px'); }
+      let y = innerHeight; for (const id of ['riel', 'fly', 'nxPil', 'inspector']) { const o = $(id); if (V3.Diseno.columna && (id === 'riel' || id === 'fly')) continue; if (o && vis(o) && !(id === 'inspector' && o.classList.contains('mas'))) y = Math.min(y, o.getBoundingClientRect().top); } const v = Math.round(innerHeight - y); if (v !== this.sob) { this.sob = v; document.body.style.setProperty('--sob', v + 'px'); }
     },
     global(k) {
       const j = this.j; if (k === 'vel') { j.setVel(j.vel ? 0 : 1); return; } const id = { mapas: 'panelVistas', avisos: 'consejo', menu: 'nxMenu' }[k]; if (this.panel === id) { this.cerrar(); return; } j.setTool(null); this.soloFly();
@@ -23743,8 +23828,9 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
     menu() {
       const j = this.j, M = $('nxMenu') || mk('nxMenu', 'oculto'), dios = V3.UI.modo === 'dios', b = (k, ic, n, d) => `<button data-m="${k}">${li(ic, 20)}<span>${n}${d ? `<small>${d}</small>` : ''}</span></button>`;
       M.innerHTML = '<h3>Menú</h3><div class="nxL">' + b('partida', 'guarda', 'Partida', 'Guardar, exportar, abrir y salir') + b('foto', 'foto', 'Modo foto') + b('auto', 'ojo', 'Paseo automático') + b('manejar', 'auto', 'Manejar') + b('seguir', 'gente', 'Seguir a un ciudadano') + b('gota', 'gotero', 'Copiar del mapa', 'Una calle, un lote o un servicio')
-        + '</div><h4>Ciudad</h4><div class="nxL">' + b('vecinos', 'brujula', 'Ciudades vecinas') + b('hitos', 'copa', 'Hitos y desastres') + b('dios', 'sol', dios ? 'Volver a ser alcalde' : 'Modo dios', dios ? '' : 'Paisaje, desastres y hora del día') + '</div><h4>Ajustes</h4><div class="nxL">' + b('audio', 'onda', 'Sonido y música') + b('calidad', 'graf', 'Calidad gráfica') + b('lineas', 'gri', 'Líneas del terreno') + (document.documentElement.requestFullscreen ? b('pantalla', 'max', 'Pantalla completa') : '') + b('tuto', 'libro', 'Tutorial') + b('ayuda', 'ayuda', 'Ayuda y teclas') + '</div>';
+        + '</div><h4>Ciudad</h4><div class="nxL">' + b('vecinos', 'brujula', 'Ciudades vecinas') + b('hitos', 'copa', 'Hitos y desastres') + b('dios', 'sol', dios ? 'Volver a ser alcalde' : 'Modo dios', dios ? '' : 'Paisaje, desastres y hora del día') + '</div><h4>Ajustes</h4><div class="nxL">' + b('diseno', 'lapiz', 'Diseño de pantalla', V3.Diseno.nombre) + b('audio', 'onda', 'Sonido y música') + b('calidad', 'graf', 'Calidad gráfica') + b('lineas', 'gri', 'Líneas del terreno') + (document.documentElement.requestFullscreen ? b('pantalla', 'max', 'Pantalla completa') : '') + b('tuto', 'libro', 'Tutorial') + b('ayuda', 'ayuda', 'Ayuda y teclas') + '</div>';
       M.classList.remove('oculto'); M.onclick = (e) => { const q = e.target.closest('[data-m]'); if (!q) return; const k = q.dataset.m, U = V3.UI, abre = (id, s) => { const c = U.menu.find((x) => x.id === id || x.id === 'd_' + id); U.clicCat(c); if (s) U.clicSub(c.subs.find((x) => x.nombre === s), $('nivel2').children[c.subs.findIndex((x) => x.nombre === s)]); }, bot = (id) => { const x = $(id); if (x) x.click(); };
+        if (k === 'diseno') { V3.Diseno.lista(M); return; }
         oculta('nxMenu');
         if (k === 'partida') $('menuBtn').click(); else if (k === 'foto') V3.Foto.abrir(j); else if (k === 'auto') V3.Auto.abrir(j); else if (k === 'manejar') abre('explorar', 'Manejar'); else if (k === 'seguir') abre('explorar', 'Vecinos');
         else if (k === 'inspeccionar') j.setTool({ k: 'inspeccionar' }); else if (k === 'gota') this.gota(); else if (k === 'vecinos') bot('vecBtn'); else if (k === 'hitos') bot('hitBtn'); else if (k === 'dios') U.modoDios(!dios);
