@@ -9076,7 +9076,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       this.rotondas = this.rotondas.filter((r) => { let c = 0; for (const n of this.nodes.values()) if (Math.abs(Math.hypot(n.x - r.x, n.z - r.z) - r.r) < 1.5) c++; return c >= 5; }); /* se descartan las isletas cuyo anillo ya no existe */
       for (const r of this.rotondas) { const k = this._tesela(r.x, r.z); deT(k).r.push(r); for (let a = 0; a < 8; a++) if (toca(r.x + Math.cos(a * 0.785) * r.r, r.z + Math.sin(a * 0.785) * r.r)) sucias.add(k); }
       const nada = [], cruceN = [...this.nodes.values()].filter((n) => (armsDe.get(n.id) || nada).length >= 3);
-      const malla = new Map(); for (const o of this.chains) for (const r of o.pts) { const c = Math.floor(r.x / 32) * 8192 + Math.floor(r.z / 32); (malla.get(c) || malla.set(c, []).get(c)).push([r, o]); } /* puntos de vía por casillas de 32 m */
+      let malla = null; const enCasilla = (k) => { if (!malla) { malla = new Map(); for (const o of this.chains) for (const r of o.pts) { const c = Math.floor(r.x / 32) * 8192 + Math.floor(r.z / 32); (malla.get(c) || malla.set(c, []).get(c)).push([r, o]); } } return malla.get(k); }; /* puntos de vía por casillas de 32 m: se arma la primera vez que un cuadro pintado lo pide */
       const pintar = (chT, noT, roT) => {
       const upT = (i0, i1, i2) => { const p = mb.p, ax = p[i1 * 3] - p[i0 * 3], az = p[i1 * 3 + 2] - p[i0 * 3 + 2], bx = p[i2 * 3] - p[i0 * 3], bz = p[i2 * 3 + 2] - p[i0 * 3 + 2]; if (ax * bz - az * bx <= 0) mb.i.push(i0, i1, i2); else mb.i.push(i0, i2, i1); };
       mb = mbVia.reset(); const sems = []; /* pintar() se usa cuadro por cuadro: hoja() copia la malla antes del siguiente */
@@ -9245,7 +9245,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         for (const ch of chT) {
           if (ch.cls === 'rail') continue;
           const p = ch.pts, hw = ch.hw, ow = hw + 5.8, lf0 = LIFT[ch.tipo] || 0.1, H = (x, z) => this.mundo.heightAt(x, z);
-          const cerca = (q, sd) => { const px = q.x - q.tz * sd * (hw + 8), pz = q.z + q.tx * sd * (hw + 8), cx = Math.floor(px / 32), cz = Math.floor(pz / 32); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = malla.get((cx + a) * 8192 + cz + b); if (l) for (const [r, o] of l) if (o !== ch && Math.hypot(r.x - px, r.z - pz) < o.hw + 9) return true; } return false; };
+          const cerca = (q, sd) => { const px = q.x - q.tz * sd * (hw + 8), pz = q.z + q.tx * sd * (hw + 8), cx = Math.floor(px / 32), cz = Math.floor(pz / 32); for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = enCasilla((cx + a) * 8192 + cz + b); if (l) for (const [r, o] of l) if (o !== ch && Math.hypot(r.x - px, r.z - pz) < o.hw + 9) return true; } return false; };
           const nearBr = p.map((q, i) => { for (let j = Math.max(0, i - 16); j <= Math.min(p.length - 1, i + 16); j++) if (p[j].bridge) return true; return false; });
           const dl = p.map((q, qi) => [-1, 1].map((sd) => { if (V3.Pasos.en(ch, q.s, 14) || q.fijo || (ch.tp.malecon && sd > 0) || q.bridge || nearBr[qi] || q.tunel || q.s < (ch.cutA || 0) + 3 || ch.len - q.s < (ch.cutB || 0) + 3 ) return 0; const d = H(q.x - q.tz * sd * (hw + 15), q.z + q.tx * sd * (hw + 15)) - q.y; if ((d <= 1.6 && d >= -1.8) || cerca(q, sd)) return 0; return d > 1.6 ? Math.min(d * 0.9, 5) : d < -1.8 ? Math.max(d * 0.9, -5) : 0; }));
           for (let i = 1; i < p.length - 1; i++) for (let k = 0; k < 2; k++) if (dl[i][k] && !dl[i - 1][k] && !dl[i + 1][k]) dl[i][k] = 0;
