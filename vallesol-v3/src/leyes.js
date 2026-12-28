@@ -59,7 +59,7 @@
       return (this.res = { vis, noche, camas, hoteles, quieren: vis * 0.35, ing, acc, top: por.slice(0, 6).map((a) => [a[0], a[1] * k, a[2]]), otros: por.slice(6).reduce((a, b) => a + b[1] * k, 0) });
     },
     consejo(j) {
-      const t = this.res; if (!t || t.vis < 1) return 'Todavía no llegan turistas: museos, teatros, monumentos, playas, el estadio o la Torre Vallesol los atraen.';
+      const t = this.res; if (!t || t.vis < 1) return 'Todavía no llegan turistas: museos, teatros, monumentos, playas, el estadio o la Torre Valletrópolis los atraen.';
       if (t.quieren > t.camas * 1.15) return `Faltan camas: ${F(t.quieren - t.camas)} visitantes querrían quedarse a dormir. Un hotel (Comercio e industria → Ocio y comida) tiene ${CAMAS} y cada huésped gasta más del triple.`;
       if (t.acc < 1) return 'Llegarían más con un aeropuerto o más carreteras y trenes hacia los mapas vecinos.';
       return 'Más museos, monumentos y playas atraen más visitantes. La contaminación y el crimen los espantan.';
