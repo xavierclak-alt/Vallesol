@@ -2,10 +2,13 @@
 
 En Vallesol **no se pintan zonas sobre manzanas**: se dibujan **lotes**. Primero eliges el tipo de zona, después el método, y por último dibujas el lote junto a una calle.
 
-![Menú de zonas](img/ui-zonas.jpg)
+![Menú de zonas](img/ui-barrios.jpg)
 
 ## Tipos de zona
 Residencial, comercial, industrial y **oficinas** (comercial de densidad alta), además de varios tipos **mixtos** ya armados.
+
+## Barrios ya hechos
+Además de los tamaños sueltos, hay barrios con sus medidas y su arquitectura ya puestas. Primero salen los del lugar de tu ciudad y después los de otros lugares.
 
 ## Métodos para dibujar el lote
 - **Varios lotes:** dos clics marcan el inicio y el fin del frente; se genera una fila de lotes hacia el lado opuesto a la calle, con el ancho y el fondo que fijes.

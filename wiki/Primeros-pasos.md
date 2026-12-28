@@ -10,13 +10,16 @@ Al abrir el juego hay cuatro opciones:
 ## 2. Crear una región nueva
 Una región se genera a partir de una **semilla**: la misma semilla da siempre el mismo mundo. Al crearla eliges:
 - El **tipo de mundo**: continental, isla, archipiélago, costa, valle, montaña, llanura o automático.
-- El **estilo de arquitectura** de la región (ver [Estilos y regiones](Estilos-y-regiones.md)).
+- El **relieve** y el **tamaño del mapa**, de 9×9 a 18×18 parcelas.
+- La **arquitectura**, entre 15 lugares (ver [Estilos y regiones](Estilos-y-regiones.md)).
 - El **dinero inicial**.
+
+![Crear el mundo](img/ui-crear-mundo.jpg)
 
 La región ya trae terreno, ríos, autopistas, tren y carreteras trazados, con puentes donde hace falta.
 
 ## 3. Elegir tu parcela
-La región se divide en parcelas. Eliges la parcela inicial y compras las demás con dinero. Por rendimiento, el mapa jugable es de máximo 3×3 parcelas a la vez.
+La región se divide en parcelas. Eliges la parcela inicial y compras las demás con dinero. Por rendimiento, el mapa jugable es de máximo 5×5 parcelas a la vez.
 
 ## 4. Tu primera ciudad
 1. **Traza una calle** desde el menú Transporte (por ejemplo «Calle con estacionamiento»). Ver [Calles y vías](Calles-y-vias.md).
