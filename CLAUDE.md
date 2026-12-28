@@ -1,0 +1,34 @@
+# Valletrópolis (antes Vallesol)
+
+Constructor de ciudades 3D en un solo HTML, en fase **Alpha**. Se juega en el navegador y en una app de Android.
+
+## Trato con el usuario
+- Responde en español, claro y sin tecnicismos: no es programador.
+- Es una alpha: no conserves código viejo ni compatibilidad con versiones anteriores.
+- Commit, push y publicación solo cuando lo pida. No pongas datos personales en el repositorio, que es público.
+
+## Dónde está cada cosa
+- `vallesol-v3/src/`: el código. Un módulo nuevo se añade a `ORDEN` en `vallesol-v3/build.py`.
+- `index.html` (raíz): el juego compilado, lo que se publica. `version.json`: `{"v": minutos desde 1970}`; la app lo mira para actualizarse.
+- `wiki/`: la guía del juego; actualízala con cada función nueva, y `wiki/Novedades.md`.
+- `vallesol-v3/logos/`: propuestas de logo hechas a partir de un boceto del usuario.
+
+## Compilar, probar y publicar
+1. `python3 vallesol-v3/build.py salida.html`
+2. Pruebas (necesitan `deno` y `/usr/bin/chromium`; las fotos caen en la carpeta actual, usa una temporal):
+   - `deno run -A .../pruebas/navegador/interfaz.js /ruta/salida.html 9601 1280 800 "" ""` (teléfono: `390 844 "" 1`). Debe decir `ERRORES 0`.
+   - `deno run -A .../pruebas/navegador/correr.js /ruta/salida.html 9602 1280 800 europa "" barrio.js` arma un barrio del lugar indicado; `cruces.js` prueba la ficha de cruces.
+   - Prueba siempre en tamaño de tablet y de teléfono, y en los 4 diseños (`noche`, `papel`, `lateral`, `tablero`).
+3. Publicar: copia la salida a `index.html`, sube `version.json`, commit, PR a `main` y comprueba https://xavierclak-alt.github.io/Vallesol/version.json.
+
+## No cambiar
+Los nombres internos `vallesol` (`window.vallesol`, bases `vallesol3` y `vallesol3-modelos`, `vallesolRegion`) y la dirección web: de ellos dependen las partidas guardadas y la actualización de la app.
+
+## Android
+`vallesol-v3/android/apk-fuente/construir.sh salida.apk`. App `com.valletropolis.game`. La clave está solo en la computadora del usuario (`~/.local/share/valletropolis`), nunca en el repositorio. La app vieja `com.vallesol.game` tiene otra clave, que no está en esa computadora: no desinstalarla, porque borraría sus ciudades.
+
+## Pendiente
+- Que el usuario elija logo: A (color), B (dorado) o C (señal; es el que lleva la app de Android). La web sigue con el rombo liso.
+- Pasar las ciudades de la app vieja a la nueva: exportar .json en la vieja, copiarlos a Descargas e importarlos.
+- «Ciudades inspiradas»: sustituir las ciudades reales de `ciudades/` por otras ligeras con nombre inventado. Preguntar antes de borrar las reales.
+- Triángulos negros en el techo de algunos edificios de Europa occidental, vistos en una prueba; sin investigar.
