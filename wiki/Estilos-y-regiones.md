@@ -1,7 +1,14 @@
 # Estilos y regiones
 
-## Estilo de la región
-Al crear la región eliges un estilo que cambia la arquitectura, los materiales y la vegetación: **norteamericano**, **caribeño**, **europeo**, **asiático**, **mediterráneo**, **latinoamericano** y **de Medio Oriente**. Por ejemplo, las casas caribeñas tienen azotea plana y tinaco.
+## Lugares
+Al crear la región eliges un lugar. Cada uno parte de ciudades concretas y cambia la arquitectura, las calles, el tamaño de los lotes, los vehículos, los árboles, los parques y los barrios:
+
+Norteamérica, México, Caribe, Andes, Río de la Plata, Europa occidental, Mediterráneo, Marruecos, Ghana, Líbano y Jordania, Golfo, India, China, Japón, y Singapur y Penang.
+
+En Japón, India y Singapur se circula por la izquierda.
+
+![Marruecos](img/lugar-marruecos.jpg)
+![Caribe](img/lugar-caribe.jpg)
 
 ## Estilos de arquitectura
 Más de 17 estilos de edificio (moderno, art déco, tradicional, ladrillo y otros). Cada barrio (de unos 230 m) tiene un estilo dominante y el resto se mezcla. Puedes cambiar el aspecto de un edificio concreto desde su panel de apariencia. Los edificios tienen fachadas con relieve, reflejos, locales con letrero, azoteas y torres singulares.
