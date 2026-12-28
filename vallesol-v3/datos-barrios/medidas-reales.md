@@ -5,6 +5,7 @@ Huellas de edificios y ejes de calle de Overture Maps (versión 2026-12-16.0), q
 **Medido:** ancho y fondo del edificio, distancia entre edificios vecinos (≈ ancho del lote) y distancia del edificio al eje de la calle.
 **Calculado o estimado:** el fondo del lote (media cuadra menos media calle) y el retiro (distancia al eje menos media calle), porque los linderos no vienen en estos datos. El ancho de calle se supuso (15 a 20 m entre linderos en EE. UU.). Donde había norma escrita se usó para comprobar.
 **Pocos datos de pisos:** Puerto Plata, Ciudad Colonial, Hanói, Miami Beach y Lowell tienen muy pocos edificios con número de pisos; ahí los pisos son una estimación.
+**Barrios de cada lugar:** Narvarte, Osu, Jumeirah y Caoyang no traen datos de pisos (o casi ninguno): ahí también son una estimación. En Caoyang y Toa Payoh muchos bloques no van paralelos a la calle, así que como fondo se tomó el percentil 25, que es el del bloque visto de lado. En el resto, el retiro y el fondo del lote se calculan igual que arriba.
 **Excepciones:** Woodfield (centro comercial), Deer Park (química) y Westland tienen terrenos mucho mayores que un lote del juego; se tomó el tamaño de sus edificios y se limitó el lote a unos 110-120 m por lado.
 
 | Barrio | Lugar | Edificios | Ancho | Fondo | Entre vecinos | Lote en el juego |
@@ -36,6 +37,20 @@ Huellas de edificios y ejes de calle de Overture Maps (versión 2026-12-16.0), q
 | Industria pesada | Deer Park, Texas | 272 | 22.7 / 31.6 / 41.3 | 23.2 / 31.4 / 41.7 | 8.8 / 18.0 / 39.6 | 110×110 |
 | Distrito fabril | Lowell, Massachusetts | 87 | 34.3 / 47.4 / 87.4 | 32.5 / 49.5 / 70.7 | 35.3 / 44.8 / 65.4 | 50×50 |
 | Zona agrícola | Westland, Países Bajos | 23 | 70.2 / 85.6 / 152.2 | 65.3 / 91.0 / 134.1 | 93.1 / 93.1 / 93.1 | 90×110 |
+| Edificios de Narvarte | Narvarte, Ciudad de México | 578 | 9.8 / 12.7 / 20.6 | 10.7 / 15.1 / 22.7 | 11.0 / 16.5 / 29.8 | 16×34 |
+| Casas de ladrillo | La Soledad, Bogotá | 1082 | 8.3 / 12.1 / 14.4 | 10.6 / 14.0 / 19.4 | 9.1 / 12.2 / 16.0 | 12×34 |
+| Casas de barrio porteño | Villa Crespo, Buenos Aires | 534 | 8.2 / 9.4 / 13.1 | 9.0 / 11.8 / 18.8 | 9.0 / 14.3 / 26.3 | 9×36 |
+| Casas de canal | Jordaan, Ámsterdam | 1109 | 5.3 / 6.2 / 11.8 | 11.5 / 13.9 / 17.7 | 5.3 / 6.8 / 11.8 | 6,5×26 |
+| Ensanche | Ruzafa, Valencia | 725 | 12.0 / 13.4 / 18.1 | 17.1 / 21.6 / 27.3 | 10.9 / 12.5 / 15.7 | 13×36 |
+| Medina | Medina de Rabat | 272 | 11.2 / 13.8 / 18.2 | 12.5 / 14.7 / 19.3 | 10.1 / 13.1 / 16.6 | 14×18 |
+| Casas de patio de Accra | Osu, Accra | 790 | 9.3 / 12.5 / 15.5 | 9.4 / 12.5 / 17.3 | 9.9 / 14.7 / 21.0 | 15×30 |
+| Edificios de piedra | Jabal al-Luweibdeh, Amán | 447 | 13.5 / 16.6 / 20.7 | 14.1 / 17.0 / 20.8 | 17.2 / 21.6 / 27.1 | 22×32 |
+| Villas con muro | Jumeirah, Dubái | 669 | 10.0 / 14.0 / 18.8 | 11.4 / 16.3 / 19.8 | 13.5 / 17.6 / 26.1 | 20×38 |
+| Edificios de Dadar | Dadar, Bombay | 370 | 12.5 / 15.7 / 21.7 | 13.0 / 17.1 / 21.6 | 17.8 / 22.0 / 28.1 | 22×32 |
+| Conjunto de bloques | Caoyang, Shanghái | 247 | 13.7 / 21.2 / 36.0 | 13.0 / 22.6 / 41.5 | 20.6 / 26.9 / 41.3 | 44×30 |
+| Casas de Setagaya | Kyodo, Setagaya, Tokio | 788 | 7.9 / 10.1 / 13.3 | 9.8 / 12.6 / 16.4 | 9.2 / 11.8 / 16.4 | 12×18 |
+| Bloques HDB | Toa Payoh, Singapur | 183 | 16.4 / 36.2 / 60.8 | 14.9 / 34.0 / 54.5 | 9.4 / 24.3 / 43.6 | 70×50 |
+| Casas tienda | Joo Chiat, Singapur | 919 | 5.8 / 7.0 / 10.8 | 15.3 / 18.7 / 22.5 | 5.2 / 6.4 / 9.3 | 7×32 |
 
 ## Normas y descripciones consultadas
 

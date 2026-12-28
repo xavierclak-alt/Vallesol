@@ -11,6 +11,13 @@
      carril (dir 'f' = mismo sentido que el trazo, 'b' = contrario), estac, ciclo, acera, paseo, arbol, mediana, tranvia */
   const PRECIO = { carril: 1.7, estac: 1.0, ciclo: 1.2, acera: 1.4, paseo: 1.8, arbol: 1.8, mediana: 1.5, tranvia: 6, muro: 5 };
   V3.PERFILES = {};
+  /* mano por la que se circula: 1 = derecha, -1 = izquierda. La fija el lugar; carriles, giros, rotondas, rampas y señales salen de aquí */
+  V3.mano = 1;
+  /* sentido (1 = el del trazo) del carril más cercano a una franja que está a o metros del eje */
+  V3.sentidoEn = (tp, o) => { let m = 1e9, d = 1; for (const [L, k] of [[tp.carrilesB, 1], [tp.carrilesF, -1]]) for (const c of L || []) { const e = Math.abs(c - o); if (e < m) { m = e; d = k; } } return d; };
+  /* ¿el carril f trae autos hacia el extremo e (0 o 1)? */
+  V3.llega = (tp, f, e) => (f.dir === 'f') === ((e === 0) === (tp.unico || V3.mano > 0));
+  V3.ponMano = (m) => { V3.mano = m; for (const id in TIPOS) { const t = TIPOS[id]; if ((t.mano || 1) !== m && t.carrilesF.length && t.carrilesB.length) [t.carrilesF, t.carrilesB] = [t.carrilesB, t.carrilesF]; t.mano = m; } };
   V3.definirPerfil = function (id, nombre, franjas, extra) {
     extra = extra || {};
     const w = franjas.reduce((a, f) => a + f.w, 0), hw = w / 2; let x = 0;
@@ -24,6 +31,7 @@
     tp.hwCalz = hc || hw;
     /* borde de la calzada a cada lado del eje [lado −, lado +]: en perfiles asimétricos (malecón, marginal) no es el mismo */
     { const cz = [0, 0]; for (const f of fr) if (!['acera', 'paseo', 'arbol', 'muro'].includes(f.t)) { cz[0] = Math.max(cz[0], -f.o1); cz[1] = Math.max(cz[1], f.o2); } tp.cz = hc ? cz : [hw, hw]; }
+    if (V3.mano < 0 && F.length && B.length) { tp.carrilesF = B; tp.carrilesB = F; } tp.mano = V3.mano;
     TIPOS[id] = tp; V3.PERFILES[id] = tp; return tp;
   };
   const car = (dir, w) => ({ t: 'carril', w: w || 3.4, dir });

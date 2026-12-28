@@ -24,9 +24,15 @@
           { id: 'sombrillas', icon: '⛱️', nombre: 'Sombrillas', desc: 'Pinta sombrillas y tumbonas sobre la arena. Ⓥ 4 cada una; se quitan con Talar.', tool: { k: 'flora', m: 'sombrilla' } },
           { id: 'malecon', icon: '🌊', nombre: 'Malecón', desc: 'Paseo marítimo con muro, farolas, bancos, palmeras y escaleras a la arena. Traza a lo largo de la orilla: el muro se pone solo del lado del agua.', perfil: 'malecon', tool: { k: 'via', tipo: 'malecon' } }] },
         { icon: '🌳', nombre: 'Flora', items: [
-          { id: 'roble', icon: '🌳', nombre: 'Plantar árboles', desc: 'Pinta árboles.', tool: { k: 'flora', m: 'plantar', kind: 0 } },
+          { id: 'roble', icon: '🌳', nombre: 'Árboles del lugar', desc: 'Pinta la mezcla de árboles y arbustos propia de esta ciudad.', tool: { k: 'flora', m: 'plantar' } },
           { id: 'conifera', icon: '🌲', nombre: 'Plantar coníferas', desc: 'Pinta coníferas.', tool: { k: 'flora', m: 'plantar', kind: 1 } },
           { id: 'palma', icon: '🌴', nombre: 'Plantar palmeras', desc: 'Pinta palmeras.', tool: { k: 'flora', m: 'plantar', kind: 2 } },
+          { id: 'cipres', icon: '🌲', nombre: 'Cipreses', desc: 'Altos y estrechos.', tool: { k: 'flora', m: 'plantar', kind: 10 } },
+          { id: 'olivo', icon: '🌳', nombre: 'Olivos', desc: 'Bajos, de copa gris verdosa.', tool: { k: 'flora', m: 'plantar', kind: 15 } },
+          { id: 'acacia', icon: '🌳', nombre: 'Acacias', desc: 'Copa plana y ancha.', tool: { k: 'flora', m: 'plantar', kind: 11 } },
+          { id: 'jacaranda', icon: '🌳', nombre: 'Jacarandás', desc: 'En flor, de color violeta.', tool: { k: 'flora', m: 'plantar', kind: 13 } },
+          { id: 'cerezo', icon: '🌸', nombre: 'Cerezos', desc: 'En flor, de color rosa.', tool: { k: 'flora', m: 'plantar', kind: 12 } },
+          { id: 'bambu', icon: '🎋', nombre: 'Bambú', desc: 'Matas altas de cañas.', tool: { k: 'flora', m: 'plantar', kind: 14 } },
           { id: 'talar', icon: '🪓', nombre: 'Talar', desc: 'Quita árboles.', tool: { k: 'flora', m: 'talar' } }] }] },
       { id: 'zonas', icon: '🏘️', aro: '#9ccc3c', nombre: 'Zonas', subs: [
         { icon: '📐', nombre: 'Lotes', items: [
@@ -112,7 +118,7 @@
   const usos = () => ['Vivienda', 'Comercio', 'Oficinas', 'Industria', 'Mixto'].map((nombre) => ({ icon: '', nombre, uso: 1, get items() {
     const Z = V3.TIPOS_ZONA, B = V3.Ico.barrio, L = nombre === 'Mixto' ? TIPOS.filter((q) => q[0] > 3 && q[0] < 10).map(([n, ic, nom, d]) => ({ id: 'tz' + n, icon: ic, nombre: nom, desc: d, dens: n === 7 || n === 9 ? 1 : 2, tool: { k: 'lote', tipo: n } }))
       : TAM[nombre].map(([t, dens, n, d], i) => ({ id: 'zn' + t + '_' + dens, icon: '', nombre: n, nota: 'Densidad ' + NIV[dens], desc: (V3.TAMANOS[t + '_' + dens] || {}).d || d, dens, dib: B({ id: 'zn' + t + dens, z: Z[t].zona, pisos: [0, t === 3 ? 1 : 2, t === 11 ? 3 : 5, t === 3 ? 3 : 12][dens], hilera: t === 11, verde: dens === 1 ? 3 : 0 }), tool: { k: 'lote', tipo: t } }));
-    V3.ESTILOS_MANZANA.filter((q) => USO(q) === nombre).forEach((q, i) => L.push({ id: 'be_' + q.id, icon: '', nombre: q.n, desc: q.d, estilo: q.id, sep: i ? '' : 'Barrios', dib: B({ id: q.id, z: Z[q.t].zona, pisos: q.mx || (q.dd > 1 ? 2 : 1), hilera: q.t === 11, verde: q.ve }), tool: { k: 'lote', tipo: q.t } }));
+    let gr = ''; const grupo = (q) => (!q.lg ? 'Barrios' : q.lg === V3.estiloKey ? 'Barrios de aquí' : 'De otros lugares'); V3.barriosDe((q) => USO(q) === nombre).forEach((q) => L.push({ id: 'be_' + q.id, icon: '', nombre: q.n, desc: q.d, estilo: q.id, sep: gr === grupo(q) ? '' : (gr = grupo(q)), dib: B({ id: q.id, z: Z[q.t].zona, pisos: q.mx || (q.dd > 1 ? 2 : 1), hilera: q.t === 11, verde: q.ve }), tool: { k: 'lote', tipo: q.t } }));
     if (V3.NX) V3.NX.misBarrios().forEach((n, i) => L.push({ id: 'mb_' + i, icon: '', nombre: n, desc: 'Tus ajustes guardados', mio: i, sep: i ? '' : 'Míos', dib: B({ id: n, z: { Comercio: 2, Oficinas: 2, Industria: 3 }[nombre] || 1, pisos: 3, verde: 2 }), tool: { k: 'lote', tipo: nombre === 'Mixto' ? 4 : TAM[nombre][0][0] } }));
     return L; } }));
   function reagrupa(M) {
@@ -174,7 +180,7 @@
         if (f.t === 'acera') c = '#b9b3a6'; else if (f.t === 'paseo') c = '#d3c4a0'; else if (f.t === 'ciclo') c = '#3f9a63'; else if (f.t === 'estac') c = '#4b4f56'; else if (f.t === 'arbol') c = '#7da35a'; else if (f.t === 'mediana') c = '#7c9a62'; else if (f.t === 'tranvia') c = '#5a5e66'; else if (f.t === 'muro') c = '#8f9296';
         g.fillStyle = c; g.fillRect(x, yB, w, hB);
         const cx = x + w / 2, cy = yB + hB / 2;
-        if (f.t === 'carril') { g.strokeStyle = '#ecece4'; g.fillStyle = '#ecece4'; g.lineWidth = 1.4; g.beginPath(); const d = f.dir === 'f' ? 1 : -1; g.moveTo(cx - 4 * d, cy); g.lineTo(cx + 4 * d, cy); g.stroke(); g.beginPath(); g.moveTo(cx + 5.5 * d, cy); g.lineTo(cx + 1.5 * d, cy - 3); g.lineTo(cx + 1.5 * d, cy + 3); g.closePath(); g.fill(); }
+        if (f.t === 'carril') { g.strokeStyle = '#ecece4'; g.fillStyle = '#ecece4'; g.lineWidth = 1.4; g.beginPath(); const d = (f.dir === 'f' ? 1 : -1) * (tp.unico ? 1 : V3.mano); g.moveTo(cx - 4 * d, cy); g.lineTo(cx + 4 * d, cy); g.stroke(); g.beginPath(); g.moveTo(cx + 5.5 * d, cy); g.lineTo(cx + 1.5 * d, cy - 3); g.lineTo(cx + 1.5 * d, cy + 3); g.closePath(); g.fill(); }
         else if (f.t === 'estac') { g.strokeStyle = '#d9d9d0'; g.lineWidth = 1; g.strokeRect(x + 1.5, yB + 4, Math.max(2, w - 3), hB - 8); g.fillStyle = '#d9d9d0'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText('P', cx, cy + 3.5); }
         else if (f.t === 'arbol' || (f.t === 'mediana' && f.arbol)) { g.fillStyle = '#2f7a3a'; g.beginPath(); g.arc(cx, cy, Math.max(3, Math.min(6, w * 0.55)), 0, 7); g.fill(); g.fillStyle = '#4fae52'; g.beginPath(); g.arc(cx - 1, cy - 1, Math.max(2, Math.min(4, w * 0.35)), 0, 7); g.fill(); }
         else if (f.t === 'ciclo') { g.strokeStyle = '#e8f5ec'; g.lineWidth = 1.1; g.beginPath(); g.arc(cx - 3, cy + 2, 2.2, 0, 7); g.arc(cx + 3, cy + 2, 2.2, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx - 3, cy + 2); g.lineTo(cx, cy - 2); g.lineTo(cx + 3, cy + 2); g.stroke(); }

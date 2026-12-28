@@ -104,7 +104,7 @@
     const W = (a, b) => [q.x + ux * a - uz * b, q.z + uz * a + ux * b];
     /* la autopista debe seguir recta a lo largo de todo el intercambio */
     if (sn) for (let a = -(D * K + 40); a <= D * K + 40; a += 30) { const p = W(a, 0), c = this.cercano(p[0], p[1], 30, (ch) => ch.cls === 'auto'); if (!c || c.d > 5) { res.razon = 'La autopista debe ser recta a lo largo de ' + Math.round(2 * (D * K + 40)) + ' m'; return res; } }
-    const geo = GEOM[tipo](D, 105, H); let costo = 0; res.esc = K; for (const r of geo) r.pts = r.pts.map((p) => [p[0] * K, p[1] * K]);
+    const geo = GEOM[tipo](D, 105, H); if (V3.mano < 0) for (const r of geo) r.pts = r.pts.map((p) => [-p[0], p[1]]); /* por la izquierda, el enlace es su espejo */ let costo = 0; res.esc = K; for (const r of geo) r.pts = r.pts.map((p) => [p[0] * K, p[1] * K]);
     if (res.libre) { const Lh = D * K + 60; geo.unshift({ n: 'Autopista', tipo: 'autopista', pts: [[-Lh, 0], [Lh, 0]], puerto: 'auto' }); }
     for (const r of geo) {
       const tp = TIPOS[r.tipo || 'rampa'], nv = r.nivel | 0; r.w = r.pts.map((p) => W(p[0], p[1])); r.tipoVia = r.tipo || 'rampa';
