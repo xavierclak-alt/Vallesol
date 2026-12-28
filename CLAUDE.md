@@ -17,7 +17,7 @@ Constructor de ciudades 3D en un solo HTML, en fase **Alpha**. Se juega en el na
 1. `python3 vallesol-v3/build.py salida.html`
 2. Pruebas (necesitan `deno` y `/usr/bin/chromium`; las fotos caen en la carpeta actual, usa una temporal):
    - `deno run -A .../pruebas/navegador/interfaz.js /ruta/salida.html 9601 1280 800 "" ""` (teléfono: `390 844 "" 1`). Debe decir `ERRORES 0`.
-   - `deno run -A .../pruebas/navegador/correr.js /ruta/salida.html 9602 1280 800 europa "" barrio.js` arma un barrio del lugar indicado; `cruces.js` prueba la ficha de cruces.
+   - `deno run -A .../pruebas/navegador/correr.js /ruta/salida.html 9602 1280 800 europa "" barrio.js` arma un barrio del lugar indicado; `cruces.js` prueba la ficha de cruces. `servicios.js` coloca policía y bomberos y mide cobertura, incendios y choques; `rendimiento.js` mide los milisegundos por cuadro.
    - Prueba siempre en tamaño de tablet y de teléfono, y en los 4 diseños (`noche`, `papel`, `lateral`, `tablero`).
 3. Publicar: copia la salida a `index.html`, sube `version.json`, commit, PR a `main` y comprueba https://xavierclak-alt.github.io/Vallesol/version.json.
 

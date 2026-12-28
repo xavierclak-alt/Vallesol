@@ -31,7 +31,7 @@
     },
     /* «un parque», «una plaza», «unas canchas» */
     _un(n) { const w = n.split(' ')[0]; if (/^(un|una|unos|unas|el|la|los|las)$/.test(w)) return n; const s = /s$/.test(w), b = w.replace(/e?s$/, ''), f = /(a|ción|cion|dad|torre|nave|torr|nav)$/.test(s ? w.replace(/s$/, '') : w) || /(cion|dad)$/.test(b); return (f ? (s ? 'unas ' : 'una ') : s ? 'unos ' : 'un ') + n; },
-    nomLug(j, o) { if (!o) return '—'; if (o.def) return { bomberos: 'la estación de bomberos', policia: 'la comisaría' }[o.id] || this._un(o.def.n.toLowerCase()); const t = V3.TIPO_NOMBRE && V3.TIPO_NOMBRE[o.info.tipo]; return t ? this._un(t.toLowerCase()) : { 1: 'un edificio de viviendas', 2: o.info.dens === 3 ? 'una torre de oficinas' : 'un comercio', 3: 'una fábrica' }[o.info.zona] || 'un edificio'; },
+    nomLug(j, o) { if (!o) return '—'; if (o.def) return { bomberos: 'la estación de bomberos', policia: 'la comisaría', caseta: 'la caseta de policía' }[o.id] || this._un(o.def.n.toLowerCase()); const t = V3.TIPO_NOMBRE && V3.TIPO_NOMBRE[o.info.tipo]; return t ? this._un(t.toLowerCase()) : { 1: 'un edificio de viviendas', 2: o.info.dens === 3 ? 'una torre de oficinas' : 'un comercio', 3: 'una fábrica' }[o.info.zona] || 'un edificio'; },
     calle(j, o) { const v = j.calles.cercano(this._x(o), this._z(o), 95, (q) => q.cls === 'via'), c = v && j.nombres && j.nombres.calleEn(v.p.x, v.p.z); const n = c && c.calle && (c.calle.nom || c.calle.n || c.calle.nombre); return typeof n === 'string' ? n : ''; },
     _x(o) { return o.cx == null ? o.x : o.cx; }, _z(o) { return o.cz == null ? o.z : o.cz; }, _obj(p, a) { return a === 'casa' ? p.casa : p[a]; },
     _vive(p, o) { return !!o && (o.def ? p.j.servicios.items.includes(o) : p.j.edificios.lotes.has(o.id)); },

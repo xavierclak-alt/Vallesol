@@ -35,7 +35,7 @@ La región se divide en parcelas. Eliges la parcela inicial y compras las demás
 Hay 17 hitos: llegar a cierta población, tener la ciudad segura, abrir tres líneas de transporte y otros. Cada uno da dinero y un **edificio gratis**, que guardas hasta que quieras colocarlo. En **Ciudad → Premios** ves cuánto falta para cada uno.
 
 ## 6. Guía dentro del juego
-El centro de avisos (botón 🔔) tiene la **guía**: puedes empezar o repetir el tutorial. También lista los problemas de la ciudad con un botón «Ir» y los consejos de los consejeros.
+El centro de avisos (botón 🔔) tiene la **guía**: puedes empezar o repetir el tutorial, que tiene 14 pasos cortos y recuerda por dónde ibas. La primera vez que uses una herramienta aparece además una **mini guía**; todas están en **Menú → Ayuda**. También lista los problemas de la ciudad con un botón «Ir» y los consejos de los consejeros.
 
 ![Centro de avisos](img/ui-avisos.jpg)
 

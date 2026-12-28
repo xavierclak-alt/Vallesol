@@ -2,6 +2,27 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Policía, bomberos, tráfico y tutorial
+
+### Servicios que llegan de verdad
+La cobertura ya no es un círculo pequeño. Ahora cuenta **los minutos que se tarda en llegar por las calles**, y por eso cada servicio cubre mucho más. Ver [cómo funciona](Servicios-y-economia.md#cobertura-en-minutos).
+
+![Calles pintadas según lo que tarda en llegar la ayuda](img/tiempo-de-llegada.jpg)
+
+### Siete edificios nuevos
+Caseta, policía de tránsito y cuartel general; retén, bomberos forestales, unidad de rescate y cuartel central. Con la comisaría y la estación de siempre ya son [nueve](Servicios-y-economia.md#policía-y-bomberos).
+
+![Los nueve tipos de policía y bomberos](img/policia-y-bomberos.jpg)
+
+### Tráfico y peatones
+- Los autos reservan su paso en los cruces: ya casi no se atraviesan unos a otros. En las pruebas, los choques bajaron entre 10 y 60 veces.
+- Al girar a la izquierda ceden a los que vienen de frente, y no se quedan parados sobre el paso de peatones.
+- Los peatones van por su derecha, se reparten en el paso de cebra y no cruzan delante de un auto que ya está encima.
+- Carrocerías nuevas en autos, SUV, pickups, taxis y patrullas.
+
+### Tutorial nuevo
+Catorce pasos cortos, con textos distintos para dedo y ratón. Además, **veinte mini guías** aparecen la primera vez que usas cada herramienta. Todas están en **Menú → Ayuda**.
+
 ## 28 de diciembre de 2026 · Nombre nuevo: Valletrópolis
 
 Vallesol ahora se llama **Valletrópolis**: del valle a la gran ciudad. Conserva el rombo y muestra su fase, **Alpha**: todavía se agregan sistemas y una partida puede dejar de funcionar entre versiones. Las ciudades guardadas y la dirección del juego no cambian. En Android, el nombre en la pantalla de inicio sigue siendo el anterior hasta que haya un APK nuevo.
