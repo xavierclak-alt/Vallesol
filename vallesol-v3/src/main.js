@@ -132,6 +132,8 @@
       const H = this.mundo.H, h = []; for (let i = 0; i < H.length; i++) if (H[i] !== f.H[i]) h.push(i, f.H[i], H[i]); f.H = null; f.h = h; f.p = this.manz.retirados; this._derr = null; f.n0 = nombre;
       this._undoPush(nombre, () => { this._volver(f); this.sim.gasto(-f.k); /* devuelve lo que costó, sin tocar lo ganado después */ });
     }
+    /* igual que _obraLista para una obra que coloca un servicio o un parque: al deshacer, primero se quita y luego vuelven terreno, lotes y edificios */
+    _obraServicio(nombre, f, it) { this._obraLista(nombre, f); const u = this.undo[this.undo.length - 1], v = u.fn, S = this.servicios; u.fn = () => { if (!S.items.includes(it)) return; S.demoler(it); v(); }; }
     /* apunta un edificio antes de derribarlo para poder levantarlo de nuevo */
     _apuntar(l) { if (this._derr && l.parcelas) this._derr.push({ f: this._ficha(l), z: l.parcelas.map((p) => ({ p, zona: l.zona, dens: l.dens, estilo: l.estilo | 0, reg: l.reg | 0 })) }); }
     _volver(f) {
@@ -954,7 +956,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (d.perfiles) for (const pf of d.perfiles) { if (!V3.PERFILES[pf.id] && !(V3.resolverPerfil(pf.id)) && pf.op) V3.definirPerfil(pf.id, pf.nombre, V3.perfilDeOpciones(pf.op), { custom: true, desc: 'Vía diseñada por ti.' }); this.perfilesCustom.push(pf); }
       await L.paso('Calles', 0.2);
       if (d.nueva) { this._sembrarRegion(); this.mundo.harmonize(); }
-      else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegionNueva(ex); }
+      else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); this.manz.ocupadas = Array.isArray(d.edificios) ? d.edificios.flatMap((e) => (e && e.c) || []) : []; if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegionNueva(ex); }
       if (d.nueva) this.calles.rebuild(); else if (!d.calles || !d.calles.rep) { this.manz.fijarTerreno(); this.calles.reparar(); this.manz._turno = this.mundo.turno; } /* partidas anteriores al límite de pendiente: se corrigen una sola vez, sin mover los lotes */ if (!d.nueva) this.calles.uneCabos(); /* finales de calle sueltos sobre otra calle */ await L.paso('Manzanas y parcelas', 0.4); V3.Imp.registrarLista(d.modelos); this.servicios.fromSave(d.servicios); this.manz.recalc(); this.nombres = new V3.Nombres(this); this.nombres.fromSave(d.nombres, d.real ? this.calles.sid : 0); if (this.transporte) this.transporte.fromSave(d.transporte); if (this.ambiente) this.ambiente.fromSave(d.ambiente);
       await L.paso('Árboles', 0.55);
       /* árboles naturales */
