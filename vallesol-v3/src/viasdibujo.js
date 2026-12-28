@@ -10,6 +10,21 @@
       for (let k = 1; k <= 30; k++) { const o = ch.hw + k * 0.34, h = this.mundo.heightAt(x - q0.tz * o, z + q0.tx * o); if (y0 - k * 0.17 <= h + 0.05) return h > WL + 0.1 ? k : 0; }
       return 0;
     }
+    /* puntos recortados exactamente en el borde de cada cruce (las franjas llegan hasta el asfalto del cruce sin huecos): llena ch.cp, cpMar, cpMed y cpLej una sola vez por recálculo. Quien lea ch.cp debe llamarla antes */
+    _recortar(ch) {
+      if (!ch._corte) return; const [cutA, cutB] = ch._corte; ch._corte = null;
+      for (const mar of [...(ch.med[0] || ch.med[1] ? [2, 3] : []), ...(ch.pasaA || ch.pasaB ? [1] : []), 0]) { /* mar: el paseo y el muro siguen de largo frente a la calle que llega */
+        const p = ch.pts, sig = (e) => (mar === 1 ? ch.pasa[e] : mar === 2 ? ch.med[e] : mar === 3 ? Math.abs(ch.med[e]) === 1 : 0), lo = sig(0) ? 0 : cutA, hi = ch.len - (sig(1) ? 0 : cutB), cp = []; /* mar = 2: isleta central; 3: carriles del lado sin calles */
+        const lerp = (u, v, t) => { const o = Object.assign({}, u); o.x = u.x + (v.x - u.x) * t; o.z = u.z + (v.z - u.z) * t; o.y = u.y + (v.y - u.y) * t; let tx = u.tx + (v.tx - u.tx) * t, tz = u.tz + (v.tz - u.tz) * t; const l = Math.hypot(tx, tz) || 1; o.tx = tx / l; o.tz = tz / l; o.s = u.s + (v.s - u.s) * t; return o; };
+        if (hi <= lo + 0.05) { ch.cp = []; continue; }
+        for (let i = 0; i < p.length - 1; i++) {
+          const s0 = p[i].s, s1 = p[i + 1].s; if (s1 <= lo + 1e-6 || s0 >= hi - 1e-6) continue;
+          if (!cp.length) cp.push(s0 < lo ? lerp(p[i], p[i + 1], (lo - s0) / (s1 - s0)) : p[i]);
+          cp.push(s1 > hi ? lerp(p[i], p[i + 1], (hi - s0) / (s1 - s0)) : p[i + 1]);
+        }
+        { const ref = []; for (let i = 0; i < cp.length; i++) { ref.push(cp[i]); if (i < cp.length - 1) { const A = cp[i], B = cp[i + 1]; if ((A.s < lo + 16 || B.s > hi - 16) && B.s - A.s > 1.2) { const k = Math.ceil((B.s - A.s) / 1.2); for (let j = 1; j < k; j++) ref.push(lerp(A, B, j / k)); } } } ch.cp = ref; if (mar) ch[['', 'cpMar', 'cpMed', 'cpLej'][mar]] = ref; }
+      }
+    }
     /* ---------- malla ---------- */
     _malla() {
       const mbVia = new V3.MBVia(), mbLuz = new V3.MBVia(); let mb = mbVia; const asf = V3.col('asfalto'), amar = V3.col('lineaAmarilla'), bla = V3.col('lineaBlanca'), pasto = V3.col('pasto'), conc = V3.col('concreto'), grava = V3.col('grava'), met = V3.col('metal'), oscuro = V3.tint('asfalto', -0.35), mad = V3.col('tierraOscura');
@@ -137,18 +152,8 @@
           if (any) { (ch.tap || (ch.tap = [null, null]))[end] = { L: Math.min(carr ? 28 + 15 * Object.keys(mark).length : 24, 80, ch.len * 0.48), mark, al }; }
         }
       }
-      /* puntos recortados exactamente en el borde de cada cruce (las franjas llegan hasta el asfalto del cruce sin huecos) */
-      for (const ch of this.chains) for (const mar of [...(ch.med[0] || ch.med[1] ? [2, 3] : []), ...(ch.pasaA || ch.pasaB ? [1] : []), 0]) { /* mar: el paseo y el muro siguen de largo frente a la calle que llega */
-        const p = ch.pts, sig = (e) => (mar === 1 ? ch.pasa[e] : mar === 2 ? ch.med[e] : mar === 3 ? Math.abs(ch.med[e]) === 1 : 0), lo = sig(0) ? 0 : ch.cutA, hi = ch.len - (sig(1) ? 0 : ch.cutB), cp = []; /* mar = 2: isleta central; 3: carriles del lado sin calles */
-        const lerp = (u, v, t) => { const o = Object.assign({}, u); o.x = u.x + (v.x - u.x) * t; o.z = u.z + (v.z - u.z) * t; o.y = u.y + (v.y - u.y) * t; let tx = u.tx + (v.tx - u.tx) * t, tz = u.tz + (v.tz - u.tz) * t; const l = Math.hypot(tx, tz) || 1; o.tx = tx / l; o.tz = tz / l; o.s = u.s + (v.s - u.s) * t; return o; };
-        if (hi <= lo + 0.05) { ch.cp = []; continue; }
-        for (let i = 0; i < p.length - 1; i++) {
-          const s0 = p[i].s, s1 = p[i + 1].s; if (s1 <= lo + 1e-6 || s0 >= hi - 1e-6) continue;
-          if (!cp.length) cp.push(s0 < lo ? lerp(p[i], p[i + 1], (lo - s0) / (s1 - s0)) : p[i]);
-          cp.push(s1 > hi ? lerp(p[i], p[i + 1], (hi - s0) / (s1 - s0)) : p[i + 1]);
-        }
-        { const ref = []; for (let i = 0; i < cp.length; i++) { ref.push(cp[i]); if (i < cp.length - 1) { const A = cp[i], B = cp[i + 1]; if ((A.s < lo + 16 || B.s > hi - 16) && B.s - A.s > 1.2) { const k = Math.ceil((B.s - A.s) / 1.2); for (let j = 1; j < k; j++) ref.push(lerp(A, B, j / k)); } } } ch.cp = ref; if (mar) ch[['', 'cpMar', 'cpMed', 'cpLej'][mar]] = ref; }
-      }
+      /* los puntos recortados en el borde de cada cruce (ch.cp) se calculan solo para las vías que se van a pintar: aquí se guardan los cortes de este momento, porque más abajo cambian en las entradas de callejón */
+      for (const ch of this.chains) ch._corte = [ch.cutA, ch.cutB];
       /* bahía de giro a la izquierda (AASHTO/NACTO): en la llegada a un cruce con semáforo, el carril sale de la mediana y queda una isleta delgada contra el sentido contrario.
          ch.bahia[e] = { L (fila), T (entrada en diagonal), c (eje del carril), w }; medidas desde el borde del cruce */
       for (const ch of this.chains) {
@@ -640,7 +645,7 @@
       const quitar = (t) => { for (const o of [t.via, t.luz]) if (o) { this.scene.remove(o); o.geometry.dispose(); } };
       for (const [k, t] of [...this.teselas]) if (D.todo || sucias.has(k) || !porT.has(k)) { quitar(t); this.teselas.delete(k); }
       this.dbgTeselas = 0;
-      for (const [k, t] of porT) { if (this.teselas.has(k)) continue; const o = pintar(t.ch, t.n, t.r); this.teselas.set(k, { via: hoja(o.mb, V3.mat.road, true), luz: hoja(o.gl, V3.mat.glow, false), sems: o.sems }); this.dbgTeselas++; }
+      for (const [k, t] of porT) { if (this.teselas.has(k)) continue; for (const ch of t.ch) this._recortar(ch); for (const n of t.n) for (const ch of extremo.get(n.id) || nada) this._recortar(ch); const o = pintar(t.ch, t.n, t.r); this.teselas.set(k, { via: hoja(o.mb, V3.mat.road, true), luz: hoja(o.gl, V3.mat.glow, false), sems: o.sems }); this.dbgTeselas++; }
       /* los semáforos guardan el segmento; el número de cadena se renueva en cada recálculo */
       const cadDe = new Map(); for (const ch of this.chains) for (const id of ch.segs) cadDe.set(id, ch.id);
       for (const [, E] of entr) for (const m of E.pr) m.ch[m.end ? 'cutB' : 'cutA'] = Math.min(5, m.ch.len * 0.3); /* para autos, peatones y paradas: tramo libre frente a la boca */
