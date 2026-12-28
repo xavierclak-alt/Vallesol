@@ -8771,12 +8771,13 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       this.nodes.clear(); this.segs.clear();
       for (const [id, x, z, isl, sem] of d.n) this.nodes.set(id, { id, x, z, segs: new Set(), isl: isl | 0, sem: sem | 0 }); /* sem 1 = semáforo puesto por el jugador */
       this.rotondas = (d.rot || []).map((r) => ({ x: r[0], z: r[1], r: r[2], tipo: r[3], monu: r[4] || '' }));
-      for (const [id, a, b, tipo, fijo, nivel, alt, plano, pu, nom] of d.s) { if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, fijo: !!fijo, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
-      if (Array.isArray(d.ds)) d.s.forEach((q, i) => { const v = d.ds[i]; if (v >= 0) this.segs.get(q[0]).ds = Math.min(1, v / 100); });
+      this.descartados = 0; /* tramos omitidos al cargar por apuntar a un nodo que no existe (partida dañada) */
+      for (const [id, a, b, tipo, fijo, nivel, alt, plano, pu, nom] of d.s) { if (!this.nodes.has(a) || !this.nodes.has(b)) { this.descartados++; continue; } if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, fijo: !!fijo, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
+      if (Array.isArray(d.ds)) d.s.forEach((q, i) => { const v = d.ds[i], sg = this.segs.get(q[0]); if (v >= 0 && sg) sg.ds = Math.min(1, v / 100); });
       for (const [id, vl, cb] of Array.isArray(d.nr) ? d.nr : []) { const s = this.segs.get(id); if (s) { s.vl = vl | 0; s.cb = cb ? 1 : 0; } }
       this.peajes = (Array.isArray(d.pj) ? d.pj : []).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])).map((p) => ({ x: p[0], z: p[1], t: Math.max(1, Math.min(3, p[2] | 0)) }));
       for (const [id, y] of Array.isArray(d.cotas) ? d.cotas : []) { const n = this.nodes.get(id); if (n && Number.isFinite(y)) n.cota = y; }
-      this.nid = d.nid; this.sid = d.sid; this.rebuild(true);
+      this.nid = d.nid; this.sid = d.sid; if (this.descartados) console.warn('Calles.fromSave: ' + this.descartados + ' tramo(s) descartado(s) por nodos inexistentes'); this.rebuild(true);
     }
   }
   V3.Calles = Calles;
