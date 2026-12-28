@@ -17,12 +17,12 @@
       + ' else if (sT < 1.5) { vec2 q = sP / 1.5; float v = 1.0 - smoothstep(0.2, 0.9, sF); sK += ((sh2(floor(q)) - 0.5) * 0.13 - junta(fract(q), 0.02, 0.03 + sF * 0.7) * 0.24) * v; }'
       + ' else if (sT < 2.5) { vec2 q = sP / vec2(0.8, 0.4); q.x += 0.5 * mod(floor(q.y), 2.0); float v = 1.0 - smoothstep(0.06, 0.3, sF); sK += ((sh2(floor(q)) - 0.5) * 0.24 - junta(fract(q), 0.04, 0.05 + sF * 2.0) * 0.2) * v; }'
       + ' else if (sT < 3.5) { vec2 q = sP / 4.0; float v = 1.0 - smoothstep(0.5, 2.2, sF); sK += ((sh2(floor(q)) - 0.5) * 0.1 - junta(fract(q), 0.008, 0.012 + sF * 0.25) * 0.3) * v - smoothstep(0.62, 0.8, svn(vSw * 0.22)) * 0.13; }'
-      + ' else { sK += (svn(vSw * 1.7) - 0.5) * 0.14 + (sh2(floor(vSw * 6.0)) - 0.5) * 0.1; }'
+      + ' else { ' + V3.glslPasto + ' sK += (svn(vSw * 1.7) - 0.5) * 0.14 + (sh2(floor(vSw * 6.0)) - 0.5) * 0.1; }'
       + ' diffuseColor.rgb *= sK;' + V3.glslNieve('uNv.w', '0.95', '(svn(vSw * 0.55) * 0.5 + svn(vSw * 0.09) * 0.5)');
-    sh.uniforms.uNv = V3.UR.uNv;
-    sh.fragmentShader = 'uniform vec4 uNv;\n' + fn + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
+    sh.uniforms.uNv = V3.UR.uNv; sh.uniforms.uPa = V3.UR.uPa;
+    sh.fragmentShader = 'uniform vec4 uNv, uPa;\n' + fn + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n' + code);
   };
-  mat.customProgramCacheKey = () => 'suelo1';
+  mat.customProgramCacheKey = () => 'suelo2';
   V3.mat.facade.suelo = mat; /* los edificios, servicios y módulos buscan su material aquí por nombre */
 
   /* marco del suelo: origen m, eje t a lo largo del frente, n hacia dentro */

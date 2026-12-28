@@ -67,7 +67,15 @@
       if (S.some((s) => { const o = this.nodes.get(s.a === nid ? s.b : s.a); return (s.nivel | 0) !== (S[0].nivel | 0) || (o.segs.size !== 2 && Math.hypot(o.x - n.x, o.z - n.z) < 26); })) { res.razon = 'Una de las calles es muy corta'; return res; }
       res.ok = true; return res;
     }
-    semaforo(nid, si) { const n = this.nodes.get(nid); n.sem = si ? 1 : 0; for (const q of n.segs) this.segs.get(q).nuevo = true; this.rebuild(); }
+    semaforo(nid, si) { const n = this.nodes.get(nid); n.sem = +si; for (const q of n.segs) this.segs.get(q).nuevo = true; this.rebuild(); }
+    /* quitar una rotonda: fuera el anillo, y cada calle que entraba sigue hasta el centro */
+    _bocas(r) { const A = [...this.segs.values()].filter((s) => /^anillo/.test(s.tipo) || TIPOS[s.tipo].unico).filter((s) => [s.a, s.b].every((id) => { const n = this.nodes.get(id); return Math.abs(Math.hypot(n.x - r.x, n.z - r.z) - r.r) < 2; })), I = new Set(A.map((s) => s.id)), N = new Set(A.flatMap((s) => [s.a, s.b])); return { A, B: [...N].map((id) => ({ n: this.nodes.get(id), e: [...this.nodes.get(id).segs].filter((q) => !I.has(q)).map((q) => this.segs.get(q)) })).filter((b) => b.e.length) }; }
+    planDeshacer(r) { const { A, B } = this._bocas(r), res = { ok: false, razon: '', costo: 0 }; if (!A.length) { res.razon = 'No se encuentra el anillo'; return res; } if (B.length < 2) { res.razon = 'Hacen falta al menos dos calles unidas a ella'; return res; } if (B.some((b) => b.e.some((s) => s.nivel | 0))) { res.razon = 'Solo se convierten rotondas a nivel de suelo'; return res; } for (const b of B) res.costo += r.r * TIPOS[b.e[0].tipo].costo; res.costo = Math.round(res.costo); res.ok = true; return res; }
+    deshacerRotonda(r) {
+      const { A, B } = this._bocas(r); for (const s of A) { this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id); } this.rotondas = this.rotondas.filter((q) => q !== r); const c = this._newNode(r.x, r.z);
+      for (const b of B) { const s = b.e.reduce((x, y) => (TIPOS[y.tipo].hw > TIPOS[x.tipo].hw ? y : x)); if (s.b === b.n.id) this._newSeg(b.n.id, c.id, s.tipo, false, true, s.nivel, s.alt, s.plano, s.pu, s.nom, s); else this._newSeg(c.id, b.n.id, s.tipo, false, true, s.nivel, s.alt, s.plano, s.pu, s.nom, s); }
+      for (const [id, n] of [...this.nodes]) if (!n.segs.size) this.nodes.delete(id); this.rebuild(); return c.id;
+    }
     /* ---------- mover un cruce ---------- */
     planMover(nid, x, z) {
       const n = this.nodes.get(nid), res = { ok: false, razon: '', piezas: [], costo: 0, nid, x, z, tipo: null, nivel: 0, puente: false };

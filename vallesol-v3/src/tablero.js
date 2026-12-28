@@ -36,7 +36,7 @@
   function tablero() {
     let t = $('tablero'); if (!t) {
       t = document.createElement('div'); t.id = 'tablero'; t.className = 'oculto'; $('hud').appendChild(t);
-      t.innerHTML = '<h4><span class="tbTit">Ciudad</span><nav id="tbTabs"><button data-t="res">Resumen</button><button data-t="eco">Dinero</button><button data-t="hit">Hitos</button>' + V3.Gob.TABS.map((q) => `<button data-gob="${q[0]}">${V3.Ico.limpio(q[1])}</button>`).join('') + '</nav><button class="tx" title="Cerrar">×</button></h4><div id="tbRes"></div><div id="tbEco"></div><div id="tbHit"></div>';
+      t.innerHTML = '<h4><span class="tbTit">Ciudad</span><nav id="tbTabs"><button data-t="res">Resumen</button><button data-t="eco">Dinero</button><button data-t="hit">Premios</button>' + V3.Gob.TABS.map((q) => `<button data-gob="${q[0]}">${V3.Ico.limpio(q[1])}</button>`).join('') + '</nav><button class="tx" title="Cerrar">×</button></h4><div id="tbRes"></div><div id="tbEco"></div><div id="tbHit"></div>';
       t.querySelector('.tx').onclick = () => alternar(false);
       t.querySelectorAll('#tbTabs [data-gob]').forEach((x) => { x.onclick = () => { alternar(false); V3.Gob.abrir(J(), x.dataset.gob); }; });
       t.querySelectorAll('#tbTabs [data-t]').forEach((x) => { x.onclick = () => pestana(x.dataset.t); });

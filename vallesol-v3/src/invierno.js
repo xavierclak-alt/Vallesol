@@ -14,13 +14,12 @@
     toSave() { return this.nieve > 0.02 || this.modo !== 'auto' ? { n: +this.nieve.toFixed(2), m: this.modo === 'auto' ? undefined : this.modo } : undefined; },
     fromSave(d) { this.nieve = 0; this.modo = 'auto'; if (!d || typeof d !== 'object') return; this.nieve = cl(+d.n || 0, 0, 1); if (d.m === 'no' || d.m === 'si') this.modo = d.m; },
     clima(j) { const k = (j.reg && j.reg.estilo) || 'norte'; return TEMP[k] || V3.CLIMA_LUGAR[k] || TEMP.norte; },
-    dia(j) { return ((j.sim ? j.sim.fecha : 0) / 200 + 14 / 24) % 360; },
-    base(j) { const q = this.clima(j); return q[0] - q[1] * Math.cos((this.dia(j) - 15) / 360 * Math.PI * 2); },
+    /* media de un día (D) o de un mes; en el hemisferio sur el frío llega en julio */
+    base(j, D) { const q = this.clima(j); return q[0] - q[1] * Math.cos((V3.Cal.fase(j, D) - 0.5) / 12 * Math.PI * 2); },
+    media(j, m) { const q = this.clima(j); return q[0] - q[1] * Math.cos((m + (V3.Cal.lugar(j).lat < 0 ? 6 : 0)) / 12 * Math.PI * 2); },
     temp(j) { const c = j.ambiente ? j.ambiente.clima : 0; let t = this.base(j) + [1, -0.5, -1.5, 8, -8, -4][c] - 2.5 * Math.cos((j.hora - 14) / 24 * Math.PI * 2 + Math.PI) - 2.5; if (this.modo === 'si') t = Math.min(t, c === 4 ? -9 : -2); if (this.modo === 'no') t = Math.max(t, 3); return c === 5 ? Math.min(t, 0) : t; },
     /* ¿puede nevar en esta fecha? */
-    puede(j) { return this.modo === 'si' || (this.modo === 'auto' && this.base(j) < 4); },
-    /* clima siguiente: más frío y nieve en invierno, calor en verano */
-    elige(j, r) { const b = this.modo === 'si' ? -2 : this.base(j); if (this.puede(j)) return r < 0.28 ? 0 : r < 0.52 ? 1 : r < 0.82 ? 5 : r < 0.92 ? 4 : 2; if (b < 9) return r < 0.36 ? 0 : r < 0.68 ? 1 : r < 0.88 ? 2 : 4; if (b > 19) return r < 0.42 ? 0 : r < 0.68 ? 1 : r < 0.84 ? 2 : 3; return r < 0.42 ? 0 : r < 0.72 ? 1 : r < 0.92 ? 2 : r < 0.96 ? 3 : 4; },
+    puede(j) { return this.modo === 'si' || (this.modo === 'auto' && this.base(j) < 6); },
     /* 0-1: cuánta calefacción hace falta */
     pide(j) { return cl((15 - this.temp(j)) / 22, 0, 1); },
     k(j) { const r = this.res; return 1 + 0.2 * this.pide(j) * (1 - ((r && r.cal) || 0)); },
@@ -52,12 +51,12 @@
     filas(it, fila, j) { const r = this.res; if (!r) return ''; return it.id === 'v_calor' ? fila('Temperatura', Math.round(this.temp(j)) + ' °C') + fila('Gente con calor por tubería', Math.round(100 * r.cal) + ' %') : fila('Nieve en el suelo', Math.round(this.nieve * 25) + ' cm') + fila('Calles que limpia', Math.round(100 * r.qn) + ' % de la ciudad'); },
     chip(j) { const t = Math.round(this.temp(j)); return `<span class="chip${t < -4 ? ' mal' : ''}" title="Temperatura${this.nieve > 0.05 ? ' · nieve en el suelo: ' + Math.round(this.nieve * 25) + ' cm' : ''}">🌡️ ${t}°</span>`; },
     panel(j, G) {
-      const r = this.res || { cal: 0, qn: 0, pide: 0, mw: 0 }, M = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'], t = this.temp(j), its = j.servicios.items.filter((i) => i.id === 'v_calor' || i.id === 'v_nieve'), k = (v, a, c) => `<div><b class="${c || ''}">${v}</b><small>${a}</small></div>`;
+      const r = this.res || { cal: 0, qn: 0, pide: 0, mw: 0 }, t = this.temp(j), its = j.servicios.items.filter((i) => i.id === 'v_calor' || i.id === 'v_nieve'), k = (v, a, c) => `<div><b class="${c || ''}">${v}</b><small>${a}</small></div>`;
       G._pines(its.slice(0, 12).map((i) => ({ x: i.x, z: i.z, h: 18, t: `${i.def.ic} ${Math.round(100 * (i.usado || 0) / Math.max(1, i.cap || 1))} % ocupada` })));
-      let h = `<div class="gbK">${k(Math.round(t) + ' °C', M[Math.floor(this.dia(j) / 30) % 12], t < 0 ? 'neg' : '')}${k(Math.round(this.nieve * 25) + ' cm', 'de nieve en el suelo')}${k(Math.round(100 * this.calle()) + ' %', 'de calle con nieve', this.calle() > 0.4 ? 'neg' : '')}</div>`;
+      let h = `<div class="gbK">${k(Math.round(t) + ' °C', V3.Cal.MES[V3.Cal.fecha(j).mes], t < 0 ? 'neg' : '')}${k(Math.round(this.nieve * 25) + ' cm', 'de nieve en el suelo')}${k(Math.round(100 * this.calle()) + ' %', 'de calle con nieve', this.calle() > 0.4 ? 'neg' : '')}</div>`;
       const fi = (n, v, c) => `<div class="gbF"><span>${n}</span><em><u style="width:${Math.round(100 * v)}%;background:${c}"></u></em><b>${Math.round(100 * v)} %</b></div>`; h += `<h4>Preparada para el frío</h4>${fi('♨️ Calor por tubería', r.cal, '#e8894a')}${fi('🚜 Quitanieves', r.qn, '#6cc3e8')}`;
-      if (r.mw >= 1) h += `<div class="gbR"><span>Luz que se va en calentar casas</span><b>${F(r.mw)} MW</b></div>`; const co = [...Array(12)].map((_, i) => { const q = this.clima(j); return q[0] - q[1] * Math.cos((i * 30) / 360 * Math.PI * 2); }), lo = Math.min(...co) - 2, hi = Math.max(...co, 12) + 2;
-      h += `<h4>El año aquí</h4><div class="invA">${co.map((v, i) => `<div class="${i === Math.floor(this.dia(j) / 30) % 12 ? 'on' : ''}" title="${M[i]}: ${Math.round(v)} °C"><i style="height:${Math.round(8 + 44 * (v - lo) / (hi - lo))}px;background:${v < 4 ? '#8fd0f0' : v < 14 ? '#8fc98a' : '#e8a04a'}"></i><small>${M[i][0].toUpperCase()}</small></div>`).join('')}</div><p class="gbA">${co[0] < 4 ? 'Los meses celestes traen nevadas. Los edificios gastan más luz en calentarse, salvo que les llegue una central de calor.' : 'En esta región no nieva. Puedes activar la nieve igualmente.'}</p>`;
+      if (r.mw >= 1) h += `<div class="gbR"><span>Luz que se va en calentar casas</span><b>${F(r.mw)} MW</b></div>`;
+      h += `<p class="gbA">${Math.min(...V3.Cal.MES.map((_, i) => this.media(j, i))) < 6 ? 'Los meses fríos traen nevadas. Los edificios gastan más luz en calentarse, salvo que les llegue una central de calor.' : 'En esta región no nieva. Puedes activar la nieve igualmente.'}</p>`;
       h += `<h4>Nieve</h4><div class="gbT sub">${[['auto', 'Según el mes'], ['si', 'Siempre'], ['no', 'Nunca']].map((m) => `<button class="pest${this.modo === m[0] ? ' on' : ''}" data-nie="${m[0]}">${m[1]}</button>`).join('')}</div><div class="gbBs"><button class="gbP" data-pon="v_calor">♨️ Central de calor</button><button class="gbP seg" data-pon="v_nieve">🚜 Quitanieves</button></div>`; return h;
     },
     enlazar(j, G, el) { el.querySelectorAll('[data-nie]').forEach((b) => { b.onclick = () => { this.modo = b.dataset.nie; if (j.ambiente) { if (this.modo === 'si') { j.ambiente.clima = 5; j.ambiente.climaT = 0; } else if (j.ambiente.clima === 5 && !this.puede(j)) j.ambiente.clima = 1; } G.pintar(); }; }); },

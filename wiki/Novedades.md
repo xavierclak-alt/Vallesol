@@ -2,6 +2,13 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Calendario, cruces y recompensas
+
+- **[Calendario y estaciones](Calendario-y-estaciones.md)**: meses de 1, 2 o 4 semanas, clima y horas de sol según el lugar, y fiestas con luces y fuegos artificiales.
+- **[Opciones de un cruce](Calles-y-vias.md#opciones-de-un-cruce)**: toca un cruce para poner semáforo, altos, dar preferencia a una calle, hacer una rotonda o moverlo. Muestra lo lleno que quedaría.
+- **Recompensas** al crecer la ciudad, y una **alcaldía** para cada ciudad nueva.
+- **Medidor de FPS**.
+
 ## 28 de diciembre de 2026 · Un mundo por lugares
 
 El juego deja los estilos genéricos («asiático», «latinoamericano») y pasa a **15 lugares**, cada uno basado en ciudades concretas.

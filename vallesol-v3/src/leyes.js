@@ -50,11 +50,11 @@
       const pon = (t, v, it) => { if (v > 0) { sum += v; por.push([t, v, it]); } };
       const cat = {}; for (const it of S.items) { if (it.id === 'n_hotel') { if (it.abierto !== false) hoteles++; continue; } const a = it.id === 'parqueLibre' ? 25 * ((it.st && it.st.nivel) || 1) : ATR[it.id]; if (!a || it.abierto === false) continue; const k = (n[it.id] = (n[it.id] || 0) + 1); const o = cat[it.id] || (cat[it.id] = [it.def.ic + ' ' + it.def.n, 0, it]); o[1] += a / k; }
       for (const k in cat) pon(cat[k][0], cat[k][1], cat[k][2]);
-      const ar = j.mundo && j.mundo.arena ? j.mundo.arena.size : 0; pon('🏖️ Playas', Math.min(600, ar * 1.2)); /* una casilla de arena ≈ 64 m² */
+      const ar = j.mundo && j.mundo.arena ? j.mundo.arena.size : 0; pon('🏖️ Playas', Math.min(600, ar * 1.2) * V3.Cal.playa(j)); /* una casilla de arena ≈ 64 m² */
       { const tl = (j.transporte && j.transporte.lineas) || [], n1 = tl.filter((l) => l.tipo === 'tele').length, n2 = tl.filter((l) => l.tipo === 'ferry').length; pon('🚡 Teleférico', Math.min(2, n1) * 90); pon('⛴️ Paseo en ferry', Math.min(2, n2) * 55); }
       const tiene = (id) => S.items.some((i) => i.id === id), acc = 0.5 + 0.4 * ((j.vecinos && j.vecinos.factor) || 0) + (tiene('aeropuerto') ? 0.6 : 0) + (tiene('puerto') ? 0.15 : 0) + (V3.Vecindad.res ? 0.2 * Math.min(1, V3.Vecindad.res.tot.pop / 80000) : 0);
       const fama = Math.min(1.6, 0.5 + Math.sqrt((sim.pop || 0) / 20000) * 0.5), am = j.ambiente, malo = 1 - 0.5 * Math.min(1, (am && am.mp) || 0), cli = am && am.clima === 2 ? 0.8 : 1, seg = 1 - 0.4 * ((V3.Crimen.res && V3.Crimen.res.indice) || 0);
-      const k = acc * fama * malo * cli * seg * Ord.k(sim, 'tur'), vis = (sim.pop || 0) < 200 ? 0 : sum * k, camas = hoteles * CAMAS, noche = Math.min(camas, vis * 0.35);
+      const k = acc * fama * malo * cli * seg * V3.Cal.turismo(j) * Ord.k(sim, 'tur'), vis = (sim.pop || 0) < 200 ? 0 : sum * k, camas = hoteles * CAMAS, noche = Math.min(camas, vis * 0.35);
       const ing = (vis - noche) * DIA + noche * NOCHE; por.sort((a, b) => b[1] - a[1]);
       return (this.res = { vis, noche, camas, hoteles, quieren: vis * 0.35, ing, acc, top: por.slice(0, 6).map((a) => [a[0], a[1] * k, a[2]]), otros: por.slice(6).reduce((a, b) => a + b[1] * k, 0) });
     },
