@@ -381,7 +381,7 @@
     } else if (tipo === 'metro') {
       const c = j.calles.cercano(q.x, q.z, 40, (ch) => ch.cls === 'via'); let tx = 1, tz = 0, sx = q.x, sz = q.z;
       if (c) { const p = c.p; tx = p.tx; tz = p.tz; sx = p.x; sz = p.z; est.partes.push(...V3.Accesos.construir(j, q, c, col, est)); }
-      else { const y = j.mundo.heightAt(q.x, q.z); /* plaza sin calle cerca: el mismo acceso, sobre un tramo de acera imaginario */ est.partes.push(...V3.Accesos.construir(j, { x: q.x, z: q.z, dis: q.dis }, { p: { x: q.x - (q.nx || 0) * 3, z: q.z - (q.nz || 1) * 3, y, tx: q.nz || 1, tz: -(q.nx || 0) }, ch: { tp: { hw: 3, franjas: [] } } }, col, est)); }
+      else { const y = j.mundo.heightAt(q.x, q.z); /* plaza sin calle cerca: el mismo acceso, sobre un tramo de acera imaginario */ est.partes.push(...V3.Accesos.construir(j, { x: q.x, z: q.z, dis: q.dis }, { p: { x: q.x - (q.nx || 0) * 3, z: q.z - (q.nz || 1) * 3, y, tx: q.nz || 1, tz: -(q.nx || 0) }, ch: { pts: [], tp: { hw: 3, franjas: [] } } }, col, est)); }
       est.sub = estacionSub(j, sx, sz, tx, tz, col, est.partes.map((P) => [P.ox, P.oz]), q.dis); est.sx = sx; est.sz = sz; est.tx = tx; est.tz = tz;
       /* andenes subterráneos con pasajeros (solo se ven con la vista bajo tierra) */
       const isla = q.dis === 'isla', yS = j.mundo.heightAt(sx, sz) - PROF + 1.0, Wd = q.dis === 'palacio' ? 6.5 : isla ? 0.7 : 6.0, nT = Math.hypot(tx, tz) || 1;
