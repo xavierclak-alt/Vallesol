@@ -857,7 +857,7 @@ body#nx :is(#inspector,#consejo,#panelGob,#panelTraf,#lineasP,#panelVecinos,#pan
 #nxX,#nxLupa{position:fixed;z-index:18;width:42px;height:42px;border:0;border-radius:13px;background:var(--p2);color:var(--tx);display:none;place-items:center;cursor:pointer}
 #nxX{left:0;top:0}#nxX:hover,#nxLupa:hover{background:var(--p3)}body.nx-col.nx-on #nxX{display:grid}#nxX span{display:grid}
 #fly #nxLupa{display:grid;position:absolute;right:58px;top:8px;width:40px;height:40px}
-body#nx #fly{display:block}body#nx #fly:is(.oculto,.rec){display:none!important}body#nx #fly.op :is(#nivel2,#nivel3,#nxGr,#nxLupa,#flyBus){display:none!important}body#nx #fly:not(.op) :is(#nxOp,#ficha){display:none!important}
+body#nx #fly{display:block}body#nx #fly.oculto{display:none!important}body#nx #fly.op :is(#nivel2,#nivel3,#nxGr,#nxLupa,#flyBus){display:none!important}body#nx #fly:not(.op) :is(#nxOp,#ficha){display:none!important}
 body#nx #flyTit{display:none!important}body#nx #fly.op #flyTit{display:flex!important;min-height:40px;margin:0 60px 6px 4px!important;font-size:17px!important}
 body#nx #flyBus{display:none;height:40px;width:calc(100% - 100px)!important;box-sizing:border-box;background:var(--pz);border-radius:12px;margin:0 0 8px!important;font-size:15px}body#nx #fly.busca #flyBus{display:block}body#nx #fly.busca #nivel2{display:none!important}
 body#nx #fly #nivel2{-webkit-mask:none!important;mask:none!important;width:auto!important;max-width:none!important;min-height:40px;margin:0 100px 8px 0!important;padding:0!important;display:flex;flex-wrap:nowrap;gap:6px;max-height:none;overflow:auto hidden;scrollbar-width:none;align-items:center}body#nx #fly #nivel2 .pest{flex:none}
@@ -918,7 +918,7 @@ body#nx #velBtns{display:flex;gap:2px;background:var(--pz);border-radius:12px;pa
 #nxDemC{position:absolute;right:16px;bottom:16px;width:196px;box-sizing:border-box;padding:6px 12px 9px;border-radius:14px;background:var(--p);box-shadow:0 3px 14px #0006;z-index:11}
 .nxDem{padding:7px 3px 2px;display:grid;gap:4px;cursor:pointer}.nxDem div{display:flex;align-items:center;gap:8px;font-size:12px}.nxDem span{width:58px}.nxDem u{flex:1;height:8px;border-radius:4px;background:var(--pz);overflow:hidden}.nxDem i{display:block;height:100%;border-radius:4px}
 #nxUndo{position:absolute;left:14px;bottom:14px;width:48px;height:48px;border:0;border-radius:14px;background:var(--p);color:var(--tx);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 14px #0006;z-index:11}#nxUndo:hover{background:var(--p3)}@media (max-width:1180px){#nxDemC{display:none}#nxCam{right:14px!important}}
-#nxCam{display:none;position:absolute;right:226px;bottom:16px;gap:6px;z-index:11}.nx-dedo #nxCam{display:grid}#nxCam button{width:44px;height:44px;border:0;border-radius:13px;background:var(--p);color:var(--tx);display:grid;place-items:center}
+#nxCam{display:none;position:absolute;right:226px;bottom:16px;gap:6px;z-index:11}.nx-dedo #nxCam{display:grid}body#nx.nx-dedo:not(.nx-tel) #nxCam{right:16px!important;bottom:calc(var(--br,0px) + 100px)!important}#nxCam button{width:44px;height:44px;border:0;border-radius:13px;background:var(--p);color:var(--tx);display:grid;place-items:center}
 #nxFin{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--sob) + 10px);height:50px;padding:0 20px 0 14px;border-radius:25px;background:var(--ok);color:#06240f;display:flex;align-items:center;gap:8px;font:700 15px Figtree,sans-serif;cursor:pointer;box-shadow:0 3px 14px #0006;z-index:12}#nxFin.oculto{display:none}
 #nxSi{position:absolute;display:flex;gap:10px;translate:-50% 0;z-index:14}#nxSi.oculto{display:none}#nxSi button{width:56px;height:56px;border:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 12px #0009;background:#fff;color:#a32212}#nxSi button:last-child{background:var(--ok);color:#06240f}
 #nxGiros{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}#nxGiros path{fill:none;stroke-width:4.5;stroke-linecap:round}#nxGiros .b{stroke:#1b242e;stroke-width:8.5}#nxGiros marker path{stroke:none}
@@ -1028,3 +1028,170 @@ body#nx #fly #nivel3 .tile.card:has(.mues){flex-basis:142px;width:142px}body#nx 
 .dsPe{margin-bottom:9px;break-inside:avoid}.dsPe .nxCh{flex-wrap:nowrap}.dsPe .nxCh button{flex:1}
 .regArq label{display:block;margin:6px 0;font-size:12px;opacity:.95}
 .regArq select{display:block;width:100%;margin-top:3px;min-height:34px;border-radius:8px}
+
+/* =====================================================================================================
+   DISEÑOS DE PANTALLA (diseno.js): body[data-ui]. Sin atributo = «Noche», el de siempre.
+   Los colores valen en cualquier pantalla; la distribución nueva solo donde cabe, y en el teléfono se queda la de siempre.
+   ===================================================================================================== */
+.disL button{padding:9px 12px}.disL i{display:flex;flex:none;border-radius:9px;overflow:hidden;box-shadow:0 0 0 1px #8886}.disL u{width:16px;height:34px}.disL button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ac)}
+body#nx[data-ui] :is(#riel,#fly,#nxPil){background:var(--p)!important}
+body#nx[data-ui] :is(button,select,input):focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+body#nx[data-ui] #nxDemC{color:var(--tx)}body#nx[data-ui] .card.act .nm :is(small,em){color:var(--osc)!important}body#nx[data-ui].nx-pan #nxDemC{display:none}
+/* --fc lleva un 0,4 % de transparencia a propósito: sin aceleración de vídeo, un panel opaco deja una franja negra del mapa a su lado */
+/* ---------- Papel: claro, la barra flota ---------- */
+body#nx[data-ui=papel]{--p:#fbf8f1f7;--p2:#ece6d9;--p3:#ddd4c2;--pz:#ddd5c5;--fc:#fbf8f1fe;--tx:#22302e;--mu:#56635f;--b:#0000001c;--ac:#0f6b5c;--osc:#ffffff;--ok:#1f7a43;--mal:#b5341d}
+body#nx[data-ui=papel] :is(#riel,#fly,#nxPil,#nxInfo,#nxDemC,#nxUndo,#nxRel),body#nx[data-ui=papel] #nxTop>button{box-shadow:0 2px 10px #2b241433,0 0 0 1px #2b241414!important}
+body#nx[data-ui=papel] :is(.nxN,#nxFin){color:#fff}
+body#nx[data-ui=papel] :is(#aviso,#costo,#tip){color:var(--tx);box-shadow:0 2px 10px #2b241433}
+body#nx[data-ui=papel] input[type=range]{background-color:#cfc5b1!important}body#nx[data-ui=papel] .nxSw:not(.on){background:#b9b09d}
+@media (min-width:1000px) and (min-height:600px){
+body#nx[data-ui=papel]{--br:96px}
+body#nx[data-ui=papel] #riel{height:78px!important;bottom:14px!important;border-radius:26px;padding:6px 10px}
+body#nx[data-ui=papel] #riel .cir{border-radius:18px}
+body#nx[data-ui=papel] #nxInfo{border-radius:30px;padding:0 14px 0 8px}
+body#nx[data-ui=papel] #nxRel{border-radius:30px;padding-left:16px}body#nx[data-ui=papel] #velBtns{border-radius:22px}body#nx[data-ui=papel] #velBtns button,body#nx[data-ui=papel] :is(#nxTop>button,#nxUndo){border-radius:50%}
+body#nx[data-ui=papel] :is(#fly,#nxPil){border-radius:24px!important}
+}
+/* ---------- Lateral: herramientas en columna; lo que se construye se abre a su lado ---------- */
+body#nx[data-ui=lateral]{--p:#17203af5;--p2:#26335a;--p3:#34437a;--pz:#0d1428;--fc:#17203afe;--tx:#f3f5fc;--mu:#b2bcd8;--b:#ffffff18;--ac:#ff9466;--osc:#331303;--ok:#58c98a;--mal:#ff7d8a}
+@media (min-width:1000px) and (min-height:600px){
+body#nx[data-ui=lateral]{--br:14px}
+body#nx[data-ui=lateral] #riel{left:14px!important;translate:none!important;top:88px!important;bottom:76px!important;width:94px!important;min-width:0;height:auto!important;max-height:580px!important;flex-direction:column;border-radius:20px;padding:7px 6px;box-shadow:0 3px 14px #0006}
+body#nx[data-ui=lateral] #riel .cir{width:100%!important}
+body#nx[data-ui=lateral] #fly{left:118px!important;translate:none!important;top:88px!important;bottom:auto!important;width:318px!important;max-height:calc(100vh - 176px)!important;overflow:hidden!important;border-radius:20px!important}
+body#nx[data-ui=lateral] #fly:not(.oculto):not(.rec){display:flex;flex-direction:column}
+body#nx[data-ui=lateral] #fly:not(.op) #flyTit{display:flex!important;min-height:40px;margin:0 100px 8px 6px!important;font-size:18px!important}
+body#nx[data-ui=lateral] #fly #nivel2{flex-wrap:wrap;margin:0 0 10px!important;overflow:visible;flex:none}
+body#nx[data-ui=lateral] #fly #nivel2 .pest{height:34px;padding:0 10px;font-size:13px;flex:1 0 auto}
+body#nx[data-ui=lateral] #fly #nivel3{display:grid;grid-template-columns:1fr 1fr;align-content:start;overflow:hidden auto;min-height:0;flex:0 1 auto;-webkit-mask:none!important;mask:none!important}
+body#nx[data-ui=lateral] #fly #nivel3 .tile.card{width:auto}
+body#nx[data-ui=lateral] #nxGr{flex-wrap:wrap;margin:0 0 8px;overflow:visible}
+body#nx[data-ui=lateral] #nxOp{columns:auto;height:auto;max-height:calc(100vh - 250px);overflow:hidden auto!important}
+body#nx[data-ui=lateral] #fly.busca #flyTit{display:none!important}
+body#nx[data-ui=lateral] #nxPil,body#nx[data-ui=lateral] #inspector:not(.mas){bottom:16px!important}
+body#nx[data-ui=lateral] :is(#tablero,#panelGob){left:118px!important;right:14px!important;margin:0!important;width:min(940px,100vw - 132px)!important}
+body#nx[data-ui=lateral] #tuto{left:118px!important}
+body#nx[data-ui=lateral] #nxUndo{width:94px;height:52px;border-radius:16px}
+}
+/* ---------- Tablero: ciudad, herramientas y tiempo en una sola franja; el mapa queda libre arriba ---------- */
+body#nx[data-ui=tablero]{--p:#202322f8;--p2:#303533;--p3:#434a47;--pz:#121413;--fc:#202322fe;--tx:#f1f4f2;--mu:#b4beb9;--b:#ffffff1a;--ac:#7fd6b4;--osc:#06281b;--ok:#7fd6b4;--mal:#ff8a75}
+body#nx[data-ui=tablero] :is(#riel .cir,#fly,#nxPil,.tile.card,.pest,#nxTop>button,#velBtns,#velBtns button,#nxDemC,#nxUndo,#inspector,#tablero,#panelVistas,#consejo,#panelGob,#nxMenu,.nxL button,#panelVistas .vc,#tbTabs button,.nxB1,.nxB2,.nxB3,#nxX,#nxLupa){border-radius:5px!important}
+/* la franja se adapta: --est = fila de ciudad y tiempo, --fila = fila de herramientas. De entrada van en dos filas (celular de pie y tableta);
+   en pantalla ancha y en el celular acostado, en una. --sb/--sl/--sr = bordes que tapa el propio aparato. */
+body#nx[data-ui=tablero]{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--fila:74px;--est:58px;--br:calc(var(--fila) + var(--est) + var(--sb));--pie:calc(var(--fila) + var(--sb));--arr:14px}
+body#nx[data-ui=tablero] #hud::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--br);background:var(--fc);box-shadow:0 -1px 0 #ffffff1f,0 -4px 16px #0005;z-index:10;pointer-events:none}
+body#nx[data-ui=tablero]:is(.nx-dis,.nx-dis3) #hud::after{display:none}
+body#nx[data-ui=tablero] :is(#nxInfo,#nxTop){position:fixed;top:auto;bottom:var(--pie);height:var(--est);background:none;box-shadow:none}
+body#nx[data-ui=tablero] #nxInfo{left:calc(4px + var(--sl));border-radius:0}body#nx[data-ui=tablero] #nxCiu{min-width:0;overflow:hidden}body#nx[data-ui=tablero] #nxCiu b{overflow:hidden;text-overflow:ellipsis}
+body#nx[data-ui=tablero] #nxTop{right:calc(10px + var(--sr))}body#nx[data-ui=tablero] #nxTop>button{width:44px;height:44px;box-shadow:none;background:var(--p2)}body#nx[data-ui=tablero] #nxTop>button.on{background:var(--ac)!important}body#nx[data-ui=tablero] #nxRel{background:none;box-shadow:none;padding:0}
+body#nx[data-ui=tablero] #riel{position:fixed!important;left:var(--sl)!important;right:var(--sr)!important;bottom:var(--sb)!important;height:var(--fila)!important;translate:none!important;width:auto!important;min-width:0;border-radius:0;box-shadow:inset 0 1px #ffffff1f;background:none!important;padding:4px 8px;gap:2px}
+body#nx[data-ui=tablero] #riel .cir .ci{height:38px}body#nx[data-ui=tablero] #riel .cir .cn{font-size:12.5px;white-space:nowrap}
+body#nx[data-ui=tablero] :is(#nxUndo,#nxDemC,#nxCam){bottom:calc(var(--br) + 10px)}body#nx[data-ui=tablero] #nxUndo{left:calc(10px + var(--sl))}body#nx[data-ui=tablero] #nxDemC{right:12px}
+body#nx[data-ui=tablero] #globo{top:14px!important}
+body#nx[data-ui=tablero] :is(#inspector,#consejo,#panelGob,#panelVistas,#tablero,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu){max-height:calc(100dvh - var(--arr) - var(--br) - 12px)!important}
+/* deshacer y los avisos se apoyan sobre lo más alto que haya abajo; con un panel abierto, deshacer deja sitio */
+body#nx[data-ui=tablero] #aviso,body#nx[data-ui=tablero] #nxFin{bottom:calc(max(var(--sob),var(--br)) + 10px)!important}
+@media (max-width:1179px),(max-height:520px){body#nx[data-ui=tablero] #nxUndo{bottom:calc(max(var(--sob),var(--br)) + 10px)}body#nx[data-ui=tablero].nx-pan #nxUndo{display:none}body#nx[data-ui=tablero] #nxInfo{max-width:calc(100vw - 440px);box-sizing:border-box}body#nx[data-ui=tablero] #nxDin{flex:none}}
+/* una fila: pantalla ancha */
+@media (min-width:1180px) and (min-height:521px){
+body#nx[data-ui=tablero]{--fila:76px;--est:76px;--br:calc(var(--fila) + var(--sb));--pie:var(--sb)}
+body#nx[data-ui=tablero] #nxInfo{width:286px;box-sizing:border-box}
+body#nx[data-ui=tablero] #riel{left:290px!important;right:434px!important;box-shadow:inset 1px 0 #ffffff1f,inset -1px 0 #ffffff1f}
+}
+/* celular de pie */
+body#nx[data-ui=tablero].nx-tel{--fila:60px;--est:52px;--arr:8px}
+body#nx[data-ui=tablero].nx-tel #nxInfo{padding:0 2px;gap:0;max-width:calc(100vw - 206px)}body#nx[data-ui=tablero].nx-tel #riel .cir{flex:1 1 auto}body#nx[data-ui=tablero].nx-tel #nxTop{right:calc(6px + var(--sr));gap:5px}
+body#nx[data-ui=tablero].nx-tel #riel{padding:3px 2px;gap:0}body#nx[data-ui=tablero].nx-tel #riel .cir .ci{height:32px}body#nx[data-ui=tablero].nx-tel #riel .cir .cn{font-size:12px;letter-spacing:-.02em}
+/* celular acostado: una fila; si es corto, las herramientas quedan en iconos */
+@media (max-height:520px) and (orientation:landscape){
+body#nx[data-ui=tablero].nx-tel{--fila:56px;--est:56px;--br:calc(var(--fila) + var(--sb));--pie:var(--sb)}
+body#nx[data-ui=tablero].nx-tel #nxInfo{width:158px;box-sizing:border-box}body#nx[data-ui=tablero].nx-tel #nxDin b{font-size:14.5px;letter-spacing:-.02em}body#nx[data-ui=tablero].nx-tel #nxDin{padding:6px 4px}body#nx[data-ui=tablero].nx-tel #nxCara svg{width:32px;height:32px}
+body#nx[data-ui=tablero].nx-tel #riel{left:calc(164px + var(--sl))!important;right:calc(202px + var(--sr))!important;box-shadow:inset 1px 0 #ffffff1f,inset -1px 0 #ffffff1f}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:850px){body#nx[data-ui=tablero].nx-tel #riel .cir .cn{font-size:11px;letter-spacing:-.03em}}
+@media (max-height:520px) and (orientation:landscape) and (max-width:780px){body#nx[data-ui=tablero].nx-tel #riel .cir .cn{display:none}body#nx[data-ui=tablero].nx-tel #riel .cir :is(.ci,.ci svg){width:38px}body#nx[data-ui=tablero].nx-tel #riel .cir .ci{height:42px}}
+@media (max-width:350px){body#nx[data-ui=tablero].nx-tel #nxTop{gap:3px}body#nx[data-ui=tablero].nx-tel #nxTop>button{width:40px}body#nx[data-ui=tablero].nx-tel #riel .cir .cn{font-size:10.5px}body#nx[data-ui=tablero].nx-tel #nxDin b{font-size:13px}body#nx[data-ui=tablero].nx-tel #nxInfo{max-width:calc(100vw - 184px)}body#nx[data-ui=tablero].nx-tel #riel .cir :is(.ci,.ci svg){width:38px}}
+/* menús: en cuadrícula, para verlo casi todo sin bajar */
+body#nx[data-ui=tablero] #nxMenu{width:470px!important}body#nx[data-ui=tablero] #nxMenu .nxL{grid-template-columns:1fr 1fr;gap:6px}body#nx[data-ui=tablero] #nxMenu .nxL button{min-width:0;padding:5px 11px;gap:10px;font-size:14px}body#nx[data-ui=tablero] #nxMenu .disL{grid-template-columns:1fr}
+body#nx[data-ui=tablero] #nxMenu h4{margin:10px 0 6px}body#nx[data-ui=tablero] #nxMenu .nxL svg{flex:none}
+body#nx[data-ui=tablero] #nxMenu small{display:none}body#nx[data-ui=tablero] #nxMenu .disL small{display:block}
+@media (min-width:761px) and (min-height:521px){body#nx[data-ui=tablero] #panelVistas{width:470px!important}body#nx[data-ui=tablero] #panelVistas .vrej{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1180px) and (min-height:521px){body#nx[data-ui=tablero] #fly{width:min(1080px,100vw - 28px)!important}body#nx[data-ui=tablero].nx-col #nxDemC{display:none}}
+/* lo que se construye sale pegado a la franja, de lado a lado, con todas las categorías a la vista */
+@media (max-width:1179px),(max-height:520px){
+body#nx[data-ui=tablero]:is(#nx) #fly{left:0!important;right:0!important;translate:none!important;width:100%!important;bottom:var(--br)!important;border-radius:0!important;box-shadow:0 -1px 0 #ffffff1f,0 -6px 18px #0005!important;padding:8px calc(10px + var(--sr)) 8px calc(10px + var(--sl))!important}
+}
+@media (max-width:1179px) and (min-height:521px){
+body#nx[data-ui=tablero] #fly #nivel2{flex-wrap:wrap;overflow:visible;margin:0 0 8px!important}body#nx[data-ui=tablero] #fly #nivel2 .pest{flex:1 0 auto;height:40px;padding:0 10px}
+body#nx[data-ui=tablero] #fly:not(.op) #flyTit{display:flex!important;min-height:40px;margin:0 100px 8px 4px!important;font-size:17px!important}body#nx[data-ui=tablero] #fly.busca #flyTit{display:none!important}
+body#nx[data-ui=tablero] #fly #nivel3{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:hidden auto;max-height:min(34dvh,300px)!important;align-content:start;-webkit-mask:none!important;mask:none!important}body#nx[data-ui=tablero] #fly #nivel3 .tile.card{width:auto}
+body#nx[data-ui=tablero] #nxGr{flex-wrap:wrap;overflow:visible;margin:0 0 8px}
+}
+/* celular de pie: los paneles ocupan el ancho y se apoyan en la franja, cerca del pulgar */
+@media (max-width:760px) and (orientation:portrait){
+body#nx[data-ui=tablero].nx-tel :is(#consejo,#panelGob,#panelVistas,#tablero,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu,#inspector.mas){left:0!important;right:0!important;width:100%!important;max-width:none!important;top:auto!important;bottom:var(--br)!important;border-radius:14px 14px 0 0!important;max-height:min(74dvh,100dvh - var(--br) - 40px)!important}
+body#nx[data-ui=tablero].nx-tel #nxMenu small{display:none}body#nx[data-ui=tablero].nx-tel #nxMenu .disL small{display:block}
+}
+@media (max-width:350px){body#nx[data-ui=tablero].nx-tel #nxMenu .nxL button{font-size:13px;padding:5px 8px;gap:8px}}
+/* celular acostado: hay ancho y falta alto, así que tres y cuatro columnas */
+@media (max-height:520px) and (orientation:landscape){
+body#nx[data-ui=tablero].nx-tel :is(#nxMenu,#panelVistas){width:min(640px,100vw - 16px)!important}body#nx[data-ui=tablero].nx-tel #nxMenu .nxL{grid-template-columns:repeat(3,1fr);gap:5px}body#nx[data-ui=tablero].nx-tel #nxMenu .disL{grid-template-columns:1fr 1fr}body#nx[data-ui=tablero].nx-tel #nxMenu .nxL button{min-height:42px;font-size:13px}body#nx[data-ui=tablero].nx-tel #nxMenu small{display:none}body#nx[data-ui=tablero].nx-tel #nxMenu .disL small{display:block}
+body#nx[data-ui=tablero].nx-tel #panelVistas .vrej{grid-template-columns:repeat(4,1fr)}body#nx[data-ui=tablero].nx-tel #panelVistas .vc{height:42px;font-size:12.5px;padding:0 7px;gap:6px}
+}
+/* teléfono de pie: un saldo de nueve cifras no se monta sobre los botones */
+@media (max-width:480px) and (orientation:portrait){body#nx.nx-tel #nxInfo{max-width:calc(100vw - 222px);box-sizing:border-box}body#nx.nx-tel #nxDin{padding:6px 4px;min-width:0}body#nx.nx-tel #nxDin b{font-size:14.5px;letter-spacing:-.02em}body#nx.nx-tel #nxCara svg{width:30px;height:30px}}
+
+/* ---------- construyendo: la tira se queda compacta (.rec) y encima va #nxPil con las opciones; --fh es el alto de la tira ---------- */
+#nxPil{bottom:calc(var(--br) + 8px + var(--fh,0px))}.nx-tel #nxPil{bottom:calc(var(--br) + 6px + var(--fh,0px))}
+#nxPil .cam{display:none}
+body#nx#nx #fly.rec:not(.col){padding:7px 9px!important}
+body#nx#nx #fly.rec:not(.col) #flyTit{display:none!important}
+body#nx#nx #fly.rec:not(.col) #nivel2{margin:0 48px 6px 0!important;min-height:34px;flex-wrap:nowrap;overflow:auto hidden}body#nx#nx #fly.rec:not(.col) #nivel2 .pest{height:34px;padding:0 11px;font-size:13.5px}
+body#nx#nx #fly.rec:not(.col) #nxGr{margin:0 0 6px;flex-wrap:nowrap;overflow:auto hidden}body#nx#nx #fly.rec:not(.col) #nxGr button{height:30px}
+body#nx #fly.rec:not(.col) #nxLupa{right:9px;top:7px;width:38px;height:34px}body#nx#nx.nx-col #fly.rec:not(.col) #nivel2{margin-right:100px!important}body#nx.nx-col #fly.rec:not(.col) #nxLupa{right:56px}
+body#nx#nx #fly.rec:not(.col) #nivel3{display:flex;flex-wrap:nowrap;gap:5px;overflow:auto hidden;max-height:none!important;padding:0;scrollbar-width:none}
+body#nx#nx #fly.rec:not(.col) #nivel3 .tile.card,body#nx#nx #fly.rec:not(.col) #nivel3 .tile.card:has(.mues){flex:0 0 auto;width:auto;max-width:190px;height:46px;flex-direction:row;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:11px}
+body#nx#nx #fly.rec:not(.col) #nivel3 .card .ph,body#nx#nx #fly.rec:not(.col) #nivel3 .card:has(.mues) .ph{width:46px;height:36px;flex:none;margin:0;font-size:20px;overflow:hidden}body#nx#nx #fly.rec:not(.col) #nivel3 .card .ph :is(svg,img){max-width:46px;max-height:36px}
+body#nx#nx #fly.rec:not(.col) #nivel3 .card .nm{font-size:13.5px;line-height:1.15;text-align:left;-webkit-line-clamp:2}body#nx#nx #fly.rec:not(.col) #nivel3 .card .nm small{display:none}
+body#nx#nx #fly.rec:not(.col) .nxSep{flex-basis:auto;padding:0 2px 0 7px}body#nx#nx #fly.rec:not(.col) .nxSep span{writing-mode:horizontal-tb;rotate:none}
+/* Lateral: en columna sobra sitio, la tira sigue entera y solo deja libre la franja de las opciones */
+body#nx#nx[data-ui=lateral] #fly.rec.col{max-height:calc(100vh - 236px)!important}
+/* barra de vías */
+#nxPil.via{flex-wrap:wrap;gap:6px;padding:7px;width:max-content;max-width:calc(100vw - 20px)}
+#nxPil.via>.vN{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px}
+#nxPil.via>.vO{flex:0 0 100%;min-width:0;display:flex;justify-content:safe center;overflow:auto hidden;scrollbar-width:none;border-top:1px solid var(--b);padding-top:6px}
+#nxPil.via>.vO>div{display:flex;align-items:center;gap:2px;flex:none}#nxPil.via>.vO>div+div{border-left:1px solid var(--b);margin-left:6px;padding-left:6px}
+#nxPil.via .vB{height:48px;min-width:60px;padding:4px 6px 3px;flex-direction:column;justify-content:space-between;gap:1px;border-radius:10px;background:none;font-size:12.5px;font-weight:600}
+#nxPil.via .vB b{font-size:15px;line-height:22px}#nxPil.via .vB:hover{background:var(--p2)}#nxPil.via .vB.on{background:var(--ac);color:var(--osc)}
+#nxPil.via .vA p{width:58px;margin:0;text-align:center}#nxPil.via .vA b{font-size:14px}#nxPil.via .vA small{font-size:12.5px}
+#nxPil.via .vP{width:38px;height:42px;padding:0;justify-content:center}#nxPil.via .vP:disabled{opacity:.35;pointer-events:none}
+#nxPil button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+/* con sitio de sobra, una sola fila */
+@media (min-width:1500px){#nxPil.via{flex-wrap:nowrap}#nxPil.via>.vO{order:1;flex:0 1 auto;border-top:0;border-left:1px solid var(--b);padding:0 0 0 7px}#nxPil.via>button{order:2}#nxPil.via>.vN{flex:none}}
+@media (max-width:1499px) and (min-width:761px) and (min-height:521px){#nxPil.via{max-width:min(800px,100vw - 20px)}}
+@media (max-width:1499px){body#nx[data-ui=tablero]:has(#fly.rec:not(.oculto)) #nxDemC{display:none}}
+@media (max-width:760px) and (orientation:portrait){#nxPil.via{width:calc(100vw - 16px)}#nxPil.via>.vO{justify-content:flex-start}#nxPil.via .vM span{display:none}#nxPil.via .vM{width:42px;padding:0;justify-content:center}}
+/* teléfono acostado: poca altura; la tira se esconde y se vuelve a ella con «Cambiar» */
+@media (max-height:520px){body#nx#nx #fly.rec:not(.col){display:none!important}#nxPil .cam{display:flex}#nxPil.via{flex-wrap:nowrap}#nxPil.via>.vN,#nxPil.via .vM{display:none}#nxPil.via>.vO{order:-1;flex:1 1 auto;justify-content:flex-start;border:0;padding:0}}
+/* los botones de cámara suben por encima de lo que haya abajo */
+body#nx.nx-tel:has(#nxPil:not(.oculto)) #nxCam{bottom:calc(max(var(--sob),var(--br)) + 8px)!important}
+
+/* ---------- crear el mundo ---------- */
+body#nx .inCrea{--col:456px;background:radial-gradient(circle at 65% 45%,#2c4a58,#16202a 75%)}body#nx .inCrea>.caja{width:min(var(--col),100vw)}body#nx .inCrea>.caja>h2{font-size:28px}
+body#nx .inCrea h3{font:700 16.5px/1.2 Figtree,sans-serif;margin:22px 0 9px;color:var(--tx)}body#nx .inCrea #rNombre{width:100%;box-sizing:border-box;min-height:50px;font-size:18px;font-weight:600}
+.crG{display:grid;gap:8px}.cr3{grid-template-columns:repeat(3,1fr)}.cr2{grid-template-columns:repeat(4,1fr)}
+.inCrea [data-g]{min-width:0;border:0;border-radius:13px;background:var(--p2);color:var(--tx);font:600 13.5px/1.2 Figtree,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 0 var(--ac);transition:background .15s,box-shadow .15s}
+.inCrea [data-g]:hover{background:var(--p3)}.inCrea [data-g][aria-pressed=true]{background:var(--ac);color:var(--osc)}.inCrea :is([data-g],#regionCanvas):focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+.inCrea [data-g] b{font-weight:600}.crG [data-g]{display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px 5px 9px;text-align:center}
+.crG :is(canvas,.crAz){width:100%;height:74px;border-radius:9px;object-fit:cover;display:grid;place-items:center;background:var(--pz)}.crAz{color:var(--ac);font-style:normal}.crG img:not([src]){opacity:.35}.crG img{width:100%;aspect-ratio:22/13;border-radius:9px;object-fit:cover;background:var(--pz)}
+.crD [data-g]{padding:11px 4px;gap:3px}.crD b{font-size:14.5px}.crD small{font-size:12.5px;color:var(--mu);white-space:nowrap}.crD [aria-pressed=true] small{color:inherit}
+.crS{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--pz)}.crS [data-g]{flex:1;height:42px;background:none;border-radius:10px}
+.inCrea details{margin-top:14px}body#nx .inCrea summary.cmp{cursor:pointer;font-size:15.5px;margin:0;padding:13px 0}.inCrea details+details{margin-top:0}.inCrea details .fila>div{min-width:0;flex:1}.inCrea details :is(select,input){width:100%;box-sizing:border-box}
+body#nx .inCrea #regionCanvas{left:calc(var(--col) + (100vw - var(--col))/2);top:calc(50% - 34px);width:min(100vw - var(--col) - 48px,100vh - 116px);cursor:pointer;box-shadow:0 14px 44px #0007;transition:filter .2s,opacity .2s}body#nx .inCrea #regionCanvas.gen{opacity:.45;filter:blur(3px);cursor:progress}
+#crMapa{position:fixed;left:calc(var(--col) + (100vw - var(--col))/2);bottom:14px;translate:-50% 0;display:flex;align-items:center;gap:20px;width:max-content;color:var(--tx)}#crMapa .btn{margin:0;width:auto;min-height:48px;padding:0 18px 0 14px}
+.inCrea #rLeyenda{display:flex;gap:16px;font:500 14px Figtree,sans-serif}.inCrea #rLeyenda span{display:flex;align-items:center;gap:7px}.inCrea #rLeyenda i{width:20px;height:5px;border-radius:3px}.inCrea #rLeyenda .tr{background:repeating-linear-gradient(90deg,#fff 0 5px,#3d434d 5px 9px)}.inCrea #rLeyenda .pu{width:10px;height:10px;border-radius:50%;background:#d2513a;box-shadow:0 0 0 2px #fff}
+.inCrea .inPie{box-shadow:0 -1px 0 var(--b)}.inPie #rPista{grid-column:1/-1;margin:2px 0 4px;font-size:14.5px;line-height:1.35;min-height:20px;color:var(--tx)}.inPie #rPista.mal{color:var(--mal)}
+@media (max-width:1100px){#crMapa #rLeyenda{display:none}body#nx .inCrea{--col:400px}}
+@media (max-height:500px){body#nx .inCrea{--col:min(400px,56vw)}body#nx .inCrea #regionCanvas{left:calc(var(--col) + (100vw - var(--col))/2);top:50%;width:min(100vw - var(--col) - 20px,100vh - 20px)}#crMapa{left:auto;right:16px;translate:none}}
+@media (max-width:760px) and (orientation:portrait){body#nx .inCrea>.caja{width:100vw}body#nx .inCrea #regionCanvas{left:50%;top:19vh;width:min(100vw - 24px,38vh - 16px)}#crMapa{left:auto;right:10px;bottom:calc(62vh + 12px);translate:none}#crMapa .btn span{display:none}#crMapa .btn{width:48px;padding:0;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.inCrea *{transition:none!important}}

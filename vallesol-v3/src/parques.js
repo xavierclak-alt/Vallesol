@@ -17,7 +17,7 @@
   add('arbol', 'Roble', '🌳', 'desc', 2.2, 2.2, 90, 0.1, 0.3, 8, 0, 'Árbol de sombra.');
   add('conifera', 'Conífera', '🌲', 'desc', 2.2, 2.2, 90, 0.1, 0.3, 8, 0, 'Árbol de hoja perenne.');
   add('palma', 'Palmera', '🌴', 'desc', 2, 2, 110, 0.1, 0.3, 8, 0, 'Palmera tropical.');
-  add('arboleda', 'Arboleda', '🌳', 'desc', 10, 10, 700, 0.8, 1.6, 60, 0, 'Grupo de seis árboles de varias especies y arbustos.');
+  add('arboleda', 'Arboleda', '🌳', 'desc', 10, 10, 700, 0.8, 1.6, 60, 0, 'Grupo de seis árboles propios del lugar, con arbustos.');
   add('flores', 'Jardín de flores', '🌷', 'desc', 6, 6, 600, 1.2, 1.4, 70, 0, 'Parterre de flores de colores.');
   add('seto', 'Seto', '🌿', 'desc', 6, 1.1, 180, 0.3, 0.4, 10, 1, 'Seto bajo para separar zonas.');
   add('pergola', 'Pérgola', '⛩️', 'desc', 8, 3.6, 1500, 1.5, 1.8, 90, 0, 'Sombra con vigas de madera.');
@@ -103,7 +103,7 @@
     /* árboles de relleno: pocos y lejos de caminos y elementos (el jugador añade el resto) */
     const ocup = (u, v, r) => { for (const t of sm) { const c = cercaDeTrazo(t.pts, u, v); if (c && c.d < t.hw + r) return true; } for (const p of it.pk.props) { const c = CAT[p.e]; if (c && Math.hypot(u - p.u, v - p.v) < Math.max(c.w, c.d) / 2 + r) return true; } return false; };
     const sembrados = []; let intentos = Math.min(240, Math.round(it.w * it.d / 40)), nmax = it.def.campus ? Math.min(16, Math.round(area / 500)) : Math.min(60, Math.round(area / 160));
-    while (intentos-- > 0 && sembrados.length < nmax) { const u = (rng() - 0.5) * (it.w - 4), v = (rng() - 0.5) * (it.d - 4), k = rng(), kind = k < 0.55 ? 0 : k < 0.7 ? 1 : k < 0.8 ? 3 : k < 0.9 ? 4 : 5; if (!dentro(it, u, v, 2.2) || ocup(u, v, 2.2)) continue; if (sembrados.some((q) => Math.hypot(q[0] - u, q[1] - v) < 5)) continue; sembrados.push([u, v]); const w = P(u, v); J.arboles.add(w[0], w[1], kind, kind === 5 ? 0.8 : 0.85 + rng() * 0.3, it.ownerId); }
+    while (intentos-- > 0 && sembrados.length < nmax) { const u = (rng() - 0.5) * (it.w - 4), v = (rng() - 0.5) * (it.d - 4), kind = V3.Flora.jardin(rng()); if (!dentro(it, u, v, 2.2) || ocup(u, v, 2.2)) continue; if (sembrados.some((q) => Math.hypot(q[0] - u, q[1] - v) < 5)) continue; sembrados.push([u, v]); const w = P(u, v); J.arboles.add(w[0], w[1], kind, kind === 5 ? 0.8 : 0.85 + rng() * 0.3, it.ownerId); }
     /* elementos */
     for (const p of it.pk.props) { try { dibujarElemento(J, it, E, p); } catch (e) { console.error('[Vallesol] elemento de parque', p.e, e); } }
     return E;
@@ -125,7 +125,7 @@
       case 'arbol': arbol(0, 0, 0, 1.05 + rng() * 0.2); break;
       case 'conifera': arbol(0, 0, 1, 1.05 + rng() * 0.2); break;
       case 'palma': arbol(0, 0, 2, 1.0 + rng() * 0.2); break;
-      case 'arboleda': for (let i = 0; i < 7; i++) { const a = i * 2.4 + rng(), r = i === 0 ? 0 : 2.4 + rng() * 2.2, k = i < 3 ? 0 : i === 3 ? 1 : i === 4 ? 3 : i === 5 ? 4 : 5; arbol(Math.cos(a) * r, Math.sin(a) * r, k, k === 5 ? 0.8 : 0.85 + rng() * 0.3); } break;
+      case 'arboleda': for (let i = 0; i < 7; i++) { const a = i * 2.4 + rng(), r = i === 0 ? 0 : 2.4 + rng() * 2.2, k = i > 5 ? 5 : V3.Flora.copa(rng()); arbol(Math.cos(a) * r, Math.sin(a) * r, k, k === 5 ? 0.8 : 0.85 + rng() * 0.3); } break;
       case 'flores': { flat(-hw, hw, -hd, hd, 0.1, C(0x5a4030)); box(-hw, hw, -hd, -hd + 0.25, 0, 0.3, C(0xb7b2a4)); box(-hw, hw, hd - 0.25, hd, 0, 0.3, C(0xb7b2a4)); box(-hw, -hw + 0.25, -hd, hd, 0, 0.3, C(0xb7b2a4)); box(hw - 0.25, hw, -hd, hd, 0, 0.3, C(0xb7b2a4)); const cols = [0xe0507a, 0xf2c94c, 0xb06ae0, 0xff8a3c, 0xf4f0e6]; for (let i = 0; i < 26; i++) { const u = (rng() - 0.5) * (c.w - 1.2), v = (rng() - 0.5) * (c.d - 1.2); cyl(u, v, 0.28, 0.36, C(cols[(i * 3 + (rng() * 3 | 0)) % 5]), 0.34, 0.1); } break; }
       case 'seto': box(-hw, hw, -hd, hd, 0, 1.05, C(0x2f6a36)); break;
       case 'pergola': for (const u of [-3.4, -1.1, 1.1, 3.4]) for (const v of [-1.5, 1.5]) box(u - 0.14, u + 0.14, v - 0.14, v + 0.14, 0, 2.7, madera); for (const v of [-1.5, 1.5]) box(-3.7, 3.7, v - 0.14, v + 0.14, 2.7, 2.95, madera); for (let u = -3.6; u <= 3.7; u += 0.7) box(u - 0.1, u + 0.1, -1.8, 1.8, 2.95, 3.1, madera); box(-3.2, 3.2, -0.4, 0.4, 0.4, 0.5, madera); break;

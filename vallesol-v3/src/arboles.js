@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const T = THREE, V3 = window.V3;
-  const SPECIES = ['roble', 'conifera', 'palma', 'otono', 'ceiba', 'arbusto', 'pino', 'sombrilla1', 'sombrilla2', 'sombrilla3']; /* las sombrillas de playa van aquí para compartir instancias, guardado y talado */
+  const SPECIES = ['roble', 'conifera', 'palma', 'otono', 'ceiba', 'arbusto', 'pino', 'sombrilla1', 'sombrilla2', 'sombrilla3', 'cipres', 'acacia', 'cerezo', 'jacaranda', 'bambu', 'olivo']; /* las sombrillas de playa van aquí para compartir instancias, guardado y talado */
 
   function addGeo(mb, geo, m, col, hoja) {
     geo = geo.index ? geo : geo;
@@ -23,9 +23,7 @@
   const BOLA0 = (() => { const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map((v) => { const l = Math.hypot(...v); return v.map((c) => c / l); }); return [V, [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]]; })();
   const BOLA1 = (() => { const V = BOLA0[0].slice(), F = [], M = new Map(), med = (a, b) => { const k = a < b ? a * 99 + b : b * 99 + a; if (!M.has(k)) { const v = [0, 1, 2].map((i) => V[a][i] + V[b][i]), l = Math.hypot(...v); M.set(k, V.length); V.push(v.map((c) => c / l)); } return M.get(k); }; for (const [a, b, c] of BOLA0[1]) { const x = med(a, b), y = med(b, c), z = med(c, a); F.push([a, x, z], [b, y, x], [c, z, y], [x, y, z]); } return [V, F]; })();
   /* radio de copa de cada especie a escala 1, y escala al dibujar: natural (dueño 0) o de calle y lote */
-  const RADIO = [2.85, 2.6, 3.0, 2.6, 4.3, 1.25, 1.9], escala = (k, o) => (k >= 7 ? 1.9 : o === 0 && k !== 2 ? 1.6 : 1.4);
-  /* en clima caribeño no hay árboles de otoño ni abetos: se dibujan como árbol de sombra, también en partidas viejas */
-  const especie = (k) => (V3.estiloKey === 'caribe' && (k === 3 || k === 1) ? 0 : k);
+  const RADIO = [2.85, 2.6, 3.0, 2.6, 4.3, 1.25, 1.9, 1, 1, 1, 0.85, 3.7, 2.7, 2.8, 1.7, 2.2], esSombrilla = (k) => k > 6 && k < 10, escala = (k, o) => (esSombrilla(k) ? 1.9 : o === 0 && k !== 2 ? 1.6 : 1.4);
   V3.azar2 = (x, z) => { let h = Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663); h = Math.imul(h ^ (h >>> 15), 1274126177); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 
   /* Árboles de referencia: copas densas e irregulares (muchas masas con tonos que bajan del claro al oscuro), troncos con ramas,
@@ -40,7 +38,7 @@
     return mb.geometry();
   }
   function build(kind, lejos) {
-    if (kind >= 7) return sombrilla(kind);
+    if (esSombrilla(kind)) return sombrilla(kind);
     const mb = new V3.MB(), tr = V3.col('tronco'), R = V3.rng(1000 + kind * 77), lados = lejos ? 5 : 8;
     const cyl = (r0, r1, h, x, y, z, rx, rz, c) => lejos && (rx || Math.abs(rz || 0) > 0.5) ? 0 : addGeo(mb, new T.CylinderGeometry(r0, r1, h, lejos ? 3 : 6, 1, true), new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, 0, rz || 0)), new T.Vector3(1, 1, 1)), c || tr);
     /* copa: racimo de bolas de hoja alrededor de un centro. La luz sale de una mezcla entre la bola y la copa entera, así se lee como un solo volumen
@@ -80,6 +78,20 @@
       copa(0, 6.1, 0, [[0, 6.6, 0, 2.5, 1.35], ...anillo(8, 2.75, 6.0, 1.55, 0.62, 0.5), ...anillo(4, 1.3, 7.2, 1.4, 0.65, 0.3)], 'hoja', -0.38, -0.15);
     } else if (kind === 5) { /* arbusto */
       copa(0, 0.5, 0, [[0, 0.7, 0, 0.85, 0.7], ...anillo(4, 0.65, 0.55, 0.62, 0.85, 0.2)], 'hoja', -0.32, -0.14);
+    } else if (kind === 10) { /* ciprés: columna estrecha */
+      cyl(0.12, 0.18, 1, 0, 0.5, 0); copa(0, 4.2, 0, [[0, 1.8, 0, 0.72, 1.3], [0.05, 3.4, 0, 0.8, 1.6], [-0.04, 5.2, 0.03, 0.66, 1.5], [0, 6.8, 0, 0.42, 1.3]], 'conifera', -0.3, 0.02);
+    } else if (kind === 11) { /* acacia: copa plana en sombrilla sobre ramas abiertas */
+      cyl(0.16, 0.3, 2.6, 0, 1.3, 0); cyl(0.08, 0.15, 2.9, 0.95, 3.4, 0, 0, -0.75); cyl(0.08, 0.15, 2.8, -0.9, 3.4, 0.2, 0, 0.75); cyl(0.07, 0.14, 2.6, 0, 3.4, -0.8, 0.75, 0);
+      copa(0, 4.4, 0, [[0, 4.75, 0, 2, 0.5], ...anillo(8, 2.4, 4.5, 1.2, 0.36, 0.3)], 'olivo', -0.32, 0);
+    } else if (kind === 12 || kind === 13) { /* cerezo y jacarandá: copa abierta en flor */
+      const f = kind === 12, h = f ? 0 : 1; cyl(0.15, 0.26, 2.4 + h, 0, 1.2 + h / 2, 0); cyl(0.07, 0.14, 2, 0.6, 2.9 + h, 0, 0, -0.7); cyl(0.07, 0.14, 2, -0.55, 2.9 + h, 0.1, 0, 0.7);
+      copa(0, 3.9 + h, 0, [[0, 4.1 + h, 0, 1.7, 1.15], ...anillo(7, 1.6, 3.7 + h, 1.15, 0.7, 0.6), ...anillo(3, 0.8, 4.8 + h, 1, 0.7, 0.3)], f ? 'cerezo' : 'jacaranda', -0.2, 0.12);
+    } else if (kind === 14) { /* mata de bambú: cañas que se abren arriba */
+      const n = lejos ? 4 : 8; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + R() * 0.5, q = 0.35 + R() * 0.35, in1 = 0.1 + R() * 0.1; addGeo(mb, new T.CylinderGeometry(0.035, 0.06, 6, lejos ? 3 : 5, 1, true), new T.Matrix4().compose(new T.Vector3(Math.cos(a) * (q + 0.3), 3, Math.sin(a) * (q + 0.3)), new T.Quaternion().setFromEuler(new T.Euler(Math.sin(a) * in1, 0, -Math.cos(a) * in1)), new T.Vector3(1, 1, 1)), V3.tint('bambu', 0.08)); }
+      copa(0, 5, 0, [[0, 5.6, 0, 0.9, 1.2], ...anillo(6, 0.95, 4.7, 0.66, 1.5, 1.4), ...anillo(4, 1.2, 6, 0.55, 1.1, 0.6)], 'bambu', -0.32, 0.04);
+    } else if (kind === 15) { /* olivo: tronco corto y torcido, copa gris verdosa */
+      cyl(0.2, 0.36, 1.5, 0.05, 0.75, 0, 0, 0.12); cyl(0.1, 0.18, 1.5, 0.4, 1.9, 0, 0, -0.6); cyl(0.1, 0.18, 1.5, -0.45, 1.9, 0.1, 0, 0.6);
+      copa(0, 2.8, 0, [[0, 3.1, 0, 1.3, 0.95], ...anillo(6, 1.2, 2.7, 0.92, 0.8, 0.5)], 'olivo', -0.24, 0.1);
     } else { /* pino alto: tronco largo y copa estrecha */
       cyl(0.18, 0.34, 7.5, 0, 3.75, 0);
       for (let i = 0; i < 7; i++) { const t = i / 6, r = 1.9 - t * 1.3, y = 5.0 + i * 1.4; addGeo(mb, new T.ConeGeometry(1, 1, lados, 1, true), mat4((R() - 0.5) * 0.35, y + 0.8, (R() - 0.5) * 0.35, r, 2.0, r, R() * 6.28), V3.tint('conifera', -0.2 + t * 0.26), 1); }
@@ -102,7 +114,7 @@
     }
     add(x, z, kind, scale, owner, rot) {
       if (this.x.length >= this.cap * 3) return;
-      if (kind >= 7 && kind <= 9 && this.terrain && this.terrain.marcarArena) this.terrain.marcarArena(x, z, 20);
+      if (esSombrilla(kind) && this.terrain && this.terrain.marcarArena) this.terrain.marcarArena(x, z, 20);
       this.x.push(x); this.z.push(z); this.y.push(this.terrain ? this.terrain.heightAt(x, z) : 0); this.k.push(kind); this.s.push(scale || 1); this.o.push(owner || 0); this.r.push(rot == null ? Math.random() * 6.28 : rot);
       this.dirty = true; if (!owner) this.nuevos = true; /* árbol natural nuevo: calles.js revisa si cayó sobre una vía */
     }
@@ -120,7 +132,7 @@
     /* los árboles de un lote se ajustan al hueco que dejó su edificio: la copa no se mete en las paredes ni pasa mucho del lindero; si no cabe, queda un arbusto o nada */
     ajustar(owner, pies, poly) {
       const seg = (P, x, z) => { let e = 1e9, d = false; for (let i = 0, k = P.length - 1; i < P.length; k = i++) { const a = P[i], b = P[k], vx = b[0] - a[0], vz = b[1] - a[1], t = V3.clamp(((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1), 0, 1); e = Math.min(e, Math.hypot(a[0] + vx * t - x, a[1] + vz * t - z)); if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return [e, d]; };
-      const mal = new Set(), p = []; let i = this.o.length - 1; for (; i >= 0 && this.o[i] === owner; i--) { const k = this.k[i], x = this.x[i], z = this.z[i]; if (k > 6) continue;
+      const mal = new Set(), p = []; let i = this.o.length - 1; for (; i >= 0 && this.o[i] === owner; i--) { const k = this.k[i], x = this.x[i], z = this.z[i]; if (esSombrilla(k)) continue;
         let h = 1e9, dentro = false; for (const q of pies) { if (x < q.x0 - 7 || x > q.x1 + 7 || z < q.z0 - 7 || z > q.z1 + 7) continue; const [e, d] = seg(q.p, x, z); if (d) dentro = true; h = Math.min(h, e); }
         if (poly && poly.length > 2) h = Math.min(h, seg(poly, x, z)[0] + 1.6); for (const e of p) h = Math.min(h, Math.hypot(e[0] - x, e[1] - z) - e[2] * 0.75);
         if (dentro || h < 0.7) { mal.add(i); continue; }
@@ -138,7 +150,7 @@
       if (!this.dirty) return; this.dirty = false; this.nr++; /* graficos.js rehace la sombra */
       const cn = SPECIES.map(() => 0), cl = SPECIES.map(() => 0), col = new T.Color(), W = V3.Vista, cam = W.c, r2 = W.lista ? DET * DET : 0;
       for (let i = 0; i < this.x.length; i++) {
-        if (!W.veAncho(this.x[i], this.y[i] + 5, this.z[i], 45)) continue; const k = especie(this.k[i]), dx = this.x[i] - cam[0], dy = this.y[i] - cam[1], dz = this.z[i] - cam[2], cerca = dx * dx + dy * dy + dz * dz < r2, cnt = cerca ? cn : cl, mesh = (cerca ? this.meshes : this.lejos)[k], n = cnt[k]; if (n >= this.cap) continue;
+        if (!W.veAncho(this.x[i], this.y[i] + 5, this.z[i], 45)) continue; const k = this.k[i], dx = this.x[i] - cam[0], dy = this.y[i] - cam[1], dz = this.z[i] - cam[2], cerca = dx * dx + dy * dy + dz * dz < r2, cnt = cerca ? cn : cl, mesh = (cerca ? this.meshes : this.lejos)[k], n = cnt[k]; if (n >= this.cap) continue;
         const s = this.s[i] * escala(k, this.o[i]), c = Math.cos(this.r[i]) * s, d = Math.sin(this.r[i]) * s, M = mesh.instanceMatrix.array, q = n * 16; /* copas de 7-12 m en bosque, 5-9 m en calles y lotes */
         M[q] = c; M[q + 1] = 0; M[q + 2] = -d; M[q + 3] = 0; M[q + 4] = 0; M[q + 5] = s; M[q + 6] = 0; M[q + 7] = 0; M[q + 8] = d; M[q + 9] = 0; M[q + 10] = c; M[q + 11] = 0; M[q + 12] = this.x[i]; M[q + 13] = this.y[i] - 0.1; M[q + 14] = this.z[i]; M[q + 15] = 1;
         const v = ((((this.x[i] * 97 + this.z[i] * 57) | 0) * 2654435761) >>> 0) / 4294967296, w = (v * 997) % 1; col.setRGB((0.9 + v * 0.2) * (1 + (w - 0.5) * 0.16), 0.9 + v * 0.2, (0.9 + v * 0.2) * (1 - (w - 0.5) * 0.16)); mesh.setColorAt(n, col); /* cada árbol con su tono, fijo por su posición (antes cambiaba al talar otro) */

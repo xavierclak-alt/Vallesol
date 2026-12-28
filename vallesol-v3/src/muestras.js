@@ -17,12 +17,12 @@
     l.parcelas = [{ id, poly, front, pers: p.pers, zona: p.zona, dens: p.dens }]; V3.reglasForma(l); return l;
   }
   function pinta(it) {
-    const j = window.vallesol, R = j.renderer, p = plan(it), n = Math.max(2, Math.min(5, Math.round(64 / p.an))), ancho = n * p.an, sc = new T.Scene(), suelo = { heightAt: () => 0 }, usa = [], caja = [1e9, -1e9, 1e9, -1e9]; let alto = 5;
+    const j = window.vallesol, R = j.renderer, p = it.region ? { ...plan({ tool: { tipo: 1 }, dens: 2 }), an: 15, fo: 30 } : plan(it), n = Math.max(2, Math.min(5, Math.round(64 / p.an))), ancho = n * p.an, sc = new T.Scene(), suelo = { heightAt: () => 0 }, usa = [], caja = [1e9, -1e9, 1e9, -1e9]; let alto = 5;
     const malla = (g, m) => { const o = new T.Mesh(g, m); sc.add(o); usa.push(g); return o; }, plano = (w, d, x, z, y, c) => { const g = new T.PlaneGeometry(w, d); g.rotateX(-Math.PI / 2); const m = new T.MeshLambertMaterial({ color: c }); malla(g, m).position.set(x, y, z); usa.push(m); };
-    sc.background = new T.Color(0xaecbdc); plano(1400, 1400, 0, 400, -0.12, 0x6f8f4e); plano(1400, 3, 0, -1.5, -0.02, 0xb9b4a8); plano(1400, 11, 0, -8.5, -0.06, 0x3c4147); plano(1400, 0.25, 0, -8.5, -0.04, 0xd9b23c); plano(1400, 3, 0, -15.5, -0.02, 0xb9b4a8);
+    sc.background = new T.Color(0xaecbdc); plano(1400, 1400, 0, 400, -0.12, 0x6f8f4e); plano(1400, 3, 0, -1.5, -0.02, 0xb9b4a8); plano(1400, 11, 0, -8.5, -0.06, 0x3c4147); plano(1400, 0.25, 0, -8.5, -0.04, V3.urb().amar ? 0xd9b23c : 0xe9e9e4); plano(1400, 3, 0, -15.5, -0.02, 0xb9b4a8);
     const copa = new T.SphereGeometry(1.9, 9, 7), palo = new T.CylinderGeometry(0.16, 0.2, 2.4, 6), ver = [0x5b8c46, 0x6c9a4e, 0x4f7f42].map((c) => new T.MeshLambertMaterial({ color: c })), mad = new T.MeshLambertMaterial({ color: 0x6b4e36 }); usa.push(copa, palo, mad, ...ver);
     for (let i = 0; i < n; i++) {
-      const E = V3.Edif.generar(lote(p, i * p.an - ancho / 2, i), suelo, null);
+      if (it.region) p.pers = { m: it.region[i % it.region.length] }; const E = V3.Edif.generar(lote(p, i * p.an - ancho / 2, i), suelo, null);
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; malla(mb.geometry(), k === 'plain' ? V3.mat.plain : V3.mat.facade[k]); const a = mb.p; for (let q = 1; q < (mb.nv ? mb.nv * 3 : a.length); q += 3) { if (a[q] > alto) alto = a[q]; if (a[q] > 2) { caja[0] = Math.min(caja[0], a[q - 1]); caja[1] = Math.max(caja[1], a[q - 1]); caja[2] = Math.min(caja[2], a[q + 1]); caja[3] = Math.max(caja[3], a[q + 1]); } } }
       E.copas.forEach((c, k) => { const s = 0.8 + ((k * 37 + i * 13) % 10) / 22, o = new T.Mesh(copa, ver[(k + i) % 3]), t = new T.Mesh(palo, mad); o.position.set(c[0], 3.4 * s, c[1]); o.scale.set(s, s * 1.15, s); t.position.set(c[0], 1.1, c[1]); sc.add(o, t); });
     }
@@ -37,6 +37,11 @@
     finally { R.setViewport(0, 0, tam.x, tam.y); R.setScissor(0, 0, tam.x, tam.y); R.setScissorTest(st); R.shadowMap.autoUpdate = sm; for (const o of usa) o.dispose(); }
   }
   V3.Muestra = {
+    /* edificios corrientes de un lugar, los más propios primero */
+    region(k) {
+      const c = 'reg|' + k; if (ya[c] != null) return ya[c]; const antes = V3.estiloKey, sem = V3.semillaReg, W = Object.entries(V3.MOV_REG[k]).filter((q) => q[0] !== 'contemporaneo' && q[0] !== 'moderno').sort((a, b) => b[1] - a[1]).slice(0, 4).map((q) => q[0]);
+      try { V3.setEstilo(k, sem); ya[c] = pinta({ region: W }); } catch (e) { console.warn('[Vallesol] vista de', k, e); ya[c] = ''; } finally { V3.setEstilo(antes, sem); } return ya[c];
+    },
     vale: (it) => !!it && (!!it.estilo || !!it.dens && it.tool && it.tool.k === 'lote'),
     de(it) { const k = it.id + '|' + V3.estiloKey; if (ya[k] == null) try { ya[k] = pinta(it); } catch (e) { console.warn('[Vallesol] vista previa', it.id, e); ya[k] = ''; } return ya[k]; },
     /* muestra grande encima de la pastilla al elegir un barrio; se quita al empezar a marcar lotes o al volver a tocar la imagen */

@@ -10,7 +10,7 @@
     pasto: 0x62903f, pastoSeco: 0x93914f, tierra: 0x7b5d3f, tierraOscura: 0x5a4430, arena: 0xd8c590, roca: 0x7f7c76,
     concreto: 0x9c9c9a, adoquin: 0xa99c88, grava: 0x8f8b84,
     agua: 0x2fb0c0, aguaProfunda: 0x17708f, aguaOrilla: 0x93dcd2,
-    tronco: 0x6b4a2f, hoja: 0x4f8a38, hojaClara: 0x77a83f, conifera: 0x2f6a3e, otono: 0xc7792b, palma: 0x6fae45,
+    tronco: 0x6b4a2f, hoja: 0x4f8a38, hojaClara: 0x77a83f, conifera: 0x2f6a3e, otono: 0xc7792b, palma: 0x6fae45, cerezo: 0xf2bccb, jacaranda: 0x8f78cc, bambu: 0x86ab45, olivo: 0x7f9163,
     ladrillo: 0xab7460, piedra: 0xd8d1c0, tejaRoja: 0x9a4a38, tejaGris: 0x6c6f75, tejaOscura: 0x4a4540,
     vidrioVerde: 0xa6ddc0, vidrioAzul: 0xa9cdee, vidrioOscuro: 0x7d8794, blanco: 0xf2f2ee, metal: 0x9aa3ab,
     zonaR: 0x4fbf5a, zonaC: 0x4a8be0, zonaI: 0xe0b73a, zonaAgr: 0xa6c24a,
@@ -31,13 +31,10 @@
     norte: { nombre: 'Norteamericano', pint: {}, tejas: null, casaFac: ['estuco', 'estuco', 'ladrillo', 'piedra', 'estuco'], forma: [0.32, 0.52, 0.74], gableK: 1, hipK: 1, garaje: 0.7, cerca: 0.55, porche: 0.4, pisos2: 0.4, medio: ['ladrillo', 'estuco', 'piedra'], torre: 'ladrillo', pisosK: +(1 * 0.85).toFixed(3) },
     caribe: { nombre: 'Caribeño', pint: { estuco: [0xf6c9d6, 0x9fdad0, 0xf7e08a, 0xf4a58a, 0xb9e0a5, 0x9cc6ee, 0xffd2a1], ladrillo: [0xf6c9d6, 0xf4a58a], piedra: [0xf7e08a, 0xffd2a1], concreto: [0xf6c9d6, 0x9fdad0, 0xf7e08a] }, tejas: [0xb5523a, 0xc4643f, 0x3f7a9a, 0x8a3a30], casaFac: ['estuco'], forma: [0.12, 0.2, 0.85], gableK: 0.7, hipK: 0.55, garaje: 0.15, cerca: 0.8, porche: 0.95, pisos2: 0.3, medio: ['estuco', 'estuco', 'concreto'], torre: 'estuco', pisosK: +(0.62 * 0.85).toFixed(3) },
     europa: { nombre: 'Europeo', pint: { estuco: [0xe9dcc0, 0xd8c39a, 0xe3cdbf, 0xc9c3b2, 0xd9b99a], ladrillo: [0xe9d2c6, 0xd9b9a6, 0xc9a58f], piedra: [0xd9d1bd, 0xcfc6b0, 0xe6dccb] }, tejas: [0x8e4a3a, 0x5c5f66, 0x464a52, 0x7a4636], casaFac: ['piedra', 'ladrillo', 'estuco', 'piedra'], forma: [0.5, 0.8, 0.9], gableK: 1.45, hipK: 1.2, garaje: 0, cerca: 0.12, porche: 0.1, pisos2: 0.85, medio: ['piedra', 'piedra', 'ladrillo', 'estuco'], torre: 'piedra', pisosK: +(1.1 * 0.85).toFixed(3) },
-    asia: { nombre: 'Asiático', pint: { estuco: [0xf4f0e6, 0xe8e2d4, 0xd9d3c4, 0xf0ece0], ladrillo: [0xd9d3c4, 0xe8e2d4], piedra: [0xd9d3c4, 0xc9c5b8], concreto: [0xe6e4dd, 0xd3d1ca, 0xf2f0ea], vidrio: [0x8fd0d0, 0x9ec7de, 0xb6d4cf], metal: [0xd8e2ea, 0xe6e6e0] }, tejas: [0x3d4a52, 0x2f3b44, 0x46525a, 0x4a5a4f], casaFac: ['estuco', 'estuco', 'concreto'], forma: [0.05, 0.1, 0.95], gableK: 0.8, hipK: 0.7, garaje: 0, cerca: 0.9, porche: 0.5, pisos2: 0.6, medio: ['concreto', 'estuco', 'vidrio'], torre: 'concreto', pisosK: +(1.25 * 0.85).toFixed(3) },
   };
   /* regiones nuevas */
   Object.assign(V3.ESTILOS, {
     mediterraneo: { ...V3.ESTILOS.caribe, nombre: 'Mediterráneo', pint: { estuco: [0xffffff, 0xf8efdd, 0xf2d8b4], piedra: [0xf2ead8, 0xe6dccb] }, tejas: [0xc07048, 0xb0603c, 0xcc8458], pisosK: 0.85, medio: ['estuco', 'piedra'], porche: 0.5 },
-    latino: { ...V3.ESTILOS.caribe, nombre: 'Latinoamericano', pint: { estuco: [0xf3d9a4, 0xf4ecd8, 0xe9b48a, 0xd98f74, 0xa9c8d6], ladrillo: [0xffffff, 0xe3cbbd] }, tejas: [0xb0583a, 0xa04e34, 0xbb6a48], pisosK: 0.85, medio: ['estuco', 'ladrillo', 'estuco'], casaFac: ['estuco', 'ladrillo'], porche: 0.4 },
-    desierto: { ...V3.ESTILOS.asia, nombre: 'Medio Oriente', pint: { estuco: [0xf0dcb4, 0xe6c898, 0xf6ead0], piedra: [0xf0dcb4, 0xf6ead0], concreto: [0xf0e4cc, 0xe6d6b8] }, tejas: [0xb98a5a, 0xa87a50], pisosK: 0.95, medio: ['estuco', 'piedra'], casaFac: ['estuco'], cerca: 0.1 },
   });
   V3.PINTURAS.concreto = [0xd8d6d0, 0xc9c7c0, 0xe6e4dd];
   Object.assign(V3.PINTURAS, { deco: [0xf3e6c8, 0xe9d3a8], cinta: [0xffffff, 0xf4f1ea], bruto: [0xd8d4ca, 0xc6c1b7], panel: [0xffffff, 0xc9ccce], arco: [0xf6eedf, 0xf3d9a4], madera: [0xf1ead9, 0xa9c4b4], entramado: [0xffffff, 0xf6e8cc], taller: [0xffffff, 0xe3cbbd], celosia: [0xffffff, 0xf0e2cc] });

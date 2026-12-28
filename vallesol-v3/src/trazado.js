@@ -1,9 +1,9 @@
-/* Vallesol v3 — trazado de la red regional (gen.v 3): una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
+/* Vallesol v3 — trazado de la red regional: una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
    1) cada vía busca su ruta por la rejilla gruesa y paga por ir pegada a otra, por la orilla y por el centro de los pueblos;
    2) la ruta se alisa (curvas amplias, sin el zigzag de la rejilla);
    3) los cruces se enderezan y se resuelven: carretera × tren = paso a nivel; autopista × tren y carretera × autopista = puente (nivel 1);
    4) cerca de los pueblos grandes la carretera que pasa sobre la autopista recibe cuatro rampas.
-   Devuelve arterias { tipo, pts densos, d: 1 (no se vuelven a suavizar), nivel, alt, une }. Las regiones guardadas con gen.v 1 o 2 no pasan por aquí. */
+   Devuelve arterias { tipo, pts densos, d: 1 (no se vuelven a suavizar), nivel, alt, une }. */
 (function () {
   'use strict';
   const V3 = window.V3, PASO = 36, HW = { autopista: 13, rail: 5.4, carretera: 5.6 }, D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
@@ -179,7 +179,7 @@
       const q = T[t], S = arco(hw.p), Lh = S[S.length - 1]; if (car.some((p) => cruces(p, hw.p).some((c) => hyp(c.x - q.x, c.z - q.z) < 2300 && c.r > 300 && c.r < Lh - 300))) continue; const Cn = [], XR = rl ? cruces(hw.p, rl.p) : [];
       for (let s = 420; s < Lh - 420; s += 60) { const c = enS(hw.p, s), d = hyp(c.x - q.x, c.z - q.z); if (d > 2000 || XR.some((x) => Math.abs(x.s - s) < 460)) continue; const a = enS(hw.p, s - 260), b = enS(hw.p, s + 260), re = a.tx * b.tx + a.tz * b.tz; if (re < 0.93) continue; const sd = Math.sign((q.x - c.x) * -c.tz + (q.z - c.z) * c.tx) || 1; let ok2 = true; for (const u of [-260, -130, 0, 130, 260]) for (const w of [-200, -100, 0, 100, 200]) { const x = c.x + c.tx * u - c.tz * w, z = c.z + c.tz * u + c.tx * w; if (Math.abs(u) + Math.abs(w) < 420 && (agua(x, z) || x < 60 || z < 60 || x > RS - 60 || z > RS - 60)) ok2 = false; } if (!ok2) continue; if (rl) { const f = pie(rl.p, c.x, c.z); if (f && f.d < 260) continue; } Cn.push({ v: d + (1 - re) * 4000, c, sd, s }); }
       Cn.sort((a, b) => a.v - b.v); const pr2 = []; for (const q2 of Cn) if (pr2.length < 7 && pr2.every((o) => Math.abs(o.s - q2.s) > 200)) pr2.push(q2);
-      for (const { c, sd } of pr2) { const en = (w) => P2(c.x - c.tz * sd * w, c.z + c.tx * sd * w, 1), n = en(230), cc = ((n.z / CC) | 0) * GC + ((n.x / CC) | 0), r = busca(cc, cel(q), ok).ruta(cel(q)); if (!r) continue; let k = r.findIndex((m) => propia[m]); if (k < 0) k = r.length - 1; const nx = -c.tz * sd, nz = c.tx * sd; let p = [en(-200), en(-110), en(0), en(110), ...arranca(n, nx, nz, r.slice(1, k + 1).map(xz))]; engancha(p, 1); p = remuestrea(p, PASO); alisa(p, 50, 120, agua); if (rl) { desenreda(p, rl.p, 46, 500); endereza(p, rl.p, 55, 330, 60, agua); } remata(p); if (cruces(p, hw.p).length !== 1 || p.some((_, i) => i && i < p.length - 1 && giro(p, i) > 0.7)) continue; car.push(p); pisa(p); break; }
+      for (const { c, sd } of pr2) { const en = (w) => P2(c.x - c.tz * sd * w, c.z + c.tx * sd * w, 1), n = en(230), cc = ((n.z / CC) | 0) * GC + ((n.x / CC) | 0), r = busca(cc, cel(q), ok).ruta(cel(q)); if (!r) continue; let k = r.findIndex((m) => propia[m]); if (k < 0) k = r.length - 1; if (k < 1) continue; /* la salida ya cae sobre una carretera: no hay ruta que trazar */ const nx = -c.tz * sd, nz = c.tx * sd; let p = [en(-200), en(-110), en(0), en(110), ...arranca(n, nx, nz, r.slice(1, k + 1).map(xz))]; engancha(p, 1); p = remuestrea(p, PASO); alisa(p, 50, 120, agua); if (rl) { desenreda(p, rl.p, 46, 500); endereza(p, rl.p, 55, 330, 60, agua); } remata(p); if (cruces(p, hw.p).length !== 1 || p.some((_, i) => i && i < p.length - 1 && giro(p, i) > 0.7)) continue; car.push(p); pisa(p); break; }
     }
     return acabar(hw && hw.p, rl ? [rl.p] : [], car, agua, T, orden);
   }
@@ -210,9 +210,9 @@
   }
   const uneOtra = (q, p, car) => car.some((o) => o !== p && o.includes(q));
   function diamante(hw, p, x, agua, otras) {
-    const DD = 235, c0 = enS(hw, x.c.r), a0 = enS(hw, x.c.r - DD), b0 = enS(hw, x.c.r + DD); if (a0.tx * b0.tx + a0.tz * b0.tz < 0.9) return null; /* autopista en curva: no caben */
+    const DD = 235 * V3.mano, c0 = enS(hw, x.c.r), a0 = enS(hw, x.c.r - DD), b0 = enS(hw, x.c.r + DD); if (a0.tx * b0.tx + a0.tz * b0.tz < 0.9) return null; /* autopista en curva: no caben */
     const VA = p[vertice(p, x.a)], VB = p[vertice(p, x.b)]; let TP = VA, TM = VB; if ((VA.x - c0.x) * -c0.tz + (VA.z - c0.z) * c0.tx < 0) [TP, TM] = [VB, VA];
-    const A = hw[vertice(hw, x.c.r - DD)], B = hw[vertice(hw, x.c.r + DD)], c = Math.cos(0.384), s = Math.sin(0.384), v = (q, t, a, b) => P2(q.x + t.tx * a - t.tz * b, q.z + t.tz * a + t.tx * b), bz = (p0, c1, c2, p3) => { const o = [p0], n = 7; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; o.push(P2(a * p0.x + b * c1.x + d * c2.x + e * p3.x, a * p0.z + b * c1.z + d * c2.z + e * p3.z)); } o.push(p3); return o; };
+    const A = hw[vertice(hw, x.c.r - DD)], B = hw[vertice(hw, x.c.r + DD)], c = Math.cos(0.384), s = Math.sin(0.384), v = (q, t, a0, b) => { const a = a0 * V3.mano; return P2(q.x + t.tx * a - t.tz * b, q.z + t.tz * a + t.tx * b); }, bz = (p0, c1, c2, p3) => { const o = [p0], n = 7; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; o.push(P2(a * p0.x + b * c1.x + d * c2.x + e * p3.x, a * p0.z + b * c1.z + d * c2.z + e * p3.z)); } o.push(p3); return o; };
     const R = [bz(A, v(A, a0, 80 * c, 80 * s), v(TP, c0, -95, 0), TP), bz(TP, v(TP, c0, 95, 0), v(B, b0, -90 * c, 90 * s), B), bz(B, v(B, b0, -80 * c, -80 * s), v(TM, c0, 95, 0), TM), bz(TM, v(TM, c0, -95, 0), v(A, a0, 90 * c, -90 * s), A)];
     for (const r of R) { if (r.some((q) => agua(q.x, q.z))) return null; if (otras.some((o) => cruces(r, o).length)) return null; if (cruces(r.slice(0, -1), p).some((k) => k.s > 8) || cruces(r.slice(1, -1), hw).length) return null; }
     return R;
