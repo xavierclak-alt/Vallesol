@@ -1,6 +1,6 @@
 # El sistema procedural a fondo
 
-En Vallesol casi nada está dibujado a mano. El terreno, los ríos, las calles, las manzanas, los lotes, los edificios, los árboles y hasta las aceras y los suelos de cada lote se **generan con reglas** a partir de pocos datos. Esta página explica cada capa, en el orden en que se encadenan.
+En Valletrópolis casi nada está dibujado a mano. El terreno, los ríos, las calles, las manzanas, los lotes, los edificios, los árboles y hasta las aceras y los suelos de cada lote se **generan con reglas** a partir de pocos datos. Esta página explica cada capa, en el orden en que se encadenan.
 
 La regla de oro es el **determinismo**: con la misma semilla y las mismas decisiones se obtiene siempre el mismo resultado. Por eso una partida guardada solo necesita guardar tus decisiones (calles, lotes, reglas) y no cada edificio.
 
@@ -48,7 +48,7 @@ Las manzanas **no están dibujadas**: salen del espacio libre entre calles.
 Si trazas o borras una calle, las manzanas se recalculan solas.
 
 ## 4. Parcelas y lotes
-En Vallesol se zonifica **dibujando lotes**; el generador se encarga del resto:
+En Valletrópolis se zonifica **dibujando lotes**; el generador se encarga del resto:
 - **Varios lotes** reparte una franja entre dos clics. Admite *llenar cuadra*, *cuadra entera* o *fondo fijo*.
 - Una manzana cerrada se **parte** en piezas convexas, con cabeceras y dos filas espalda con espalda, respetando servicios y edificios ya puestos.
 - Los lotes vecinos se tocan y a veces dejan un **callejón**. Los lotes de las esquinas tienen prioridad.

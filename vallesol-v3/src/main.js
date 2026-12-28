@@ -932,7 +932,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       };
     }
     async cargarCiudad(d) {
-      this.cargando = true; const L = this._capaCarga(d.nombre || 'Vallesol');
+      this.cargando = true; const L = this._capaCarga(d.nombre || 'Valletrópolis');
       try { await this._cargarCiudad(d, L); L.fin(); V3.Premios.cola = []; V3.Premios._quita(); if (d.nueva) V3.Premios.funda(this); if (this.regVista) this.regVista.construir().catch((e) => console.warn('[Vallesol] región', e)); if (this.edificios && this.edificios.lotes.size > 12000 && V3.Calidad && V3.Calidad.nivel > 1 && !this._calAvisada) { this._calAvisada = 1; V3.Calidad.aplicar(this, 1, true); this.aviso('Mapa muy grande (' + V3.fmtNum(this.edificios.lotes.size) + ' edificios): calidad gráfica en Media para mantener la fluidez. Súbela en 🎨 si tu tarjeta aguanta.'); } /* temporal: no se guarda como preferencia */ }
       catch (e) { console.error(e); this.mundo = null; L.error(e); }
       finally { this.cargando = false; }
@@ -942,7 +942,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (this.mundo) this._limpiar();
       await L.paso('Terreno', 0.08);
       const reg = V3.Region.make(d.reg.seed, d.reg.agua || 0, d.reg.mundo, d.reg.estilo, d.reg.gen); V3.CFG.setRN(reg.rn); V3.setEstilo(reg.estilo, d.reg.seed); V3.setMedidas(reg.estilo, !!reg.real);
-      reg.dinero = d.reg.dinero; reg.prestamo = d.reg.prestamo; this.reg = reg; this.sx = d.sx; this.sy = d.sy; this.nombre = d.nombre || 'Vallesol'; this.regionNombre = d.regionNombre || this.nombre; this.id = d.id || 'c_' + Date.now() + '_' + d.sx + d.sy;
+      reg.dinero = d.reg.dinero; reg.prestamo = d.reg.prestamo; this.reg = reg; this.sx = d.sx; this.sy = d.sy; this.nombre = d.nombre || 'Valletrópolis'; this.regionNombre = d.regionNombre || this.nombre; this.id = d.id || 'c_' + Date.now() + '_' + d.sx + d.sy;
       const k0 = d.k || 1; V3.CFG.setK(k0); this.k = k0; this.comp = new Set((d.comp || [[0, 0]]).map((a) => a[0] + ',' + a[1]));
       { const sc = this.sun.shadow.camera; sc.left = -SZ * 0.6; sc.right = SZ * 0.6; sc.top = SZ * 0.6; sc.bottom = -SZ * 0.6; sc.updateProjectionMatrix(); }
       this.mundo = new V3.Mundo(this.scene, reg, d.sx, d.sy); this.mundo.comp = this.comp; V3.valorSuelo = (x, z) => this._valorSuelo(x, z); this.mundo.protegido = (x, z) => { const c = this.calles && this.calles.cercano(x, z, 60); return !!c && (c.borde < 9 || (c.p.bridge && c.borde < 14)); }; /* bajo y junto a un paso elevado ningún edificio mueve el suelo */ this.mundo.viaY = (x, z) => { const c = this.calles && this.calles.cercano(x, z, 40); return c && c.borde < 9 && !c.p.bridge && !c.p.tunel ? c.p.y : -1e9; }; /* al despejar un lote, el terreno junto a la calle no baja de ella */ const ex = d.expandir; /* ex = {k, di, dj}: el mapa guardado era más chico y va desplazado */

@@ -30,7 +30,7 @@
     async portada() {
       $('hud').classList.add('oculto'); cerrar();
       const parts = await keys('partidas'), regs = await keys('regiones');
-      pantalla(`<h1>Vallesol</h1><p class="sub">Tu ciudad, calle por calle.</p>
+      pantalla(`<h1>Valletrópolis</h1><p class="sub"><span class="fase">Alpha</span>Del valle a la gran ciudad.</p>
         <button class="btn p" id="bNueva">${li('mas')}<span>Nueva ciudad</span></button>
         <button class="btn" id="bCargar"${parts.length ? '' : ' disabled'}>${li('guarda')}<span>Cargar partida<small>${parts.length ? (parts.length === 1 ? '1 ciudad guardada' : parts.length + ' ciudades guardadas') : 'Aún no hay ninguna'}</small></span></button>
         <button class="btn" id="bRegion">${li('mapa')}<span>Cargar región<small>${regs.length ? (regs.length === 1 ? '1 región guardada' : regs.length + ' regiones guardadas') : 'Aún no hay ninguna'}</small></span></button>
@@ -49,7 +49,7 @@
       const sl = (id, lab, mn, mx, v) => `<div><label class="cmp" for="${id}">${lab}: <b id="${id}V"></b></label><input type="range" id="${id}" min="${mn}" max="${mx}" value="${v}"></div>`;
       const sel = (id, lab, L, act) => `<div><label class="cmp" for="${id}">${lab}</label><select id="${id}">${L.map(([v, n]) => `<option value="${v}"${v === act ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
       pantalla(`<h2>Crea tu mundo</h2><p class="sub">Elige cómo es y toca en el mapa dónde empieza tu ciudad.</p>
-        <label class="cmp" for="rNombre">Nombre de la ciudad</label><input type="text" id="rNombre" value="Vallesol" maxlength="22">
+        <label class="cmp" for="rNombre">Nombre de la ciudad</label><input type="text" id="rNombre" value="Valletrópolis" maxlength="22">
         <h3>Terreno</h3><div class="crG cr3" id="rMundos">${MU.map(([v, n]) => carta('mundo', v, v === 'auto' ? `<i class="crAz">${li('dado', 30)}</i>` : `<canvas width="72" height="72" data-m="${v}"></canvas>`, n)).join('')}</div>
         <h3>Relieve</h3><div class="crS">${[['plano', 'Plano'], ['colinas', 'Colinas'], ['montanoso', 'Montañas'], ['auto', 'Natural']].map(([v, n]) => carta('relieve', v, '', n)).join('')}</div>
         <h3>Tamaño del mapa</h3><div class="crG cr2 crD">${[['9', 'Pequeño'], ['12', 'Mediano'], ['15', 'Grande'], ['18', 'Enorme']].map(([v, n]) => carta('rn', v, '', n, v + ' × ' + v)).join('')}</div>
@@ -99,7 +99,7 @@
       for (const id of ['rSem', 'rMar', 'rMon', 'rRios', 'rAncho']) $(id).oninput = () => { pide(180); minis(400); };
       $('rRealImp').onclick = () => this.importar(); document.querySelectorAll('[data-ciudad]').forEach((b) => { b.onclick = () => this.importar(b.dataset.ciudad); });
       $('rVolver').onclick = () => { clearTimeout(tm); clearTimeout(tt); this.portada(); };
-      $('rEmpezar').onclick = () => { if (sucio || !this.sel) return; clearTimeout(tt); const pr = +$('rPres').value; this.reg.dinero = E.dinero; this.reg.estilo = E.estilo; this.reg.prestamo = { inicial: pr, tope: Math.max(+$('rTope').value, pr) }; this.empezar(this.reg, this.sel.sx, this.sel.sy, $('rNombre').value.trim() || 'Vallesol'); };
+      $('rEmpezar').onclick = () => { if (sucio || !this.sel) return; clearTimeout(tt); const pr = +$('rPres').value; this.reg.dinero = E.dinero; this.reg.estilo = E.estilo; this.reg.prestamo = { inicial: pr, tope: Math.max(+$('rTope').value, pr) }; this.empezar(this.reg, this.sel.sx, this.sel.sy, $('rNombre').value.trim() || 'Valletrópolis'); };
       pide(); minis(); lugares();
     },
     /* dibuja el mini-mapa de región con relieve y las arterias ya trazadas; solo = nada más que el terreno */
@@ -194,7 +194,7 @@
       $('seguir').onclick = cerrar;
       $('guardar').onclick = async () => { await this.guardar(); $('msg').textContent = 'Partida guardada.'; };
       $('salir').onclick = async () => { await this.guardar(); this.portada(); };
-      $('exportar').onclick = () => { const d = this.j.serializar(); const blob = new Blob([JSON.stringify(d)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (d.nombre || 'vallesol') + '.json'; a.click(); };
+      $('exportar').onclick = () => { const d = this.j.serializar(); const blob = new Blob([JSON.stringify(d)], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = (d.nombre || 'valletropolis') + '.json'; a.click(); };
       $('importar').onclick = () => this.importar();
     },
     /* abre un .json exportado; un archivo dañado o de otra cosa se rechaza sin tocar la ciudad abierta */
@@ -209,7 +209,7 @@
           for (const [k, q] of Object.entries(d.ciudades)) { const c = typeof q === 'function' ? q() : q; if (!c || !c.calles || !c.terreno) continue; if (d.credito) c.red = 1; /* región importada: red regional de luz y agua */ rg.ciudades[k] = { id: c.id, nombre: c.nombre, sx: c.sx, sy: c.sy, k: c.k, comp: c.comp, reg: { ...c.reg, gen: null }, txt: new Blob([JSON.stringify(c)]) }; }
           await put('regiones', rk, rg); $('hud').classList.add('oculto'); this.mapaRegion(rg); return;
         }
-        if (!d || !d.reg || !Number.isFinite(+d.reg.seed) || !d.calles || !d.terreno) { alert('Ese archivo no es una ciudad de Vallesol 3 o está dañado.'); return; }
+        if (!d || !d.reg || !Number.isFinite(+d.reg.seed) || !d.calles || !d.terreno) { alert('Ese archivo no es una ciudad de Valletrópolis o está dañado.'); return; }
         cerrar(); $('hud').classList.remove('oculto'); await this.j.cargarCiudad(d);
       };
       i.onchange = () => go(i.files[0]);

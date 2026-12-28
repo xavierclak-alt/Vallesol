@@ -36,7 +36,7 @@
     { id: 'uasd', cat: 'un', n: 'UASD — Ciudad Universitaria', ic: '🎓', w: 200, d: 150, costo: 160000, mant: 1400, cob: 'edu', r: 650, m: 'uasd', unico: true },
     { id: 'ayuntamiento', cat: 'un', n: 'Ayuntamiento', ic: '🏛️', w: 44, d: 32, costo: 40000, mant: 40, cob: 'gob', r: 260, m: 'ayuntamiento', unico: true },
     { id: 'estadio', cat: 'un', n: 'Estadio', ic: '🏟️', w: 90, d: 70, costo: 90000, mant: 600, m: 'estadio', unico: true },
-    { id: 'torreV', cat: 'un', n: 'Torre Vallesol', ic: '🗼', w: 36, d: 36, costo: 120000, mant: 400, m: 'torreV', unico: true },
+    { id: 'torreV', cat: 'un', n: 'Torre Valletrópolis', ic: '🗼', w: 36, d: 36, costo: 120000, mant: 400, m: 'torreV', unico: true },
   ];
   const S_PARQUE = (i) => ({ w: +i.w.toFixed(2), d: +i.d.toFixed(2), pk: i.pk, poly: i.poly ? i.poly.map((q) => [+q[0].toFixed(2), +q[1].toFixed(2)]) : undefined });
   const POR_ID = {}; for (const d of DEFS) POR_ID[d.id] = d;
