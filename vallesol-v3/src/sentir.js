@@ -287,7 +287,7 @@
   const q4 = new T.Quaternion(), UP = new T.Vector3(0, 1, 0);
 
   /* dibuja a los visitantes de los parques con el sistema de gente del juego */
-  S.gente = (G, cam) => { for (const w of S.walkers) { const dx = w.x - cam.x, dz = w.z - cam.z; if (dx * dx + dz * dz < 360000) G.fig(w); } };
+  S.gente = (G, cam) => { for (const w of S.walkers) { const dx = w.x - cam.x, dz = w.z - cam.z; const d = dx * dx + dz * dz; if (d < 360000) G.fig(w, d + cam.y * cam.y > 14400); } };
   /* animaciones de piezas que viven en otros módulos: fn(t, dt, J) mientras el grupo g esté en la escena */
   S.anim = (g, fn) => { S.reg.push({ g, fn, visto: false }); };
   const enEscena = (g, J) => { for (let o = g; o; o = o.parent) if (o === J.scene) return true; return false; };

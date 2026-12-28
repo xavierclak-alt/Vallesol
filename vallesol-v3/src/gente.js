@@ -114,10 +114,12 @@
   /* sistema de ejes: giro del cuerpo alrededor de la vertical (torsión de cadera y hombros, cabeza que mira) */
   let f0x = 1, f0z = 0; const yaw = (a) => { const c = Math.cos(a), s2 = Math.sin(a); fx = f0x * c - f0z * s2; fz = f0x * s2 + f0z * c; };
   const MUSLO = 0.42, LPANT = 0.36, ZPIE = 0.07, BRA = 0.3, ANTE = 0.27;
-  function fig(f) {
+  function fig(f, lejos) {
     const P = PERF[f.tipo] || PERF.adulto, L = f.look, hl = Math.hypot(f.hx, f.hz) || 1; f0x = f.hx / hl; f0z = f.hz / hl; fx = f0x; fz = f0z; bx = f.x; by = f.y; bz = f.z; bk = P.s * L.k;
     const mv = f.mv, run = f.tipo === 'dep', nino = f.tipo === 'nino', anc = f.tipo === 'anc', ph = f.ph, hs = nino ? 1.3 : 1, ancho = L.gen ? 0.9 : 1.04, ps = f.pose;
     if (f.tipo === 'bici') return bici(f, L, ph, mv, ancho);
+    if (lejos) { /* de lejos bastan cinco piezas: dos piernas que andan, torso, cabeza y pelo */
+      const g2 = Math.sin(ph) * (run ? 0.8 : 0.45) * mv; put('pie', 0, 0.85, -0.1, g2, L.pan); put('pie', 0, 0.85, 0.1, -g2, L.pan); put('tor', 0, 0.85, 0, 0, f.tipo === 'obr' ? NARANJA : L.cam, 1, 1, ancho * 1.25); put('cab', 0, 1.5, 0, 0, L.piel, hs, hs, hs); put(f.tipo === 'obr' ? 'casco' : 'pel', 0, 1.5, 0, 0, f.tipo === 'obr' ? AMARILLO : L.pelo, hs, hs, hs); return; }
     /* marcha: muslo que oscila, rodilla que se dobla al avanzar la pierna, pie que se levanta; el cuerpo sube y baja según la pierna más estirada */
     const amp = (run ? 0.95 : nino ? 0.5 : anc ? 0.3 : 0.44) * mv * L.paso, flx = (run ? 1.3 : anc ? 0.45 : 0.8) * mv, quieto = Math.sin(f.ph * 0.2 + L.sd) * 0.025 * (1 - mv);
     const pierna = (q) => { const a1 = Math.sin(q) * amp + quieto * (q > ph + 1 ? 1 : -1), a2 = -((0.1 * mv) + flx * Math.max(0, Math.cos(q))) ; return [a1, a2, MUSLO * Math.cos(a1) + LPANT * Math.cos(a1 + a2) + ZPIE]; };
