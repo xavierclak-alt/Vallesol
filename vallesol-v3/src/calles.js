@@ -343,7 +343,10 @@
       for (let i = 0; i < P.length - 1; i++) { const dx = P[i + 1][0] - P[i][0], dz = P[i + 1][1] - P[i][1], l = Math.hypot(dx, dz) || 1, nx = -dz / l, nz = dx / l; for (const t of [0.2, 0.5, 0.8]) { const x = P[i][0] + dx * t, z = P[i][1] + dz * t; w += (D(x, z, -nx, -nz) - D(x, z, nx, nz)) * l; } }
       return w;
     }
-    rebuild(sinCarve) {
+    /* MEDICIÓN (rama temporal): rebuild envuelve al original sin cambiar su orden ni su resultado; las cifras salen en V3.PerfCalles.tabla() */
+    rebuild(sinCarve) { const P = V3.PerfCalles, t0 = performance.now(); P.prof++; if (P.prof > 1) P.reent++; try { return this._rebuild0(sinCarve); } finally { P.prof--; P.reg('rebuild', performance.now() - t0); if (P.prof === 0) P.reg('rebuild (raíz, sin recursión)', performance.now() - t0); } }
+    _rebuild0(sinCarve) {
+      const P0 = V3.PerfCalles;
       const m = this.mundo; if (m) m.redondear(); const chains = this._cadenas(); this.chains = []; const crz = this._cruz = V3.Cruces.detectar(this, chains);
       const dirtyIds = new Set([...this.segs.values()].filter((s) => s.nuevo).map((s) => s.id));
       let id = 1; for (const c of chains) c.P = c.nodes.map((n) => [this.nodes.get(n).x, this.nodes.get(n).z]); this._quiebres(chains);
@@ -407,7 +410,7 @@
       }
       V3.Pasos.detectar(this); /* pasos a nivel con el tren: antes de dibujar, porque acomodan la altura de la calle */
       this._hash(); this._componentes(); this._medianas(); V3.Cruces.trazar(this); this._firmar(); this._malla(); V3.Cruces.malla(this); this._arbolesCalle(); this._pbViejo = true; if (this._pbVer) this._puntosBorde();
-      this.version++; for (const f of this.onChange) f();
+      this.version++; P0.reg('cadenas (cuenta)', this.chains.length); for (let i = 0; i < this.onChange.length; i++) { const f = this.onChange[i], ti = performance.now(); f(); P0.reg('onChange ' + i, performance.now() - ti); }
     }
     /* perfil de las vías nuevas: llegan a cada cruce a la misma altura y nunca superan la pendiente de su clase.
        Altura del cruce: manda el puente, luego la vía que ya estaba y si no el promedio; los cruces nuevos se acercan entre sí hasta que el tramo que los une sea transitable */
@@ -578,5 +581,8 @@
       this.nid = d.nid; this.sid = d.sid; if (this.descartados) console.warn('Calles.fromSave: ' + this.descartados + ' tramo(s) descartado(s) por nodos inexistentes'); this.rebuild(true);
     }
   }
+  /* MEDICIÓN (rama temporal): llamadas, media y máximo en ms */
+  V3.PerfCalles = { prof: 0, reent: 0, st: {}, reg(k, ms) { const q = this.st[k] || (this.st[k] = { n: 0, suma: 0, max: 0 }); q.n++; q.suma += ms; if (ms > q.max) q.max = ms; }, reset() { this.st = {}; this.reent = 0; }, tabla() { return { reentradas: this.reent, filas: Object.entries(this.st).map(([k, q]) => ({ k, llamadas: q.n, mediaMs: +(q.suma / q.n).toFixed(2), maxMs: +q.max.toFixed(2) })) }; } };
+  for (const k of ['plan', 'aplicar']) { const f = Calles.prototype[k]; Calles.prototype[k] = function () { const t = performance.now(); try { return f.apply(this, arguments); } finally { V3.PerfCalles.reg(k, performance.now() - t); } }; }
   V3.Calles = Calles;
 })();
