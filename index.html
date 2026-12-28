@@ -8717,13 +8717,22 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       if (a && b) return true; if (!a && !b) return false; return hx * dz - hz * dx > 0;
     }
     /* qué cambió desde la última vez: casillas de 32 m tocadas por vías nuevas, quitadas o modificadas y por cambios de relieve */
+    /* parte de la firma de una cadena con lo que se cambia sin mover la geometría: semáforo de cada nodo, límite y carril bus de cada tramo, peajes sobre ella */
+    _firmaAjustes(ch, pjs) {
+      let f = '';
+      for (const id of ch.nodes) { const n = this.nodes.get(id); if (n && n.sem) f += 's' + id; }
+      for (const id of ch.segs) { const q = this.segs.get(id); if (q && (q.vl || q.cb)) f += 'v' + id + ':' + (q.vl | 0) + (q.cb ? 'b' : ''); }
+      for (const j of pjs) for (const q of ch.pts) if (Math.abs(q.x - j.x) < 12 && Math.abs(q.z - j.z) < 12) { f += 'p' + Math.round(j.x) + ',' + Math.round(j.z) + ':' + j.t; break; }
+      return f ? '#' + f : '';
+    }
     _firmar() {
       const nu = new Map(), pr = this._prev, cel = new Set(), tes = new Set(), m = this.mundo;
       const marca = (x, z, r) => { const a = Math.floor(x / 32), b = Math.floor(z / 32); for (let i = -r; i <= r; i++) for (let k = -r; k <= r; k++) cel.add((a + i) * 8192 + b + k); };
+      const pjs = this.peajes || [];
       for (const ch of this.chains) {
         let h = 2166136261; const mz = (v) => { h = Math.imul(h ^ v, 16777619); h ^= h >>> 13; }, q0 = ch.pts[0], qm = ch.pts[ch.pts.length >> 1];
         for (const q of ch.pts) { mz(Math.round(q.x * 20)); mz(Math.round(q.z * 20)); mz(Math.round(q.y * 20)); mz((q.bridge ? 1 : 0) + (q.tunel ? 2 : 0)); }
-        let k = (ch.corto ? 'c' : '') + (ch.hue ? ch.hue.join() : '') + V3.Pasos.firma(ch) + (ch.rot || '') + (ch.med ? ch.med.join('/') : '') + ch.tipo + '|' + ch.pu + '|' + ch.nivel + '|' + ch.pts.length + '|' + h; while (nu.has(k)) k += '+'; nu.set(k, ch); ch._tk = this._tesela(qm.x, qm.z);
+        let k = (ch.corto ? 'c' : '') + (ch.hue ? ch.hue.join() : '') + V3.Pasos.firma(ch) + (ch.rot || '') + (ch.med ? ch.med.join('/') : '') + ch.tipo + '|' + ch.pu + '|' + ch.nivel + '|' + ch.pts.length + '|' + h + this._firmaAjustes(ch, pjs); while (nu.has(k)) k += '+'; nu.set(k, ch); ch._tk = this._tesela(qm.x, qm.z);
       }
       const cambia = (ch) => { for (const q of ch.pts) marca(q.x, q.z, 2); }, viejas = [], nuevas = [];
       if (pr) for (const [k, ch] of pr.cad) if (!nu.has(k)) { viejas.push(ch); cambia(ch); tes.add(ch._tk); for (const q of [ch.pts[0], ch.pts[ch.pts.length - 1]]) tes.add(this._tesela(q.x, q.z)); }
