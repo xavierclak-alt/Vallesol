@@ -8605,6 +8605,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
           /* donde la autopista se estrecha hasta carretera el terreno se corta con el ancho de la autopista */
           const anchas = []; for (const c of nv) if (c.cls === 'via' && !c.nivel) for (const id of [c.na, c.nb]) { const n = this.nodes.get(id); if (n.segs.size === 2 && [...n.segs].some((q) => TIPOS[this.segs.get(q).tipo].cls === 'auto')) { const e = id === c.na ? 0 : c.len; anchas.push({ pts: c.pts.filter((q) => Math.abs(q.s - e) < 80), hw: 12, tp: null }); } }
           m.carve(nv.concat(anchas), this.chains.filter((c) => !c._nueva)); m.redondear(); }
+        if (nv.length) for (const c of this.chains) if (!c._nueva && !c.nivel) for (const q of c.pts) if (!q.bridge && !q.tunel && !q.fijo) q.y = m.heightAt(q.x, q.z); /* el corte también mueve un poco el terreno bajo las vías vecinas: se vuelven a apoyar en él ahora, no en el siguiente recálculo */
         for (const c of this.chains) if (c._nueva || c.nivel) for (const q of c.pts) if (!q.bridge && !q.tunel && !q.fijo) { const h = m.heightAt(q.x, q.z); if (c.nivel > 0 && q.y > h + 0.35) q.bridge = 1; else q.y = h; }
         if (nv.some((c) => c.pts.some((q) => q.bridge))) { for (const q of this.segs.values()) q.nuevo = false; return this.rebuild(true); } } /* con el terreno ya cortado, los puentes se recalculan: queda igual que al volver a abrir la partida */
       V3.Cruces.perfilar(this);
