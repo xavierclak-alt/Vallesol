@@ -1,8 +1,8 @@
-# Vallesol
+# Valletrópolis
 
-![Vallesol](wiki/img/ui-barrios.jpg)
+![Valletrópolis](wiki/img/ui-barrios.jpg)
 
-> 🚧 **Work in progress / En construcción.** El juego cambia casi a diario: puede haber errores y partidas guardadas que dejen de funcionar entre versiones.
+> 🚧 **Fase: Alpha.** El juego cambia casi a diario: puede haber errores y partidas guardadas que dejen de funcionar entre versiones.
 
 Un constructor de ciudades en 3D que se juega en el navegador y en el teléfono. Trazas calles, zonificas, levantas servicios y ves crecer tu ciudad.
 
@@ -10,7 +10,7 @@ Un constructor de ciudades en 3D que se juega en el navegador y en el teléfono.
 
 ## Sobre este proyecto
 
-Vallesol lo hizo una persona que no es programadora, pero sí fan de los city builders. Es un proyecto personal de aficionado, hecho con ayuda de una IA, y sigue cambiando casi a diario.
+Valletrópolis (antes Vallesol) lo hizo una persona que no es programadora, pero sí fan de los city builders. Es un proyecto personal de aficionado, hecho con ayuda de una IA, y sigue cambiando casi a diario.
 
 ## Novedades
 

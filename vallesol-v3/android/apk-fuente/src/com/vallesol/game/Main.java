@@ -69,7 +69,7 @@ public class Main extends Activity {
         }
       } catch (Exception e) { /* sin conexión: se abre la versión que hay */ }
       final boolean n2 = nueva;
-      runOnUiThread(new Runnable() { public void run() { web.loadUrl(paginaActual()); if (n2) Toast.makeText(Main.this, "Vallesol actualizado", Toast.LENGTH_SHORT).show(); } });
+      runOnUiThread(new Runnable() { public void run() { web.loadUrl(paginaActual()); if (n2) Toast.makeText(Main.this, "Valletrópolis actualizado", Toast.LENGTH_SHORT).show(); } });
     } }).start();
   }
   InputStream abrir(String u) throws IOException { HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setConnectTimeout(5000); c.setReadTimeout(20000); c.setUseCaches(false); return c.getInputStream(); }

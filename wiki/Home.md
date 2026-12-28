@@ -1,8 +1,8 @@
-# Wiki de Vallesol
+# Wiki de Valletrópolis
 
-Vallesol es un constructor de ciudades en 3D que se juega en el navegador y en Android. Lo hizo un aficionado a los city builders que no es programador, con ayuda de una IA. Esta wiki explica cómo se juega.
+Valletrópolis (antes Vallesol) es un constructor de ciudades en 3D que se juega en el navegador y en Android. Lo hizo un aficionado a los city builders que no es programador, con ayuda de una IA. Esta wiki explica cómo se juega.
 
-> 🚧 **Work in progress / En construcción.** El juego cambia casi a diario. Las páginas describen lo que hay hoy y pueden quedar atrasadas.
+> 🚧 **Fase: Alpha.** El juego cambia casi a diario. Las páginas describen lo que hay hoy y pueden quedar atrasadas.
 
 ![Interfaz del juego](img/ui-barrios.jpg)
 
