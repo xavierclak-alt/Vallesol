@@ -1079,16 +1079,67 @@ body#nx[data-ui=lateral] #nxUndo{width:94px;height:52px;border-radius:16px}
 /* ---------- Tablero: ciudad, herramientas y tiempo en una sola franja; el mapa queda libre arriba ---------- */
 body#nx[data-ui=tablero]{--p:#202322f8;--p2:#303533;--p3:#434a47;--pz:#121413;--fc:#202322fe;--tx:#f1f4f2;--mu:#b4beb9;--b:#ffffff1a;--ac:#7fd6b4;--osc:#06281b;--ok:#7fd6b4;--mal:#ff8a75}
 body#nx[data-ui=tablero] :is(#riel .cir,#fly,#nxPil,.tile.card,.pest,#nxTop>button,#velBtns,#velBtns button,#nxDemC,#nxUndo,#inspector,#tablero,#panelVistas,#consejo,#panelGob,#nxMenu,.nxL button,#panelVistas .vc,#tbTabs button,.nxB1,.nxB2,.nxB3,#nxX,#nxLupa){border-radius:5px!important}
-@media (min-width:1180px) and (min-height:600px){
-body#nx[data-ui=tablero]{--br:76px;--arr:14px}
+/* la franja se adapta: --est = fila de ciudad y tiempo, --fila = fila de herramientas. De entrada van en dos filas (celular de pie y tableta);
+   en pantalla ancha y en el celular acostado, en una. --sb/--sl/--sr = bordes que tapa el propio aparato. */
+body#nx[data-ui=tablero]{--sb:env(safe-area-inset-bottom,0px);--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--fila:74px;--est:58px;--br:calc(var(--fila) + var(--est) + var(--sb));--pie:calc(var(--fila) + var(--sb));--arr:14px}
 body#nx[data-ui=tablero] #hud::after{content:"";position:fixed;left:0;right:0;bottom:0;height:var(--br);background:var(--fc);box-shadow:0 -1px 0 #ffffff1f,0 -4px 16px #0005;z-index:10;pointer-events:none}
-body#nx[data-ui=tablero] :is(#nxInfo,#nxTop){top:auto;bottom:0;height:var(--br);background:none;box-shadow:none}
-body#nx[data-ui=tablero] #nxInfo{left:4px;width:286px;box-sizing:border-box;border-radius:0}body#nx[data-ui=tablero] #nxCiu{min-width:0;overflow:hidden}body#nx[data-ui=tablero] #nxCiu b{overflow:hidden;text-overflow:ellipsis}
-body#nx[data-ui=tablero] #nxTop{right:12px}body#nx[data-ui=tablero] #nxTop>button{width:44px;box-shadow:none;background:var(--p2)}body#nx[data-ui=tablero] #nxTop>button.on{background:var(--ac)!important}body#nx[data-ui=tablero] #nxRel{background:none;box-shadow:none;padding:0}
-body#nx[data-ui=tablero] #riel{left:290px!important;right:434px!important;translate:none!important;width:auto!important;min-width:0;border-radius:0;box-shadow:inset 1px 0 #ffffff1f,inset -1px 0 #ffffff1f;background:none!important;padding:4px 8px;gap:2px}
-body#nx[data-ui=tablero] #riel .cir .ci{height:38px}body#nx[data-ui=tablero] #riel .cir .cn{font-size:12.5px}
-body#nx[data-ui=tablero] :is(#nxUndo,#nxDemC,#nxCam){bottom:calc(var(--br) + 10px)}body#nx[data-ui=tablero] #nxUndo{left:10px}body#nx[data-ui=tablero] #nxDemC{right:12px}
+body#nx[data-ui=tablero]:is(.nx-dis,.nx-dis3) #hud::after{display:none}
+body#nx[data-ui=tablero] :is(#nxInfo,#nxTop){position:fixed;top:auto;bottom:var(--pie);height:var(--est);background:none;box-shadow:none}
+body#nx[data-ui=tablero] #nxInfo{left:calc(4px + var(--sl));border-radius:0}body#nx[data-ui=tablero] #nxCiu{min-width:0;overflow:hidden}body#nx[data-ui=tablero] #nxCiu b{overflow:hidden;text-overflow:ellipsis}
+body#nx[data-ui=tablero] #nxTop{right:calc(10px + var(--sr))}body#nx[data-ui=tablero] #nxTop>button{width:44px;height:44px;box-shadow:none;background:var(--p2)}body#nx[data-ui=tablero] #nxTop>button.on{background:var(--ac)!important}body#nx[data-ui=tablero] #nxRel{background:none;box-shadow:none;padding:0}
+body#nx[data-ui=tablero] #riel{position:fixed!important;left:var(--sl)!important;right:var(--sr)!important;bottom:var(--sb)!important;height:var(--fila)!important;translate:none!important;width:auto!important;min-width:0;border-radius:0;box-shadow:inset 0 1px #ffffff1f;background:none!important;padding:4px 8px;gap:2px}
+body#nx[data-ui=tablero] #riel .cir .ci{height:38px}body#nx[data-ui=tablero] #riel .cir .cn{font-size:12.5px;white-space:nowrap}
+body#nx[data-ui=tablero] :is(#nxUndo,#nxDemC,#nxCam){bottom:calc(var(--br) + 10px)}body#nx[data-ui=tablero] #nxUndo{left:calc(10px + var(--sl))}body#nx[data-ui=tablero] #nxDemC{right:12px}
 body#nx[data-ui=tablero] #globo{top:14px!important}
+body#nx[data-ui=tablero] :is(#inspector,#consejo,#panelGob,#panelVistas,#tablero,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu){max-height:calc(100dvh - var(--arr) - var(--br) - 12px)!important}
+/* deshacer y los avisos se apoyan sobre lo más alto que haya abajo; con un panel abierto, deshacer deja sitio */
+body#nx[data-ui=tablero] #aviso,body#nx[data-ui=tablero] #nxFin{bottom:calc(max(var(--sob),var(--br)) + 10px)!important}
+@media (max-width:1179px),(max-height:520px){body#nx[data-ui=tablero] #nxUndo{bottom:calc(max(var(--sob),var(--br)) + 10px)}body#nx[data-ui=tablero].nx-pan #nxUndo{display:none}body#nx[data-ui=tablero] #nxInfo{max-width:calc(100vw - 440px);box-sizing:border-box}body#nx[data-ui=tablero] #nxDin{flex:none}}
+/* una fila: pantalla ancha */
+@media (min-width:1180px) and (min-height:521px){
+body#nx[data-ui=tablero]{--fila:76px;--est:76px;--br:calc(var(--fila) + var(--sb));--pie:var(--sb)}
+body#nx[data-ui=tablero] #nxInfo{width:286px;box-sizing:border-box}
+body#nx[data-ui=tablero] #riel{left:290px!important;right:434px!important;box-shadow:inset 1px 0 #ffffff1f,inset -1px 0 #ffffff1f}
+}
+/* celular de pie */
+body#nx[data-ui=tablero].nx-tel{--fila:60px;--est:52px;--arr:8px}
+body#nx[data-ui=tablero].nx-tel #nxInfo{padding:0 2px;gap:0;max-width:calc(100vw - 206px)}body#nx[data-ui=tablero].nx-tel #riel .cir{flex:1 1 auto}body#nx[data-ui=tablero].nx-tel #nxTop{right:calc(6px + var(--sr));gap:5px}
+body#nx[data-ui=tablero].nx-tel #riel{padding:3px 2px;gap:0}body#nx[data-ui=tablero].nx-tel #riel .cir .ci{height:32px}body#nx[data-ui=tablero].nx-tel #riel .cir .cn{font-size:12px;letter-spacing:-.02em}
+/* celular acostado: una fila; si es corto, las herramientas quedan en iconos */
+@media (max-height:520px) and (orientation:landscape){
+body#nx[data-ui=tablero].nx-tel{--fila:56px;--est:56px;--br:calc(var(--fila) + var(--sb));--pie:var(--sb)}
+body#nx[data-ui=tablero].nx-tel #nxInfo{width:158px;box-sizing:border-box}body#nx[data-ui=tablero].nx-tel #nxDin b{font-size:14.5px;letter-spacing:-.02em}body#nx[data-ui=tablero].nx-tel #nxDin{padding:6px 4px}body#nx[data-ui=tablero].nx-tel #nxCara svg{width:32px;height:32px}
+body#nx[data-ui=tablero].nx-tel #riel{left:calc(164px + var(--sl))!important;right:calc(202px + var(--sr))!important;box-shadow:inset 1px 0 #ffffff1f,inset -1px 0 #ffffff1f}
+}
+@media (max-height:520px) and (orientation:landscape) and (max-width:850px){body#nx[data-ui=tablero].nx-tel #riel .cir .cn{font-size:11px;letter-spacing:-.03em}}
+@media (max-height:520px) and (orientation:landscape) and (max-width:780px){body#nx[data-ui=tablero].nx-tel #riel .cir .cn{display:none}body#nx[data-ui=tablero].nx-tel #riel .cir :is(.ci,.ci svg){width:38px}body#nx[data-ui=tablero].nx-tel #riel .cir .ci{height:42px}}
+@media (max-width:350px){body#nx[data-ui=tablero].nx-tel #nxTop{gap:3px}body#nx[data-ui=tablero].nx-tel #nxTop>button{width:40px}body#nx[data-ui=tablero].nx-tel #riel .cir .cn{font-size:10.5px}body#nx[data-ui=tablero].nx-tel #nxDin b{font-size:13px}body#nx[data-ui=tablero].nx-tel #nxInfo{max-width:calc(100vw - 184px)}body#nx[data-ui=tablero].nx-tel #riel .cir :is(.ci,.ci svg){width:38px}}
+/* menús: en cuadrícula, para verlo casi todo sin bajar */
+body#nx[data-ui=tablero] #nxMenu{width:470px!important}body#nx[data-ui=tablero] #nxMenu .nxL{grid-template-columns:1fr 1fr;gap:6px}body#nx[data-ui=tablero] #nxMenu .nxL button{min-width:0;padding:5px 11px;gap:10px;font-size:14px}body#nx[data-ui=tablero] #nxMenu .disL{grid-template-columns:1fr}
+body#nx[data-ui=tablero] #nxMenu h4{margin:10px 0 6px}body#nx[data-ui=tablero] #nxMenu .nxL svg{flex:none}
+body#nx[data-ui=tablero] #nxMenu small{display:none}body#nx[data-ui=tablero] #nxMenu .disL small{display:block}
+@media (min-width:761px) and (min-height:521px){body#nx[data-ui=tablero] #panelVistas{width:470px!important}body#nx[data-ui=tablero] #panelVistas .vrej{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:1180px) and (min-height:521px){body#nx[data-ui=tablero] #fly{width:min(1080px,100vw - 28px)!important}body#nx[data-ui=tablero].nx-col #nxDemC{display:none}}
+/* lo que se construye sale pegado a la franja, de lado a lado, con todas las categorías a la vista */
+@media (max-width:1179px),(max-height:520px){
+body#nx[data-ui=tablero]:is(#nx) #fly{left:0!important;right:0!important;translate:none!important;width:100%!important;bottom:var(--br)!important;border-radius:0!important;box-shadow:0 -1px 0 #ffffff1f,0 -6px 18px #0005!important;padding:8px calc(10px + var(--sr)) 8px calc(10px + var(--sl))!important}
+}
+@media (max-width:1179px) and (min-height:521px){
+body#nx[data-ui=tablero] #fly #nivel2{flex-wrap:wrap;overflow:visible;margin:0 0 8px!important}body#nx[data-ui=tablero] #fly #nivel2 .pest{flex:1 0 auto;height:40px;padding:0 10px}
+body#nx[data-ui=tablero] #fly:not(.op) #flyTit{display:flex!important;min-height:40px;margin:0 100px 8px 4px!important;font-size:17px!important}body#nx[data-ui=tablero] #fly.busca #flyTit{display:none!important}
+body#nx[data-ui=tablero] #fly #nivel3{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));overflow:hidden auto;max-height:min(34dvh,300px)!important;align-content:start;-webkit-mask:none!important;mask:none!important}body#nx[data-ui=tablero] #fly #nivel3 .tile.card{width:auto}
+body#nx[data-ui=tablero] #nxGr{flex-wrap:wrap;overflow:visible;margin:0 0 8px}
+}
+/* celular de pie: los paneles ocupan el ancho y se apoyan en la franja, cerca del pulgar */
+@media (max-width:760px) and (orientation:portrait){
+body#nx[data-ui=tablero].nx-tel :is(#consejo,#panelGob,#panelVistas,#tablero,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu,#inspector.mas){left:0!important;right:0!important;width:100%!important;max-width:none!important;top:auto!important;bottom:var(--br)!important;border-radius:14px 14px 0 0!important;max-height:min(74dvh,100dvh - var(--br) - 40px)!important}
+body#nx[data-ui=tablero].nx-tel #nxMenu small{display:none}body#nx[data-ui=tablero].nx-tel #nxMenu .disL small{display:block}
+}
+@media (max-width:350px){body#nx[data-ui=tablero].nx-tel #nxMenu .nxL button{font-size:13px;padding:5px 8px;gap:8px}}
+/* celular acostado: hay ancho y falta alto, así que tres y cuatro columnas */
+@media (max-height:520px) and (orientation:landscape){
+body#nx[data-ui=tablero].nx-tel :is(#nxMenu,#panelVistas){width:min(640px,100vw - 16px)!important}body#nx[data-ui=tablero].nx-tel #nxMenu .nxL{grid-template-columns:repeat(3,1fr);gap:5px}body#nx[data-ui=tablero].nx-tel #nxMenu .disL{grid-template-columns:1fr 1fr}body#nx[data-ui=tablero].nx-tel #nxMenu .nxL button{min-height:42px;font-size:13px}body#nx[data-ui=tablero].nx-tel #nxMenu small{display:none}body#nx[data-ui=tablero].nx-tel #nxMenu .disL small{display:block}
+body#nx[data-ui=tablero].nx-tel #panelVistas .vrej{grid-template-columns:repeat(4,1fr)}body#nx[data-ui=tablero].nx-tel #panelVistas .vc{height:42px;font-size:12.5px;padding:0 7px;gap:6px}
 }
 /* teléfono de pie: un saldo de nueve cifras no se monta sobre los botones */
 @media (max-width:480px) and (orientation:portrait){body#nx.nx-tel #nxInfo{max-width:calc(100vw - 222px);box-sizing:border-box}body#nx.nx-tel #nxDin{padding:6px 4px;min-width:0}body#nx.nx-tel #nxDin b{font-size:14.5px;letter-spacing:-.02em}body#nx.nx-tel #nxCara svg{width:30px;height:30px}}
