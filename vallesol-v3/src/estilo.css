@@ -857,7 +857,7 @@ body#nx :is(#inspector,#consejo,#panelGob,#panelTraf,#lineasP,#panelVecinos,#pan
 #nxX,#nxLupa{position:fixed;z-index:18;width:42px;height:42px;border:0;border-radius:13px;background:var(--p2);color:var(--tx);display:none;place-items:center;cursor:pointer}
 #nxX{left:0;top:0}#nxX:hover,#nxLupa:hover{background:var(--p3)}body.nx-col.nx-on #nxX{display:grid}#nxX span{display:grid}
 #fly #nxLupa{display:grid;position:absolute;right:58px;top:8px;width:40px;height:40px}
-body#nx #fly{display:block}body#nx #fly:is(.oculto,.rec){display:none!important}body#nx #fly.op :is(#nivel2,#nivel3,#nxGr,#nxLupa,#flyBus){display:none!important}body#nx #fly:not(.op) :is(#nxOp,#ficha){display:none!important}
+body#nx #fly{display:block}body#nx #fly.oculto{display:none!important}body#nx #fly.op :is(#nivel2,#nivel3,#nxGr,#nxLupa,#flyBus){display:none!important}body#nx #fly:not(.op) :is(#nxOp,#ficha){display:none!important}
 body#nx #flyTit{display:none!important}body#nx #fly.op #flyTit{display:flex!important;min-height:40px;margin:0 60px 6px 4px!important;font-size:17px!important}
 body#nx #flyBus{display:none;height:40px;width:calc(100% - 100px)!important;box-sizing:border-box;background:var(--pz);border-radius:12px;margin:0 0 8px!important;font-size:15px}body#nx #fly.busca #flyBus{display:block}body#nx #fly.busca #nivel2{display:none!important}
 body#nx #fly #nivel2{-webkit-mask:none!important;mask:none!important;width:auto!important;max-width:none!important;min-height:40px;margin:0 100px 8px 0!important;padding:0!important;display:flex;flex-wrap:nowrap;gap:6px;max-height:none;overflow:auto hidden;scrollbar-width:none;align-items:center}body#nx #fly #nivel2 .pest{flex:none}
@@ -1140,3 +1140,58 @@ body#nx[data-ui=tablero].nx-tel #panelVistas .vrej{grid-template-columns:repeat(
 }
 /* teléfono de pie: un saldo de nueve cifras no se monta sobre los botones */
 @media (max-width:480px) and (orientation:portrait){body#nx.nx-tel #nxInfo{max-width:calc(100vw - 222px);box-sizing:border-box}body#nx.nx-tel #nxDin{padding:6px 4px;min-width:0}body#nx.nx-tel #nxDin b{font-size:14.5px;letter-spacing:-.02em}body#nx.nx-tel #nxCara svg{width:30px;height:30px}}
+
+/* ---------- construyendo: la tira se queda compacta (.rec) y encima va #nxPil con las opciones; --fh es el alto de la tira ---------- */
+#nxPil{bottom:calc(var(--br) + 8px + var(--fh,0px))}.nx-tel #nxPil{bottom:calc(var(--br) + 6px + var(--fh,0px))}
+#nxPil .cam{display:none}
+body#nx#nx #fly.rec:not(.col){padding:7px 9px!important}
+body#nx#nx #fly.rec:not(.col) #flyTit{display:none!important}
+body#nx#nx #fly.rec:not(.col) #nivel2{margin:0 48px 6px 0!important;min-height:34px;flex-wrap:nowrap;overflow:auto hidden}body#nx#nx #fly.rec:not(.col) #nivel2 .pest{height:34px;padding:0 11px;font-size:13.5px}
+body#nx#nx #fly.rec:not(.col) #nxGr{margin:0 0 6px;flex-wrap:nowrap;overflow:auto hidden}body#nx#nx #fly.rec:not(.col) #nxGr button{height:30px}
+body#nx #fly.rec:not(.col) #nxLupa{right:9px;top:7px;width:38px;height:34px}body#nx#nx.nx-col #fly.rec:not(.col) #nivel2{margin-right:100px!important}body#nx.nx-col #fly.rec:not(.col) #nxLupa{right:56px}
+body#nx#nx #fly.rec:not(.col) #nivel3{display:flex;flex-wrap:nowrap;gap:5px;overflow:auto hidden;max-height:none!important;padding:0;scrollbar-width:none}
+body#nx#nx #fly.rec:not(.col) #nivel3 .tile.card,body#nx#nx #fly.rec:not(.col) #nivel3 .tile.card:has(.mues){flex:0 0 auto;width:auto;max-width:190px;height:46px;flex-direction:row;align-items:center;gap:7px;padding:4px 10px 4px 5px;border-radius:11px}
+body#nx#nx #fly.rec:not(.col) #nivel3 .card .ph,body#nx#nx #fly.rec:not(.col) #nivel3 .card:has(.mues) .ph{width:46px;height:36px;flex:none;margin:0;font-size:20px;overflow:hidden}body#nx#nx #fly.rec:not(.col) #nivel3 .card .ph :is(svg,img){max-width:46px;max-height:36px}
+body#nx#nx #fly.rec:not(.col) #nivel3 .card .nm{font-size:13.5px;line-height:1.15;text-align:left;-webkit-line-clamp:2}body#nx#nx #fly.rec:not(.col) #nivel3 .card .nm small{display:none}
+body#nx#nx #fly.rec:not(.col) .nxSep{flex-basis:auto;padding:0 2px 0 7px}body#nx#nx #fly.rec:not(.col) .nxSep span{writing-mode:horizontal-tb;rotate:none}
+/* Lateral: en columna sobra sitio, la tira sigue entera y solo deja libre la franja de las opciones */
+body#nx#nx[data-ui=lateral] #fly.rec.col{max-height:calc(100vh - 236px)!important}
+/* barra de vías */
+#nxPil.via{flex-wrap:wrap;gap:6px;padding:7px;width:max-content;max-width:calc(100vw - 20px)}
+#nxPil.via>.vN{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:7px}
+#nxPil.via>.vO{flex:0 0 100%;min-width:0;display:flex;justify-content:safe center;overflow:auto hidden;scrollbar-width:none;border-top:1px solid var(--b);padding-top:6px}
+#nxPil.via>.vO>div{display:flex;align-items:center;gap:2px;flex:none}#nxPil.via>.vO>div+div{border-left:1px solid var(--b);margin-left:6px;padding-left:6px}
+#nxPil.via .vB{height:48px;min-width:60px;padding:4px 6px 3px;flex-direction:column;justify-content:space-between;gap:1px;border-radius:10px;background:none;font-size:12.5px;font-weight:600}
+#nxPil.via .vB b{font-size:15px;line-height:22px}#nxPil.via .vB:hover{background:var(--p2)}#nxPil.via .vB.on{background:var(--ac);color:var(--osc)}
+#nxPil.via .vA p{width:58px;margin:0;text-align:center}#nxPil.via .vA b{font-size:14px}#nxPil.via .vA small{font-size:12.5px}
+#nxPil.via .vP{width:38px;height:42px;padding:0;justify-content:center}#nxPil.via .vP:disabled{opacity:.35;pointer-events:none}
+#nxPil button:focus-visible{outline:2px solid var(--ac);outline-offset:-2px}
+/* con sitio de sobra, una sola fila */
+@media (min-width:1500px){#nxPil.via{flex-wrap:nowrap}#nxPil.via>.vO{order:1;flex:0 1 auto;border-top:0;border-left:1px solid var(--b);padding:0 0 0 7px}#nxPil.via>button{order:2}#nxPil.via>.vN{flex:none}}
+@media (max-width:1499px) and (min-width:761px) and (min-height:521px){#nxPil.via{max-width:min(800px,100vw - 20px)}}
+@media (max-width:1499px){body#nx[data-ui=tablero]:has(#fly.rec:not(.oculto)) #nxDemC{display:none}}
+@media (max-width:760px) and (orientation:portrait){#nxPil.via{width:calc(100vw - 16px)}#nxPil.via>.vO{justify-content:flex-start}#nxPil.via .vM span{display:none}#nxPil.via .vM{width:42px;padding:0;justify-content:center}}
+/* teléfono acostado: poca altura; la tira se esconde y se vuelve a ella con «Cambiar» */
+@media (max-height:520px){body#nx#nx #fly.rec:not(.col){display:none!important}#nxPil .cam{display:flex}#nxPil.via{flex-wrap:nowrap}#nxPil.via>.vN,#nxPil.via .vM{display:none}#nxPil.via>.vO{order:-1;flex:1 1 auto;justify-content:flex-start;border:0;padding:0}}
+/* los botones de cámara suben por encima de lo que haya abajo */
+body#nx.nx-tel:has(#nxPil:not(.oculto)) #nxCam{bottom:calc(max(var(--sob),var(--br)) + 8px)!important}
+
+/* ---------- crear el mundo ---------- */
+body#nx .inCrea{--col:456px;background:radial-gradient(circle at 65% 45%,#2c4a58,#16202a 75%)}body#nx .inCrea>.caja{width:min(var(--col),100vw)}body#nx .inCrea>.caja>h2{font-size:28px}
+body#nx .inCrea h3{font:700 16.5px/1.2 Figtree,sans-serif;margin:22px 0 9px;color:var(--tx)}body#nx .inCrea #rNombre{width:100%;box-sizing:border-box;min-height:50px;font-size:18px;font-weight:600}
+.crG{display:grid;gap:8px}.cr3{grid-template-columns:repeat(3,1fr)}.cr2{grid-template-columns:repeat(4,1fr)}
+.inCrea [data-g]{min-width:0;border:0;border-radius:13px;background:var(--p2);color:var(--tx);font:600 13.5px/1.2 Figtree,sans-serif;cursor:pointer;box-shadow:inset 0 0 0 0 var(--ac);transition:background .15s,box-shadow .15s}
+.inCrea [data-g]:hover{background:var(--p3)}.inCrea [data-g][aria-pressed=true]{background:var(--ac);color:var(--osc)}.inCrea :is([data-g],#regionCanvas):focus-visible{outline:3px solid var(--tx);outline-offset:2px}
+.inCrea [data-g] b{font-weight:600}.crG [data-g]{display:flex;flex-direction:column;align-items:center;gap:6px;padding:5px 5px 9px;text-align:center}
+.crG :is(canvas,.crAz){width:100%;height:74px;border-radius:9px;object-fit:cover;display:grid;place-items:center;background:var(--pz)}.crAz{color:var(--ac);font-style:normal}.crG img:not([src]){opacity:.35}.crG img{width:100%;aspect-ratio:22/13;border-radius:9px;object-fit:cover;background:var(--pz)}
+.crD [data-g]{padding:11px 4px;gap:3px}.crD b{font-size:14.5px}.crD small{font-size:12.5px;color:var(--mu);white-space:nowrap}.crD [aria-pressed=true] small{color:inherit}
+.crS{display:flex;gap:3px;padding:3px;border-radius:13px;background:var(--pz)}.crS [data-g]{flex:1;height:42px;background:none;border-radius:10px}
+.inCrea details{margin-top:14px}body#nx .inCrea summary.cmp{cursor:pointer;font-size:15.5px;margin:0;padding:13px 0}.inCrea details+details{margin-top:0}.inCrea details .fila>div{min-width:0;flex:1}.inCrea details :is(select,input){width:100%;box-sizing:border-box}
+body#nx .inCrea #regionCanvas{left:calc(var(--col) + (100vw - var(--col))/2);top:calc(50% - 34px);width:min(100vw - var(--col) - 48px,100vh - 116px);cursor:pointer;box-shadow:0 14px 44px #0007;transition:filter .2s,opacity .2s}body#nx .inCrea #regionCanvas.gen{opacity:.45;filter:blur(3px);cursor:progress}
+#crMapa{position:fixed;left:calc(var(--col) + (100vw - var(--col))/2);bottom:14px;translate:-50% 0;display:flex;align-items:center;gap:20px;width:max-content;color:var(--tx)}#crMapa .btn{margin:0;width:auto;min-height:48px;padding:0 18px 0 14px}
+.inCrea #rLeyenda{display:flex;gap:16px;font:500 14px Figtree,sans-serif}.inCrea #rLeyenda span{display:flex;align-items:center;gap:7px}.inCrea #rLeyenda i{width:20px;height:5px;border-radius:3px}.inCrea #rLeyenda .tr{background:repeating-linear-gradient(90deg,#fff 0 5px,#3d434d 5px 9px)}.inCrea #rLeyenda .pu{width:10px;height:10px;border-radius:50%;background:#d2513a;box-shadow:0 0 0 2px #fff}
+.inCrea .inPie{box-shadow:0 -1px 0 var(--b)}.inPie #rPista{grid-column:1/-1;margin:2px 0 4px;font-size:14.5px;line-height:1.35;min-height:20px;color:var(--tx)}.inPie #rPista.mal{color:var(--mal)}
+@media (max-width:1100px){#crMapa #rLeyenda{display:none}body#nx .inCrea{--col:400px}}
+@media (max-height:500px){body#nx .inCrea{--col:min(400px,56vw)}body#nx .inCrea #regionCanvas{left:calc(var(--col) + (100vw - var(--col))/2);top:50%;width:min(100vw - var(--col) - 20px,100vh - 20px)}#crMapa{left:auto;right:16px;translate:none}}
+@media (max-width:760px) and (orientation:portrait){body#nx .inCrea>.caja{width:100vw}body#nx .inCrea #regionCanvas{left:50%;top:19vh;width:min(100vw - 24px,38vh - 16px)}#crMapa{left:auto;right:10px;bottom:calc(62vh + 12px);translate:none}#crMapa .btn span{display:none}#crMapa .btn{width:48px;padding:0;justify-content:center}}
+@media (prefers-reduced-motion:reduce){.inCrea *{transition:none!important}}

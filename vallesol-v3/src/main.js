@@ -319,8 +319,9 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     /* fondo que llena la cuadra: hasta la mitad si enfrente hay otra calle, o hasta topar con otro lote, el agua o un servicio (12-42 m) */
     _fondoCuadra(x, z, nx, nz, lim) { /* lim: fondo fijo pedido; se acorta solo si antes hay otra calle, un lote o agua */
       const M = this.manz, G = V3.CFG.SZ / V3.Manzanas.RC, cerca = M._cerca(x + nx * 40, z + nz * 40, lim ? 170 : 110).filter((p) => p.zona);
-      for (let d = 3; d < (lim || 90); d += 1) { const px = x + nx * d, pz = z + nz * d, i = (px / V3.Manzanas.RC) | 0, j = (pz / V3.Manzanas.RC) | 0, m = i < 0 || j < 0 || i >= G || j >= G ? 3 : M.mask ? M.mask[j * G + i] : 0;
-        if (m && lim) return Math.max(12, d - 1.5); if (m) return V3.clamp(m === 1 ? d / 2 - 0.2 : d - 1.5, 12, 42); if (d > 6 && cerca.some((p) => V3.insidePoly(p.poly, px, pz))) return V3.clamp(d - 1.1, 10, lim || 42); }
+      const dos = lim && lim <= 36; /* lotes de vivienda: si la manzana no da para dos filas con ese fondo, cada una toma la mitad */
+      for (let d = 3; d < (dos ? lim * 2 : lim || 90); d += 1) { const px = x + nx * d, pz = z + nz * d, i = (px / V3.Manzanas.RC) | 0, j = (pz / V3.Manzanas.RC) | 0, m = i < 0 || j < 0 || i >= G || j >= G ? 3 : M.mask ? M.mask[j * G + i] : 0;
+        if (m && lim) { if (dos && m === 1 && d >= 24) return Math.min(lim, d / 2 - 0.2); return Math.min(lim, Math.max(12, d - 1.5)); } if (m) return V3.clamp(m === 1 ? d / 2 - 0.2 : d - 1.5, 12, 42); if (d > 6 && cerca.some((p) => V3.insidePoly(p.poly, px, pz))) return Math.min(lim || 42, Math.max(10, d - 1.1)); }
       return lim || 34;
     }
     _lotePreview(dashL, h, T) { this._loteInfo = ''; const mal = this._lotePreview0(dashL, h, T), inf = $('rzInfo'); this._tipLote(mal); if (inf) { const q = this._loteInfo || ''; if (inf.textContent !== q) inf.textContent = q; inf.style.display = q ? '' : 'none'; } const el = $('rzAyuda'); if (el && this._rzBase != null) { const txt = mal ? '⚠ ' + mal : this._rzBase ? '💡 ' + this._rzBase : ''; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('mal', !!mal); el.style.display = txt ? '' : 'none'; } }
@@ -939,7 +940,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       await L.paso('Liberando la ciudad anterior', 0.02);
       if (this.mundo) this._limpiar();
       await L.paso('Terreno', 0.08);
-      const reg = V3.Region.make(d.reg.seed, d.reg.agua || 0, d.reg.mundo, d.reg.estilo, d.reg.gen); V3.setEstilo(d.reg.estilo || 'norte', d.reg.seed);
+      const reg = V3.Region.make(d.reg.seed, d.reg.agua || 0, d.reg.mundo, d.reg.estilo, d.reg.gen); V3.CFG.setRN(reg.rn); V3.setEstilo(reg.estilo, d.reg.seed); V3.setMedidas(reg.estilo, !!reg.real);
       reg.dinero = d.reg.dinero; reg.prestamo = d.reg.prestamo; this.reg = reg; this.sx = d.sx; this.sy = d.sy; this.nombre = d.nombre || 'Vallesol'; this.regionNombre = d.regionNombre || this.nombre; this.id = d.id || 'c_' + Date.now() + '_' + d.sx + d.sy;
       const k0 = d.k || 1; V3.CFG.setK(k0); this.k = k0; this.comp = new Set((d.comp || [[0, 0]]).map((a) => a[0] + ',' + a[1]));
       { const sc = this.sun.shadow.camera; sc.left = -SZ * 0.6; sc.right = SZ * 0.6; sc.top = SZ * 0.6; sc.bottom = -SZ * 0.6; sc.updateProjectionMatrix(); }
