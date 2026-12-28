@@ -2,6 +2,9 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Logo nuevo
+El juego estrena su logo (el rombo de señal con edificios y una calle): aparece en la portada, en la pestaña del navegador y en el icono de la app.
+
 ## 28 de diciembre de 2026 · Policía, bomberos, tráfico y tutorial
 
 ### Servicios que llegan de verdad

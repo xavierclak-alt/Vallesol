@@ -11,7 +11,7 @@ Constructor de ciudades 3D en un solo HTML, en fase **Alpha**. Se juega en el na
 - `vallesol-v3/src/`: el código. Un módulo nuevo se añade a `ORDEN` en `vallesol-v3/build.py`.
 - `index.html` (raíz): el juego compilado, lo que se publica. `version.json`: `{"v": minutos desde 1970}`; la app lo mira para actualizarse.
 - `wiki/`: la guía del juego; actualízala con cada función nueva, y `wiki/Novedades.md`.
-- `vallesol-v3/logos/`: propuestas de logo hechas a partir de un boceto del usuario.
+- `vallesol-v3/logos/`: propuestas de logo; el elegido es el C (señal), usado en portada, favicon, iconos web y app de Android.
 
 ## Compilar, probar y publicar
 1. `python3 vallesol-v3/build.py salida.html`
@@ -28,7 +28,6 @@ Los nombres internos `vallesol` (`window.vallesol`, bases `vallesol3` y `valleso
 `vallesol-v3/android/apk-fuente/construir.sh salida.apk`. App `com.valletropolis.game`. La clave está solo en la computadora del usuario (`~/.local/share/valletropolis`), nunca en el repositorio. La app vieja `com.vallesol.game` tiene otra clave, que no está en esa computadora: no desinstalarla, porque borraría sus ciudades.
 
 ## Pendiente
-- Que el usuario elija logo: A (color), B (dorado) o C (señal; es el que lleva la app de Android). La web sigue con el rombo liso.
 - Pasar las ciudades de la app vieja a la nueva: exportar .json en la vieja, copiarlos a Descargas e importarlos.
 - «Ciudades inspiradas»: sustituir las ciudades reales de `ciudades/` por otras ligeras con nombre inventado. Preguntar antes de borrar las reales.
 - Triángulos negros en el techo de algunos edificios de Europa occidental, vistos en una prueba; sin investigar.
