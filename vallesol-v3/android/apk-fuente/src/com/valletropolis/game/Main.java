@@ -1,4 +1,4 @@
-package com.vallesol.game;
+package com.valletropolis.game;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -37,7 +37,7 @@ public class Main extends Activity {
     });
     if (urlActualizacion().length() == 0) { web.loadUrl(paginaActual()); return; }
     /* con internet: primero se mira si hay versión nueva (máx. ~20 s) y luego se abre el juego ya actualizado */
-    web.loadDataWithBaseURL(null, "<body style='margin:0;background:#101418;color:#cfe3e8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh'>Vallesol · buscando actualización…</body>", "text/html", "UTF-8", null);
+    web.loadDataWithBaseURL(null, "<body style='margin:0;background:#101418;color:#cfe3e8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh'>Valletrópolis · buscando actualización…</body>", "text/html", "UTF-8", null);
     buscarActualizacion();
   }
 
