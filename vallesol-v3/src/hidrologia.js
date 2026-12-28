@@ -4,7 +4,7 @@
 (function () {
   'use strict';
   const V3 = window.V3;
-  const GC = 192, FN = 480; /* rejilla gruesa (hidrología) y fina (terreno final) sobre toda la región */
+  const GC9 = 192, FN9 = 480; /* rejilla gruesa (hidrología) y fina (terreno final) en una región de 9×9; las mayores llevan más celdas del mismo tamaño */
   const D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.4142], [1, -1, 1.4142], [-1, 1, 1.4142], [-1, -1, 1.4142]];
 
   class Heap { /* montículo mínimo por clave */
@@ -16,7 +16,7 @@
 
   /* baseFn(X,Z) = relieve base sin ríos. Devuelve el objeto hidro (rejillas) que usa Region.height */
   function construir(reg, baseFn, RS, WL) {
-    const G = reg.gen, seed = reg.seed, CC = RS / GC, FC = RS / FN, R = V3.rng(seed ^ 0x51ed270b);
+    const G = reg.gen, seed = reg.seed, GC = Math.round(GC9 * reg.rn / 9), FN = Math.round(FN9 * reg.rn / 9), CC = RS / GC, FC = RS / FN, R = V3.rng(seed ^ 0x51ed270b);
     const H = new Float32Array(GC * GC);
     for (let j = 0; j < GC; j++) for (let i = 0; i < GC; i++) H[j * GC + i] = baseFn((i + 0.5) * CC, (j + 0.5) * CC);
     /* suavizado + erosión térmica: los taludes empinados se desmoronan hacia abajo */
@@ -77,13 +77,13 @@
     const hidro = { GC, FN, CC, FC, F, H, hum, rio, acc, WL, RS, umbral };
     hidro.alt = (x, z) => { const fx = Math.min(FN - 1.001, Math.max(0, x / FC - 0.5)), fz = Math.min(FN - 1.001, Math.max(0, z / FC - 0.5)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; return (F[j * FN + i] * (1 - u) + F[j * FN + i + 1] * u) * (1 - v) + (F[(j + 1) * FN + i] * (1 - u) + F[(j + 1) * FN + i + 1] * u) * v; };
     hidro.humedad = (x, z) => { const fx = Math.min(GC - 1.001, Math.max(0, x / CC - 0.5)), fz = Math.min(GC - 1.001, Math.max(0, z / CC - 0.5)), i = fx | 0, j = fz | 0, u = fx - i, v = fz - j; return (hum[j * GC + i] * (1 - u) + hum[j * GC + i + 1] * u) * (1 - v) + (hum[(j + 1) * GC + i] * (1 - u) + hum[(j + 1) * GC + i + 1] * u) * v; };
-    hidro.pueblos = pueblos(hidro, H, hum, rio, R, WL);
-    hidro.arterias = reg.gen.v >= 3 ? V3.Trazado.vias(hidro, H, rio, R, WL, RS, Heap) : carreteras(hidro, H, rio, R, WL);
+    hidro.pueblos = pueblos(hidro, H, hum, rio, R, WL, Math.min(22, Math.round(8 * reg.rn * reg.rn / 81)));
+    hidro.arterias = V3.Trazado.vias(hidro, H, rio, R, WL, RS, Heap);
     return hidro;
   }
 
   /* pueblos: llanos, secos y cerca de agua o costa, separados entre sí */
-  function pueblos(h, H, hum, rio, R, WL) {
+  function pueblos(h, H, hum, rio, R, WL, max) {
     const { GC, CC } = h, cand = [];
     for (let j = 6; j < GC - 6; j += 2) for (let i = 6; i < GC - 6; i += 2) {
       const c = j * GC + i, y = H[c]; if (y < WL + 1.5 || y > WL + 40) continue;
@@ -93,41 +93,9 @@
       cand.push({ i, j, s: 1.5 - pend / 14 + (rn ? 0.5 : 0) + (mar ? 0.4 : 0) + R() * 0.5 + 0.3 * (1 - V3.smoothstep(WL + 6, WL + 40, y)) });
     }
     cand.sort((a, b) => b.s - a.s); const out = [];
-    for (const c of cand) { if (out.length >= 8) break; if (out.every((o) => Math.hypot(o.i - c.i, o.j - c.j) * CC > 2300)) out.push({ i: c.i, j: c.j, x: (c.i + 0.5) * CC, z: (c.j + 0.5) * CC, s: c.s }); }
+    for (const c of cand) { if (out.length >= max) break; if (out.every((o) => Math.hypot(o.i - c.i, o.j - c.j) * CC > 2300)) out.push({ i: c.i, j: c.j, x: (c.i + 0.5) * CC, z: (c.j + 0.5) * CC, s: c.s }); }
     return out;
   }
 
-  /* A* sobre la rejilla gruesa: costo por pendiente, agua (puente) y mar prohibido */
-  function ruta(h, H, rio, a, b, kp, kw, WL) {
-    const { GC } = h, n = GC * GC, g = new Float32Array(n).fill(1e9), from = new Int32Array(n).fill(-1), hp = new Heap(), S = a.j * GC + a.i, E = b.j * GC + b.i;
-    g[S] = 0; hp.push(0, S); const cerrado = new Uint8Array(n);
-    while (hp.n) {
-      const c = hp.pop(); if (cerrado[c]) continue; cerrado[c] = 1; if (c === E) break; const ci = c % GC, cj = (c / GC) | 0;
-      for (const [dx, dz, ds] of D8) { const x = ci + dx, z = cj + dz; if (x < 1 || z < 1 || x >= GC - 1 || z >= GC - 1) continue; const m = z * GC + x; if (cerrado[m]) continue; if (H[m] < WL - 0.5 && !rio[m]) continue; /* no se cruza el mar */
-        const pend = Math.abs(H[m] - H[c]) / (ds * h.CC); let cost = ds * (1 + kp * pend * 60) + (rio[m] || H[m] < WL + 0.3 ? kw : 0); const ng = g[c] + cost; if (ng < g[m]) { g[m] = ng; from[m] = c; hp.push(ng + Math.hypot(x - b.i, z - b.j) * 0.95, m); } }
-    }
-    if (g[E] >= 1e9) return null; const pts = []; for (let c = E; c >= 0; c = from[c]) { pts.push([(c % GC + 0.5) * h.CC, (((c / GC) | 0) + 0.5) * h.CC]); if (c === S) break; } return pts.reverse();
-  }
-  function suavizar(pts, pasadas) { for (let p = 0; p < pasadas; p++) { const o = [pts[0]]; for (let i = 0; i < pts.length - 1; i++) { const a = pts[i], b = pts[i + 1]; o.push([a[0] * 0.75 + b[0] * 0.25, a[1] * 0.75 + b[1] * 0.25], [a[0] * 0.25 + b[0] * 0.75, a[1] * 0.25 + b[1] * 0.75]); } o.push(pts[pts.length - 1]); pts = o; } return pts; }
-  function simplificar(pts, paso) { const o = [pts[0]]; let ac = 0; for (let i = 1; i < pts.length; i++) { ac += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]); if (ac >= paso || i === pts.length - 1) { o.push(pts[i]); ac = 0; } } return o; }
-  function carreteras(h, H, rio, R, WL) {
-    const P = h.pueblos, out = []; if (P.length < 2) return out;
-    const par = new Set(), key = (a, b) => (a < b ? a + '-' + b : b + '-' + a), dist = (a, b) => Math.hypot(P[a].x - P[b].x, P[a].z - P[b].z);
-    /* árbol de expansión mínimo entre pueblos + un par de enlaces extra */
-    const dentro = [0], enlaces = []; while (dentro.length < P.length) { let best = null; for (const a of dentro) for (let b = 0; b < P.length; b++) if (!dentro.includes(b)) { const d = dist(a, b); if (!best || d < best.d) best = { a, b, d }; } enlaces.push(best); dentro.push(best.b); }
-    const extra = []; for (let a = 0; a < P.length; a++) for (let b = a + 1; b < P.length; b++) if (!enlaces.some((e) => key(e.a, e.b) === key(a, b))) extra.push({ a, b, d: dist(a, b) }); extra.sort((x, y) => x.d - y.d);
-    for (const e of extra.slice(0, 2)) enlaces.push(e);
-    enlaces.sort((x, y) => y.d - x.d);
-    const grandes = P.map((p, i) => i).sort((a, b) => P[b].s - P[a].s).slice(0, 4);
-    const traza = (tipo, e, kp, kw) => { const r = ruta(h, H, rio, P[e.a], P[e.b], kp, kw, WL); if (!r || r.length < 3) return false; out.push({ tipo, pts: simplificar(suavizar(r, tipo === 'carretera' ? 2 : 3), tipo === 'carretera' ? 260 : 360) }); return true; };
-    let aut = 0;
-    for (const e of enlaces.slice().sort((x, y) => (grandes.includes(y.a) && grandes.includes(y.b) ? 1 : 0) - (grandes.includes(x.a) && grandes.includes(x.b) ? 1 : 0))) {
-      if (grandes.includes(e.a) && grandes.includes(e.b) && aut < 2) { if (traza('autopista', e, 3.2, 22)) { aut++; par.add(key(e.a, e.b)); continue; } }
-      traza('carretera', e, 1.6, 12);
-    }
-    /* ferrocarril: une los pueblos grandes, con pendientes suaves */
-    for (let i = 0; i < grandes.length - 1; i++) { const a = grandes[i], b = grandes[i + 1]; if (dist(a, b) < 9000) traza('rail', { a, b }, 5, 28); }
-    return out;
-  }
-  V3.Hidro = { construir, GC, FN };
+  V3.Hidro = { construir };
 })();

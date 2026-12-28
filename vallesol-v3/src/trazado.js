@@ -1,9 +1,9 @@
-/* Vallesol v3 — trazado de la red regional (gen.v 3): una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
+/* Vallesol v3 — trazado de la red regional: una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
    1) cada vía busca su ruta por la rejilla gruesa y paga por ir pegada a otra, por la orilla y por el centro de los pueblos;
    2) la ruta se alisa (curvas amplias, sin el zigzag de la rejilla);
    3) los cruces se enderezan y se resuelven: carretera × tren = paso a nivel; autopista × tren y carretera × autopista = puente (nivel 1);
    4) cerca de los pueblos grandes la carretera que pasa sobre la autopista recibe cuatro rampas.
-   Devuelve arterias { tipo, pts densos, d: 1 (no se vuelven a suavizar), nivel, alt, une }. Las regiones guardadas con gen.v 1 o 2 no pasan por aquí. */
+   Devuelve arterias { tipo, pts densos, d: 1 (no se vuelven a suavizar), nivel, alt, une }. */
 (function () {
   'use strict';
   const V3 = window.V3, PASO = 36, HW = { autopista: 13, rail: 5.4, carretera: 5.6 }, D8 = [[1, 0, 1], [-1, 0, 1], [0, 1, 1], [0, -1, 1], [1, 1, 1.414], [1, -1, 1.414], [-1, 1, 1.414], [-1, -1, 1.414]];
@@ -179,7 +179,7 @@
       const q = T[t], S = arco(hw.p), Lh = S[S.length - 1]; if (car.some((p) => cruces(p, hw.p).some((c) => hyp(c.x - q.x, c.z - q.z) < 2300 && c.r > 300 && c.r < Lh - 300))) continue; const Cn = [], XR = rl ? cruces(hw.p, rl.p) : [];
       for (let s = 420; s < Lh - 420; s += 60) { const c = enS(hw.p, s), d = hyp(c.x - q.x, c.z - q.z); if (d > 2000 || XR.some((x) => Math.abs(x.s - s) < 460)) continue; const a = enS(hw.p, s - 260), b = enS(hw.p, s + 260), re = a.tx * b.tx + a.tz * b.tz; if (re < 0.93) continue; const sd = Math.sign((q.x - c.x) * -c.tz + (q.z - c.z) * c.tx) || 1; let ok2 = true; for (const u of [-260, -130, 0, 130, 260]) for (const w of [-200, -100, 0, 100, 200]) { const x = c.x + c.tx * u - c.tz * w, z = c.z + c.tz * u + c.tx * w; if (Math.abs(u) + Math.abs(w) < 420 && (agua(x, z) || x < 60 || z < 60 || x > RS - 60 || z > RS - 60)) ok2 = false; } if (!ok2) continue; if (rl) { const f = pie(rl.p, c.x, c.z); if (f && f.d < 260) continue; } Cn.push({ v: d + (1 - re) * 4000, c, sd, s }); }
       Cn.sort((a, b) => a.v - b.v); const pr2 = []; for (const q2 of Cn) if (pr2.length < 7 && pr2.every((o) => Math.abs(o.s - q2.s) > 200)) pr2.push(q2);
-      for (const { c, sd } of pr2) { const en = (w) => P2(c.x - c.tz * sd * w, c.z + c.tx * sd * w, 1), n = en(230), cc = ((n.z / CC) | 0) * GC + ((n.x / CC) | 0), r = busca(cc, cel(q), ok).ruta(cel(q)); if (!r) continue; let k = r.findIndex((m) => propia[m]); if (k < 0) k = r.length - 1; const nx = -c.tz * sd, nz = c.tx * sd; let p = [en(-200), en(-110), en(0), en(110), ...arranca(n, nx, nz, r.slice(1, k + 1).map(xz))]; engancha(p, 1); p = remuestrea(p, PASO); alisa(p, 50, 120, agua); if (rl) { desenreda(p, rl.p, 46, 500); endereza(p, rl.p, 55, 330, 60, agua); } remata(p); if (cruces(p, hw.p).length !== 1 || p.some((_, i) => i && i < p.length - 1 && giro(p, i) > 0.7)) continue; car.push(p); pisa(p); break; }
+      for (const { c, sd } of pr2) { const en = (w) => P2(c.x - c.tz * sd * w, c.z + c.tx * sd * w, 1), n = en(230), cc = ((n.z / CC) | 0) * GC + ((n.x / CC) | 0), r = busca(cc, cel(q), ok).ruta(cel(q)); if (!r) continue; let k = r.findIndex((m) => propia[m]); if (k < 0) k = r.length - 1; if (k < 1) continue; /* la salida ya cae sobre una carretera: no hay ruta que trazar */ const nx = -c.tz * sd, nz = c.tx * sd; let p = [en(-200), en(-110), en(0), en(110), ...arranca(n, nx, nz, r.slice(1, k + 1).map(xz))]; engancha(p, 1); p = remuestrea(p, PASO); alisa(p, 50, 120, agua); if (rl) { desenreda(p, rl.p, 46, 500); endereza(p, rl.p, 55, 330, 60, agua); } remata(p); if (cruces(p, hw.p).length !== 1 || p.some((_, i) => i && i < p.length - 1 && giro(p, i) > 0.7)) continue; car.push(p); pisa(p); break; }
     }
     return acabar(hw && hw.p, rl ? [rl.p] : [], car, agua, T, orden);
   }

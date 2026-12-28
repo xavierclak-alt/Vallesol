@@ -3,8 +3,8 @@
 (function () {
   'use strict';
   const V3 = window.V3;
-  const PC = 160, CS = 8, PSZ = PC * CS, WL = 5, RN = 9, RS = PSZ * RN, KMAX = 3; /* parcela = 1280 m; el mapa jugable es un cuadrado K×K de parcelas (K 1..3) dentro de la región RN×RN */
-  V3.CFG = { CELLS: PC, CS, SZ: PSZ, WL, RN, RS, PC, PSZ, KP: 1, KMAX, on: [], setK(k) { k = Math.max(1, Math.min(KMAX, k | 0)); this.KP = k; this.CELLS = PC * k; this.SZ = PSZ * k; for (const f of this.on) f(); } };
+  const PC = 160, CS = 8, PSZ = PC * CS, WL = 5, RN = 9, KMAX = 5; /* parcela = 1280 m; el mapa jugable es un cuadrado K×K de parcelas (K 1..KMAX) dentro de la región, que tiene reg.rn × reg.rn (9 si no dice otra cosa) */
+  V3.CFG = { CELLS: PC, CS, SZ: PSZ, WL, RN, RS: PSZ * RN, PC, PSZ, KP: 1, KMAX, on: [], setK(k) { k = Math.max(1, Math.min(KMAX, k | 0)); this.KP = k; this.CELLS = PC * k; this.SZ = PSZ * k; for (const f of this.on) f(); }, /* tamaño de la región abierta */ setRN(n) { this.RN = n; this.RS = PSZ * n; } };
 
   /* tipos de mundo: cambian la forma del terreno de toda la región */
   const MUNDOS = {
@@ -20,19 +20,21 @@
   /* relieve: escala la altura y la rugosidad del terreno sin cambiar la forma del mundo */
   const RELIEVES = { auto: { nombre: 'Según el mundo', a: 1, r: 1 }, plano: { nombre: 'Plano', a: 0.22, r: 0.3 }, colinas: { nombre: 'Con colinas', a: 0.75, r: 1.35 }, montanoso: { nombre: 'Montañoso', a: 1.55, r: 1.5 } };
   const limp = (v, a, b, d) => (Number.isFinite(+v) ? Math.max(a, Math.min(b, +v)) : d);
-  /* ajustes avanzados con valores por omisión que dejan el terreno igual que antes */
-  function normGen(g) { g = g || {}; return { relieve: RELIEVES[g.relieve] ? g.relieve : 'auto', montanas: limp(g.montanas, 0.3, 2, 1), rios: limp(g.rios, 0, 3, 1), anchoRio: limp(g.anchoRio, 0.4, 2.5, 1), v: g.v === 3 ? 3 : g.v === 2 ? 2 : 1, ...(g.real && typeof g.real.h === 'string' ? { real: g.real } : {}) }; } /* v 2 = generación realista (hidrología); v 3 = lo mismo con la red de trazado.js; las regiones guardadas sin v siguen con el terreno de siempre */
-  const ESTILOS_REG = { norte: 'Norteamericano', caribe: 'Caribeño', europa: 'Europeo', asia: 'Asiático', mediterraneo: 'Mediterráneo', latino: 'Latinoamericano', desierto: 'Medio Oriente' };
+  /* boceto: terreno rápido sin hidrología ni vías, para las miniaturas */
+  function normGen(g) { g = g || {}; return { relieve: RELIEVES[g.relieve] ? g.relieve : 'auto', montanas: limp(g.montanas, 0.3, 2, 1), rios: limp(g.rios, 0, 3, 1), anchoRio: limp(g.anchoRio, 0.4, 2.5, 1), rn: g.real ? RN : Math.round(limp(g.rn, RN, 18, RN)), ...(g.boceto ? { boceto: 1 } : {}), ...(g.real && typeof g.real.h === 'string' ? { real: g.real } : {}) }; }
+  const ESTILOS_REG = {}; /* lo llena tradiciones.js */
   const hashSemilla = (s) => { let h = (s | 0) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
-  const mundoDeSemilla = (s) => { const k = ['llanura', 'valle', 'costa', 'isla', 'llanura', 'istmo', 'valle', 'archipielago']; /* automático: solo mundos de poca altura; 'montana' hay que elegirlo */ return k[hashSemilla(s) % k.length]; };
+  const mundoDeSemilla = (s) => { const k = ['llanura', 'valle', 'costa', 'continental', 'valle', 'llanura', 'costa', 'continental', 'valle', 'costa', 'istmo', 'isla', 'llanura', 'archipielago']; /* automático: solo mundos de poca altura; 'montana' hay que elegirlo */ return k[hashSemilla(s) % k.length]; };
   function make(seed, agua, mundo, estilo, gen) {
     const reg = { seed: seed | 0, agua: agua || 0, mundo: MUNDOS[mundo] ? mundo : 'continental', estilo: ESTILOS_REG[estilo] ? estilo : 'norte', gen: normGen(gen) };
+    reg.rn = reg.gen.rn; reg.RS = PSZ * reg.rn;
     if (reg.gen.real) { reg.real = leeReal(reg.gen.real); reg.arterias = (reg.gen.real.art || []).map((a) => ({ tipo: a[0], pts: a[1] })); reg.pueblos = []; }
-    else if (reg.gen.v >= 2 && V3.Hidro) {
+    else if (reg.gen.boceto) { reg.arterias = []; reg.pueblos = []; }
+    else {
       const k = [reg.seed, reg.agua, reg.mundo, JSON.stringify(reg.gen)].join('|'); let hd = hidCache.get(k);
-      if (!hd) { hd = V3.Hidro.construir(reg, (X, Z) => height1(reg, X, Z, true), RS, WL); hidCache.set(k, hd); if (hidCache.size > 3) hidCache.delete(hidCache.keys().next().value); }
-      reg.hid = hd; reg.pueblos = hd.pueblos; reg.arterias = hd.arterias.length ? hd.arterias : reg.gen.v >= 3 ? (hd.arterias = V3.Trazado.deLineas(arterias(reg), sample)) : arterias(reg);
-    } else reg.arterias = arterias(reg);
+      if (!hd) { hd = V3.Hidro.construir(reg, (X, Z) => height1(reg, X, Z, true), reg.RS, WL); hidCache.set(k, hd); if (hidCache.size > 3) hidCache.delete(hidCache.keys().next().value); }
+      reg.hid = hd; reg.pueblos = hd.pueblos; reg.arterias = hd.arterias.length ? hd.arterias : (hd.arterias = V3.Trazado.deLineas(arterias(reg), sample));
+    }
     return reg;
   }
   const hidCache = new Map();
@@ -43,9 +45,9 @@
     const by = (b) => { const t = atob(b), o = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) o[i] = t.charCodeAt(i); return o; };
     const q = by(r.h), n = r.n | 0; realC = { src: r.h, n, h: new Int16Array(q.buffer), m: r.m | 0, u: r.u ? by(r.u) : null }; return realC;
   }
-  function urbano(reg, X, Z) { const r = reg.real; if (!r || !r.u) return 0; const a = V3.clamp(Math.floor(X / RS * r.m), 0, r.m - 1), b = V3.clamp(Math.floor(Z / RS * r.m), 0, r.m - 1); return r.u[b * r.m + a] / 255; }
+  function urbano(reg, X, Z) { const r = reg.real, RS = reg.RS; if (!r || !r.u) return 0; const a = V3.clamp(Math.floor(X / RS * r.m), 0, r.m - 1), b = V3.clamp(Math.floor(Z / RS * r.m), 0, r.m - 1); return r.u[b * r.m + a] / 255; }
   function height(reg, X, Z) {
-    if (reg.real) { const r = reg.real, n = r.n, u = V3.clamp(X / RS, 0, 1) * (n - 1), v = V3.clamp(Z / RS, 0, 1) * (n - 1), i = Math.min(n - 2, u | 0), j = Math.min(n - 2, v | 0), f = u - i, g = v - j, k = j * n + i, h = r.h; return ((h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + n] * (1 - f) + h[k + n + 1] * f) * g) / 100; }
+    if (reg.real) { const r = reg.real, RS = reg.RS, n = r.n, u = V3.clamp(X / RS, 0, 1) * (n - 1), v = V3.clamp(Z / RS, 0, 1) * (n - 1), i = Math.min(n - 2, u | 0), j = Math.min(n - 2, v | 0), f = u - i, g = v - j, k = j * n + i, h = r.h; return ((h[k] * (1 - f) + h[k + 1] * f) * (1 - g) + (h[k + n] * (1 - f) + h[k + n + 1] * f) * g) / 100; }
     if (reg.hid) { const h = reg.hid.alt(X, Z); return h + (V3.fbm(X / 140, Z / 140, reg.seed + 21, 2) - 0.5) * 2.4 * V3.smoothstep(WL - 1, WL + 1.5, h); }
     return height1(reg, X, Z, false);
   }
@@ -57,7 +59,7 @@
     return V3.clamp((hu * 1.25 - 0.2) * lin * (0.35 + 0.65 * parche) * (1 - V3.smoothstep(0.35, 0.7, sl)) + (hu > 0.7 ? 0.12 : 0), 0, 1);
   }
   function height1(reg, X, Z, sinRios) {
-    const s = reg.seed;
+    const s = reg.seed, RS = reg.RS;
     if (sinRios) { /* costas con bahías y cabos: se deforma el mapa con ruido suave */ const wx = (V3.fbm(X / 900 + 6, Z / 900 + 1, s + 71, 3) - 0.5) * 520, wz = (V3.fbm(X / 900 + 2, Z / 900 + 8, s + 72, 3) - 0.5) * 520; X += wx; Z += wz; }
     const n1 = V3.fbm(X / 2300 + 3.1, Z / 2300 + 7.7, s, 4);
     const n2 = V3.fbm(X / 520, Z / 520, s + 9, 3);
@@ -65,29 +67,30 @@
     const M = MUNDOS[reg.mundo] || MUNDOS.continental, G = reg.gen || normGen(), RL = RELIEVES[G.relieve], ux = X / RS - 0.5, uz = Z / RS - 0.5;
     const ka = RL.a * G.montanas, kr = RL.r * (0.6 + 0.4 * G.montanas);
     let h = (n1 - 0.45) * 78 * M.a * ka + (n2 - 0.5) * 16 * M.r * kr + (n3 - 0.5) * 3 + 9 + reg.agua + M.off;
-    if (reg.mundo === 'isla') { const r = Math.hypot(ux, uz); h = h * 0.4 + (1 - V3.smoothstep(0.08, 0.4, r)) * 34 - 13; }
-    else if (reg.mundo === 'archipielago') h += (V3.fbm(X / 620 + 5, Z / 620 + 9, s + 50, 4) - 0.5) * 78 * Math.max(0.5, ka);
-    else if (reg.mundo === 'istmo') { /* dos masas de tierra unidas por una franja angosta, girada según la semilla */
-      const an = (hashSemilla(s) % 628) / 100, c = Math.cos(an), sn = Math.sin(an), a = ux * c + uz * sn, b = -ux * sn + uz * c;
-      const wob = (V3.fbm(X / 900 + 11, Z / 900 + 4, s + 8, 3) - 0.5) * 0.12;
-      const blob = (cx, rr) => 1 - V3.smoothstep(rr * 0.6, rr, Math.hypot((a - cx) * 0.8, b + wob * 0.5));
-      const ist = 1 - V3.smoothstep(0.035, 0.075, Math.abs(b + wob)) ; const puente = ist * (1 - V3.smoothstep(0.26, 0.4, Math.abs(a)));
-      const tierra = Math.max(blob(-0.3, 0.26), blob(0.3, 0.26), puente);
-      h = h * 0.45 + tierra * 36 - 14;
+    const gr = V3.fbm(X / 2700 + 31, Z / 2700 + 17, s + 8, 3) - 0.5; /* ruido amplio: contornos que no parezcan de compás */
+    if (reg.mundo === 'continental') h += 6 - V3.smoothstep(0.07, 0.2, gr) * 34; /* tierra firme con grandes lagos */
+    if (reg.mundo === 'istmo') { /* dos tierras que siguen más allá del mapa, con un mar a cada lado del paso */
+      const an = (hashSemilla(s) % 628) / 100, c = Math.cos(an), sn = Math.sin(an), on = (V3.fbm(X / 2100 + 11, Z / 2100 + 4, s + 8, 3) - 0.5) * 0.4, a = Math.abs(ux * c + uz * sn + on * 0.5), b = Math.abs(-ux * sn + uz * c + on);
+      h = h * 0.45 + Math.max(V3.smoothstep(0.1, 0.34, a + on * 0.3), 1 - V3.smoothstep(0.06, 0.15, b)) * 32 - 13;
     }
-    else if (reg.mundo === 'costa') { const d = hashSemilla(s) & 3, t = d === 0 ? ux : d === 1 ? -ux : d === 2 ? uz : -uz; h -= V3.smoothstep(0.05, 0.4, t) * 58; }
+    else if (reg.mundo === 'costa') { /* el mar entra por un lado cualquiera, también en diagonal, con golfos y cabos */
+      const an = (hashSemilla(s) % 628) / 100, t = ux * Math.cos(an) + uz * Math.sin(an) + (V3.fbm(X / 2600 + 21, Z / 2600 + 13, s + 8, 3) - 0.5) * 0.55; h -= V3.smoothstep(0.06, 0.36, t) * 58;
+    }
+    else if (reg.mundo === 'isla') { const q = (hashSemilla(s) % 628) / 100, r = Math.hypot((ux * Math.cos(q) + uz * Math.sin(q)) * 0.78, (uz * Math.cos(q) - ux * Math.sin(q)) * 1.12) + gr * 0.42; h = h * 0.4 + (1 - V3.smoothstep(0.08, 0.4, r)) * 34 - 13; }
+    else if (reg.mundo === 'archipielago') h += (V3.fbm(X / 620 + 5, Z / 620 + 9, s + 50, 4) - 0.5) * 78 * Math.max(0.5, ka);
     else if (reg.mundo === 'valle') { const w = Math.abs(V3.fbm(X / 1700 + 70, Z / 1700 + 20, s + 77, 3) - 0.5); h += V3.smoothstep(0.02, 0.2, w) * 24; }
-    if (sinRios) { const u2 = Math.max(Math.abs(X / RS - 0.5), Math.abs(Z / RS - 0.5)) * 2; return h - V3.smoothstep(0.8, 1.02, u2) * 34; }
+    const cae = reg.mundo === 'isla' || reg.mundo === 'archipielago'; /* bordes bajo el mar */
+    if (sinRios) { if (!cae) return h; const u2 = Math.max(Math.abs(ux) * 2, Math.abs(uz) * 2, Math.hypot(ux, uz) * 1.75 + gr * 0.7); return h - V3.smoothstep(0.8, 1.02, u2) * 34; }
     const rio = (M.rio || 0.0001) * G.anchoRio, fq = 1100 / (0.45 + 0.55 * Math.max(G.rios, 0.01)); /* cantidad = frecuencia del cauce; tamaño = ancho */
     const rv = Math.abs(V3.fbm(X / fq + 40, Z / fq + 11, s + 31, 3) - 0.5);
     const rk = V3.smoothstep(0.03 * rio, 0.007 * rio, rv) * (M.rio && G.rios > 0.02 ? 1 : 0);
     if (rk > 0 && h > WL - 4) h = V3.lerp(h, WL - 4, rk * 0.97);
-    const u = Math.max(Math.abs(X / RS - 0.5), Math.abs(Z / RS - 0.5)) * 2;
+    if (!cae) return h; const u = Math.max(Math.abs(ux) * 2, Math.abs(uz) * 2, Math.hypot(ux, uz) * 1.75 + gr * 0.7);
     h -= V3.smoothstep(0.8, 1.02, u) * 34;
     return h;
   }
   function arterias(reg) {
-    const R = V3.rng(reg.seed ^ 0x9e3779b9), out = [];
+    const R = V3.rng(reg.seed ^ 0x9e3779b9), RS = reg.RS, out = [];
     function line(tipo, x0, z0, x1, z1, amp, steps) {
       const pts = [], dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz), nx = -dz / l, nz = dx / l;
       for (let i = 0; i <= steps; i++) {

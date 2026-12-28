@@ -25,7 +25,7 @@
   /* radio de copa de cada especie a escala 1, y escala al dibujar: natural (dueño 0) o de calle y lote */
   const RADIO = [2.85, 2.6, 3.0, 2.6, 4.3, 1.25, 1.9], escala = (k, o) => (k >= 7 ? 1.9 : o === 0 && k !== 2 ? 1.6 : 1.4);
   /* en clima caribeño no hay árboles de otoño ni abetos: se dibujan como árbol de sombra, también en partidas viejas */
-  const especie = (k) => (V3.estiloKey === 'caribe' && (k === 3 || k === 1) ? 0 : k);
+  const especie = (k) => ((V3.estiloKey === 'caribe' || V3.ESTILOS[V3.estiloKey].tropical) && (k === 3 || k === 1) ? 0 : k);
   V3.azar2 = (x, z) => { let h = Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663); h = Math.imul(h ^ (h >>> 15), 1274126177); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 
   /* Árboles de referencia: copas densas e irregulares (muchas masas con tonos que bajan del claro al oscuro), troncos con ramas,

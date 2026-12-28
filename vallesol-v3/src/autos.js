@@ -484,7 +484,7 @@
       G.fin();
       let s = 0; for (const sm of this.sems) {
         if (!V3.Vista.ve(sm.x, sm.y, sm.z, 8)) continue; const nd = this.nodes.get(sm.nid); if (!nd) continue; const st = this._luz(nd, sm.chid + ':' + sm.end, sm.izq), dy = st === 0 ? 5.075 : st === 1 ? 4.745 : 4.415;
-        this._mat(this.lm, s, sm.x, sm.y + dy, sm.z, sm.dx, 0, sm.dz, 1, 1, 1); this.lm.setColorAt(s, LUZ[st === 2 ? 2 : st === 1 ? 1 : 0]); s++;
+        const lh = V3.urb().semH && !sm.izq ? (dy - 4.745) * 1.25 : 0, hz = V3.urb().semH && !sm.izq; this._mat(this.lm, s, sm.x - sm.dz * lh, sm.y + (hz ? 4.65 : dy), sm.z + sm.dx * lh, sm.dx, 0, sm.dz, 1, 1, 1); this.lm.setColorAt(s, LUZ[st === 2 ? 2 : st === 1 ? 1 : 0]); s++;
       }
       V3.sube(this.lm, s);
     }

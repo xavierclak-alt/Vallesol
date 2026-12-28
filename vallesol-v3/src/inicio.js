@@ -2,7 +2,7 @@
    mapa de región con las conexiones ya trazadas, y diseñador de vías por perfil. */
 (function () {
   'use strict';
-  const V3 = window.V3, { RN, WL } = V3.CFG, $ = (id) => document.getElementById(id);
+  const V3 = window.V3, { WL } = V3.CFG, $ = (id) => document.getElementById(id);
   const DB = 'vallesol3';
   let _db = null;
   function idb() { if (_db) return Promise.resolve(_db); return new Promise((res, rej) => { const r = indexedDB.open(DB, 1); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('partidas')) d.createObjectStore('partidas'); if (!d.objectStoreNames.contains('regiones')) d.createObjectStore('regiones'); }; r.onsuccess = () => { _db = r.result; _db.onclose = () => { _db = null; }; _db.onversionchange = () => { _db.close(); _db = null; }; res(_db); }; r.onerror = () => rej(r.error); }); }
@@ -17,7 +17,7 @@
   /* todas usan la misma columna de la izquierda; a la derecha va la ciudad en miniatura o el mapa */
   function pantalla(html, c) {
     const h = host(), P = V3.PORTADAS || []; clearInterval(pase); /* capturas del propio juego que van pasando */
-    const arte = c === 'inJuego' || c === 'inMapa' ? '' : `<div class="inArte">${P.map((q, i) => `<img src="${q[1]}" alt="Captura del juego: ${q[0]}" class="${i === foto ? 'on' : ''}">`).join('')}<span>${P.length ? P[foto][0] : ''}</span></div>`;
+    const arte = /inJuego|inMapa/.test(c || '') ? '' : `<div class="inArte">${P.map((q, i) => `<img src="${q[1]}" alt="Captura del juego: ${q[0]}" class="${i === foto ? 'on' : ''}">`).join('')}<span>${P.length ? P[foto][0] : ''}</span></div>`;
     h.innerHTML = `<div class="pantalla ${c || ''}">${arte}<div class="caja">${html}</div></div>`;
     if (arte && P.length > 1) pase = setInterval(() => { const L = h.querySelectorAll('.inArte img'); if (!L.length) { clearInterval(pase); return; } L[foto].classList.remove('on'); foto = (foto + 1) % P.length; L[foto].classList.add('on'); h.querySelector('.inArte span').textContent = P[foto][0]; }, 7000);
     return h;
@@ -40,68 +40,96 @@
       $('bCargar').onclick = () => this.cargarPartida();
       $('bRegion').onclick = () => this.cargarRegion();
     },
+    /* crear el mundo: tarjetas con dibujo para lo que se elige a ojo y lo técnico recogido en «Más opciones» */
     nuevaRegion() {
-      const semilla = (Math.random() * 1e9) | 0;
-      const opts = (o, sel) => Object.entries(o).map(([k, v]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${v.nombre || v}</option>`).join('');
-      const sl = (id, lab, mn, mx, v, st) => `<div><label class="cmp">${lab}: <b id="${id}V"></b></label><input type="range" id="${id}" min="${mn}" max="${mx}" step="${st || 1}" value="${v}"></div>`;
-      pantalla(`<h2>Nueva ciudad</h2><p class="sub">Elige el terreno y toca en el mapa la parcela donde quieres empezar.</p>
-        <div class="fila"><div><label class="cmp">Nombre</label><input type="text" id="rNombre" value="Vallesol" maxlength="22"></div>
-        <div><label class="cmp">Semilla</label><input type="number" id="rSem" value="${semilla}"></div><div class="inDado"><button class="btn chico" id="rDado" title="Semilla al azar" aria-label="Semilla al azar">${li('dado')}</button></div></div>
-        <div class="fila" style="margin-top:8px"><div><label class="cmp">Forma del territorio</label><select id="rMundo"><option value="auto">Automática (según la semilla)</option>${opts(V3.Region.MUNDOS)}</select></div>
-        <div><label class="cmp">Relieve</label><select id="rRelieve">${opts(V3.Region.RELIEVES, 'plano')}</select></div></div>
-        <div class="fila" style="margin-top:8px"><div><label class="cmp">Estilo de edificios</label><select id="rEstilo">${opts(V3.Region.ESTILOS)}</select></div>
-        <div><label class="cmp">Dinero</label><select id="rDinero"><option value="150000">Limitado: 150.000 Ⓥ</option><option value="50000">Escaso: 50.000 Ⓥ</option><option value="500000">Generoso: 500.000 Ⓥ</option><option value="inf">Ilimitado (modo libre)</option></select></div></div>
-        <details id="rAv" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">Ajustes avanzados del terreno</summary>
+      const R = V3.Region, E = { mundo: 'auto', relieve: 'plano', estilo: 'norte', dinero: '150000', rn: '15' }, P = V3.CFG.PSZ;
+      const MU = [['auto', 'Sorpresa'], ['llanura', 'Llanura'], ['valle', 'Valle con ríos'], ['costa', 'Costa'], ['isla', 'Isla'], ['archipielago', 'Archipiélago'], ['istmo', 'Istmo'], ['continental', 'Continente'], ['montana', 'Montañas']];
+      const DI = [['500000', 'Relajado', '500.000 Ⓥ'], ['150000', 'Normal', '150.000 Ⓥ'], ['50000', 'Difícil', '50.000 Ⓥ'], ['inf', 'Libre', 'Sin límite']];
+      const carta = (g, v, dib, n, d) => `<button type="button" data-g="${g}" data-v="${v}" aria-pressed="${E[g] === v}">${dib}<b>${n}</b>${d ? `<small>${d}</small>` : ''}</button>`;
+      const sl = (id, lab, mn, mx, v) => `<div><label class="cmp" for="${id}">${lab}: <b id="${id}V"></b></label><input type="range" id="${id}" min="${mn}" max="${mx}" value="${v}"></div>`;
+      const sel = (id, lab, L, act) => `<div><label class="cmp" for="${id}">${lab}</label><select id="${id}">${L.map(([v, n]) => `<option value="${v}"${v === act ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
+      pantalla(`<h2>Crea tu mundo</h2><p class="sub">Elige cómo es y toca en el mapa dónde empieza tu ciudad.</p>
+        <label class="cmp" for="rNombre">Nombre de la ciudad</label><input type="text" id="rNombre" value="Vallesol" maxlength="22">
+        <h3>Terreno</h3><div class="crG cr3" id="rMundos">${MU.map(([v, n]) => carta('mundo', v, v === 'auto' ? `<i class="crAz">${li('dado', 30)}</i>` : `<canvas width="72" height="72" data-m="${v}"></canvas>`, n)).join('')}</div>
+        <h3>Relieve</h3><div class="crS">${[['plano', 'Plano'], ['colinas', 'Colinas'], ['montanoso', 'Montañas'], ['auto', 'Natural']].map(([v, n]) => carta('relieve', v, '', n)).join('')}</div>
+        <h3>Tamaño del mapa</h3><div class="crG cr2 crD">${[['9', 'Pequeño'], ['12', 'Mediano'], ['15', 'Grande'], ['18', 'Enorme']].map(([v, n]) => carta('rn', v, '', n, v + ' × ' + v)).join('')}</div>
+        <h3>Arquitectura</h3><p class="sub">Cada una parte de ciudades concretas: así se construye hoy allí, con algún barrio antiguo.</p><div class="crG cr3" id="rLugares">${V3.LUGARES.map(([v, n, d]) => carta('estilo', v, `<img alt="" data-l="${v}">`, n, d)).join('')}</div>
+        <h3>Dinero para empezar</h3><div class="crG cr2 crD">${DI.map(([v, n, d]) => carta('dinero', v, '', n, d)).join('')}</div>
+        <details id="rAv"><summary class="cmp">Más opciones</summary>
           <div class="fila">${sl('rMon', 'Altura de montañas', 30, 200, 100)}${sl('rRios', 'Cantidad de ríos', 0, 300, 100)}</div>
-          <div class="fila">${sl('rAncho', 'Tamaño de los ríos', 40, 250, 100)}${sl('rMar', 'Nivel del mar', -20, 20, 0)}</div></details>
-        <div class="fila" style="margin-top:8px"><div><label class="cmp">Préstamo inicial</label><select id="rPres"><option value="0">Sin préstamo</option><option value="10000">10.000 Ⓥ</option><option value="50000">50.000 Ⓥ</option><option value="100000">100.000 Ⓥ</option></select></div>
-        <div><label class="cmp">Tope de deuda</label><select id="rTope"><option value="100000">100.000 Ⓥ</option><option value="250000">250.000 Ⓥ</option><option value="600000" selected>600.000 Ⓥ</option><option value="1500000">1.500.000 Ⓥ</option></select></div></div>
-        <details id="rReal" style="margin-top:8px"><summary class="cmp" style="cursor:pointer">Regiones completas de ciudades reales</summary>
-          <p class="sub">Regiones enteras con relieve, costa, calles y edificios reales. Si el navegador no puede abrir el archivo solo, te pedirá elegirlo.</p>
-          <div class="fila" style="flex-wrap:wrap;gap:6px"><button class="btn" data-ciudad="ciudades/miami/miami-region.json">Miami, Florida</button> <button class="btn" data-ciudad="ciudades/santo-domingo/santo-domingo-completo.json">Santo Domingo, R. Dominicana</button> <button class="btn" data-ciudad="ciudades/region-nueva-york/nueva-york-region.json">Nueva York</button> <button class="btn" data-ciudad="ciudades/region-harrisburg-elizabethtown/harrisburg-region.json">Harrisburg y Elizabethtown, Pensilvania</button> <button class="btn" id="rRealImp">Importar otro .json</button></div></details>
-        <div id="regionWrap" style="margin-top:14px"><canvas id="regionCanvas" width="400" height="400"></canvas>
-          <div id="regionInfo"><div id="rLeyenda"></div><p class="sub" id="rStats"></p><p class="sub" id="rPista">Elige una parcela para empezar tu primera ciudad.</p></div></div><div class="inPie"><button class="btn" id="rVolver">Volver</button><button class="btn p" id="rEmpezar" disabled>Empezar aquí</button></div>`, 'inMapa');
-      const mejor = (reg) => { let best = { sx: 1, sy: 1, l: -1 }; const pb = {}; for (const p of reg.pueblos || []) { const k = Math.floor(p.x / V3.CFG.PSZ) + ',' + Math.floor(p.z / V3.CFG.PSZ); pb[k] = 1; } for (let sx = 0; sx < RN; sx++) for (let sy = 0; sy < RN; sy++) { let l = 0; for (let i = 0; i < 10; i++) for (let k = 0; k < 10; k++) if (V3.Region.height(reg, sx * V3.CFG.PSZ + i * 128 + 64, sy * V3.CFG.PSZ + k * 128 + 64) > WL + 1) l++; const sc = l + (pb[sx + ',' + sy] ? 25 : 0); if (sc > best.l) best = { sx, sy, l: sc }; } return best; };
-      const leerGen = () => ({ relieve: $('rRelieve').value, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, v: 3 }); /* v 3 = terreno realista con ríos y pueblos, y vías con cruces resueltos (trazado.js) */
-      const rotulos = () => { $('rMonV').textContent = $('rMon').value + '%'; $('rRiosV').textContent = $('rRios').value > 0 ? $('rRios').value + '%' : 'ninguno'; $('rAnchoV').textContent = $('rAncho').value + '%'; $('rMarV').textContent = ($('rMar').value > 0 ? '+' : '') + $('rMar').value; };
-      /* estadísticas de la vista previa: tierra y tierra construible (poca pendiente) */
-      const stats = (reg) => { let t = 0, c = 0, n = 0; const P = V3.CFG.PSZ * RN, st = P / 60; for (let i = 0; i < 60; i++) for (let k = 0; k < 60; k++) { n++; const X = i * st + st / 2, Z = k * st + st / 2, h = V3.Region.height(reg, X, Z); if (h > WL) { t++; const hx = V3.Region.height(reg, X + 40, Z), hz = V3.Region.height(reg, X, Z + 40); if (h > WL + 1 && Math.hypot(hx - h, hz - h) < 8) c++; } } return `Tierra ${Math.round(100 * t / n)}% · construible ${Math.round(100 * c / n)}%`; };
-      const render = () => { rotulos(); { const mv = $('rMundo').value; this.reg = V3.Region.make(+$('rSem').value, +$('rMar').value, mv === 'auto' ? V3.Region.mundoDeSemilla(+$('rSem').value) : mv, $('rEstilo').value, leerGen()); } const b = mejor(this.reg); this.sel = { sx: b.sx, sy: b.sy }; $('rEmpezar').disabled = false; $('rPista').textContent = `Parcela ${b.sx + 1},${b.sy + 1} elegida (la de más tierra). Toca otra en el mapa si prefieres.`; $('rStats').textContent = stats(this.reg); render2(); };
-      const render2 = () => this.pintarRegion($('regionCanvas'), this.reg, this.sel, (sx, sy) => { this.sel = { sx, sy }; $('rEmpezar').disabled = false; $('rPista').textContent = `Parcela ${sx + 1},${sy + 1} elegida.`; render2(); });
-      $('rDado').onclick = () => { $('rSem').value = (Math.random() * 1e9) | 0; render(); };
-      let tm = 0; const dif = () => { clearTimeout(tm); tm = setTimeout(render, 120); };
-      $('rRealImp').onclick = () => this.importar();
-      document.querySelectorAll('[data-ciudad]').forEach((b) => { b.onclick = () => this.importar(b.dataset.ciudad); });
-      $('rSem').oninput = dif; ['rMar', 'rMon', 'rRios', 'rAncho'].forEach((id) => { $(id).oninput = dif; }); $('rMundo').onchange = () => { if ($('rMundo').value === 'montana') $('rRelieve').value = 'montanoso'; render(); }; ['rRelieve', 'rEstilo'].forEach((id) => { $(id).onchange = render; });
-      $('rVolver').onclick = () => this.portada();
-      $('rEmpezar').onclick = () => { if (this.sel) { this.reg.dinero = $('rDinero').value; const pr = +$('rPres').value; this.reg.prestamo = { inicial: pr, tope: Math.max(+$('rTope').value, pr) }; } if (this.sel) this.empezar(this.reg, this.sel.sx, this.sel.sy, $('rNombre').value || 'Vallesol'); };
-      render();
-      $('rLeyenda').innerHTML = ['<span class="etq" style="background:#2f5fa0">autopista</span>', '<span class="etq" style="background:#8a8a8a">tren</span>', '<span class="etq" style="background:#6a5030">carretera</span>', '<span class="etq" style="background:#2fb0c0">agua</span>'].join('');
+          <div class="fila">${sl('rAncho', 'Tamaño de los ríos', 40, 250, 100)}${sl('rMar', 'Nivel del mar', -20, 20, 0)}</div>
+          <div class="fila">${sel('rPres', 'Préstamo inicial', [['0', 'Sin préstamo'], ['10000', '10.000 Ⓥ'], ['50000', '50.000 Ⓥ'], ['100000', '100.000 Ⓥ']], '0')}${sel('rTope', 'Tope de deuda', [['100000', '100.000 Ⓥ'], ['250000', '250.000 Ⓥ'], ['600000', '600.000 Ⓥ'], ['1500000', '1.500.000 Ⓥ']], '600000')}</div>
+          <label class="cmp" for="rSem">Número del mapa (el mismo número repite el mismo mapa)</label><input type="number" id="rSem" value="${(Math.random() * 1e9) | 0}"></details>
+        <details id="rReal"><summary class="cmp">Jugar en una ciudad real</summary>
+          <p class="sub">Con su relieve, costa, calles y edificios. Si el navegador no puede abrir el archivo solo, te pedirá elegirlo.</p>
+          <button class="btn" data-ciudad="ciudades/miami/miami-region.json">Miami</button><button class="btn" data-ciudad="ciudades/santo-domingo/santo-domingo-completo.json">Santo Domingo</button><button class="btn" data-ciudad="ciudades/region-nueva-york/nueva-york-region.json">Nueva York</button><button class="btn" data-ciudad="ciudades/region-harrisburg-elizabethtown/harrisburg-region.json">Harrisburg y Elizabethtown</button><button class="btn" id="rRealImp">${li('sube')}Importar otro .json</button></details>
+        <canvas id="regionCanvas" width="720" height="720"></canvas><div id="crMapa"><button class="btn" id="rDado">${li('dado')}<span>Otro mapa</span></button><div id="rLeyenda"><span><i style="background:#f3b340"></i>Autopista</span><span><i style="background:#fff"></i>Carretera</span><span><i class="tr"></i>Tren</span><span><i class="pu"></i>Pueblo</span></div></div>
+        <div class="inPie"><p id="rPista" role="status"></p><button class="btn" id="rVolver">Volver</button><button class="btn p" id="rEmpezar" disabled>Empezar aquí</button></div>`, 'inMapa inCrea');
+      const cv = $('regionCanvas'), base = document.createElement('canvas'); base.width = base.height = cv.width; let enc = null, fallos = 0, tm = 0, tt = 0, sucio = true;
+      const vivo = () => cv.isConnected, gen = () => ({ relieve: E.relieve, montanas: +$('rMon').value / 100, rios: +$('rRios').value / 100, anchoRio: +$('rAncho').value / 100, rn: +E.rn });
+      const rotulos = () => { $('rMonV').textContent = $('rMon').value + '%'; $('rRiosV').textContent = +$('rRios').value ? $('rRios').value + '%' : 'ninguno'; $('rAnchoV').textContent = $('rAncho').value + '%'; $('rMarV').textContent = (+$('rMar').value > 0 ? '+' : '') + $('rMar').value; };
+      /* cómo es una parcela: tierra firme, si es llana y qué le pasa por dentro */
+      const mira = (sx, sy) => {
+        const r = this.reg; let t = 0, ll = 0; for (let i = 0; i < 10; i++) for (let k = 0; k < 10; k++) { const X = sx * P + i * 128 + 64, Z = sy * P + k * 128 + 64, h = R.height(r, X, Z); if (h > WL + 1) { t++; if (Math.hypot(R.height(r, X + 40, Z) - h, R.height(r, X, Z + 40) - h) < 8) ll++; } }
+        const en = (x, z) => x >= sx * P && x < (sx + 1) * P && z >= sy * P && z < (sy + 1) * P; return { t, ll, pueblo: (r.pueblos || []).some((p) => en(p.x, p.z)), en };
+      };
+      const cuenta = () => {
+        const { sx, sy } = this.sel, q = mira(sx, sy), v = (k) => this._muestras.some(([tipo, L]) => tipo === k && L.some((p) => q.en(p[0], p[1]))), x = [];
+        if (q.t < 100 && q.t >= 12) x.push('agua'); if (q.pueblo) x.push('un pueblo'); if (v('autopista')) x.push('autopista'); else if (v('carretera')) x.push('carretera'); if (v('rail')) x.push('tren');
+        const n = q.t < 12 ? 'Casi todo es agua' : q.t < 55 ? 'Poca tierra firme' : q.ll < q.t * .6 ? 'Terreno con cuestas' : 'Buen sitio, terreno llano'; $('rPista').textContent = n + (x.length ? ', con ' + (x.length > 1 ? x.slice(0, -1).join(', ') + ' y ' + x[x.length - 1] : x[0]) : '') + '.'; $('rPista').className = q.t < 12 ? 'mal' : ''; $('rEmpezar').disabled = q.t < 12;
+      };
+      const marca = () => { if (!this.reg) return; const g = cv.getContext('2d'), c = cv.width / this.reg.rn; g.drawImage(base, 0, 0); if (enc) { g.fillStyle = '#ffffff2e'; g.fillRect(enc[0] * c, enc[1] * c, c, c); } const s = this.sel; if (!s) return; g.lineJoin = 'round'; for (const [w, col] of [[9, '#0007'], [5, '#ffc83d']]) { g.lineWidth = w; g.strokeStyle = col; g.strokeRect(s.sx * c, s.sy * c, c, c); } };
+      const crea = () => {
+        if (!vivo()) return; const s = +$('rSem').value | 0; try { this.reg = R.make(s, +$('rMar').value, E.mundo === 'auto' ? R.mundoDeSemilla(s) : E.mundo, E.estilo, gen()); } catch (e) { console.warn('[Vallesol] mapa ' + s, e); if (++fallos < 5) { $('rSem').value = (Math.random() * 1e9) | 0; pide(); minis(); } else $('rPista').textContent = 'No se pudo crear este mapa. Prueba con «Otro mapa».'; return; } fallos = 0; this._muestras = this.reg.arterias.map((a) => [a.tipo, R.sample(a)]);
+        const RN = this.reg.rn; let b = null; for (let sx = 0; sx < RN; sx++) for (let sy = 0; sy < RN; sy++) { const q = mira(sx, sy), n = q.t + q.ll * .2 + (q.pueblo ? 25 : 0); if (!b || n > b.n) b = { sx, sy, n }; } this.sel = { sx: b.sx, sy: b.sy };
+        this.pintarRegion(base, this.reg, null, () => {}); sucio = false; cv.classList.remove('gen'); marca(); cuenta();
+      };
+      /* generar tarda hasta un segundo: primero se avisa y luego se calcula */
+      const pide = (ms) => { sucio = true; rotulos(); cv.classList.add('gen'); $('rEmpezar').disabled = true; $('rPista').className = ''; $('rPista').textContent = 'Creando el mapa…'; clearTimeout(tm); tm = setTimeout(crea, ms || 40); };
+      /* miniaturas: la silueta de cada mundo con este mismo número de mapa, sin lagunas para que se lea en pequeño, de a una para no trabar la pantalla */
+      /* foto de los edificios de cada lugar, de una en una para no frenar la pantalla */
+      const lugares = () => { const L = [...document.querySelectorAll('#rLugares img')], una = () => { const m = L.shift(); if (!m || !vivo()) return; if (sucio) { L.unshift(m); setTimeout(una, 80); return; } const u = V3.Muestra.region(m.dataset.l); if (u) m.src = u; setTimeout(una, 30); }; una(); };
+      const minis = (ms) => { clearTimeout(tt); const L = [...document.querySelectorAll('#rMundos canvas')], una = () => { const c = L.shift(); if (!c || !vivo()) return; if (sucio) { L.unshift(c); tt = setTimeout(una, 80); return; } const m = c.dataset.m; this.pintarRegion(c, R.make(+$('rSem').value | 0, +$('rMar').value, m, 'norte', { ...gen(), boceto: 1, rn: 9, rios: m === 'valle' ? 1 : 0, relieve: m === 'montana' ? 'montanoso' : 'plano' }), null, () => {}, true); tt = setTimeout(una, 15); }; tt = setTimeout(una, ms || 60); };
+      const elige = (g, v) => { E[g] = v; document.querySelectorAll(`.inCrea [data-g="${g}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v))); };
+      document.querySelector('.inCrea .caja').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (!b) return; const { g, v } = b.dataset; if (E[g] === v) return; elige(g, v); if (g === 'mundo') { if (v === 'montana') elige('relieve', 'montanoso'); pide(); } else if (g === 'relieve' || g === 'rn') pide(); else if (g === 'estilo') this.reg = this.reg && { ...this.reg, estilo: v }; });
+      const donde = (e) => { const RN = this.reg.rn, r = cv.getBoundingClientRect(), f = (a, b, w) => V3.clamp(Math.floor((a - b) / w * RN), 0, RN - 1); return [f(e.clientX, r.left, r.width), f(e.clientY, r.top, r.height)]; };
+      cv.onpointermove = (e) => { if (sucio || e.pointerType === 'touch') return; const d = donde(e); if (enc && enc[0] === d[0] && enc[1] === d[1]) return; enc = d; marca(); }; cv.onpointerleave = () => { enc = null; if (!sucio) marca(); };
+      cv.onclick = (e) => { if (sucio) return; const [sx, sy] = donde(e); this.sel = { sx, sy }; marca(); cuenta(); };
+      $('rDado').onclick = () => { $('rSem').value = (Math.random() * 1e9) | 0; pide(); minis(); };
+      for (const id of ['rSem', 'rMar', 'rMon', 'rRios', 'rAncho']) $(id).oninput = () => { pide(180); minis(400); };
+      $('rRealImp').onclick = () => this.importar(); document.querySelectorAll('[data-ciudad]').forEach((b) => { b.onclick = () => this.importar(b.dataset.ciudad); });
+      $('rVolver').onclick = () => { clearTimeout(tm); clearTimeout(tt); this.portada(); };
+      $('rEmpezar').onclick = () => { if (sucio || !this.sel) return; clearTimeout(tt); const pr = +$('rPres').value; this.reg.dinero = E.dinero; this.reg.estilo = E.estilo; this.reg.prestamo = { inicial: pr, tope: Math.max(+$('rTope').value, pr) }; this.empezar(this.reg, this.sel.sx, this.sel.sy, $('rNombre').value.trim() || 'Vallesol'); };
+      pide(); minis(); lugares();
     },
-    /* dibuja el mini-mapa de región con relieve y las arterias ya trazadas */
-    pintarRegion(cv, reg, sel, onPick) {
-      const g = cv.getContext('2d'), S = cv.width;
-      const im = g.createImageData(S, S), d = im.data, step = (RN * V3.CFG.PSZ) / S;
+    /* dibuja el mini-mapa de región con relieve y las arterias ya trazadas; solo = nada más que el terreno */
+    pintarRegion(cv, reg, sel, onPick, solo) {
+      const RN = reg.rn, g = cv.getContext('2d'), S = cv.width, u = S / 400 * Math.sqrt(9 / RN);
+      const im = g.createImageData(S, S), d = im.data, step = (RN * V3.CFG.PSZ) / S, H = new Float32Array((S + 1) * (S + 1));
+      for (let j = 0; j <= S; j++) for (let i = 0; i <= S; i++) H[j * (S + 1) + i] = V3.Region.height(reg, i * step, j * step);
+      const mez = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t], ORI = [126, 205, 205], HON = [47, 111, 158], ARE = [236, 220, 170], VER = [142, 184, 98], SEC = [178, 190, 112], ALT = [150, 146, 104], ROC = [188, 180, 164];
       for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-        const X = i * step, Z = j * step, h = V3.Region.height(reg, X, Z); let r, gg, b;
-        if (h < WL) { const t = Math.min(1, (WL - h) / 22); r = 60 - t * 30; gg = 150 - t * 70; b = 170 - t * 40; }
-        else { const ur = reg.real ? V3.Region.urbano(reg, X, Z) : 0; const sh = 0.75 + 0.25 * Math.min(1, (h - WL) / 40); const dry = Math.min(1, Math.max(0, (V3.fbm(X / 90, Z / 90, reg.seed + 5, 3) - 0.4))); r = (90 + dry * 60) * sh; gg = (135 - dry * 20) * sh; b = (60 + dry * 10) * sh;
-          const hl = V3.Region.height(reg, X - 6, Z - 6); const dh = (h - hl) * 6; r += dh; gg += dh; b += dh; if (ur > 0.04) { const t = Math.min(0.75, ur * 1.4); r += (178 - r) * t; gg += (160 - gg) * t; b += (146 - b) * t; } }
-        const k = (j * S + i) * 4; d[k] = V3.clamp(r, 0, 255); d[k + 1] = V3.clamp(gg, 0, 255); d[k + 2] = V3.clamp(b, 0, 255); d[k + 3] = 255;
+        const X = i * step, Z = j * step, q = j * (S + 1) + i, h = H[q]; let c;
+        if (h < WL) c = mez(ORI, HON, Math.sqrt(Math.min(1, (WL - h) / 24)));
+        else {
+          const a = h - WL; c = mez(VER, SEC, V3.clamp((V3.fbm(X / 420, Z / 420, reg.seed + 5, 3) - 0.35) * 2.2, 0, 1)); if (a > 40) c = mez(c, ALT, Math.min(1, (a - 40) / 70)); if (a > 120) c = mez(c, ROC, Math.min(1, (a - 120) / 90)); if (a < 1.6) c = mez(ARE, c, a / 1.6);
+          const s = V3.clamp(1 + ((h - H[q + 1]) + (h - H[q + S + 1])) / step * -1.6, 0.62, 1.28); c = [c[0] * s, c[1] * s, c[2] * s];
+          const ur = reg.real ? V3.Region.urbano(reg, X, Z) : 0; if (ur > 0.04) c = mez(c, [206, 194, 184], Math.min(0.8, ur * 1.4));
+        }
+        const k = (j * S + i) * 4; d[k] = V3.clamp(c[0], 0, 255); d[k + 1] = V3.clamp(c[1], 0, 255); d[k + 2] = V3.clamp(c[2], 0, 255); d[k + 3] = 255;
       }
-      g.putImageData(im, 0, 0);
-      const col = { autopista: '#2f5fa0', rail: '#d8d8d8', carretera: '#6a5030' };
-      for (const a of reg.arterias) { const S2 = V3.Region.sample(a); g.strokeStyle = col[a.tipo]; g.lineWidth = a.tipo === 'autopista' ? 3 : a.tipo === 'rail' ? 1.6 : 2; if (a.tipo === 'rail') g.setLineDash([2, 3]); else g.setLineDash([]); g.beginPath(); S2.forEach((p, i) => { const x = p[0] / step, y = p[1] / step; i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
-      g.setLineDash([]);
-      for (const p of reg.pueblos || []) { g.fillStyle = '#fff'; g.strokeStyle = '#222'; g.lineWidth = 1.5; g.beginPath(); g.arc(p.x / step, p.z / step, 3.2, 0, 7); g.fill(); g.stroke(); }
-      const cell = S / RN; g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1;
-      for (let i = 1; i < RN; i++) { g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, S); g.moveTo(0, i * cell); g.lineTo(S, i * cell); g.stroke(); }
-      if (sel) { g.strokeStyle = '#ffd666'; g.lineWidth = 3; g.strokeRect(sel.sx * cell + 1.5, sel.sy * cell + 1.5, cell - 3, cell - 3); }
+      g.putImageData(im, 0, 0); if (solo) return;
+      const cell = S / RN; g.strokeStyle = 'rgba(255,255,255,.2)'; g.lineWidth = 1; for (let i = 1; i < RN; i++) { g.beginPath(); g.moveTo(i * cell, 0); g.lineTo(i * cell, S); g.moveTo(0, i * cell); g.lineTo(S, i * cell); g.stroke(); }
+      /* vías: borde oscuro y encima el color, con la autopista arriba de todo */
+      const VI = { carretera: ['#5b5040', '#ffffff', 1.5], rail: ['#ffffffb0', '#3d434d', 1.5], autopista: ['#7a4f12', '#f3b340', 2.4] }; g.lineJoin = g.lineCap = 'round';
+      for (const t of ['carretera', 'rail', 'autopista']) { const L = reg.arterias.filter((a) => a.tipo === t).map((a) => V3.Region.sample(a)), [bo, co, w] = VI[t]; for (const [col, an] of [[bo, w + 1.4], [co, w]]) { g.strokeStyle = col; g.lineWidth = an * u; if (t === 'rail' && col === co) { g.lineCap = 'butt'; g.setLineDash([4 * u, 3 * u]); } for (const s of L) { g.beginPath(); s.forEach((p, i) => (i ? g.lineTo(p[0] / step, p[1] / step) : g.moveTo(p[0] / step, p[1] / step))); g.stroke(); } g.setLineDash([]); g.lineCap = 'round'; } }
+      for (const p of reg.pueblos || []) { g.fillStyle = '#d2513a'; g.strokeStyle = '#fff'; g.lineWidth = 1.6 * u; g.beginPath(); g.arc(p.x / step, p.z / step, 3.4 * u, 0, 7); g.fill(); g.stroke(); }
+      if (sel) { g.strokeStyle = '#ffd666'; g.lineWidth = 3 * u; g.strokeRect(sel.sx * cell + 1.5, sel.sy * cell + 1.5, cell - 3, cell - 3); }
       cv.onclick = (e) => { const r = cv.getBoundingClientRect(), sx = Math.floor(((e.clientX - r.left) / r.width) * RN), sy = Math.floor(((e.clientY - r.top) / r.height) * RN); onPick(V3.clamp(sx, 0, RN - 1), V3.clamp(sy, 0, RN - 1)); };
     },
     /* comprar terreno: mapa de la región con tus parcelas y las que puedes comprar */
     comprar() {
-      const j = this.j; if (!j || !j.mundo) return; const reg = j.reg, fmt = V3.fmtNum;
+      const j = this.j; if (!j || !j.mundo) return; const reg = j.reg, RN = reg.rn, fmt = V3.fmtNum;
       pantalla(`<h2>Comprar terreno</h2><p class="sub">Tus parcelas están en dorado; las que puedes comprar, en verde. El mapa jugable crece hasta ${V3.CFG.KMAX}×${V3.CFG.KMAX} parcelas.</p>
         <div id="regionWrap"><canvas id="regionCanvas" width="400" height="400"></canvas><div id="regionInfo"><p class="sub" id="cPista">Elige una parcela verde.</p><button class="btn p" id="cComprar" disabled>Comprar</button><button class="btn" id="volver">Cerrar</button></div></div>`, 'inMapa');
       const cv = $('regionCanvas'), g = cv.getContext('2d'); this.pintarRegion(cv, reg, null, () => {}); const base = g.getImageData(0, 0, cv.width, cv.height), cell = cv.width / RN; let sel = null;
@@ -142,7 +170,7 @@
       $('volver').onclick = () => this.portada();
     },
     async mapaRegion(rg) {
-      const reg = V3.Region.make(rg.seed, rg.agua || 0, rg.mundo, rg.estilo, rg.gen);
+      const reg = V3.Region.make(rg.seed, rg.agua || 0, rg.mundo, rg.estilo, rg.gen), RN = reg.rn;
       pantalla(`<h2>${esc(rg.nombre)}</h2><p class="sub">Elige una parcela. Las que ya tienen ciudad aparecen marcadas; las vecinas comparten carreteras, tren y autopista.</p>
         <div id="regionWrap"><canvas id="regionCanvas" width="400" height="400"></canvas><div id="regionInfo"><p class="sub" id="pista">—</p><button class="btn" id="volver">Volver</button></div></div>`, 'inMapa');
       const cv = $('regionCanvas');

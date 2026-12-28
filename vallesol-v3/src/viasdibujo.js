@@ -231,7 +231,7 @@
                 for (let i = 0; i < pc.length - 1; i++) { const q0 = pc[i], q1 = pc[i + 1], k0 = boca(ch, f.c, q0.s), k1 = boca(ch, f.c, q1.s), y0 = lf + h0 - (h0 - 0.03) * k0, y1 = lf + h0 - (h0 - 0.03) * k1, en = k0 > 0.5 || k1 > 0.5, a0 = mo(ch, o1, q0.s), b0 = mo(ch, o2, q0.s), a1 = mo(ch, o1, q1.s), b1 = mo(ch, o2, q1.s);
                   mb.quad(P3(q0, a0, y0), P3(q0, b0, y0), P3(q1, b1, y1), P3(q1, a1, y1), en ? los : nor, 1, 1); }
               }
-              else if (f.t === 'acera') { strip(ch, o1, o2, lf + 0.18, V3.col('acera')); strip(ch, o1, o1 + 0.01, lf + 0.18, V3.col('bordillo')); for (const o of [o1, o2]) { const a = P3(p[0], o, lf); } }
+              else if (f.t === 'acera') { strip(ch, o1, o2, lf + 0.18, V3.col('acera')); strip(ch, o1, o1 + 0.01, lf + 0.18, V3.col('bordillo')); if (V3.urb().tactil && f.w >= 1.7) { const m = (o1 + o2) / 2; strip(ch, m - 0.16, m + 0.16, lf + 0.2, new T.Color(V3.urb().tactil)); } for (const o of [o1, o2]) { const a = P3(p[0], o, lf); } }
               else if (f.t === 'paseo') { /* adoquinado: bordes de granito, bandas claras, juntas y canal central en pasajes */
                 const y = lf + 0.14, fino = f.w < 6 && !ch.tp.malecon, ba = 0.5, jun = V3.tint('adoquin', -0.26), cla = V3.tint('adoquin', 0.07), gr = V3.tint('piedra', 0.05), a = o1 + ba, b = o2 - ba;
                 strip(ch, o1, o2, y, V3.col('adoquin')); strip(ch, o1, a, y + 0.02, gr); strip(ch, b, o2, y + 0.02, gr);
@@ -317,7 +317,7 @@
               if (!sinB && alt(f.t) && (!prev || alt(prev.t) < alt(f.t))) for (let i = 0; i < pc.length - 1; i++) { if (ch.hue && V3.Cruces.hueco(ch, f.c, (pc[i].s + pc[i + 1].s) / 2)) continue; if (!prev && V3.Cruces.ancha(this, ch, f.c, pc[i].s + 0.01)) continue; const a = P3m(pc[i], o2, lf), b = P3m(pc[i + 1], o2, lf), a2 = P3m(pc[i], o2, sube(pc[i])), b2 = P3m(pc[i + 1], o2, sube(pc[i + 1])); mb.quad(a, b, b2, a2, V3.col('bordillo'), 1, 1); }
               if (!sinB && alt(f.t) && (!next || alt(next.t) < alt(f.t))) for (let i = 0; i < pc.length - 1; i++) { if (ch.hue && V3.Cruces.hueco(ch, f.c, (pc[i].s + pc[i + 1].s) / 2)) continue; if (!next && V3.Cruces.ancha(this, ch, f.c, pc[i].s + 0.01)) continue; const a = P3m(pc[i], o1, lf), b = P3m(pc[i + 1], o1, lf), a2 = P3m(pc[i], o1, sube(pc[i])), b2 = P3m(pc[i + 1], o1, sube(pc[i + 1])); mb.quad(b, a, a2, b2, V3.col('bordillo'), 1, 1); }
               /* líneas entre carriles */
-              if (f.t === 'carril' && next && next.t === 'carril') { if (next.dir === f.dir || ch.rot) { const lej = (ch.med[0] || ch.med[1]) && [0, 1].some((e) => ch.med[e] === Math.sign(o1)), g0 = ch.cp; /* del lado sin calles las rayas no se cortan */ if (lej) ch.cp = [0, 1].every((e) => ch.med[e] === Math.sign(o1) || Math.abs(ch.med[e]) !== 1) ? ch.cpLej : g0; strip(ch, o1 - 0.07, o1 + 0.07, lf + (lej ? 0.045 : 0.03), bla, [3, 5], false, 0, (sm) => ch.tap && (this._tapCierra(ch, ch.tp.franjas.indexOf(f), sm) || this._tapCierra(ch, ch.tp.franjas.indexOf(next), sm))); ch.cp = g0; /* las rayas del carril nuevo empiezan cuando ya tiene su ancho completo */ } else { strip(ch, o1 - 0.2, o1 - 0.08, lf + 0.03, amar, null, false, 3.5); strip(ch, o1 + 0.08, o1 + 0.2, lf + 0.03, amar, null, false, 3.5); } }
+              if (f.t === 'carril' && next && next.t === 'carril') { if (next.dir === f.dir || ch.rot) { const lej = (ch.med[0] || ch.med[1]) && [0, 1].some((e) => ch.med[e] === Math.sign(o1)), g0 = ch.cp; /* del lado sin calles las rayas no se cortan */ if (lej) ch.cp = [0, 1].every((e) => ch.med[e] === Math.sign(o1) || Math.abs(ch.med[e]) !== 1) ? ch.cpLej : g0; strip(ch, o1 - 0.07, o1 + 0.07, lf + (lej ? 0.045 : 0.03), bla, [3, 5], false, 0, (sm) => ch.tap && (this._tapCierra(ch, ch.tp.franjas.indexOf(f), sm) || this._tapCierra(ch, ch.tp.franjas.indexOf(next), sm))); ch.cp = g0; /* las rayas del carril nuevo empiezan cuando ya tiene su ancho completo */ } else if (V3.urb().eje === 'raya' && ch.tp.carriles < 4) strip(ch, o1 - 0.07, o1 + 0.07, lf + 0.03, amar, [3, 4], false, 3.5); else { strip(ch, o1 - 0.2, o1 - 0.08, lf + 0.03, amar, null, false, 3.5); strip(ch, o1 + 0.08, o1 + 0.2, lf + 0.03, amar, null, false, 3.5); } }
               if (mar) { [ch.cp, ch.cutA, ch.cutB] = gu; pc = ch.cp; }
             }
             if (ch.tipo === 'rampa') { strip(ch, -2.35, -2.2, lf + 0.03, bla); strip(ch, 2.2, 2.35, lf + 0.03, bla); }
@@ -496,17 +496,14 @@
         for (let i = 0; i < 4; i++) { const a = C[fl ? (i + 1) % 4 : i], b = C[fl ? i : (i + 1) % 4]; m.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], c, 1, 1); }
         const v = C.map((q) => m.vert(q[0], y1, q[1], 0, 1, 0, 0, 0, c)); const up = (i0, i1, i2) => { const p = m.p, ax = p[i1 * 3] - p[i0 * 3], az = p[i1 * 3 + 2] - p[i0 * 3 + 2], bx = p[i2 * 3] - p[i0 * 3], bz = p[i2 * 3 + 2] - p[i0 * 3 + 2]; if (ax * bz - az * bx <= 0) m.i.push(i0, i1, i2); else m.i.push(i0, i2, i1); }; up(v[0], v[1], v[2]); up(v[0], v[2], v[3]);
       };
-      const farola = (x, z, y, tx, tz, ex, ez) => { /* ex,ez: hacia la calzada */
-        caja(mb, x, z, y, y + 7.2, 1, 0, 0.1, 0.1, gris); caja(mb, x + ex * 0.9, z + ez * 0.9, y + 7.0, y + 7.2, ex || 1, ez, 1.0, 0.07, gris);
-        caja(gl, x + ex * 1.7, z + ez * 1.7, y + 6.78, y + 7.0, 1, 0, 0.42, 0.2, luz);
-      };
+      const urb = V3.urb(), HM = { mb, gl, caja, luz, gris, rojo, blanco }, farola = (...a) => V3.Mobil.farola(HM, ...a), cajaS = new T.Color(urb.caja);
       const semaforo = (x, z, y, dx, dz, px, pz) => { /* (dx,dz): hacia fuera del cruce; (px,pz): hacia la calzada desde el poste */
         caja(mb, x, z, y, y + 5.6, 1, 0, 0.11, 0.11, gris); caja(mb, x + px * 1.9, z + pz * 1.9, y + 5.2, y + 5.38, px || 1, pz, 2.0, 0.08, gris);
-        const hx = x + px * 3.6, hz = z + pz * 3.6; caja(mb, hx, hz, y + 4.0, y + 5.3, dx, dz, 0.17, 0.2, negro);
+        const hx = x + px * 3.6, hz = z + pz * 3.6; if (urb.semH) caja(mb, hx, hz, y + 4.43, y + 4.87, dx, dz, 0.17, 0.66, cajaS); else caja(mb, hx, hz, y + 4.0, y + 5.3, dx, dz, 0.17, 0.2, cajaS);
         /* las luces (rojo/ámbar/verde) las pinta el tráfico según la fase real de cada cruce */
         caja(mb, x, z, y + 1.4, y + 1.9, dx, dz, 0.07, 0.07, negro);
       };
-      const alto = (x, z, y, dx, dz) => { caja(mb, x, z, y, y + 2.5, 1, 0, 0.05, 0.05, gris); caja(mb, x + dx * 0.09, z + dz * 0.09, y + 2.0, y + 2.75, dx, dz, 0.02, 0.38, rojo); caja(gl, x + dx * 0.13, z + dz * 0.13, y + 2.3, y + 2.45, dx, dz, 0.01, 0.26, blanco); };
+      const alto = (...a) => V3.Mobil.alto(HM, ...a);
       for (const ch of chT) if (ch.pasos) V3.Pasos.dibujar(ch, mb, caja);
       for (const ch of chT) if ((ch.rot || ch.tp.unico) && ch.len > 14) for (const f of ch.tp.franjas) { if (f.t !== 'carril') continue; /* flechas del sentido de giro */
         const q = ch.pts[ch.pts.length >> 1], ux = q.tx * (ch.rot || 1), uz = q.tz * (ch.rot || 1), y = q.y + 0.14, X = q.x - q.tz * f.c, Z = q.z + q.tx * f.c, P = (a, b) => mb.vert(X + ux * a - uz * b, y, Z + uz * a + ux * b, 0, 1, 0, 0, 0, bla), a = [P(-1.8, -0.14), P(0.4, -0.14), P(0.4, 0.14), P(-1.8, 0.14)], h = [P(0.4, -0.6), P(1.9, 0), P(0.4, 0.6)]; upTri(a[0], a[1], a[2]); upTri(a[0], a[2], a[3]); upTri(h[0], h[1], h[2]); }
@@ -514,9 +511,13 @@
         if (ch.cls !== 'via' || ch.tp.hw - (ch.tp.hwCalz || ch.hw) < 0.8 || ch.pts.length < 2) continue;
         const hwc = ch.tp.hwCalz || ch.hw, aw = ch.tp.hw - hwc; let side = 1, next = 12;
         for (const p of ch.pts) {
-          if (p.s < next) continue; next = p.s + 34; side = -side;
+          if (p.s < next) continue; next = p.s + urb.via[3]; side = -side;
           if (p.bridge || p.tunel || p.s < ch.cutA + 4 || p.s > ch.len - ch.cutB - 4 || V3.Pasos.en(ch, p.s, 6) || junto(ch, 0, p.s, 2)) continue;
           const cz = czS(ch, side), off = this._tapO(ch, side * (cz + (ch.tp.hw - cz) * 0.5), p.s); if (ch.tp.malecon && side > 0) continue; const x = p.x - p.tz * off, z = p.z + p.tx * off; farola(x, z, p.y + 0.28, p.tx, p.tz, p.tz * side, -p.tx * side);
+        }
+        next = 12 + urb.via[3] / 2; side = 1; for (const p of ch.pts) { /* a medio camino entre farolas, una pieza de mobiliario en la acera de enfrente */
+          if (p.s < next) continue; next = p.s + urb.via[3]; side = -side; if (p.bridge || p.tunel || p.s < ch.cutA + 7 || p.s > ch.len - ch.cutB - 7 || V3.Pasos.en(ch, p.s, 8) || junto(ch, 0, p.s, 5) || (ch.tp.malecon && side > 0)) continue;
+          const cz = czS(ch, side), w = ch.tp.hw - cz; if (w < 1.7) continue; const off = this._tapO(ch, side * (cz + (w > 2.6 ? 0.95 : 0.6)), p.s), x = p.x - p.tz * off, z = p.z + p.tx * off, k = V3.Mobil.en(x, z); V3.Mobil.pieza(HM, k[0], k[1], x, z, p.y + 0.28, p.tx, p.tz, p.tz * side, -p.tx * side, w);
         }
       }
       for (const ch of chT) { /* malecón: farolas sobre el paseo, del lado del muro */
@@ -719,8 +720,8 @@
           for (const p of ch.pts) { if (p.tunel) continue; /* bajo un puente o vía elevada tampoco: las copas atravesaban el tablero */ const k = ((p.x / cell) | 0) + ',' + ((p.z / cell) | 0); let l = g.get(k); if (!l) g.set(k, l = []); l.push([p.x, p.z, r + (fin(ch, p.s) ? 7.5 : 0)]); hay = true; } }
         if (hay) this.arboles.removeIf((x, z, o, s) => { if (o !== 0) return false; const cp = 6 * s, cx = (x / cell) | 0, cz = (z / cell) | 0; for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) { const l = g.get((cx + a) + ',' + (cz + b)); if (l) for (const q of l) { const rr = q[2] + cp; if ((x - q[0]) * (x - q[0]) + (z - q[1]) * (z - q[1]) <= rr * rr) return true; } } return false; }); }
       for (const ch of this.chains) { if (ch.cls !== 'via') continue;
-        for (const f of ch.tp.franjas) { if (!(f.t === 'arbol' || (f.t === 'mediana' && f.arbol))) continue; const sep = f.t === 'arbol' ? 11 : 14;
-          for (let s = Math.max(8, (ch.cutA || 0) + (f.t === 'mediana' ? (ch.med[0] ? 7 : 16) : 3)), s1 = ch.len - Math.max(8, (ch.cutB || 0) + (f.t === 'mediana' ? (ch.med[1] ? 7 : 16) : 3)); s < s1; s += sep) { /* nunca sobre el asfalto de un cruce */ const i = Math.min(ch.pts.length - 1, Math.round(s / SP)), p = ch.pts[i]; if (p.bridge || p.tunel || V3.Pasos.en(ch, s, 8)) continue; if (ch.tap && this._tapCierra(ch, ch.tp.franjas.indexOf(f), s)) continue; if (f.t === 'mediana' && ch.bahia && [0, 1].some((e) => ch.bahia[e] && (e ? ch.len - ch.cutB - s : s - ch.cutA) < ch.bahia[e].L + ch.bahia[e].T + 1)) continue; this.arboles.add(p.x - p.tz * (ch.tap ? this._tapO(ch, f.c, s) : f.c), p.z + p.tx * (ch.tap ? this._tapO(ch, f.c, s) : f.c), ch.tp.malecon || ((s / sep) | 0) % 4 === 3 ? 2 : 0, ch.tp.malecon ? 0.7 : 0.5, -1); } } }
+        for (const f of ch.tp.franjas) { if (!(f.t === 'arbol' || (f.t === 'mediana' && f.arbol))) continue; const ur = V3.urb(), sep = (ur.sep || 11) + (f.t === 'arbol' ? 0 : 3);
+          for (let s = Math.max(8, (ch.cutA || 0) + (f.t === 'mediana' ? (ch.med[0] ? 7 : 16) : 3)), s1 = ch.len - Math.max(8, (ch.cutB || 0) + (f.t === 'mediana' ? (ch.med[1] ? 7 : 16) : 3)); s < s1; s += sep) { /* nunca sobre el asfalto de un cruce */ const i = Math.min(ch.pts.length - 1, Math.round(s / SP)), p = ch.pts[i]; if (p.bridge || p.tunel || V3.Pasos.en(ch, s, 8)) continue; if (ch.tap && this._tapCierra(ch, ch.tp.franjas.indexOf(f), s)) continue; if (f.t === 'mediana' && ch.bahia && [0, 1].some((e) => ch.bahia[e] && (e ? ch.len - ch.cutB - s : s - ch.cutA) < ch.bahia[e].L + ch.bahia[e].T + 1)) continue; this.arboles.add(p.x - p.tz * (ch.tap ? this._tapO(ch, f.c, s) : f.c), p.z + p.tx * (ch.tap ? this._tapO(ch, f.c, s) : f.c), ch.tp.malecon ? 2 : ur.arbol[((s / sep) | 0) % ur.arbol.length], ch.tp.malecon ? 0.7 : 0.5, -1); } } }
       for (const r of this.rotondas) { /* isleta: árboles naturales fuera y vegetación propia */
         const ri = this._radioIsla(r); if (ri < 2.5) continue;
         this.arboles.removeIf((x, z, o, s) => o === 0 && Math.hypot(x - r.x, z - r.z) < ri + 1.5 + 6 * s);
