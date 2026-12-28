@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V3 = window.V3, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-  const CELDAS = 12, CARCEL = 60, CONDENA = 4; /* celdas de una comisaría, de cada módulo de cárcel · días que pasa preso un detenido */
+  const CELDAS = 12, CARCEL = 60, CONDENA = 4; /* celdas de un servicio que no diga otra cosa, de cada módulo de cárcel · días que pasa preso un detenido */
   const CAUSAS = ['Poca policía cerca', 'Pobreza del barrio', 'Desempleo', 'Edificios abandonados', 'Pocas escuelas', 'Leyes', 'Cárcel llena'];
   const Crimen = {
     CAUSAS, res: null,
@@ -15,14 +15,14 @@
     },
     calcular(j, L, pop, emp) {
       const S = j.servicios, ant = this.res, c = { tam: cl(0.4 + 0.6 * pop / 4000, 0.4, 1), /* un pueblo pequeño es más tranquilo: la policía hace falta poco a poco */ paro: pop > 100 ? cl(1 - emp / (pop * 0.45), 0, 1) : 0, ley: V3.Ord.k(j.sim, 'cri'), llena: ant ? ant.llena : 0 }; this.ctx = c;
-      const det = S.items.some((i) => i.id === 'policia' && i.mods.some((m) => m.id === 'detectives')) ? 1.2 : 1; let sum = 0, w = 0, del = 0, resu = 0; const tipos = [0, 0, 0, 0];
+      const det = S.items.some((i) => i.def.cob === 'pol' && i.mods.some((m) => m.id === 'detectives')) ? 1.2 : 1; let sum = 0, w = 0, del = 0, resu = 0; const tipos = [0, 0, 0, 0];
       for (const l of L) {
         const i = l.info, g = (i.pop || 0) + 0.5 * (i.emp || 0) + (l.estado === 'abandonado' ? 20 : 0); l.cri = this.riesgo(l, c)[0]; const d = g * l.cri * 0.004, com = i.zona === 2 ? 1 : 0; l.delitos = d;
         sum += g * l.cri; w += g; del += d; resu += d * Math.min(0.95, (0.1 + 0.7 * ((l.srv && l.srv.pol) || 0)) * det);
         const ab = l.estado === 'abandonado' ? 0.25 : 0.06; tipos[0] += d * (0.45 + 0.2 * com); tipos[1] += d * (0.49 - 0.1 * com - ab); tipos[2] += d * (0.06 + 0.1 * (1 - com)) ; tipos[3] += d * ab * 0.5;
       }
       { let t = 0; for (const v of tipos) t += v; for (let q = 0; q < 4; q++) tipos[q] *= t > 0 ? del / t : 0; }
-      let cel = 0; for (const it of S.items) if (it.id === 'policia') cel += CELDAS + CARCEL * it.mods.filter((m) => m.id === 'carcel').length;
+      let cel = 0; for (const it of S.items) if (it.def.cob === 'pol') cel += (it.def.celdas == null ? CELDAS : it.def.celdas) + CARCEL * it.mods.filter((m) => m.id === 'carcel').length;
       const quieren = resu * 0.5 * CONDENA; return (this.res = { indice: pop < 100 || !w ? 0 : sum / w, delitos: del, resueltos: resu, tipos, celdas: cel, presos: Math.min(cel, quieren), quieren, llena: cel > 0 ? cl(quieren / cel - 1, 0, 1) : 0 });
     },
     /* barrios de más a menos crimen, con sus causas y el punto donde hace más falta policía */

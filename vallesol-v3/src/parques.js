@@ -294,7 +294,7 @@
       const J = this.j, it = this.parqueDe(h.x, h.z, 0.5), c = CAT[e]; if (!it) { J.aviso('Coloca los elementos dentro de un parque'); return; }
       const q = this._pkPose(it, e, h); if (!q.ok) { J.aviso(q.mal); return; } if (!J.sim.puede(c.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(c.costo) + ')'); return; }
       J.sim.gasto(c.costo); const p = { e, u: q.u, v: q.v, a: +q.a.toFixed(4) }, n0 = it.st ? it.st.nivel : 1; it.pk.props.push(p); this._pintarParque(it);
-      if (it.st.nivel > n0) J.aviso('¡El parque subió a «' + NIVELES[it.st.nivel - 1] + '»! Ahora cubre ' + Math.round(this._R(it)) + ' m de calle'); else J.aviso(c.n + ' colocado · ' + NIVELES[it.st.nivel - 1] + ' (' + it.st.sc.toFixed(1) + ' puntos' + (it.st.sig ? ', faltan ' + it.st.sig.toFixed(1) + ' para subir' : '') + ')');
+      if (it.st.nivel > n0) J.aviso('¡El parque subió a «' + NIVELES[it.st.nivel - 1] + '»! Ahora vienen de hasta ' + V3.Alcance.texto(it.def, this.minDe(it))); else J.aviso(c.n + ' colocado · ' + NIVELES[it.st.nivel - 1] + ' (' + it.st.sc.toFixed(1) + ' puntos' + (it.st.sig ? ', faltan ' + it.st.sig.toFixed(1) + ' para subir' : '') + ')');
       J._undoPush && J._undoPush(c.n, () => { const i = it.pk.props.indexOf(p); if (i >= 0 && this.items.includes(it)) { it.pk.props.splice(i, 1); this._pintarParque(it); J.sim.dinero += c.costo; } });
     },
     _pkQuitar(h) {

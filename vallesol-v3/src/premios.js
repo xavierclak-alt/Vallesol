@@ -23,6 +23,8 @@
     anuncia(o) { this.cola.push(o); if (!$('premioC')) this._muestra(); },
     _quita() { const e = $('premioC'); if (e) e.remove(); },
     _sig() { this._quita(); this._muestra(); },
+    /* el tutorial enseña a colocarlo: la tarjeta sobra, el regalo sigue en su botón */
+    callar() { this.cola = []; this._quita(); },
     _muestra() {
       const o = this.cola.shift(), j = window.vallesol; if (!o) return; const d = o.id && def(o.id), e = document.createElement('div'); e.id = 'premioC'; e.setAttribute('role', 'status');
       e.innerHTML = `${d ? '<div class="prI"></div>' : ''}<div class="prT"><h4></h4><p></p>${d ? `<p class="prR">${li('regalo', 18)}<span>Regalo: <b>${d.n}</b></span></p>` : ''}<div class="prB">${d ? '<button class="si">Colocar</button><button class="no">Después</button>' : '<button class="si">Seguir</button>'}</div></div>`;
