@@ -79,8 +79,8 @@
     llenar(mesh) { const a = mesh.userData.agua, H = a.mundo.H, g = a.cv.getContext('2d'), im = g.createImageData(a.N, a.N), d = im.data; for (let i = 0; i < a.N * a.N; i++) { const v = Math.max(0, Math.min(65535, Math.round((H[i] + 100) / 300 * 65535))); d[i * 4] = v >> 8; d[i * 4 + 1] = v & 255; d[i * 4 + 2] = 0; d[i * 4 + 3] = 255; } g.putImageData(im, 0, 0); a.tex.needsUpdate = true; },
     /* cada cuadro: luz, cielo y viento; la profundidad se vuelve a subir cada 2 s por si se edita el terreno */
     update(j, dt) {
-      const m = j.mundo; if (!m || !m.water || !m.water.userData.agua) return; const w = m.water, U = w.material.uniforms, h = j.hora, el = Math.sin((h - 6) / 12 * Math.PI), day = V3.clamp(el * 1.5 + 0.2, 0.04, 1);
-      const ang = ((h - 6) / 24) * Math.PI * 2; U.uSun.value.set(Math.cos(ang), Math.max(0.12, el * 0.95), Math.sin(ang) * 0.5); U.uDay.value = day; U.uHDR.value = V3.Calidad && V3.Calidad.conPost() ? 1 : 0;
+      const m = j.mundo; if (!m || !m.water || !m.water.userData.agua) return; const w = m.water, U = w.material.uniforms, so = V3.Cal.sol(j), el = so.el, day = V3.clamp(el * 1.5 + 0.2, 0.04, 1);
+      const ang = so.ang; U.uSun.value.set(Math.cos(ang), Math.max(0.12, el * 0.95), Math.sin(ang) * 0.5 * so.lado); U.uDay.value = day; U.uHDR.value = V3.Calidad && V3.Calidad.conPost() ? 1 : 0;
       U.uSunC.value.setRGB(1, 0.93, 0.8).lerp(new T.Color(1, 0.55, 0.3), V3.clamp(1 - Math.abs(el) * 4, 0, 1) * 0.6);
       U.uSky.value.copy(j.scene.background).multiplyScalar(0.55 + 0.45 * day); U.uFogC.value.copy(j.scene.background); U.uFog.value.set(j.scene.fog.near, j.scene.fog.far);
       const cl = j.ambiente ? j.ambiente.clima : 0; const obj = cl === 2 ? 1.9 : cl === 1 ? 1.25 : cl === 3 ? 0.7 : 1; U.uAmp.value += (obj - U.uAmp.value) * Math.min(1, dt * 0.4);

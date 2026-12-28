@@ -481,7 +481,7 @@
           /* línea de pare (MUTCD 3B.16): barra blanca de 0,5 m a 1,5 m antes de la cebra, solo en los carriles que llegan al cruce; en una rotonda se cede el paso y no se pinta */
           if (!(armsDe.get(nid) || []).some((m) => m.ch.rot)) {
             const qa = { ...q, x: q.x + q.tx * 4.1 * sg, z: q.z + q.tz * 4.1 * sg }, qb = { ...q, x: q.x + q.tx * 4.6 * sg, z: q.z + q.tz * 4.6 * sg };
-            const bq = ch.bahia && ch.bahia[end], am = armsDe.get(nid) || [], paso = !(this._conSem(nid, am)) && V3.prioridadAlto(am).has(am.findIndex((m) => m.ch === ch && m.end === end)); /* quien lleva la preferencia no tiene línea de pare */
+            const bq = ch.bahia && ch.bahia[end], am = armsDe.get(nid) || [], paso = !(this._conSem(nid, am)) && V3.prefCruce(this.nodes.get(nid), am).has(am.findIndex((m) => m.ch === ch && m.end === end)); /* quien lleva la preferencia no tiene línea de pare */
             if (!paso) for (const f of bq ? [...ch.tp.franjas, { t: 'carril', bah: 1, o1: bq.c - bq.w / 2, o2: bq.c + bq.w / 2 }] : ch.tp.franjas) { if (f.t !== 'carril' || !f.bah && !V3.llega(ch.tp, f, end)) continue;
               const a = P3(qa, f.o1 + 0.1, ly + 0.04), b = P3(qa, f.o2 - 0.1, ly + 0.04), c = P3(qb, f.o2 - 0.1, ly + 0.04), d = P3(qb, f.o1 + 0.1, ly + 0.04);
               const vs = [a, b, c, d].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, bla)); upTri(vs[0], vs[1], vs[2]); upTri(vs[0], vs[2], vs[3]); }
@@ -605,7 +605,7 @@
         }
         let mx = 0; for (const m of arms) mx = Math.max(mx, m.hw);
         /* semáforo solo donde llega una vía arterial (4 o más carriles) o un tranvía; las calles locales, aunque lleven parqueo o ciclovía, se cruzan con señales de alto (MUTCD: el semáforo exige volumen que lo justifique) */
-        const art = arms.some((m) => m.ch.cls === 'via' && (m.ch.tp.carriles >= 4 || m.ch.tp.tranvia));
+        const art = arms.some((m) => m.ch.cls === 'via' && (m.ch.tp.carriles >= 4 || m.ch.tp.tranvia)), con = this._conSem(n.id, arms), pre = V3.prefCruce(n, arms); /* salvo que el jugador elija otra cosa (n.sem) */
         const pegado = cruceN.some((o) => o !== n && Math.hypot(o.x - n.x, o.z - n.z) < 22); if (pegado && !art) continue; /* nodos pegados en calles chicas: sin mobiliario suelto. En vías anchas forman un solo cruce con semáforo en los brazos de afuera (autos.js los coordina) */
         const hy = (() => { for (const ch of extremo.get(n.id) || nada) { if (ch.na === n.id) return ch.pts[0].y; if (ch.nb === n.id) return ch.pts[ch.pts.length - 1].y; } return this.mundo.heightAt(n.x, n.z); })();
         for (const m of arms) {
@@ -614,9 +614,9 @@
           if (pegado && m.ch.len < 24) continue; /* el tramo corto de adentro no lleva luz */
           const d = (m.end ? m.ch.cutB : m.ch.cutA) + 0.7, dx = Math.cos(m.a), dz = Math.sin(m.a), zu = V3.mano < 0 && !m.ch.tp.unico, hwc = zu ? m.hi : m.hd, px = zu ? -dz : dz, pz = zu ? dx : -dx; /* lado de la acera de quien llega */
           const x = n.x + dx * d + px * (hwc + 0.8), z = n.z + dz * d + pz * (hwc + 0.8);
-          if (art || n.sem) { semaforo(x, z, hy + 0.28, dx, dz, -px, -pz); sems.push({ x: x - px * 3.6 + dx * 0.19, z: z - pz * 3.6 + dz * 0.19, y: hy + 0.28, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end }); }
-          else if (m.hw <= mx && m.ch.tp.carriles && !V3.prioridadAlto(arms).has(arms.indexOf(m))) alto(x, z, hy + 0.28, dx, dz);
-          { const B = m.ch.bahia && m.ch.bahia[m.end]; if (B && (art || n.sem)) { /* luz de flecha para la bahía, en un poste sobre la isleta */ const xs = n.x + dx * (d + 4.9) - px * 1.3, zs = n.z + dz * (d + 4.9) - pz * 1.3; caja(mb, xs, zs, hy + 0.2, hy + 3.5, 1, 0, 0.08, 0.08, gris); caja(mb, xs, zs, hy + 2.4, hy + 3.7, dx, dz, 0.17, 0.2, negro); sems.push({ x: xs + dx * 0.19, z: zs + dz * 0.19, y: hy - 1.32, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end, izq: 1 }); } }
+          if (con) { semaforo(x, z, hy + 0.28, dx, dz, -px, -pz); sems.push({ x: x - px * 3.6 + dx * 0.19, z: z - pz * 3.6 + dz * 0.19, y: hy + 0.28, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end }); }
+          else if (m.hw <= mx && m.ch.tp.carriles && !pre.has(arms.indexOf(m))) alto(x, z, hy + 0.28, dx, dz);
+          { const B = m.ch.bahia && m.ch.bahia[m.end]; if (B && con) { /* luz de flecha para la bahía, en un poste sobre la isleta */ const xs = n.x + dx * (d + 4.9) - px * 1.3, zs = n.z + dz * (d + 4.9) - pz * 1.3; caja(mb, xs, zs, hy + 0.2, hy + 3.5, 1, 0, 0.08, 0.08, gris); caja(mb, xs, zs, hy + 2.4, hy + 3.7, dx, dz, 0.17, 0.2, negro); sems.push({ x: xs + dx * 0.19, z: zs + dz * 0.19, y: hy - 1.32, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end, izq: 1 }); } }
         }
       }
       /* isletas centrales de las rotondas (se descartan si el anillo ya no existe) */
@@ -653,7 +653,7 @@
       this.semaforos = []; this.semNodes = new Set(); for (const t of this.teselas.values()) for (const q of t.sems) { q.chid = cadDe.get(q.seg); this.semaforos.push(q); this.semNodes.add(q.nid); }
     }
     /* ¿ese cruce lleva semáforo? (misma regla que al dibujarlo) */
-    _conSem(nid, arms) { const n = this.nodes.get(nid); return !!(n && n.sem) || arms.some((m) => m.ch.cls === 'via' && (m.ch.tp.carriles >= 4 || m.ch.tp.tranvia)); }
+    _conSem(nid, arms) { const n = this.nodes.get(nid); const s = n ? n.sem | 0 : 0; return s === 1 || s < 2 && arms.some((m) => m.ch.cls === 'via' && (m.ch.tp.carriles >= 4 || m.ch.tp.tranvia)); }
     /* barrera central, barandas, pórticos de señales y carriles de aceleración/deceleración de una autopista */
     _autopistaExtras(ch, c) {
       const { mb, P3, strip, lf, hw, conc, SP } = c, p = ch.pts, n = p.length; if (n < 2) return;

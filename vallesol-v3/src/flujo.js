@@ -30,7 +30,7 @@
       de.set(ch.id, par);
     }
     for (const n of nod) if (n.br >= 3 && !n.libre) n.t = n.anillo ? ROT : C.semNodes && C.semNodes.has(n.id) ? SEM : ALTO;
-    { const br = new Map(); for (const ch of C.chains) if ((ch.cls === 'via' || ch.cls === 'auto') && ch.tp.carriles > 0 && ch.pts.length > 1) for (const e of [0, 1]) { const q = e ? ch.pts[ch.pts.length - 1] : ch.pts[0], k = ix.get(e ? ch.nb : ch.na); if (k === undefined || nod[k].t !== ALTO) continue; let l = br.get(k); if (!l) br.set(k, (l = [])); l.push({ ch, dx: e ? -q.tx : q.tx, dz: e ? -q.tz : q.tz, key: ch.id + ':' + e }); } for (const [k, l] of br) { nod[k].pref = new Set(); for (const i of V3.prioridadAlto(l)) nod[k].pref.add(l[i].key); } }
+    { const br = new Map(); for (const ch of C.chains) if ((ch.cls === 'via' || ch.cls === 'auto') && ch.tp.carriles > 0 && ch.pts.length > 1) for (const e of [0, 1]) { const q = e ? ch.pts[ch.pts.length - 1] : ch.pts[0], k = ix.get(e ? ch.nb : ch.na); if (k === undefined || nod[k].t !== ALTO) continue; let l = br.get(k); if (!l) br.set(k, (l = [])); l.push({ ch, dx: e ? -q.tx : q.tx, dz: e ? -q.tz : q.tz, key: ch.id + ':' + e }); } for (const [k, l] of br) { nod[k].pref = new Set(); for (const i of V3.prefCruce(C.nodes.get(nod[k].id), l)) nod[k].pref.add(l[i].key); } }
     const G = { C, v: C.version, rv: C.rv | 0, ix, nod, arcos, de, dist: new Float64Array(nod.length), marca: new Int32Array(nod.length), por: new Array(nod.length), vuelta: 0, pasada: 0, k: prevG ? prevG.k : 0 };
     for (const ch of C.chains) pinta(G, ch); return tr._gt = G;
   }

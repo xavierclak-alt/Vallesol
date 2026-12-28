@@ -9,14 +9,14 @@
 
   class Corredores {
     constructor(tr) { this.tr = tr; this.j = tr.j; }
-    /* carga de un arco con el flujo suavizado; `ob` = obra hipotética {tipos: Map(cadena → perfil), rot: Map(nodo → carriles del anillo), sem: Set(nodo)} */
+    /* carga de un arco con el flujo suavizado; `ob` = obra hipotética {tipos: Map(cadena → perfil), rot: Map(nodo → carriles del anillo), sem: Set(nodo), pref: Map(nodo → brazos que no paran, con altos)} */
     carga(e, ob) {
       const F = V3.flujoCruce, G = this.G, k = G.k || 1, tipo = ob && ob.tipos && ob.tipos.get(e.ch), tramo = (e.fq || 0) / (capDe(e, tipo) * k); return { tramo, cruce: (e.fq || 0) > 0 ? this._cruce(e, ob, F) / k : 0 };
     }
     _cruce(e, ob, F) {
       const N = this.G.nod[e.b]; if (ob && ob.rot && ob.rot.has(e.b)) return this._comoRotonda(e, N, ob.rot.get(e.b));
       let t = N.t; const ent = N.ent.map((x) => { const tp = ob && ob.tipos && ob.tipos.get(x.ch); return { e: x, q: x.fq || 0, carr: tp ? otro(x, tp).carr : x.carr, hw: tp ? TIPOS[tp].hw : x.ch.hw }; });
-      if (ob && ob.sem && ob.sem.has(e.b)) t = F.SEM;
+      if (ob && ob.sem && ob.sem.has(e.b)) t = F.SEM; if (ob && ob.pref && ob.pref.has(e.b)) { t = F.ALTO; return F.X({ pref: ob.pref.get(e.b) }, t, ent, e, 0); }
       if (t === F.ALTO && ob && ob.tipos && ent.some((x) => x.carr >= 2)) t = F.SEM; /* al ensanchar, el cruce pasa a tener semáforo */
       return F.X(N, t, ent, e, t === F.ROT ? V3.saleAnillo(N, 'fq') : 0);
     }

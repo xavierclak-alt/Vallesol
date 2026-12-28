@@ -137,7 +137,7 @@
   }
 
   function ambiente(J, dt) {
-    const t = S.t, hora = J.hora, noche = (V3.nightK || 0) > 0.5, dia = V3.Inv ? V3.Inv.dia(J) : 0, mes = Math.floor(dia / 30) % 12, frio = V3.Inv && V3.Inv.nieve > 0.05 || mes === 11 || mes < 2, abierto = hora >= 7 && hora < 21;
+    const t = S.t, hora = J.hora, noche = (V3.nightK || 0) > 0.5, Cal = V3.Cal, ve = Cal.veg || { otono: 0, flor: 0, desnudo: 0 }, frio = V3.Inv.nieve > 0.05 || V3.Inv.base(J) < 9, abierto = hora >= 7 && hora < 21;
     for (const v of S.lv.values()) {
       for (const f of v.tareas) f(t); const l = v.l;
       if (v.sign && v.sign._ab !== abierto) { v.sign._ab = abierto; v.sign.material.map = abierto ? tex('ABIERTO', '#1f7a3a', '#fff', 128) : tex('CERRADO', '#9a2a22', '#fff', 128); v.sign.material.needsUpdate = true; }
@@ -157,9 +157,13 @@
     if (J.vida && J.vida.fuegos) for (const l of J.vida.fuegos) { if (!l.fuego || dist2(J, l.cx, l.cz) > 700 * 700) continue; const c = centro(l), h = (l.info && l.info.h) || 8; if (l.fuego.apagado) { if (R() < dt * 2) humo(c[0], techo(l), c[1], 0xaaaaaa, 1, 2); continue; }
       for (let i = 0; i < 2; i++) if (R() < dt * 22) emit({ x: c[0] + (R() - 0.5) * 10, y: (l.y0 || 0) + R() * h, z: c[1] + (R() - 0.5) * 10, vx: 0, vy: 3 + R() * 3, vz: 0, l: 0.7, r0: 1.8, r1: 0.3, c: i ? 0xff6a10 : 0xffb030, add: true, g: -2 });
       if (R() < dt * 8) humo(c[0] + (R() - 0.5) * 6, techo(l), c[1], 0x2a2a2a, 1.2, 3); }
-    /* estaciones: hojas en otoño; luces de diciembre en los aleros */
-    const ct = J.camTarget; if (J.camDist < 500 && mes >= 8 && mes <= 10 && !(V3.Inv && V3.Inv.nieve > 0.05) && R() < dt * 14) { const a = R() * 6.283, r = R() * Math.min(180, J.camDist * 0.5); emit({ x: ct.x + Math.cos(a) * r, y: 14 + R() * 12, z: ct.z + Math.sin(a) * r, vx: 2, vy: -1.2, vz: R() - 0.5, l: 9, r0: 0.18, r1: 0.18, c: [0xd2842a, 0xb8501e, 0xe0b030][(R() * 3) | 0], g: 0.15, drag: 0.1 }); }
-    if (noche && (mes === 11 || (mes === 0 && dia % 30 < 6)) && S.near.length) for (let i = 0; i < 6; i++) { const l = S.near[(R() * S.near.length) | 0]; if (l.estado !== 'listo' || densDe(l) > 2 || !l.poly) continue; const p = l.poly[(R() * l.poly.length) | 0]; if (dist2(J, p[0], p[1]) < 200 * 200) emit({ x: p[0], y: (l.y0 || 0) + Math.min(l.info.h, 3.6), z: p[1], vx: 0, vy: 0, vz: 0, l: 1.2 + R(), r0: 0.28, r1: 0.28, c: [0xff3030, 0x30ff60, 0xffd040, 0x4090ff][(R() * 4) | 0], add: true, g: 0 }); }
+    /* estaciones: hojas en otoño, pétalos en primavera donde hay árboles en flor; luces de fiesta en los aleros y fuegos artificiales */
+    const ct = J.camTarget, cae = ve.otono > 0.35 && ve.desnudo < 0.9 ? 14 * ve.otono : ve.flor > 0.4 && J.reg && J.reg.estilo === 'japon' ? 12 * ve.flor : 0;
+    if (cae && J.camDist < 500 && V3.Inv.nieve < 0.05 && R() < dt * cae) { const a = R() * 6.283, r = R() * Math.min(180, J.camDist * 0.5), y0 = J.mundo ? J.mundo.heightAt(ct.x, ct.z) : 0; emit({ x: ct.x + Math.cos(a) * r, y: y0 + 9 + R() * 12, z: ct.z + Math.sin(a) * r, vx: 2, vy: -1.2, vz: R() - 0.5, l: 9, r0: 0.18, r1: 0.18, c: (ve.otono > 0.35 ? [0xd2842a, 0xb8501e, 0xe0b030] : [0xf6c9d6, 0xf2bccb, 0xffe3ea])[(R() * 3) | 0], g: 0.15, drag: 0.1 }); }
+    if (noche && S.near.length && Cal.luces(J)) for (let i = 0; i < 6; i++) { const l = S.near[(R() * S.near.length) | 0]; if (l.estado !== 'listo' || densDe(l) > 2 || !l.poly) continue; const p = l.poly[(R() * l.poly.length) | 0]; if (dist2(J, p[0], p[1]) < 200 * 200) emit({ x: p[0], y: (l.y0 || 0) + Math.min(l.info.h, 3.6), z: p[1], vx: 0, vy: 0, vz: 0, l: 1.2 + R(), r0: 0.28, r1: 0.28, c: [0xff3030, 0x30ff60, 0xffd040, 0x4090ff][(R() * 4) | 0], add: true, g: 0 }); }
+    if (noche && J.camDist < 2200 && Cal.fuegos(J) && (S.fuT = (S.fuT || 0) - dt) < 0) { S.fuT = 0.3 + R() * 0.8; /* delante de la cámara, por encima de los tejados */
+      const cp = J.cam.position, dl = Math.hypot(ct.x - cp.x, ct.z - cp.z) || 1, ux = (ct.x - cp.x) / dl, uz = (ct.z - cp.z) / dl, D = Math.min(900, J.camDist), av = D * (R() * 0.55 - 0.1), la = D * (R() - 0.5) * 0.75, x = ct.x + ux * av - uz * la, z = ct.z + uz * av + ux * la, k = cl(D / 330, 0.6, 2.4), y = (J.mundo ? J.mundo.heightAt(x, z) : 0) + 38 + 14 * k + R() * 16 * k;
+      const c = [0xff4040, 0xffb52a, 0x40e070, 0x4aa0ff, 0xe060ff, 0xffe9c0][(R() * 6) | 0], c2 = R() < 0.4 ? 0xffffff : c, v = (27 + R() * 13) * k; for (let i = 0; i < 90; i++) { const u = R() * 2 - 1, b = R() * 6.283, q = Math.sqrt(1 - u * u), w = v * (i % 3 ? 1 : 0.55) * (0.92 + R() * 0.12); emit({ x, y, z, vx: Math.cos(b) * q * w, vy: u * w + 2, vz: Math.sin(b) * q * w, l: 1.1 + R() * 0.8, r0: 0.8 * k, r1: 0.15, c: i % 3 ? c : c2, add: true, g: 5, drag: 0.9 }); } }
   }
 
 

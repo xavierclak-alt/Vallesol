@@ -486,7 +486,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     /* herramienta 🚦: clic en un cruce para poner o quitar el semáforo */
     _semaforoClic(h) {
       const C = this.calles, n = C.nodeAt(h.x, h.z, 'via', 14); if (!n || n.segs.size < 3) { this.aviso('Haz clic en un cruce'); return; }
-      if (n.sem) { const foto = this._foto(0); C.semaforo(n.id, false); this._obraLista('semáforo', foto); this.aviso(C.semNodes.has(n.id) ? 'Este cruce lleva semáforo porque llega una avenida (4 o más carriles) o un tranvía' : 'Semáforo quitado: vuelve a ser cruce con altos'); return; }
+      if (n.sem === 1) { const foto = this._foto(0); C.semaforo(n.id, false); this._obraLista('semáforo', foto); this.aviso(C.semNodes.has(n.id) ? 'Este cruce lleva semáforo porque llega una avenida (4 o más carriles) o un tranvía' : 'Semáforo quitado: vuelve a ser cruce con altos'); return; }
       const pl = C.planSemaforo(n.id); if (!pl.ok) { this.aviso(pl.razon); return; } if (!this.sim.puede(pl.costo)) { this.aviso('No tienes Ⓥ suficiente'); return; } this._semaforoHacer(pl);
     }
     _isletaClic(h) {
@@ -773,7 +773,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         this.edificios.dirtyOverlay = true; this._terrenoSucio = true;
       }
       else if (t.k === 'mover') { V3.Mover.clic(this, h, first); }
-      else if (t.k === 'inspeccionar') { if (first) this._inspeccionar(x, z); }
+      else if (t.k === 'inspeccionar') { if (first) { const cr = V3.Cruce.en(this, x, z); if (cr) V3.Cruce.abrir(this, cr); else this._inspeccionar(x, z); } }
       else if (t.k === 'gota') { if (first) this._gota(h); }
       else if (t.k === 'nombrar') { if (first && this.nombres) this.nombres.panel(x, z); }
       else if (t.k === 'inter') { if (first) { if (this._tactil) { this.hoverPt = h; this._icPend = h; this._interPrev(); this.aviso('Ajusta con ⟲ ⟳ − + y pulsa ✓ para construir'); } else this._interHacer(h); } }
@@ -815,9 +815,10 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.aviso('Ahí no hay nada que copiar (servicio, lote o vía)');
     }
     /* sin herramienta elegida, un clic o un toque selecciona lo que haya debajo; en terreno vacío se quita la selección */
-    _selecciona(p) {
+    _selecciona(p) { /* un cruce o una rotonda abre su ficha de opciones */
       if (V3.Foto.on || (V3.Manejo && V3.Manejo.on)) return; const h = this._pick(p), RV = this.regVista;
       if (RV && RV.tocar(p)) { V3.Horizonte.tocar({ x: -9, y: -9 }); return; } if (RV) V3.Horizonte.tocar(p); if (!h) return;
+      const cr = V3.Cruce.en(this, h.x, h.z); if (cr) { V3.Cruce.abrir(this, cr); return; } V3.Cruce.q = null; if ($('inspector')) $('inspector').classList.remove('mas');
       const c = this.calles.cercano(h.x, h.z, 30), hay = this.servicios.en(h.x, h.z, 0.5) || this._loteEn(h.x, h.z) || (c && c.borde < 1) || this.manz.parcelaEn(h.x, h.z), el = $('inspector');
       if (hay) this._inspeccionar(h.x, h.z); else if (el) el.classList.remove('on');
     }
@@ -932,7 +933,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     async cargarCiudad(d) {
       this.cargando = true; const L = this._capaCarga(d.nombre || 'Vallesol');
-      try { await this._cargarCiudad(d, L); L.fin(); if (this.regVista) this.regVista.construir().catch((e) => console.warn('[Vallesol] región', e)); if (this.edificios && this.edificios.lotes.size > 12000 && V3.Calidad && V3.Calidad.nivel > 1 && !this._calAvisada) { this._calAvisada = 1; V3.Calidad.aplicar(this, 1, true); this.aviso('Mapa muy grande (' + V3.fmtNum(this.edificios.lotes.size) + ' edificios): calidad gráfica en Media para mantener la fluidez. Súbela en 🎨 si tu tarjeta aguanta.'); } /* temporal: no se guarda como preferencia */ }
+      try { await this._cargarCiudad(d, L); L.fin(); V3.Premios.cola = []; V3.Premios._quita(); if (d.nueva) V3.Premios.funda(this); if (this.regVista) this.regVista.construir().catch((e) => console.warn('[Vallesol] región', e)); if (this.edificios && this.edificios.lotes.size > 12000 && V3.Calidad && V3.Calidad.nivel > 1 && !this._calAvisada) { this._calAvisada = 1; V3.Calidad.aplicar(this, 1, true); this.aviso('Mapa muy grande (' + V3.fmtNum(this.edificios.lotes.size) + ' edificios): calidad gráfica en Media para mantener la fluidez. Súbela en 🎨 si tu tarjeta aguanta.'); } /* temporal: no se guarda como preferencia */ }
       catch (e) { console.error(e); this.mundo = null; L.error(e); }
       finally { this.cargando = false; }
     }
@@ -1045,7 +1046,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       }
       this.arboles.dirty = true;
     }
-    _limpiar() { if (this.trenPaso) { this.trenPaso.dispose(); this.trenPaso = null; } V3.Horizonte.quitarTodo(this); this._limMesh = null; V3.Turismo.res = null; V3.Crimen.res = null; V3.Gob.cerrar(); V3.Muertes.reset(); V3.Ind.reset(); V3.Tratos.reset(); V3.Vecindad.reset(); V3.Calzada.reset(); V3.Com.reset(); V3.Plantas.reset(); V3.Distr.reset(); V3.Des.reset(); V3.Inv.reset(); V3.Auto.salir(true); V3.Manejo.salir(true); V3.Foto.cerrar(); V3.Ciud.reset(); V3.Elec.reset(); if (V3.Gente && V3.Gente.olvidar) V3.Gente.olvidar(); if (this.regVista) { this.regVista.dispose(); this.regVista = null; } V3.UR.uRoca.value = 0; if (this.calles) this.calles.monus = []; if (this.vecinos) { this.vecinos.dispose(); this.vecinos = null; } if (V3.Etapas) { V3.Etapas.res = null; const pe = document.getElementById('panelEtapas'); if (pe) pe.classList.remove('on'); } /* las etapas de vida de la ciudad anterior no pasan a la siguiente */ if (this.nombres) { this.nombres.dispose(); this.nombres = null; } this._lnM = null; this._lineasVer = -1; this.undo = []; this._alM = null; this._dpm = null; this.cur = null; this.anillos = null; this._ringVer = null; this.ghost = null; /* el aro, los anillos y la vista previa se crean de nuevo en la ciudad siguiente */ this.scene.traverse((o) => { if (o.geometry && !o.isLight) o.geometry.dispose(); }); this.servicios && this.servicios.limpiar(); for (const o of [this.edificios, this.arboles, this.calles, this.mundo]) o && o.dispose && o.dispose(); for (const m of (this.edificios ? this.edificios.batch.values() : [])) this.scene.remove(m); for (const c of [...this.scene.children]) if (!c.isLight) this.scene.remove(c); this.scene.add(this.sun.target); }
+    _limpiar() { if (this.trenPaso) { this.trenPaso.dispose(); this.trenPaso = null; } V3.Horizonte.quitarTodo(this); this._limMesh = null; V3.Turismo.res = null; V3.Crimen.res = null; V3.Gob.cerrar(); V3.Muertes.reset(); V3.Ind.reset(); V3.Tratos.reset(); V3.Vecindad.reset(); V3.Calzada.reset(); V3.Com.reset(); V3.Plantas.reset(); V3.Distr.reset(); V3.Des.reset(); V3.Inv.reset(); V3.Cal.reset(); V3.Auto.salir(true); V3.Manejo.salir(true); V3.Foto.cerrar(); V3.Ciud.reset(); V3.Elec.reset(); if (V3.Gente && V3.Gente.olvidar) V3.Gente.olvidar(); if (this.regVista) { this.regVista.dispose(); this.regVista = null; } V3.UR.uRoca.value = 0; if (this.calles) this.calles.monus = []; if (this.vecinos) { this.vecinos.dispose(); this.vecinos = null; } if (V3.Etapas) { V3.Etapas.res = null; const pe = document.getElementById('panelEtapas'); if (pe) pe.classList.remove('on'); } /* las etapas de vida de la ciudad anterior no pasan a la siguiente */ if (this.nombres) { this.nombres.dispose(); this.nombres = null; } this._lnM = null; this._lineasVer = -1; this.undo = []; this._alM = null; this._dpm = null; this.cur = null; this.anillos = null; this._ringVer = null; this.ghost = null; /* el aro, los anillos y la vista previa se crean de nuevo en la ciudad siguiente */ this.scene.traverse((o) => { if (o.geometry && !o.isLight) o.geometry.dispose(); }); this.servicios && this.servicios.limpiar(); for (const o of [this.edificios, this.arboles, this.calles, this.mundo]) o && o.dispose && o.dispose(); for (const m of (this.edificios ? this.edificios.batch.values() : [])) this.scene.remove(m); for (const c of [...this.scene.children]) if (!c.isLight) this.scene.remove(c); this.scene.add(this.sun.target); }
     _ficha(l) { return { q: V3.persDe(l) || undefined, m: l.manzanaCompleta ? 1 : undefined, a: l.estado === 'abandonado' ? 1 : undefined, c: l.parcelas.map((p) => [+p.cx.toFixed(2), +p.cz.toFixed(2)]), s: l.semilla, v: l.valor == null ? undefined : +l.valor.toFixed(2), y: Number.isFinite(l.y0) ? +l.y0.toFixed(2) : undefined }; }
     _guardarEdificios() {
       const out = []; for (const l of this.edificios.lotes.values()) { if (l.estado !== 'listo' && l.estado !== 'obra' && l.estado !== 'abandonado') continue; out.push(this._ficha(l)); }
@@ -1074,7 +1075,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (this.mundo && !this.cargando) {
         if (this._panelT === undefined || (this._panelT += dt) > 1) { this._panelT = 0; if (!$('panelEco').classList.contains('oculto')) this.panelEco(true); }
         if (!this.horaCongelada) this.hora = this.horaCalendario(); /* la hora sale del calendario: 1 día de juego = 200 s de simulación (pausa y velocidad la afectan igual) */
-        this._luz(); this.cielo.update(this, dt); V3.Horizonte.update(this); V3.Agua.update(this, dt); V3.Inv.cuadro(this, dt); V3.Manejo.paso(this, dt * (this.vel ? 1 : 0)); V3.Orillas.update(this, dt); V3.Anim && V3.Anim.update(this, dt); V3.Sentir && V3.Sentir.update(this, dt); if (!$('hud').classList.contains('oculto')) this.sim.update(dt * this.vel, real * this.vel); if (this.vecinos) this.vecinos.update(dt); if (this.regVista) this.regVista.update(dt); /* en la pantalla de inicio la ciudad queda en pausa */ this._alertas(dt); if (this.lineasModo && this.mundo && this._lineasVer !== this.mundo.ver) { this._lnT = (this._lnT || 0) + dt; if (this._lnT > 0.8) { this._lnT = 0; this._lineas(); } }
+        this._luz(); this.cielo.update(this, dt); V3.Horizonte.update(this); V3.Agua.update(this, dt); V3.Inv.cuadro(this, dt); V3.Cal.cuadro(this); V3.Manejo.paso(this, dt * (this.vel ? 1 : 0)); V3.Orillas.update(this, dt); V3.Anim && V3.Anim.update(this, dt); V3.Sentir && V3.Sentir.update(this, dt); if (!$('hud').classList.contains('oculto')) this.sim.update(dt * this.vel, real * this.vel); if (this.vecinos) this.vecinos.update(dt); if (this.regVista) this.regVista.update(dt); /* en la pantalla de inicio la ciudad queda en pausa */ this._alertas(dt); if (this.lineasModo && this.mundo && this._lineasVer !== this.mundo.ver) { this._lnT = (this._lnT || 0) + dt; if (this._lnT > 0.8) { this._lnT = 0; this._lineas(); } }
         if ((this._auto = (this._auto || 0) + dt) > 180) { this._auto = 0; if (!$('hud').classList.contains('oculto') && V3.Inicio.guardar) V3.Inicio.guardar().catch(() => {}); }
         if (this._terrenoSucio && !this._dragActivo()) { this._terrenoSucio = false; this.alCambiarTerreno(); }
         this.edificios.refrescar(dt); this.arboles.enfocar(this.camTarget.x, this.camTarget.z, this.camDist); if (this.arboles.dirty) this.arboles.rebuild();
@@ -1082,6 +1083,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         this._hud(dt); V3.Calidad.auto(this, real); if (this.nombres) { if ((this._nmT = (this._nmT || 0) + dt) > 2) { this._nmT = 0; this.nombres.refrescar(); } this.nombres.actualizar(dt); }
       }
       if (this.mundo && !this.cargando) V3.Ciud.cuadro(this, dt); this._teclas(dt); this._updateCam(); V3.Manejo.camara(this, dt); if (this.mundo && !this.cargando) V3.Auto.camara(this, dt); V3.Manejo.cuadro(dt); V3.Foto.camara(this); V3.Des.camara(this, dt); try { V3.Calidad.dibujar(this); this._errR = 0; } catch (e) { if (!this._errR++) { console.error('[Vallesol] render', e); V3.avisoGL('Error al dibujar la escena 3D', (e && e.message) || String(e), false); } }
+      V3.Fps.cuadro(this, now);
     }
     /* WASD / flechas: avanzar, retroceder y desplazarse según hacia dónde mira la cámara; Q/E giran. Mayús = más rápido */
     _teclas(dt) {
@@ -1095,9 +1097,9 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     _dragActivo() { return !!this._pin; }
     _luz() {
-      const h = this.hora, ang = ((h - 6) / 24) * Math.PI * 2, el = Math.sin((h - 6) / 12 * Math.PI);
+      const so = V3.Cal.sol(this), ang = so.ang, el = so.el;
       const day = V3.clamp(el, 0, 1), night = 1 - day;
-      this.sun.position.set(this.camTarget.x + Math.cos(ang) * 760, 120 + Math.max(30, el * 520), this.camTarget.z + Math.sin(ang) * 380); /* sol más bajo: sombras largas como en las referencias */
+      this.sun.position.set(this.camTarget.x + Math.cos(ang) * 760, 120 + Math.max(30, el * 520 * (0.6 + 0.45 * so.y)), this.camTarget.z + Math.sin(ang) * 380 * so.lado); /* sol más bajo: sombras largas como en las referencias */
       const half = V3.clamp(this.camDist * 0.95 + 50, 90, 1600), sc = this.sun.shadow.camera; if (Math.abs(sc.right - half) > Math.min(8, half * 0.06)) { sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.updateProjectionMatrix(); }
       this.sun.target.position.copy(this.camTarget); const luzD = V3.smoothstep(-0.28, 0.3, el); this.sun.intensity = 0.95 + luzD * 1.65; /* la hora dorada dura más: el sol ilumina un rato aun muy bajo */ this.sun.shadow.radius = 1.8;
       const L = this._lc || (this._lc = { warm: new T.Color(0xfff0d8), dusk: new T.Color(0xff9a5a), nightC: new T.Color(0x9db8e6), s0: new T.Color(0xaecbe0), s1: new T.Color(0x0e1c2a), s2: new T.Color(0xf0a060) }), warm = L.warm, dusk = L.dusk, nightC = L.nightC;
@@ -1109,7 +1111,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     /* calendario: 200 s de simulación = 1 día; 30 días = 1 mes; 12 meses = 1 año. La partida empieza a las 14:00 del 1 de enero. */
     horaCalendario() { const f = this.sim ? this.sim.fecha : 0; return (14 + (f / 200) * 24) % 24; }
-    fechaTexto() { const d = Math.floor(((this.sim ? this.sim.fecha : 0) / 200) + 14 / 24), M = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']; return `${(d % 30) + 1} ${M[Math.floor(d / 30) % 12]} · año ${Math.floor(d / 360) + 1}`; }
+    fechaTexto() { return V3.Cal.texto(this); }
     /* dt solo lo pasa el bucle: entonces se refresca 4 veces por segundo; llamada sin dt, al instante */
     _hud(dt) { if (dt != null && (this._hdT = (this._hdT || 0) + dt) < 0.25) return; this._hdT = 0; $('hDinero').textContent = this.sim.ilimitado ? '∞' : V3.fmtNum(this.sim.dinero); const h = (this.hora | 0), mnt = ((this.hora % 1) * 60) | 0; $('hHora').textContent = `${String(h).padStart(2, '0')}:${String(mnt).padStart(2, '0')}`; $('hHora').title = this.fechaTexto(); if (this._fT !== this.fechaTexto()) { this._fT = this.fechaTexto(); let fe = $('hFecha'); if (!fe) { fe = document.createElement('span'); fe.id = 'hFecha'; fe.style.cssText = 'margin-left:6px;opacity:.8;font-size:.85em'; $('hHora').after(fe); } fe.textContent = this._fT; } let sv; try { sv = this.servicios.resumenHud(); } catch (e) { sv = '<span class="chip mal">Error en servicios: ' + e.message + '</span>'; if (!this._svErr) { this._svErr = 1; console.error(e); } } { /* interfaz limpia: solo lo esencial; el detalle (energía, agua, servicios…) se abre con el botón; los problemas siempre se ven */
       const det = !!this._hudDet, tmp = document.createElement('div'); tmp.innerHTML = sv; const chips = [...tmp.children], mal = chips.filter((c) => /mal|prob|alert|roj/.test(c.className) || /[⚠🚫]/.test(c.textContent));

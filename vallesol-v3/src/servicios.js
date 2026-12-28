@@ -34,13 +34,13 @@
     { id: 'parqueLibre', cat: 'pa', n: 'Parque libre', ic: '🌳', w: 40, d: 40, costo: 0, mant: 0, cob: 'par', r: 120, m: 'parqueLibre', libre: true }, /* se dibuja a mano (parques.js): tamaño, caminos y elementos propios */
     { id: 'campusLibre', cat: 'ed', n: 'Campus libre', ic: '🎓', w: 60, d: 60, costo: 0, mant: 0, cob: 'edu', r: 300, m: 'parqueLibre', libre: true, campus: true }, /* campus dibujado a mano (parques.js + campus.js) */
     { id: 'uasd', cat: 'un', n: 'UASD — Ciudad Universitaria', ic: '🎓', w: 200, d: 150, costo: 160000, mant: 1400, cob: 'edu', r: 650, m: 'uasd', unico: true },
-    { id: 'ayuntamiento', cat: 'un', n: 'Ayuntamiento', ic: '🏛️', w: 44, d: 32, costo: 40000, mant: 300, m: 'ayuntamiento', unico: true },
+    { id: 'ayuntamiento', cat: 'un', n: 'Ayuntamiento', ic: '🏛️', w: 44, d: 32, costo: 40000, mant: 40, cob: 'gob', r: 260, m: 'ayuntamiento', unico: true },
     { id: 'estadio', cat: 'un', n: 'Estadio', ic: '🏟️', w: 90, d: 70, costo: 90000, mant: 600, m: 'estadio', unico: true },
     { id: 'torreV', cat: 'un', n: 'Torre Vallesol', ic: '🗼', w: 36, d: 36, costo: 120000, mant: 400, m: 'torreV', unico: true },
   ];
   const S_PARQUE = (i) => ({ w: +i.w.toFixed(2), d: +i.d.toFixed(2), pk: i.pk, poly: i.poly ? i.poly.map((q) => [+q[0].toFixed(2), +q[1].toFixed(2)]) : undefined });
   const POR_ID = {}; for (const d of DEFS) POR_ID[d.id] = d;
-  const CAP = { policia: 2500, bomberos: 3000, primaria: 500, secundaria: 800, universidad: 1200, uasd: 9000, consultorio: 400, clinica: 1500, hospital: 5000, plaza: 800, parque: 2500, jardin: 6000, parqueLibre: 0, campusLibre: 0 };
+  const CAP = { ayuntamiento: 6000, policia: 2500, bomberos: 3000, primaria: 500, secundaria: 800, universidad: 1200, uasd: 9000, consultorio: 400, clinica: 1500, hospital: 5000, plaza: 800, parque: 2500, jardin: 6000, parqueLibre: 0, campusLibre: 0 };
   const COB = { pol: 'Policía', bom: 'Bomberos', edu: 'Educación', sal: 'Salud', par: 'Parques', cul: 'Cultura', gob: 'Gobierno', fun: 'Funerario' };
   const fmt = (n) => Math.round(n).toLocaleString('es');
   function descripcion(d) {
@@ -71,7 +71,7 @@
     const cerca = (u0, v0, u1, v1) => { const a = P(u0, v0), b = P(u1, v1), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * 0.07, nz = dx / l * 0.07; E.box([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], y0, y0 + 2.2, C(0x9aa2a8)); };
     const vallaIndustrial = () => { cerca(-hw + 0.8, -hd + 0.8, -5, -hd + 0.8); cerca(5, -hd + 0.8, hw - 0.8, -hd + 0.8); cerca(hw - 0.8, -hd + 0.8, hw - 0.8, hd - 0.8); cerca(hw - 0.8, hd - 0.8, -hw + 0.8, hd - 0.8); cerca(-hw + 0.8, hd - 0.8, -hw + 0.8, -hd + 0.8); E.flat(R(-4.5, 4.5, -hd, -hd + 3), y0 + 0.09, asf); };
     const torreElectrica = (u, v) => { for (const [du, dv] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) cil(u + du, v + dv, 0.22, 26, C(0x8a9097), 0.12); E.box(R(u - 4.5, u + 4.5, v - 0.25, v + 0.25), y0 + 22.5, y0 + 23, C(0x8a9097)); E.box(R(u - 3.2, u + 3.2, v - 0.25, v + 0.25), y0 + 18, y0 + 18.5, C(0x8a9097)); };
-    if (civ) { if (!S.reg || fy > 8) parqueo(-hw + 3, hw - 3, -hd + 1, -hd + fy - (S.reg ? 3.6 : 1.3)); E.flat(R(-1.3, 1.3, -hd, -hd + fy), y0 + 0.11, V3.tint('concreto', 0.3)); for (const [u, v] of def.c && def.c.tipo === 'universidad' ? [] : [[-hw + 3, -hd + fy + 3], [hw - 3, -hd + fy + 3], [-hw + 3, hd - 4], [hw - 3, hd - 4], [0, hd - 2.5]]) arbolEn(u, v, 0.95); }
+    if (civ) { if (def.m !== 'ayuntamiento' && (!S.reg || fy > 8)) parqueo(-hw + 3, hw - 3, -hd + 1, -hd + fy - (S.reg ? 3.6 : 1.3)); E.flat(R(-1.3, 1.3, -hd, -hd + fy), y0 + 0.11, V3.tint('concreto', 0.3)); for (const [u, v] of def.c && def.c.tipo === 'universidad' ? [] : [[-hw + 3, -hd + fy + 3], [hw - 3, -hd + fy + 3], [-hw + 3, hd - 4], [hw - 3, hd - 4], [0, hd - 2.5]]) arbolEn(u, v, 0.95); }
     if (['termica', 'nuclear', 'vertedero', 'reciclaje', 'depuradora', 'bomba'].includes(def.m) && !S.sub) vallaIndustrial();
     switch (def.m) {
       case 'eolica': {
@@ -305,10 +305,11 @@
     colocar(x, z, id) {
       const J = this.j, def = POR_ID[id]; if (!def) return false;
       const S = this.colocacion(x, z, def); if (!S.ok) { J.aviso(S.razon || 'No se puede construir aquí'); return false; }
-      if (!J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(def.costo) + ')'); return false; }
-      const foto = J._foto(def.costo); let nd = 0; if (S.derriba) { nd = S.derriba.lotes; J._quitarZona(0, 0, 0, S.derriba.parcelas); }
-      J.sim.gasto(def.costo); this._nivelar(S, def);
+      const pr = V3.Premios.tiene(J, id), costo = V3.Premios.costo(J, def); if (!J.sim.puede(costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(costo) + ')'); return false; }
+      const foto = J._foto(costo); let nd = 0; if (S.derriba) { nd = S.derriba.lotes; J._quitarZona(0, 0, 0, S.derriba.parcelas); }
+      J.sim.gasto(costo); this._nivelar(S, def);
       const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (this.planMod(it).length ? ' · tócalo para ampliarlo' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._obraServicio(def.n, foto, it);
+      if (pr) { /* regalo: se gasta al colocarlo y vuelve si se deshace; el siguiente ya costaría, así que se suelta la herramienta */ const u = J.undo[J.undo.length - 1], f = u.fn; V3.Premios.suma(J, id, -1); u.fn = () => { const h = this.items.includes(it); f(); if (h) V3.Premios.suma(J, id, 1); }; if (!V3.Premios.tiene(J, id)) J.setTool(null); }
       return true;
     }
     _nivelar(S, def) { const m = this.j.mundo; if (def && def.costero) { const c = Math.cos(S.rot), s = Math.sin(S.rot), q = S.d / 4; m.levelObb({ x: S.x + s * q, z: S.z - c * q, rot: S.rot, w: S.w + 2, d: S.d * 0.5 + 2 }, S.y0 - 0.05, 2.5); } else { m.levelObb({ x: S.x, z: S.z, rot: S.rot, w: S.w + 2, d: S.d + 2 }, S.y0 - 0.05, 2.5);
@@ -440,7 +441,7 @@
       { const am = this.j.ambiente; if (am) { add('Contaminación', -am.mp * 15); add('Ruido', -am.mr * 8); if (am.acuK != null && am.acuK < 0.2) add('Agua subterránea agotada', -8); } }
       if (pop > 300 && r.cobCom != null) add('Comercios cerca', (r.cobCom - 0.3) * 10);
       add('Autobuses', 8 * bu); add('Riqueza de los barrios', (va - 0.45) * 20);
-      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add);
+      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add); V3.Cal.felicidad(add);
       if (V3.Etapas) V3.Etapas.felicidad(add);
       let f = 50; for (const x of c) f += x[1]; this.felicidad = Math.max(0, Math.min(100, Math.round(f))); this.felCausas = c.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     }

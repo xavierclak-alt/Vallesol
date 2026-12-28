@@ -23,14 +23,18 @@ La región se divide en parcelas. Eliges la parcela inicial y compras las demás
 
 ## 4. Tu primera ciudad
 1. **Traza una calle** desde el menú Transporte (por ejemplo «Calle con estacionamiento»). Ver [Calles y vías](Calles-y-vias.md).
-2. **Dibuja lotes** con el menú Zonas: elige un tipo de zona (residencial, comercial, industrial u oficinas) y dibuja el lote junto a la calle. Ver [Zonas y lotes](Zonas-y-lotes.md).
-3. **Conecta servicios**: la energía, el agua y el alcantarillado llegan por las calles conectadas. Coloca una planta de energía y una de agua. Ver [Servicios y economía](Servicios-y-economia.md).
-4. Pon **la simulación en marcha** con los botones de velocidad de arriba.
-5. Mira el **panel de balance** (el símbolo Ⓥ de arriba) y las [vistas](Vistas-y-herramientas.md) para ver qué falta.
+2. **Coloca el ayuntamiento**: la ciudad te lo regala al fundarla. Toca el botón de regalo, arriba, y luego un sitio junto a tu calle.
+3. **Dibuja lotes** con el menú Zonas: elige un tipo de zona (residencial, comercial, industrial u oficinas) y dibuja el lote junto a la calle. Ver [Zonas y lotes](Zonas-y-lotes.md).
+4. **Conecta servicios**: la energía, el agua y el alcantarillado llegan por las calles conectadas. Coloca una planta de energía y una de agua. Ver [Servicios y economía](Servicios-y-economia.md).
+5. Pon **la simulación en marcha** con los botones de velocidad de arriba.
+6. Mira el **panel de balance** (el símbolo Ⓥ de arriba) y las [vistas](Vistas-y-herramientas.md) para ver qué falta.
 
 ![Menú de zonas](img/ui-zonas.jpg)
 
-## 5. Guía dentro del juego
+## 5. Premios
+Hay 17 hitos: llegar a cierta población, tener la ciudad segura, abrir tres líneas de transporte y otros. Cada uno da dinero y un **edificio gratis**, que guardas hasta que quieras colocarlo. En **Ciudad → Premios** ves cuánto falta para cada uno.
+
+## 6. Guía dentro del juego
 El centro de avisos (botón 🔔) tiene la **guía**: puedes empezar o repetir el tutorial. También lista los problemas de la ciudad con un botón «Ir» y los consejos de los consejeros.
 
 ![Centro de avisos](img/ui-avisos.jpg)

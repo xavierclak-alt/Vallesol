@@ -35,6 +35,17 @@ Los cruces se resuelven solos: cebras, semáforos o altos según el caso, aceras
 
 ![Acera continua en un cruce](img/acera-cruce.jpg)
 
+## Opciones de un cruce
+Toca un cruce sin ninguna herramienta elegida y se abre su ficha. Dice lo lleno que va y qué puedes hacer; cada control muestra su precio y lo lleno que quedaría.
+- **Semáforo**: las calles se turnan.
+- **Alto en todas**: todos paran y pasan por orden.
+- **Pasa primero una calle**: esa no para; las demás esperan un hueco.
+- **Rotonda**: avisa antes si hay que derribar edificios.
+- **Abrir o cerrar la isleta**: solo donde cruza una avenida con mediana.
+- **Mover el cruce**: arrástralo y las calles lo siguen.
+
+Si tocas una rotonda puedes volverla un cruce normal, o poner un árbol o un obelisco en el centro. Casi todo se puede deshacer con el botón de deshacer. Donde llega una rampa o una autopista no hay opciones, porque el tráfico pasa sin parar.
+
 ## Rotondas
 Una rotonda tiene isleta con árboles y un solo sentido de giro. Las calles se conectan trazándolas hasta su anillo.
 
