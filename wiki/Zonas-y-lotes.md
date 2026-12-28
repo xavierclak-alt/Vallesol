@@ -1,6 +1,6 @@
 # Zonas y lotes
 
-En Vallesol **no se pintan zonas sobre manzanas**: se dibujan **lotes**. Primero eliges el tipo de zona, después el método, y por último dibujas el lote junto a una calle.
+En Valletrópolis **no se pintan zonas sobre manzanas**: se dibujan **lotes**. Primero eliges el tipo de zona, después el método, y por último dibujas el lote junto a una calle.
 
 ![Menú de zonas](img/ui-barrios.jpg)
 

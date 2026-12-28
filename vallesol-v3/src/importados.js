@@ -185,7 +185,7 @@
 
   /* ---------- «malla» JSON de SketchUp (herramientas/skp-a-malla.py): polígonos con huecos, z arriba, pulgadas ---------- */
   async function leerMalla(arch) {
-    const j = JSON.parse(await arch.text()); if (!j || !Array.isArray(j.polys)) throw new Error('No es una malla de Vallesol'); const ac = new Acum();
+    const j = JSON.parse(await arch.text()); if (!j || !Array.isArray(j.polys)) throw new Error('No es una malla de Valletrópolis'); const ac = new Acum();
     const tr = (a) => { const o = []; for (let i = 0; i + 2 < a.length; i += 3) o.push([a[i], a[i + 1], a[i + 2]]); return o; };
     for (const p of j.polys) { const c = p.c ? [parseInt(p.c.slice(0, 2), 16), parseInt(p.c.slice(2, 4), 16), parseInt(p.c.slice(4, 6), 16)] : GRIS; ac.poli(tr(p.v), p.h && p.h.length ? p.h.map(tr) : null, c); }
     return { ac, unidad: j.unidad || 0.0254, arriba: j.arriba || 'z' };

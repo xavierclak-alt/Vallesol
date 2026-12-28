@@ -2,6 +2,10 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Nombre nuevo: Valletrópolis
+
+Vallesol ahora se llama **Valletrópolis**: del valle a la gran ciudad. Conserva el rombo y muestra su fase, **Alpha**: todavía se agregan sistemas y una partida puede dejar de funcionar entre versiones. Las ciudades guardadas y la dirección del juego no cambian. En Android, el nombre en la pantalla de inicio sigue siendo el anterior hasta que haya un APK nuevo.
+
 ## 28 de diciembre de 2026 · Calendario, cruces y recompensas
 
 - **[Calendario y estaciones](Calendario-y-estaciones.md)**: meses de 1, 2 o 4 semanas, clima y horas de sol según el lugar, y fiestas con luces y fuegos artificiales.
