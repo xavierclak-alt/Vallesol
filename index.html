@@ -10387,11 +10387,13 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const front = [A, B], rear = P.slice(2);
       return { p: { args: null, id: 0, front, rear, poly: P, area: ar, nA: nr, nB: nr, tA: t, tB: t, cx, cz, esq: false, d, nM: nr, tM: t, dalta: d * 0.62, cerrado: false, zona: 0, dens: 0, estilo: 0, reg: 0, estado: 'vacio', b: null, frente: L, bloque: 0, prev: null, next: null, manual: true, callejon } };
     }
+    /* ¿hay un edificio guardado sobre este contorno? ocupadas = centros de los lotes con edificio de la partida que se abre */
+    _ocupado(poly) { let x = 0, z = 0; for (const q of poly) { x += q[0]; z += q[1]; } x /= poly.length; z /= poly.length; return (this.ocupadas || []).some((q) => Math.abs(q[0] - x) < 0.03 && Math.abs(q[1] - z) < 0.03); }
     _insertarManuales(nuevas) {
       if (!this.manuales.length) return;
       const ok = [];
       for (const rec of this.manuales) {
-        const r = this._parcelaManual(rec.poly, true); if (!r.p) continue; /* la calle nueva lo invalida: se descarta */
+        let r = this._parcelaManual(rec.poly, true); if (!r.p && this._ocupado(rec.poly)) r = this._parcelaManual(rec.poly, true, true); /* se quedó sin calle pero tiene un edificio: se conserva, como durante la partida */ if (!r.p) continue; /* la calle nueva lo invalida: se descarta */
         let choca = false; for (const q of ok) if (insidePoly(q.p.poly, r.p.cx, r.p.cz) || insidePoly(r.p.poly, q.p.cx, q.p.cz)) { choca = true; break; } if (choca) continue; /* al guardar se redondea: un roce con el vecino no borra el lote */
         r.p.rec = rec; ok.push({ p: r.p, rec });
       }
@@ -10648,7 +10650,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     pintarParcelas(lista, zona, dens, estilo) { const cambiadas = []; for (const p of lista) this._pintarParcela(p, zona, dens, estilo, cambiadas); return cambiadas; }
     parcelaEn(x, z) { let best = null, bd = 1e9; for (const p of this._cerca(x, z, 40)) { const d = Math.hypot(p.cx - x, p.cz - z); if (d < bd && d < 40 && insidePoly(p.poly, x, z)) { bd = d; best = p; } } return best; }
     /* serialización de la trama (RLE) */
-    toSave() { const rle = (a) => { const o = []; let v = a[0], c = 0; for (const x of a) { if (x === v && c < 65000) c++; else { o.push(v, c); v = x; c = 1; } } o.push(v, c); return o; }; return { zon: rle(this.zon), est: rle(this.est), man: this.manuales.map((r) => r.poly), cla: this._clasicas() }; }
+    toSave() { const rle = (a) => { const o = []; let v = a[0], c = 0; for (const x of a) { if (x === v && c < 65000) c++; else { o.push(v, c); v = x; c = 1; } } o.push(v, c); return o; }; return { zon: rle(this.zon), est: rle(this.est), man: (() => { const oc = new Map(); for (const p of this.parcelas) if (p.rec && p.estado !== 'vacio') oc.set(p.rec, p); return this.manuales.map((r) => { const p = oc.get(r); return p ? p.poly.map((q) => [+q[0].toFixed(2), +q[1].toFixed(2)]) : r.poly; }); })(), /* con edificio, la fachada va primero: si se queda sin calle no gira al reabrir */ cla: this._clasicas() }; }
     /* parcelas clásicas de partidas viejas, tal como están: contornos en cm como diferencias entre puntos */
     _clasicas() {
       const vm = new Set(), L = this.parcelas.filter((p) => !p.manual && (p.zona || p.estado !== 'vacio')), ix = new Map(L.map((p, i) => [p, i])), cm = (P) => { const o = []; let a = 0, b = 0; for (const q of P) { const x = Math.round(q[0] * 100), z = Math.round(q[1] * 100); o.push(x - a, z - b); a = x; b = z; } return o; }, ang = (v) => Math.round(Math.atan2(v[1], v[0]) * 1000);
@@ -13182,9 +13184,9 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const J = this.j, def = POR_ID[id]; if (!def) return false;
       const S = this.colocacion(x, z, def); if (!S.ok) { J.aviso(S.razon || 'No se puede construir aquí'); return false; }
       if (!J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(def.costo) + ')'); return false; }
-      let nd = 0; if (S.derriba) { nd = S.derriba.lotes; J._quitarZona(0, 0, 0, S.derriba.parcelas); }
+      const foto = J._foto(def.costo); let nd = 0; if (S.derriba) { nd = S.derriba.lotes; J._quitarZona(0, 0, 0, S.derriba.parcelas); }
       J.sim.gasto(def.costo); this._nivelar(S, def);
-      const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (this.planMod(it).length ? ' · tócalo para ampliarlo' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._undoPush && J._undoPush(def.n, () => { if (this.items.includes(it)) { this.demoler(it); J.sim.dinero += def.costo; } });
+      const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (this.planMod(it).length ? ' · tócalo para ampliarlo' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._obraServicio(def.n, foto, it);
       return true;
     }
     _nivelar(S, def) { const m = this.j.mundo; if (def && def.costero) { const c = Math.cos(S.rot), s = Math.sin(S.rot), q = S.d / 4; m.levelObb({ x: S.x + s * q, z: S.z - c * q, rot: S.rot, w: S.w + 2, d: S.d * 0.5 + 2 }, S.y0 - 0.05, 2.5); } else { m.levelObb({ x: S.x, z: S.z, rot: S.rot, w: S.w + 2, d: S.d + 2 }, S.y0 - 0.05, 2.5);
@@ -14777,11 +14779,11 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     _colocarParque(r) {
       const J = this.j, S0 = r.poly ? this._parqueVerPoly(r) : this._parqueVer(r); if (!S0.ok) { J.aviso(S0.razon || 'No se puede crear el parque aquí'); return false; }
       if (!J.sim.puede(S0.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(S0.costo) + ')'); return false; }
-      let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
+      const foto = J._foto(S0.costo); let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
       J.sim.gasto(S0.costo); J.mundo.levelObb({ x: S0.x, z: S0.z, rot: S0.rot, w: S0.w + 2, d: S0.d + 2 }, S0.y0 - 0.05, 2.5);
       const it = this._crearParque({ id: J.tool && J.tool.campus ? 'campusLibre' : 'parqueLibre', x: S0.x, z: S0.z, rot: S0.rot, w: S0.w, d: S0.d, y0: S0.y0, poly: S0.poly }); J.manz.recalc(); J.edificios.dirtyOverlay = true; this.calcular(J.sim.pop, J.sim.empleos);
       J.aviso((J.tool && J.tool.campus ? 'Campus de ' : 'Parque de ') + (S0.poly ? Math.round(S0.area) + ' m²' : Math.round(S0.w) + '×' + Math.round(S0.d) + ' m') + ' creado' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : '') + ' · traza caminos y coloca elementos para que suba de nivel');
-      J._undoPush && J._undoPush('Parque', () => { if (this.items.includes(it)) { this.demoler(it); J.sim.dinero += S0.costo; } });
+      J._obraServicio('Parque', foto, it);
       if (this.vista) this._vistaMalla(); return true;
     },
     _pkEtiqueta(txt, mal) { const el = $('costo'); if (!el) return; el.classList.remove('oculto'); el.textContent = txt; el.classList.toggle('mal', !!mal); const p = this.j._lastScreen; if (p) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } },
@@ -24018,6 +24020,8 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
       const H = this.mundo.H, h = []; for (let i = 0; i < H.length; i++) if (H[i] !== f.H[i]) h.push(i, f.H[i], H[i]); f.H = null; f.h = h; f.p = this.manz.retirados; this._derr = null; f.n0 = nombre;
       this._undoPush(nombre, () => { this._volver(f); this.sim.gasto(-f.k); /* devuelve lo que costó, sin tocar lo ganado después */ });
     }
+    /* igual que _obraLista para una obra que coloca un servicio o un parque: al deshacer, primero se quita y luego vuelven terreno, lotes y edificios */
+    _obraServicio(nombre, f, it) { this._obraLista(nombre, f); const u = this.undo[this.undo.length - 1], v = u.fn, S = this.servicios; u.fn = () => { if (!S.items.includes(it)) return; S.demoler(it); v(); }; }
     /* apunta un edificio antes de derribarlo para poder levantarlo de nuevo */
     _apuntar(l) { if (this._derr && l.parcelas) this._derr.push({ f: this._ficha(l), z: l.parcelas.map((p) => ({ p, zona: l.zona, dens: l.dens, estilo: l.estilo | 0, reg: l.reg | 0 })) }); }
     _volver(f) {
@@ -24840,7 +24844,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (d.perfiles) for (const pf of d.perfiles) { if (!V3.PERFILES[pf.id] && !(V3.resolverPerfil(pf.id)) && pf.op) V3.definirPerfil(pf.id, pf.nombre, V3.perfilDeOpciones(pf.op), { custom: true, desc: 'Vía diseñada por ti.' }); this.perfilesCustom.push(pf); }
       await L.paso('Calles', 0.2);
       if (d.nueva) { this._sembrarRegion(); this.mundo.harmonize(); }
-      else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegionNueva(ex); }
+      else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); this.manz.ocupadas = Array.isArray(d.edificios) ? d.edificios.flatMap((e) => (e && e.c) || []) : []; if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegionNueva(ex); }
       if (d.nueva) this.calles.rebuild(); else if (!d.calles || !d.calles.rep) { this.manz.fijarTerreno(); this.calles.reparar(); this.manz._turno = this.mundo.turno; } /* partidas anteriores al límite de pendiente: se corrigen una sola vez, sin mover los lotes */ if (!d.nueva) this.calles.uneCabos(); /* finales de calle sueltos sobre otra calle */ await L.paso('Manzanas y parcelas', 0.4); V3.Imp.registrarLista(d.modelos); this.servicios.fromSave(d.servicios); this.manz.recalc(); this.nombres = new V3.Nombres(this); this.nombres.fromSave(d.nombres, d.real ? this.calles.sid : 0); if (this.transporte) this.transporte.fromSave(d.transporte); if (this.ambiente) this.ambiente.fromSave(d.ambiente);
       await L.paso('Árboles', 0.55);
       /* árboles naturales */

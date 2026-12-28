@@ -255,11 +255,11 @@
     _colocarParque(r) {
       const J = this.j, S0 = r.poly ? this._parqueVerPoly(r) : this._parqueVer(r); if (!S0.ok) { J.aviso(S0.razon || 'No se puede crear el parque aquí'); return false; }
       if (!J.sim.puede(S0.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(S0.costo) + ')'); return false; }
-      let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
+      const foto = J._foto(S0.costo); let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
       J.sim.gasto(S0.costo); J.mundo.levelObb({ x: S0.x, z: S0.z, rot: S0.rot, w: S0.w + 2, d: S0.d + 2 }, S0.y0 - 0.05, 2.5);
       const it = this._crearParque({ id: J.tool && J.tool.campus ? 'campusLibre' : 'parqueLibre', x: S0.x, z: S0.z, rot: S0.rot, w: S0.w, d: S0.d, y0: S0.y0, poly: S0.poly }); J.manz.recalc(); J.edificios.dirtyOverlay = true; this.calcular(J.sim.pop, J.sim.empleos);
       J.aviso((J.tool && J.tool.campus ? 'Campus de ' : 'Parque de ') + (S0.poly ? Math.round(S0.area) + ' m²' : Math.round(S0.w) + '×' + Math.round(S0.d) + ' m') + ' creado' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : '') + ' · traza caminos y coloca elementos para que suba de nivel');
-      J._undoPush && J._undoPush('Parque', () => { if (this.items.includes(it)) { this.demoler(it); J.sim.dinero += S0.costo; } });
+      J._obraServicio('Parque', foto, it);
       if (this.vista) this._vistaMalla(); return true;
     },
     _pkEtiqueta(txt, mal) { const el = $('costo'); if (!el) return; el.classList.remove('oculto'); el.textContent = txt; el.classList.toggle('mal', !!mal); const p = this.j._lastScreen; if (p) { el.style.left = p.x + 'px'; el.style.top = p.y + 'px'; } },
