@@ -4,9 +4,11 @@ Vallesol es un constructor de ciudades en 3D que se juega en el navegador y en A
 
 > 🚧 **Work in progress / En construcción.** El juego cambia casi a diario. Las páginas describen lo que hay hoy y pueden quedar atrasadas.
 
-![Interfaz del juego](img/ui-vias.jpg)
+![Interfaz del juego](img/ui-barrios.jpg)
 
 **Jugar:** https://xavierclak-alt.github.io/Vallesol/
+
+**Lo último:** [Novedades](Novedades.md), con capturas.
 
 ## Índice
 

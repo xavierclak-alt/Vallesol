@@ -3,6 +3,11 @@
 ## Terreno
 Menú **Paisaje**: subir, bajar, nivelar y suavizar el terreno con pincel, y **flora** (árboles y arbustos que dependen del clima). Los árboles se borran solos al trazar calles o zonificar. La tecla L muestra curvas de nivel o cuadrícula.
 
+## Plazas, parques y jardines
+Cada lugar los traza a su manera: diagonales con quiosco en México, estanque con puente en Japón, canales de agua en Marruecos.
+
+![Parque en Japón](img/parque-japon.jpg)
+
 ## Parques libres
 En **Servicios a la ciudad → Parque libre**:
 1. Dibuja el parque: tres clics (dos de un lado y uno de fondo) o forma libre, tocando vértices o trazando a mano alzada.
