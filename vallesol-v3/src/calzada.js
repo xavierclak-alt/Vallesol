@@ -90,7 +90,7 @@
     /* ---------- cuentas (cada vez que se calculan los servicios) ---------- */
     calcular(j, L, r, pop) {
       const S = j.servicios, C = j.calles, sim = j.sim, pb = S.presupuesto, cp = pb.cl == null ? 1 : pb.cl; this.enganchar(j); let dt = this.fecha == null ? 0 : cl((sim.fecha - this.fecha) / 200, 0, 1); this.fecha = sim.fecha;
-      const am = j.ambiente, ll = am && am.clima === 2, kc = (ll ? 1.4 : 1) * V3.Inv.accidentes(), G = j.transporte && j.transporte.grafoVias ? j.transporte.grafoVias() : null, X = V3.flujoCruce, V = []; let km = 0, malo = 0, w = 0, wd = 0, vk = 0, vt = 0, acc = 0, busKm = 0, limKm = 0, pide = 0, molestia = 0; const ca = [0, 0, 0, 0, 0];
+      const am = j.ambiente, ll = am && am.clima === 2, kc = (ll ? 1.4 : 1) * V3.Inv.accidentes(), G = j.transporte && j.transporte.grafoVias ? j.transporte.grafoVias() : null, X = V3.flujoCruce, V = [], ZT = V3.Seg.zonas(j, 'transito'), ZR = V3.Seg.zonas(j, 'rescate'); let ar = 0, km = 0, malo = 0, w = 0, wd = 0, vk = 0, vt = 0, acc = 0, busKm = 0, limKm = 0, pide = 0, molestia = 0; const ca = [0, 0, 0, 0, 0];
       for (const ch of C.chains) {
         if ((ch.cls !== 'via' && ch.cls !== 'auto') || !(ch.tp.carriles > 0)) continue; V.push(ch); const ra = Math.min(1.4, ch._rat || 0), u = 0.012 + 0.06 * Math.pow(ra, 0.7), d0 = ch.ds == null ? 0.12 + 0.12 * hash(ch.pts[0].x, ch.pts[0].z) : ch.ds; let d = d0;
         if (dt > 0) { d = cl(d + (u * (ll ? 1.2 : 1) - 0.07 * cp * d) * dt, 0, 1); } ch.ds = d; if (ch._dg == null || Math.abs(ch._dg - d) > 0.01) { ch._dg = d; for (const q of ch.segs) { const s = C.segs.get(q); if (s) s.ds = d; } }
@@ -98,10 +98,10 @@
         const kmv = q * ch.len / 1000, v = V3.velVia(ch) / (1 + Math.max(0, ra - 0.7) * 1.2); vk += kmv; vt += kmv / v; molestia += kmv * (1 - Math.min(1, fLim(ch)));
         /* accidentes esperados al día */
         const fv = Math.pow(fLim(ch), 2.4), fd = 1 + 1.6 * mal(ch), fc = 1 + 0.5 * Math.max(0, ra - 0.6); let fx = 1; if (G && ch.cls === 'via') { const p = G.de.get(ch.id); if (p) { let t = 0, n = 0; for (const e of p) if (e) { const a = G.nod[e.b].t; t += a === X.ALTO ? 1.35 : a === X.ROT ? 0.75 : 1; n++; } if (n) fx = t / n; } }
-        const a = K_ACC * kmv * HORAS * (ch.cls === 'auto' ? 0.55 : 1) * fv * fd * fc * fx * kc; ch.ac = a; acc += a; ca[1] += a * (1 - 1 / fd); ca[2] += a * (1 - 1 / fc); ca[3] += a * Math.max(0, 1 - 1 / fx); if (kc > 1) ca[4] += a * (1 - 1 / kc);
+        const a = K_ACC * kmv * HORAS * (ch.cls === 'auto' ? 0.55 : 1) * fv * fd * fc * fx * kc * (ch.cls === 'via' && V3.Seg.enCalle(j, ZT, ch) ? 0.65 : 1); ch.ac = a; acc += a; if (ZR.length && V3.Seg.enCalle(j, ZR, ch)) ar += a; ca[1] += a * (1 - 1 / fd); ca[2] += a * (1 - 1 / fc); ca[3] += a * Math.max(0, 1 - 1 / fx); if (kc > 1) ca[4] += a * (1 - 1 / kc);
       }
-      ca[0] = Math.max(0, acc - ca[1] - ca[2] - ca[3] - ca[4]); acc *= V3.Ord.k(sim, 'choques'); if (pop < 60) acc = 0;
-      const cob = (r.cob.sal || 0) / 100, her = acc * 0.45, mue = acc * 0.035 * (1.5 - 0.9 * cob);
+      ca[0] = Math.max(0, acc - ca[1] - ca[2] - ca[3] - ca[4]); const kr = acc > 0 ? 1 - 0.4 * ar / acc : 1; acc *= V3.Ord.k(sim, 'choques'); if (pop < 60) acc = 0;
+      const cob = (r.cob.sal || 0) / 100, her = acc * 0.45, mue = acc * 0.035 * (1.5 - 0.9 * cob) * kr;
       { const h = this.hist[this.hist.length - 1], d = Math.floor(sim.fecha / 200); if (dt > 0) { if (!h || h[0] !== d) { this.hist.push([d, acc * dt, mue * dt]); if (this.hist.length > 10) this.hist.shift(); } else { h[1] += acc * dt; h[2] += mue * dt; } } }
       const hecho = this._talleres(j, dt, cp);
       /* peajes */
@@ -151,9 +151,9 @@
       const hu = []; for (let i = 0; i < 4; i++) { const m = new T.Mesh(gHumo, new T.MeshBasicMaterial({ color: 0x5c5f63, transparent: true, opacity: 0.4, depthWrite: false })); m.userData.comp = 1; g.add(m); hu.push(m); }
       j.vida.g.add(g); const e = { ch, x: p.x, z: p.z, hx: p.hx, hz: p.hz, g, hu, t: 0, grave: Math.random() < 0.5, llego: 0, van: 0 }; ch.acc = 1; this.ev.push(e); if (!this._av || j.sim.fecha - this._av > 200 || j.sim.fecha < this._av) { this._av = j.sim.fecha; j.aviso('💥 Accidente en ' + nombre(j, ch)); } this._acudir(j, e); return e;
     },
-    /* va la patrulla más cercana y, si hay heridos, una ambulancia */
+    /* va la patrulla que antes llega y, si hay heridos, una ambulancia y la unidad de rescate */
     _acudir(j, e) {
-      const S = j.servicios, D = S._grafo() && S._nodoDe(e.x, e.z); if (!D) return; for (const k of e.grave ? ['pol', 'amb'] : ['pol']) { let b = null, bd = 1600; for (const i of S.items) { const v = S.vehDe(i); if (!v || v.t !== k) continue; const d = Math.hypot(i.x - e.x, i.z - e.z); if (d < bd) { bd = d; b = i; } } if (!b) continue; if (b._ne === undefined) b._ne = S._nodoDe(b.x, b.z); const p = b._ne && j.vida._pts(b._ne.n, D.n), m = p && j.vida._mov(k === 'pol' ? 'patrulla' : 'ambulancia', p, { tipo: 'choque', it: b, sirena: 1, v: k === 'pol' ? 16 : 14, espera: 11, llega: () => { e.llego = e.llego || e.t; } }); if (m) { m.len = Math.max(m.len * 0.5, m.len - (k === 'pol' ? 8 : 17)); e.van++; } }
+      const S = j.servicios, D = S._grafo() && S._nodoDe(e.x, e.z); if (!D) return; for (const k of e.grave ? ['pol', 'amb', 'bom'] : ['pol']) { const c = V3.Seg.cerca(j, e.x, e.z, (i) => { const v = S.vehDe(i); return v && v.t === k && (k !== 'bom' || i.id === 'rescate'); }), b = c && c[0]; if (!b) continue; const p = b._ne && j.vida._pts(b._ne.n, D.n), m = p && j.vida._mov(k === 'pol' ? 'patrulla' : k === 'bom' ? 'bomberos' : 'ambulancia', p, { tipo: 'choque', it: b, sirena: 1, v: k === 'pol' ? 16 : 14, espera: 11, llega: () => { e.llego = e.llego || e.t; } }); if (m) { m.len = Math.max(m.len * 0.5, m.len - (k === 'pol' ? 8 : k === 'bom' ? 28 : 17)); e.van++; } }
     },
     _evento(j, e, dt) {
       e.t += dt; e.hu.forEach((m, i) => { const f = (e.t * 0.35 + i / 4) % 1; m.position.set(2.6 + Math.sin(i * 3 + e.t) * 0.3, 1 + f * 5, -0.4); m.scale.setScalar(0.4 + f * 1.5); m.material.opacity = 0.42 * (1 - f) * (e.llego ? 0.4 : 1); });

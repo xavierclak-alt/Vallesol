@@ -139,17 +139,6 @@ input[type=text],input[type=number],select{background:rgba(6,24,26,.75);border:1
 /* barra de vías: más ancha y compacta (rotonda, mover, carriles, puentes) */
 #nivelVia{width:max-content;max-width:min(1240px,96vw);gap:6px 8px;padding:6px 10px;top:96px}#nivelVia button{padding:5px 9px}#nivelVia #carrilesVia{display:flex;align-items:center;gap:4px}#nivelVia #carrilesVia.oculto{display:none}#nivelVia #carrilesVia button{padding:5px 11px;min-width:30px}#nivelVia #puVia{max-width:210px}
 /* tutorial */
-#tuto{position:fixed;left:14px;top:112px;z-index:70;width:310px;padding:12px 16px 12px;border-radius:14px;background:rgba(19,23,31,.95);border:1px solid var(--laton,#6e5f34);color:#dcebe6;font-size:13.5px;line-height:1.45;box-shadow:0 10px 32px rgba(0,0,0,.5);transition:border-color .3s,box-shadow .3s}
-#tuto.ok{border-color:#5fd98b;box-shadow:0 0 18px rgba(95,217,139,.55)}
-#tuto .tcab{display:flex;justify-content:space-between;align-items:center;color:#9bb8c2;font-size:12px;letter-spacing:.06em;}
-#tuto .tx{background:none;border:0;color:#cfe3e8;font-size:20px;cursor:pointer}
-#tuto .tbar{height:4px;border-radius:9px;background:rgba(255,255,255,.1);margin:4px 0 8px;overflow:hidden}#tuto .tbar i{display:block;height:100%;background:linear-gradient(90deg,#c8a85a,#5fd98b);transition:width .4s}
-#tuto h4{font-family:"Inter",system-ui,sans-serif;font-size:17px;color:var(--lat-luz,#f1dc9a);margin-bottom:4px}#tuto.ok h4::after{content:' ✔';color:#5fd98b}
-#tuto b{color:#f7e7ab}#tuto .tpie{margin-top:8px;text-align:right}
-#tuto .tsk,#tutoOferta button{padding:6px 12px;border-radius:9px;border:1px solid #6e5f34;background:#143535;color:#eaf1ea;cursor:pointer;font-size:13px}#tuto .tsk:hover,#tutoOferta button:hover{background:#1f5a58}
-#tutoOferta{position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:75;width:360px;padding:16px 20px;border-radius:14px;background:rgba(19,23,31,.97);border:1px solid var(--laton,#6e5f34);color:#dcebe6;box-shadow:0 14px 40px rgba(0,0,0,.55)}
-#tutoOferta h4{font-family:"Inter",system-ui,sans-serif;font-size:18px;color:var(--lat-luz,#f1dc9a);margin-bottom:6px}#tutoOferta p{margin-bottom:12px;line-height:1.45;font-size:14px}#tutoOferta button{margin-right:8px}#tutoOferta .si{background:linear-gradient(180deg,#2f8a7e,#1e6a62)}
-.cir.tuto-hi{animation:tutoPulso 1.1s ease-in-out infinite}
 @keyframes tutoPulso{0%,100%{box-shadow:0 0 0 0 rgba(95,217,139,.9),inset 0 0 0 2px var(--aro,#4caf50);transform:translateY(0)}50%{box-shadow:0 0 0 12px rgba(95,217,139,0),inset 0 0 0 2px var(--aro,#4caf50);transform:translateY(-4px)}}
 
 /* módulos de los servicios en el inspector */
@@ -218,7 +207,6 @@ input[type=text],input[type=number],select{background:rgba(6,24,26,.75);border:1
 .edBot button { flex: 1; padding: 5px; border-radius: 5px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.08); color: inherit; cursor: pointer; font: inherit; font-size: 12px; }
 #inspector { max-height: calc(100vh - 190px); overflow-y: auto; }
 @media (max-width:1000px){#hCiudad{display:none}#barraSup{gap:6px}}
-#tuto.mini .dib{display:none}
 
 #reglasZona #rzExtra{grid-column:1/-1;display:flex;flex-direction:column;gap:4px;font-size:11px;color:#9cc0cb}
 #reglasZona .rzFila{display:flex;gap:4px;flex-wrap:wrap}
@@ -400,7 +388,7 @@ input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px r
 #menuBtn{font-family:inherit;letter-spacing:0;color:var(--tx)}
 #barraSup{box-shadow:var(--sombra)!important;font-family:inherit}
 .btn:hover,.tile:hover,.item:hover,#nivelVia button:hover{background:#2c364a;border-color:var(--ac)}
-#tutoOferta,#tuto,#globo,#zonaPill,#hzPill,#audioPanel{border-radius:14px;border:1px solid var(--b)!important;backdrop-filter:blur(10px);animation:caeIn .3s var(--e)}
+#globo,#zonaPill,#hzPill,#audioPanel{border-radius:14px;border:1px solid var(--b)!important;backdrop-filter:blur(10px);animation:caeIn .3s var(--e)}
 /* ===== Propuesta B: riel lateral + panel con imágenes ===== */
 #riel{left:12px;bottom:auto;top:50%;transform:none;translate:0 -50%;flex-direction:column;width:56px;padding:8px 6px;border-radius:22px;gap:3px;overflow:hidden;transition:width .3s var(--e),translate .3s var(--e),opacity .3s;animation:none;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:none}
 #riel::-webkit-scrollbar{display:none}
@@ -437,7 +425,6 @@ input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px r
 /* auto-ocultar: el riel sale por la izquierda */
 #riel.uiOculta{translate:-90px -50%}#fly.uiOculta{translate:-120px -50%}
 .uiTab.aba{left:0;top:50%;bottom:auto;width:14px;height:84px;margin:-42px 0 0 0;border-radius:0 12px 12px 0}.uiTab.aba::after{left:5px;right:auto;top:30px;bottom:auto;width:3px;height:24px}
-#tuto{left:84px}
 @media (pointer:coarse){#riel{width:56px}#riel:hover{width:56px}.uiTab.aba{width:22px}}
 @media (max-width:640px){#fly{left:72px;max-height:70vh}#riel{left:6px}}
 .card .ph canvas{width:100%!important;height:auto!important;max-height:100%}
@@ -617,7 +604,6 @@ html body:has(#hud):has(#hud) #nivelVia>small{text-align:left}
 body:has(#nivelVia:not(.oculto)) :is(#panelVistas,#inspector,#ficha,#consejo,#panelEco,#panelTraf,#panelNombres,#panelDemanda),body:has(#reglasZona:not(.oculto)) :is(#panelVistas,#inspector,#ficha,#consejo,#panelEco,#panelTraf,#panelNombres,#panelDemanda){max-height:calc(54vh - 84px)!important;overflow-y:auto}
 html body:has(#hud):has(#hud) #nivelVia,html body:has(#hud):has(#hud) #reglasZona{flex-direction:column!important;flex-wrap:nowrap!important}
 /* ===== Avisos: la guía, los consejeros y los problemas en un solo centro de notificaciones ===== */
-#tutoBtn{display:none!important}
 #caja .cj#consBtn{position:relative;order:-1}
 #caja .cj#consBtn::after{content:attr(data-n);position:absolute;top:2px;right:0;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#4ad06a;color:#10141c;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;transform:scale(1);transition:transform .2s var(--e)}
 #caja .cj#consBtn[data-n='']::after{display:none}
@@ -925,7 +911,7 @@ body#nx #velBtns{display:flex;gap:2px;background:var(--pz);border-radius:12px;pa
 body#nx #aviso{top:auto!important;bottom:calc(var(--sob) + 10px)!important;left:50%!important;transform:translateX(-50%)!important;max-width:min(460px,46vw)!important;border-radius:12px!important;padding:10px 16px;font:600 14.5px/1.3 Figtree,sans-serif;background:var(--p)!important;border:0!important;text-align:center;z-index:13}body:has(#nxFin:not(.oculto)) #aviso{margin-bottom:58px}
 body#nx #costo{background:var(--p)!important;border:0!important;border-radius:11px!important;font:700 15px Figtree,sans-serif;padding:8px 13px}
 body#nx #tip{background:var(--p)!important;font:500 13px/1.35 Figtree,sans-serif}
-body#nx #tuto{left:14px!important;top:var(--arr)!important;font-family:Figtree,sans-serif}body#nx #tutoOferta{font-family:Figtree,sans-serif}
+
 body#nx #globo{left:50%!important;top:88px!important}
 .pantalla,.capaCarga,.caja{font-family:Figtree,system-ui,sans-serif}body#nx .btn.p{background:var(--ac);color:var(--osc)}body#nx .caja h1{background:none;color:var(--tx);-webkit-text-fill-color:currentColor}
 /* teléfono */
@@ -1229,3 +1215,14 @@ body#nx[data-ui=papel] .gbA{background:#f3e3b8;color:#5b4310}
 .cxO svg{width:40px;height:40px;border-radius:9px;background:#87a56b}.cxO b{display:block;font-size:14.5px;font-weight:700}#inspector .cxO small{display:block;color:var(--mu);font-size:12.5px}.cxO em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}
 .nx-tel .cxO button{min-height:52px;padding:5px 8px}.nx-tel #inspector:has(.cxO){max-height:50vh!important}
 .fase{display:inline-block;margin-right:8px;padding:2px 9px;border-radius:99px;background:var(--ac);color:var(--osc);font-weight:800;font-size:12.5px;line-height:1.5}
+/* tutorial y mini guías */
+:is(#tuto,#mini,#tutoOferta){position:fixed;z-index:40;box-sizing:border-box;padding:12px 14px;border-radius:16px;background:var(--p);color:var(--tx);box-shadow:0 10px 30px #0007;font:500 14.5px/1.42 Figtree,sans-serif;border:2px solid transparent;transition:border-color .3s}:is(#tuto,#mini,#tutoOferta) h4{margin:0 0 7px;font:700 17px/1.25 Figtree,sans-serif;color:var(--tx)}:is(#tuto,#mini,#tutoOferta) p{margin:0}
+:is(#tuto,#mini,#tutoOferta) button{min-height:42px;padding:0 15px;border:0;border-radius:12px;background:var(--p2);color:var(--tx);font:600 14px Figtree,sans-serif;cursor:pointer}:is(#tuto,#mini,#tutoOferta) button:hover{background:var(--p3)}:is(#tuto .tsk.p,#mini .msi,#tutoOferta .si){background:var(--ac)!important;color:var(--osc)!important}
+#tuto{left:14px;top:var(--arr);width:310px}#tuto.ok{border-color:var(--ok)}#tuto.ok h4::after{content:' ✓';color:var(--ok)}#tuto.tapado{visibility:hidden}#tuto .tcab{display:flex;justify-content:space-between;align-items:center;color:var(--mu);font-size:13px;margin:-4px -6px 2px 0}#tuto .tx{display:grid;place-items:center;width:42px;padding:0;background:none}#tuto .tbar{height:4px;border-radius:4px;background:var(--p2);margin-bottom:9px;overflow:hidden}#tuto .tbar i{display:block;height:100%;background:var(--ac)}
+:is(#tuto,#mini) .tpie{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}#tuto .tat,#mini .mno{background:none!important;color:var(--mu)!important;margin-right:auto;padding-left:4px!important}
+#mini{left:14px;top:var(--arr);width:290px}:is(#mini,#miL) ol{margin:8px 0 0;padding-left:20px}:is(#mini,#miL) li{margin:4px 0}#tutoOferta{left:50%;top:calc(var(--arr) + 6px);translate:-50% 0;width:min(370px,100vw - 24px)}#tutoOferta div{display:flex;gap:8px;margin-top:12px}
+body#nx[data-ui=lateral] :is(#tuto,#mini){left:118px}body.foto :is(#tuto,#mini,#tutoOferta),body.maneja :is(#tuto,#mini,#tutoOferta),body.dibujando :is(#tuto,#mini){display:none}
+.nx-tel :is(#tuto,#mini){left:8px;right:8px;width:auto;padding:8px 12px;font-size:14px}.nx-tel :is(#tuto,#mini) .dib{display:none}.nx-tel #tuto .tbar,.nx-tel #tuto .tcab span{display:none}.nx-tel #tuto .tcab{position:absolute;right:4px;top:0;margin:0}.nx-tel :is(#tuto,#mini) h4{margin-bottom:3px;font-size:15.5px;padding-right:38px}.nx-tel :is(#tuto,#mini) .tpie{margin-top:4px}.nx-tel :is(#tuto,#mini) button{min-height:40px}
+@media (max-width:760px) and (orientation:portrait){.nx-tel :is(#tuto,#mini){top:calc(var(--arr) + 48px)}.nx-tel #tuto.arriba{top:calc(var(--arr) + 86px)}}
+@media (max-height:520px){.nx-tel :is(#tuto,#mini){right:auto;width:min(330px,42vw);max-height:calc(100vh - var(--arr) - 12px);overflow:auto}.nx-tel #tuto.arriba{top:calc(var(--arr) + 34px)}}
+#miL details{margin:0 0 6px}#miL .dib{max-width:260px}

@@ -47,7 +47,7 @@
     /* muestra grande encima de la pastilla al elegir un barrio; se quita al empezar a marcar lotes o al volver a tocar la imagen */
     grande(it) {
       let e = document.getElementById('nxMu'); const u = it && this.vale(it) ? this.de(it) : ''; if (!u) { if (e) e.remove(); return; }
-      if (!e) { e = document.createElement('div'); e.id = 'nxMu'; document.body.appendChild(e); e.onclick = () => e.remove(); if (!this._oye) { this._oye = 1; document.addEventListener('pointerdown', (q) => { if (q.target.tagName === 'CANVAS') this.grande(null); }, true); } }
+      if (!e) { e = document.createElement('div'); e.id = 'nxMu'; e.style.pointerEvents = 'none'; /* el toque pasa al mapa y la cierra */ document.body.appendChild(e); if (!this._oye) { this._oye = 1; document.addEventListener('pointerdown', (q) => { if (q.target.tagName === 'CANVAS') this.grande(null); }, true); } }
       e.innerHTML = `<img src="${u}" alt=""><b></b><small></small>`; e.children[1].textContent = it.nombre; e.children[2].textContent = it.desc || '';
     },
     img(it) { const u = this.de(it); return u ? `<img class="mues" src="${u}" alt="">` : ''; },

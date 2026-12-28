@@ -16,7 +16,7 @@
       if (!b) return false; const X = M.X, c = { jug: 1, id: t.cid++, kind: 0, L: M.L, lat: 0, col: M.ex.mesh.userData.col, st: 'ch', v: cl(M.v, 0, 14), wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: cl(M.D.v / 34, 0.85, 1.2) * (M.sir ? 1.2 : 1), x: b.o.x, y: b.o.y, z: b.o.z, py: b.o.y, hx: b.o.hx, hz: b.o.hz, viaje: null, tun: b.o.tunel, X };
       t._enCadena(c, b.ch, b.dir, b.c, b.d); if (!t._elegir(c)) return sinEsta ? false : this.entra(b.ch.id + '|' + b.dir); t.cars.push(c); this.c = c; const f = Math.hypot(p.x - c.x, p.z - c.z); /* llega a su carril poco a poco */ this.dx = f < 28 ? p.x - c.x : 0; this.dz = f < 28 ? p.z - c.z : 0; this.dh = f < 28 ? ang(p.h - Math.atan2(c.hx, c.hz)) : 0; this.lle = 0; this.des = null; this.pin = null; this.va(); return true;
     },
-    sale() { const c = this.c, t = M.j && M.j.trafico; this.c = null; if (!c || !t) return; c.dead = 1; for (const n of t.nodes.values()) { if (n.occ === c) n.occ = null; } t.cars = t.cars.filter((q) => q !== c); },
+    sale() { const c = this.c, t = M.j && M.j.trafico; this.c = null; if (!c || !t) return; c.dead = 1; t.cars = t.cars.filter((q) => q !== c); },
     /* el jugador toma o devuelve el control */
     toma(fijo) { if (this.c) { M.v = this.c.v; this.sale(); const e = M.enc; if (e) { const R = M._ruta(M.p, e.P[e.i].q); if (R) { M._pinta(R); e.t = Math.max(e.t, R.len / 7.8 + 25); } } } this.fijo = !!fijo; this.qui = 0; M.V = null; this.rotulo(); },
     cambia() { if (this.c) this.toma(true); else { this.fijo = false; this.no = false; M.keys = {}; if (!this.entra()) M.j.aviso('Desde aquí no puede seguir solo: acércalo a una calle'); this.rotulo(); } },

@@ -1,92 +1,78 @@
-/* Vallesol v3 — tutorial guiado. Panel con pasos que se marcan solos cuando el jugador hace lo pedido (se lee el estado del juego y
-   los eventos de V3.Ev), resalta el botón del menú que toca y puede saltarse o repetirse desde el botón 📖 de la barra superior. */
+/* Vallesol v3 — tutorial guiado. Un panel con pasos cortos que se marcan solos cuando la ciudad ya tiene lo pedido; una mano señala el botón que toca.
+   El texto cambia según se juegue con el dedo o con ratón y teclado. Se puede cerrar y seguir después donde se dejó (Menú → Tutorial). */
 (function () {
   'use strict';
-  const V3 = window.V3, Ev = V3.Ev, $ = (id) => document.getElementById(id), LS = 'vs3_tuto';
-  const J = () => window.vallesol;
-  const cnt = (n) => Ev.cnt[n] || 0;
-  /* cada paso: titulo, texto, resalta (id de categoría del riel o selector), listo(ctx) donde ctx.b = contadores al empezar */
+  const V3 = window.V3, Ev = V3.Ev, $ = (id) => document.getElementById(id), LS = 'vs3_tuto', LP = 'vs3_tutoPaso', J = () => window.vallesol, cnt = (n) => Ev.cnt[n] || 0;
+  const lee = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, pon = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+  /* con qué se está jugando ahora mismo: manda el último toque o clic */
+  let ult = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse'; addEventListener('pointerdown', (e) => { if (e.pointerType && (e.pointerType === 'touch') !== (ult === 'touch')) { ult = e.pointerType; setTimeout(() => { if (V3.Tutorial.activo) V3.Tutorial.pintar(); }, 700); /* después del clic: si no, se cambiaría el botón que se está pulsando */ } }, true);
+  V3.dedo = () => ult === 'touch';
+  const srv = (f) => J().servicios.items.some((i) => i.def && f(i.def)), panel = (id) => V3.NX.panel === id;
+  /* paso: t título, x(dedo) texto, dib dibujo (con dedo se busca antes el que acaba en D), ruta botón que se señala, junto = marca un sitio al lado de la calle, ok = ya está hecho */
   const PASOS = [
-    { t: 'Mueve la cámara', dib: 'camara', x: 'Usa <b>W A S D</b> o las flechas para desplazarte, <b>Q / E</b> para girar y la <b>rueda</b> para acercar o alejar. Con el botón derecho orbitas.', ok: (c) => c.cam() },
-    { t: 'Elige una calle', dib: 'via', ruta: ['transporte', 'Calles', null], x: 'Abajo está la barra para construir. Abre <b>Calles</b> y escoge un tipo de calle. Ya hay autopista y tren de la región cruzando el mapa.', hi: 'transporte', ok: () => J().tool && J().tool.k === 'via' },
-    { t: 'Traza tu primera calle', dib: 'via', x: 'Haz clic para poner nodos y <b>doble clic</b> (o Esc) para terminar. Junto a una autopista o en terreno plano es más barato. <b>Ctrl+Z</b> deshace.', ok: (c) => cnt('via') > c.b.via },
-    { t: 'Coloca tu ayuntamiento', dib: 'servicio', ruta: '#nxPre', junto: 1, x: 'La ciudad te lo regala. Toca el <b>regalo</b> de arriba y luego un sitio junto a tu calle. Cada hito que cumplas trae otro edificio gratis.', ok: () => J().servicios.items.some((i) => i.id === 'ayuntamiento') },
-    { t: 'Zona residencial', dib: 'lotes', ruta: ['zonas', 'Vivienda', 'zn1_1'], junto: 1, x: 'Primero traza una calle: no hay parcelas hechas, los lotes los dibujas tú. Abre <b>Zonas → Vivienda</b> y elige <b>Casas</b>. Haz clic al inicio y al final del frente, junto a la calle: aparece una franja de lotes. En <b>Cambiar</b> ajustas pisos, terreno, parqueo y medidas. Las casas crecen según la demanda (barras de Vivienda, Comercio e Industria).', hi: 'zonas', ok: (c) => c.zona(1) },
-    { t: 'Zona comercial', dib: 'lotes', ruta: ['zonas', 'Comercio', 'zn2_1'], junto: 1, x: 'Ahora <b>Zonas → Comercio</b> (o <b>Oficinas</b> para torres, que piden buen valor del suelo) y marca otra franja. Las tiendas dan empleos y servicios a tus vecinos.', hi: 'zonas', ok: (c) => c.zona(2) },
-    { t: 'Zona industrial', dib: 'lotes', ruta: ['zonas', 'Industria', 'zn3_1'], junto: 1, x: 'Y <b>Zonas → Industria</b> (granjas, naves, fábricas); con «Puntos» dibujas un lote de cualquier forma. En <b>Mixto</b> (tiendas con vivienda, taller con casa…) se combinan dos usos en un mismo lote. Contamina: mantenla lejos de las casas.', hi: 'zonas', ok: (c) => c.zona(3) },
-    { t: 'Energía', dib: 'red', ruta: ['publicos', 'Energía', 'eolica'], junto: 1, x: 'Sin luz nada crece. Abre <b>Servicios → Energía</b> y coloca una central junto a una calle conectada.', hi: 'publicos', ok: (c) => c.srv('en') },
-    { t: 'Agua', dib: 'red', ruta: ['publicos', 'Agua', 'torre'], junto: 1, x: 'En <b>Servicios → Agua</b> coloca una torre o una bomba. Cuando el agua se use, necesitarás también una depuradora.', hi: 'publicos', ok: (c) => c.srv('ag') },
-    { t: 'Deja crecer la ciudad', dib: 'tiempo', ruta: '#velBtns', x: 'Sube la velocidad con los botones de velocidad (o teclas 1, 2, 3; Espacio pausa) y mira cómo aparecen obras con grúa y los primeros habitantes. Con la cámara cerca oirás martillos, autos y pájaros.', ok: () => J().sim && J().sim.pop > 0 },
-    { t: 'Revisa el dinero', dib: 'dinero', ruta: '#hDineroW', x: 'Toca el <b>Ⓥ</b> de arriba: impuestos, tarifas, presupuestos, préstamos y problemas por resolver.', ok: () => cnt('eco') > 0 },
-    { t: 'Vista de cobertura', dib: 'vista', ruta: '#vistaBtn', x: 'Pulsa <b>V</b> (o toca <b>Mapas</b>) para ver cobertura de servicios, redes de energía y agua, tráfico, contaminación y ruido.', ok: () => cnt('vista') > 0 },
-    { t: 'Servicios a la ciudad', dib: 'servicio', ruta: ['ciudad', 'Seguridad', 'policia'], junto: 1, x: 'Coloca algo de <b>Servicios</b>: policía, bomberos, escuela o clínica. Al elegirlo verás su ficha y el mapa se pinta: <b>verde</b> tiene servicio, <b>rojo</b> no. Ponlo cerca de lo rojo.', hi: 'ciudad', ok: (c) => c.srv('se') || c.srv('ed') || c.srv('sa') || c.srv('pa') },
-    { t: 'Negocios', dib: 'negocio', ruta: ['comercios', 'De barrio', 'n_tienda'], junto: 1, x: 'Gasolineras, bares, supermercados y centros comerciales tienen su propio terreno. Abre <b>Edificios</b>, mira el color de la <b>demanda</b> y elige un sitio: la ficha te dice cuántos clientes tendría.', ok: (c) => c.srv('co') },
-    { t: 'Tus consejeros', dib: '', ruta: '#consBtn', x: 'Siete consejeros vigilan la ciudad. Toca <b>Avisos</b>: cada uno dice qué hace falta, te lo muestra en el mapa y te abre el menú correcto. Si algo es urgente te avisan solos.', ok: () => { const e = $('consejo'); return !!e && e.classList.contains('on'); } },
-    { t: 'Listo, alcalde', x: 'Ya sabes lo básico. <b>?</b> abre la ayuda, <b>M</b> silencia el sonido, en <b>Menú</b> ajustas el sonido y repites este tutorial. Se guarda sola cada tres minutos.', fin: true },
+    { t: 'Mira tu terreno', dib: 'camara', x: (d) => (d ? 'Mueve el mapa con <b>un dedo</b>. Con <b>dos dedos</b> acercas, alejas y giras.' : 'Mueve el mapa con <b>W A S D</b> o arrastrando con la rueda pulsada. Acerca con la <b>rueda</b> y gira con el botón derecho.'), ok: (c) => c.cam() },
+    { t: 'Traza tu primera calle', dib: 'via', ruta: ['calles', 'Calles', 'via-calle'], x: (d) => 'Abre <b>Calles</b> y elige <b>Calle</b>. ' + (d ? 'Toca donde empieza, toca donde termina y confirma con <b>✓</b>.' : 'Haz clic donde empieza y otro clic donde termina.') + ' Que sea larga: a los lados irá todo lo demás.', ok: () => J().calles.chains.some((c) => c.cls === 'via' && !c.fijo) },
+    { t: 'Coloca el ayuntamiento', dib: 'servicio', ruta: '#nxPre', junto: 1, x: (d) => 'La ciudad te lo regala. Toca el botón de <b>regalo</b>, arriba, y luego ' + (d ? 'un sitio junto a la calle. Confirma con <b>✓</b>.' : 'un sitio junto a la calle.'), ok: () => J().servicios.items.some((i) => i.id === 'ayuntamiento') },
+    { t: 'Un sitio para vivir', dib: 'lotes', ruta: ['zonas', 'Vivienda', 'zn1_1'], junto: 1, x: (d) => 'Abre <b>Zonas → Vivienda</b> y elige <b>Casas</b>. ' + (d ? 'Toca al borde de la calle donde empieza la fila, toca donde termina y confirma con <b>✓</b>.' : 'Haz clic al borde de la calle donde empieza la fila y otro donde termina.') + ' Las casas se construyen solas.', ok: (c) => c.zona(1) },
+    { t: 'Dales luz', dib: 'red', ruta: ['servicios', 'Energía', 'eolica'], junto: 1, x: () => 'Sin luz nadie se muda. Abre <b>Servicios → Energía</b> y pon una central junto a la calle. La corriente viaja por las calles.', ok: () => srv((q) => q.en) },
+    { t: 'Dales agua', dib: 'red', ruta: ['servicios', 'Agua', 'torre'], junto: 1, x: () => (V3.Premios.tiene(J(), 'torre') ? 'Por el ayuntamiento ganaste una <b>torre de agua gratis</b>. Está en <b>Servicios → Agua</b>: ponla junto a la calle.' : 'Abre <b>Servicios → Agua</b> y pon una torre junto a la calle.') + ' La depuradora se abre a los 200 habitantes.', ok: () => srv((q) => q.ag) },
+    { t: 'Deja pasar el tiempo', dib: 'tiempo', ruta: '#velBtns', x: (d) => (d ? 'Toca los botones de <b>velocidad</b>, arriba,' : 'Usa los botones de <b>velocidad</b> o las teclas <b>1, 2 y 3</b>') + ' y mira cómo llegan las obras y los primeros vecinos.', ok: () => J().sim.pop > 0 },
+    { t: 'Tiendas', dib: 'lotes', ruta: ['zonas', 'Comercio', 'zn2_1'], junto: 1, x: () => 'Tus vecinos quieren comprar y trabajar cerca. En <b>Zonas → Comercio</b> marca otra fila junto a la calle.', ok: (c) => c.zona(2) },
+    { t: 'Industria, un poco lejos', dib: 'lotes', ruta: ['zonas', 'Industria', 'zn3_1'], x: () => 'Da muchos empleos, pero ensucia y hace ruido. En <b>Zonas → Industria</b> marca una fila <b>lejos de las casas</b>.', ok: (c) => c.zona(3) },
+    { t: 'Cuida a tu gente', dib: 'servicio', ruta: ['servicios', 'Seguridad', 'policia'], junto: 1, x: () => 'En <b>Servicios</b> hay policía, bomberos, escuela y consultorio. Al elegir uno el mapa se pinta: <b>verde</b> tiene servicio, <b>rojo</b> no. Pon uno.', ok: () => srv((q) => ['se', 'ed', 'sa'].includes(q.cat)) },
+    { t: 'Revisa el dinero', dib: 'dinero', ruta: '#hDineroW', x: () => 'Toca el <b>dinero</b>, arriba. Ahí cambias impuestos y presupuestos, y pides préstamos.', ok: () => panel('tablero') || cnt('eco') > 0 },
+    { t: 'Mira los mapas', dib: 'vista', ruta: '#vistaBtn', x: () => 'Toca <b>Mapas</b>, arriba, y elige uno: tráfico, luz, agua, ruido… Sirven para ver qué falta y dónde.', ok: () => panel('panelVistas') || cnt('vista') > 0 },
+    { t: 'Escucha a tus consejeros', dib: '', ruta: '#consBtn', x: () => 'Toca <b>Avisos</b>, arriba. Te dicen qué necesita la ciudad y te llevan al sitio.', ok: () => panel('consejo') },
+    { t: '¡Listo, alcalde!', x: () => 'Ya sabes lo básico. Toca cualquier <b>calle, cruce o edificio</b> para ver sus opciones. Cuando uses una herramienta por primera vez te saldrá una <b>mini guía</b>; están todas en <b>Menú → Ayuda</b>. La partida se guarda sola cada tres minutos.', fin: true },
   ];
   const T = (V3.Tutorial = {
-    i: -1, activo: false, b: {}, estado() { try { return localStorage.getItem(LS) || ''; } catch (e) { return ''; } }, set(v) { try { localStorage.setItem(LS, v); } catch (e) {} },
+    i: -1, activo: false, b: {}, PASOS, estado() { return lee(LS); }, set(v) { pon(LS, v); }, pendiente() { return Math.min(+lee(LP) || 0, PASOS.length - 1); },
     iniciar() {
-      this.activo = true; this.i = -1; this._cerrarOferta(); this.sig(true);
+      this._cerrarOferta(); if (V3.Premios) V3.Premios.callar(); this.activo = true; J().setTool(null); V3.UI.cerrar(); this.ir(this.pendiente());
     },
-    base() {
-      const j = J(), srv0 = (j.servicios && j.servicios.items ? j.servicios.items.length : 0);
-      this.b = { via: cnt('via'), zona: {}, cx: j.camTarget.x, cz: j.camTarget.z, yaw: j.camYaw, dist: j.camDist, srv: srv0 };
-      this.z = { 1: 0, 2: 0, 3: 0 }; this.s = {}; this._lz = this.lotesZ(); this._sc = cnt('servicio');
+    ir(i) {
+      clearTimeout(this._st); this.i = Math.max(0, i); pon(LP, String(this.i)); const j = J(); this.b = { cx: j.camTarget.x, cz: j.camTarget.z, yaw: j.camYaw, dist: j.camDist }; for (const n of ['eco', 'vista']) Ev.cnt[n] = 0;
+      this._quitarHi(); this._hecho = false; this.ya = !PASOS[this.i].fin && this._ok(); this.pintar(); if (PASOS[this.i].junto && !this.ya) this._marcaCalle(PASOS[this.i]);
     },
-    sig(primero) {
-      if (!primero && this.i >= 0 && PASOS[this.i].fin) { this.cerrar(true); return; }
-      this.i++; this.base(); this._quitarHi(); this._hecho = false; this.pintar();
-    },
-    ctx() {
-      const j = J(), b = this.b;
-      return { b, cam: () => Math.hypot(j.camTarget.x - b.cx, j.camTarget.z - b.cz) > 25 || Math.abs(j.camYaw - b.yaw) > 0.2 || Math.abs(j.camDist - b.dist) > 30, zona: (z) => !!this.z[z], srv: (cat) => !!this.s[cat] };
-    },
+    sig() { if (PASOS[this.i].fin) this.cerrar(true); else this.ir(this.i + 1); },
+    _ok() { const j = J(), b = this.b, p = PASOS[this.i], L = this.lotesZ(); try { return !!(p.ok && p.ok({ cam: () => Math.hypot(j.camTarget.x - b.cx, j.camTarget.z - b.cz) > 25 || Math.abs(j.camYaw - b.yaw) > 0.2 || Math.abs(j.camDist - b.dist) > 30, zona: (z) => L[z] > 0 })); } catch (e) { return false; } },
     pintar() {
-      const p = PASOS[this.i]; let el = $('tuto'); if (!el) { el = document.createElement('div'); el.id = 'tuto'; document.body.appendChild(el); }
-      el.className = ''; el.innerHTML = `<div class="tcab"><span>Tutorial · ${this.i + 1}/${PASOS.length}</span><button class="tx" title="Cerrar tutorial">×</button></div><div class="tbar"><i style="width:${Math.round((this.i / (PASOS.length - 1)) * 100)}%"></i></div><h4>${p.t}</h4>${(V3.Guia && V3.Guia.DIB[p.dib]) || ''}<p>${p.x}</p><div class="tpie"><button class="tsk">${p.fin ? 'Terminar' : 'Saltar paso'}</button></div>`;
-      el.querySelector('.tx').onclick = () => this.cerrar(false); el.querySelector('.tsk').onclick = () => { if (PASOS[this.i].fin) this.cerrar(true); else { if (V3.Audio) V3.Audio.sfx('clic'); this.sig(); } };
-      if (V3.Guia) { if (p.ruta) V3.Guia.llevar(p.ruta, Infinity); else V3.Guia.soltar(); if (p.junto) this._marcaCalle(p); }
+      const p = PASOS[this.i], d = V3.dedo(), D = V3.Guia.DIB; let el = $('tuto'); if (!el) { el = document.createElement('div'); el.id = 'tuto'; el.setAttribute('role', 'status'); document.body.appendChild(el); }
+      el.className = (this.ya || this._hecho ? 'ok' : '') + (typeof p.ruta === 'string' ? ' arriba' : ''); el.innerHTML = `<div class="tcab"><span>Paso ${this.i + 1} de ${PASOS.length}</span><button class="tx" title="Cerrar el tutorial" aria-label="Cerrar el tutorial">${V3.Ico.li('x', 18)}</button></div><div class="tbar"><i style="width:${Math.round((this.i / (PASOS.length - 1)) * 100)}%"></i></div><h4>${p.t}</h4>${(d && D[p.dib + 'D']) || D[p.dib] || ''}<p>${p.x(d)}</p><div class="tpie">${this.i ? '<button class="tat">Atrás</button>' : ''}<button class="tsk${p.fin || this.ya ? ' p' : ''}">${p.fin ? 'Terminar' : this.ya ? 'Ya está, seguir' : 'Saltar'}</button></div>`;
+      el.querySelector('.tx').onclick = () => this.cerrar(false); el.querySelector('.tsk').onclick = () => this.sig(); if (this.i) el.querySelector('.tat').onclick = () => this.ir(this.i - 1);
+      if (p.ruta && !this.ya) V3.Guia.llevar(p.ruta, Infinity); else V3.Guia.soltar();
     },
-    /* señala en el mapa un sitio junto a la calle del jugador */
-    _marcaCalle(p) { const j = J(), cs = j.calles.chains.filter((c) => c.cls === 'via' && !c.fijo && c.pts.length > 2); if (!cs.length) return; const c = cs[cs.length - 1], q = c.pts[(c.pts.length * (0.3 + 0.4 * Math.random())) | 0], d = c.hw + 14; V3.Guia.marca(q.x - q.tz * d, q.z + q.tx * d, p.t, 30); },
-    _hi(id) {
-      this._quitarHi(); if (!id || !V3.UI || !V3.UI.menu) return; const idx = V3.UI.menu.indexOf(V3.UI.catDe(typeof id === 'string' ? [id, (PASOS[this.i].ruta || [])[1]] : id)), r = $('riel');
-      if (idx >= 0 && r && r.children[idx]) { r.children[idx].classList.add('tuto-hi'); this._hiEl = r.children[idx]; }
+    /* señala en el mapa un sitio libre junto a la calle del jugador */
+    _marcaCalle(p) {
+      const j = J(), cs = j.calles.chains.filter((c) => c.cls === 'via' && !c.fijo && c.pts.length > 2).reverse();
+      for (const c of cs) for (const f of [0.35, 0.65, 0.2, 0.8, 0.5]) for (const s of [1, -1]) { const q = c.pts[(c.pts.length * f) | 0], d = (c.hw + 14) * s, x = q.x - q.tz * d, z = q.z + q.tx * d; if (!j.mundo.propia(x, z) || j.mundo.heightAt(x, z) < V3.CFG.WL + 0.5 || j.manz.parcelas.some((l) => l.zona && Math.hypot(l.cx - x, l.cz - z) < 18) || j.servicios.en(x, z, 14)) continue; V3.Guia.marca(x, z, 'Por aquí', 40); return; }
     },
-    _quitarHi() { if (V3.Guia) V3.Guia.soltar(); if (this._hiEl) this._hiEl.classList.remove('tuto-hi'); this._hiEl = null; },
+    _quitarHi() { V3.Guia.soltar(); if (V3.Guia.mk) V3.Guia.mk.h = 0; },
     cerrar(completo) {
-      this.activo = false; this._quitarHi(); const el = $('tuto'); if (el) el.remove(); this.set(completo ? 'hecho' : 'saltado');
-      if (completo) { if (V3.Audio) V3.Audio.sfx('fin'); const j = J(); if (j && j.aviso) j.aviso('¡Tutorial completado!'); } else { const j = J(); if (j && j.aviso) j.aviso('Tutorial cerrado. Está en Menú'); }
+      this.activo = false; clearTimeout(this._st); this._quitarHi(); const el = $('tuto'); if (el) el.remove(); this.set(completo ? 'hecho' : 'saltado'); if (completo) { pon(LP, '0'); if (V3.Audio) V3.Audio.sfx('fin'); }
+      J().aviso(completo ? '¡Tutorial completado!' : 'Puedes seguir el tutorial desde el Menú');
     },
     /* lotes dibujados por categoría (zonificar = dibujar lotes) */
     lotesZ() { const j = J(), o = { 1: 0, 2: 0, 3: 0 }; if (j && j.manz) for (const p of j.manz.parcelas) if (p.manual && p.zona) o[p.zona]++; return o; },
+    /* se llama cada 300 ms */
     paso() {
-      /* se llama cada 300 ms */
-      const j = J(); if (!this.activo || !j || !j.mundo || j.cargando) return; const p = PASOS[this.i]; if (!p || p.fin || this._hecho) return;
-      /* acumuladores que necesitan el estado en el momento de la acción */
-      { const lz = this.lotesZ(); for (const z of [1, 2, 3]) if (lz[z] > (this._lz ? this._lz[z] : 0)) this.z[z] = 1; this._lz = lz; }
-      if (cnt('servicio') !== this._sc) { this._sc = cnt('servicio'); const it = j.servicios.items[j.servicios.items.length - 1]; if (it && it.def) this.s[it.def.cat] = 1; }
-      let ok = false; try { ok = p.ok(this.ctx()); } catch (e) { ok = false; }
-      if (ok) { this._hecho = true; const el = $('tuto'); if (el) el.classList.add('ok'); if (V3.Audio) V3.Audio.sfx('paso'); setTimeout(() => { if (this.activo) this.sig(); }, 1300); }
+      const j = J(); if (!this.activo || !j || !j.mundo || j.cargando) return; const p = PASOS[this.i], el = $('tuto'); if (!el) return;
+      /* no tapa nada: se esconde bajo un panel, una tarjeta o una ficha que ocupe su sitio */
+      { const v = (e) => e && e.getClientRects().length && !e.classList.contains('oculto') && e.getBoundingClientRect(), a = el.getBoundingClientRect(), tapa = [V3.NX.panel && $(V3.NX.panel), $('premioC'), $('inspector'), $('ficha'), $('nxMenu')].some((e) => { const r = v(e); return r && r.width && r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top && getComputedStyle(e).display !== 'none'; }); el.classList.toggle('tapado', tapa || $('hud').classList.contains('oculto')); /* ya está elegida la herramienta y el menú abierto tapa la explicación: se recoge solo */ const men = V3.NX.panel === 'fly' || ($('fly') && !$('fly').classList.contains('oculto')); if (tapa && men && J().tool && PASOS[this.i] && PASOS[this.i].ruta && !V3.Guia._objetivo()) { const t = performance.now(); if (!this._tp) this._tp = t; else if (t - this._tp > 900) { this._tp = 0; V3.NX.recoge(); } } else this._tp = 0; }
+      if (p.fin || this._hecho || this.ya) return;
+      if (this._ok()) { this._hecho = true; el.classList.add('ok'); V3.Guia.soltar(); if (V3.Audio) V3.Audio.sfx('paso'); this._st = setTimeout(() => { if (this.activo) this.ir(this.i + 1); }, 1500); }
     },
     /* oferta al empezar la primera ciudad */
     _oferta() {
-      if ($('tutoOferta')) return; const el = document.createElement('div'); el.id = 'tutoOferta';
-      el.innerHTML = '<h4>¿Primera vez aquí?</h4><p>Te guío paso a paso: calles, zonas, energía, agua y servicios. Son unos 10 minutos y puedes saltarlo.</p><div><button class="si">Empezar tutorial</button><button class="no">Ahora no</button></div>';
-      document.body.appendChild(el); el.querySelector('.si').onclick = () => { this.iniciar(); }; el.querySelector('.no').onclick = () => { this._cerrarOferta(); this.set('saltado'); const j = J(); if (j && j.aviso) j.aviso('Puedes abrirlo con el botón 📖'); };
+      if ($('tutoOferta')) return; const n = this.pendiente(), el = document.createElement('div'); el.id = 'tutoOferta'; el.setAttribute('role', 'dialog');
+      el.innerHTML = `<h4>${n ? '¿Seguimos con el tutorial?' : '¿Primera vez aquí?'}</h4><p>${n ? `Te quedaste en «${PASOS[n].t}».` : `Te guío para levantar tu primer barrio: ${PASOS.length - 1} pasos cortos.`}</p><div><button class="si">${n ? 'Seguir' : 'Empezar'}</button><button class="no">Ahora no</button></div>`;
+      document.body.appendChild(el); el.querySelector('.si').onclick = () => this.iniciar(); el.querySelector('.no').onclick = () => { this._cerrarOferta(); this.set('saltado'); J().aviso('Lo tienes en Menú → Tutorial'); };
     },
     _cerrarOferta() { const e = $('tutoOferta'); if (e) e.remove(); },
-    ui() {
-      const bar = $('barraSup'); if (!bar || $('tutoBtn')) return; const b = document.createElement('button'); b.id = 'tutoBtn'; b.textContent = '📖'; b.title = 'Tutorial guiado'; b.style.cssText = 'background:none;border:1px solid transparent;color:#cfe3e8;border-radius:8px;cursor:pointer;font-size:14px;padding:0 5px';
-      b.onclick = () => { if (this.activo) this.cerrar(false); else this.iniciar(); }; bar.insertBefore(b, $('ayudaBtn') || null);
-    },
+    alternar() { if (this.activo) this.cerrar(false); else this.iniciar(); },
   });
-  const f = () => {
-    const j = J(), hud = $('hud');
-    if (!$('tutoBtn') && $('barraSup')) T.ui();
-    if (j && j.mundo && !j.cargando && !$('premioC') && hud && !hud.classList.contains('oculto') && !T._visto) { T._visto = true; if (!T.estado() && !T.activo) setTimeout(() => { if (!T.activo && J().mundo) T._oferta(); }, 2500); }
+  setInterval(() => {
+    const j = J(), hud = $('hud'); if (j && j.mundo && !j.cargando && hud && !hud.classList.contains('oculto') && !T._visto) { T._visto = true; if (!T.estado() && !T.activo) setTimeout(() => { if (!T.activo && J().mundo) T._oferta(); }, 2500); }
     T.paso();
-  };
-  setInterval(f, 300);
+  }, 300);
 })();

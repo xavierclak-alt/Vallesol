@@ -150,15 +150,16 @@
     deshacer() { const u = this.undo && this.undo.pop(); if (!u) { this.aviso('Nada que deshacer'); return; } try { u.fn(); this.aviso('Deshecho: ' + u.n); } catch (e) { console.error('[Vallesol] deshacer', e); this.aviso('No se pudo deshacer'); } if (this.servicios) this.servicios.calcular(this.sim.pop, this.sim.empleos); }
     ayuda() {
       let el = $('ayuda'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'ayuda';
-const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${t}</dd>`).join('') + '</dl>', sec = (t, h, o) => `<details${o ? ' open' : ''}><summary>${t}</summary>${h}</details>`, dedo = this._tactil || matchMedia('(pointer:coarse)').matches;
+const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${t}</dd>`).join('') + '</dl>', sec = (t, h, o) => `<details${o ? ' open' : ''}><summary>${t}</summary>${h}</details>`, dedo = V3.dedo();
       el.innerHTML = '<button class="x">×</button><h3>Ayuda</h3>'
         + sec('Mover la cámara', dedo ? '<p>Toca un edificio, una calle o un servicio para seleccionarlo. Un dedo mueve el mapa. Con dos dedos acercas, alejas y giras.</p>' : tec([['Clic', 'Seleccionar lo que toques'], ['W A S D', 'Mover'], ['Q E', 'Girar'], ['Rueda', 'Acercar y alejar'], ['Arrastrar', 'Agarrar el mapa'], ['Clic\u00a0der.', 'Girar e inclinar'], ['Mayús', 'Ir más rápido']]), 1)
         + sec('Construir', '<p>Elige una categoría en la barra de abajo, luego lo que quieras construir y toca el mapa. «Cambiar» abre sus opciones.</p>' + (dedo ? '<p>Cuando traces una calle, el botón verde la construye y la equis la cancela.</p>' : tec([['Clic', 'Construir o poner un punto'], ['Clic\u00a0der.', 'Quitar el último punto'], ['Esc', 'Soltar la herramienta'], ['Ctrl+Z', 'Deshacer'], ['Mayús', 'Trazar cada 15 grados'], ['B', 'Cómo se marcan los lotes']])), 1)
         + (dedo ? '' : sec('Tiempo y vistas', tec([['Espacio', 'Pausa'], ['1 2 3', 'Velocidad'], ['V', 'Mapas de datos'], ['T', 'Rutas de transporte'], ['X', 'Bajo tierra'], ['L', 'Líneas del terreno'], ['M', 'Silenciar']])))
         + sec('Lotes y edificios', '<p>En Zonas eliges el uso y marcas lotes junto a la calle. Los edificios salen solos cuando hay demanda, que ves en las barras de la esquina.</p><p>Con «Diseñar un lote» le das las medidas y armas el edificio tú.</p><p>Necesitan luz, agua y alcantarillado, que viajan por las calles. Los servicios llegan por distancia de calle y tienen un cupo.</p>')
         + sec('Dinero', '<p>Toca el dinero, arriba, para cambiar impuestos, tarifas y presupuestos, o pedir un préstamo.</p>')
-        + sec('Transporte', '<p>Autobús: paradas en la acera. Tranvía: calles con su carril. Metro: entradas en la acera y túnel. Tren: estaciones junto a la vía.</p>');
-      document.body.appendChild(el); el.querySelector('.x').onclick = () => el.remove();
+        + sec('Transporte', '<p>Autobús: paradas en la acera. Tranvía: calles con su carril. Metro: entradas en la acera y túnel. Tren: estaciones junto a la vía.</p>')
+        + sec('Mini guías de cada herramienta', V3.Minis.ayuda());
+      document.body.appendChild(el); V3.Minis.enlaza(el); el.querySelector('.x').onclick = () => el.remove();
     }
     /* iconos de alerta flotando sobre los edificios con problemas (solo los cercanos a la cámara) */
     _alertas(dt) {
@@ -824,6 +825,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     /* contorno amarillo de lo seleccionado: el lote, el servicio o el tramo de calle; se quita al cerrar la ficha */
     _marcaSel(P, abierta) {
+      if (this.servicios) this.servicios.quitaTiempo();
       if (this._selM) { this.scene.remove(this._selM); this._selM.geometry.dispose(); this._selM = null; } if (!P || P.length < 2) return;
       const mb = new V3.MB(), m = this.mundo, c = new T.Color(0xffc83d), w = 0.55, n = P.length;
       for (let i = 0; i < (abierta ? n - 1 : n); i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue; const nx = -dz / L * w, nz = dx / L * w, k = Math.max(1, Math.ceil(L / 6)), y = (q, x, z) => (q[2] != null ? q[2] : m.heightAt(x, z)) + 0.8;
@@ -843,7 +845,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         if (d.en) h += fila('Produce', F(d.en * fp * V3.Plantas.k(this.servicios, sv)) + ' MW' + (d.quema || d.hidro || d.geo ? ' de ' + F(d.en * fp) : '')) + V3.Plantas.filas(this.servicios, sv, fila) + fila('Red eléctrica', F(r.en.prod) + ' MW de ' + F(r.en.dem) + ' MW que pide la ciudad'); if (d.ag) h += fila('Suministra', F(d.ag * fp) + ' m³/día') + fila('Red de agua', F(r.ag.prod) + ' de ' + F(r.ag.dem) + ' m³/día'); if (d.al) h += fila('Trata', F(d.al * fp) + ' m³/día') + fila('Alcantarillado', F(r.al.prod) + ' de ' + F(r.al.dem) + ' m³/día'); if (d.ba) h += fila('Recoge', F(d.ba * fp) + ' kg/día') + fila('Basura', F(r.ba.prod) + ' de ' + F(r.ba.dem) + ' kg/día');
         if (d.bat) h += fila('Carga', F(sv.carga || 0) + ' de ' + F(d.bat.cap * fp) + ' MWh') + fila('Ahora', (sv.fl || 0) > 0 ? 'entrega ' + F(sv.fl) + ' MW' : (sv.fl || 0) < 0 ? 'carga ' + F(-sv.fl) + ' MW' : 'en espera');
         if (d.ind) h += V3.Ind.filas(sv, fila); if (d.cob === 'fun') h += V3.Muertes.filas(sv, fila); if (d.cat === 'em') h += V3.Des.filas(sv, fila); if (d.id === 'v_calor' || d.id === 'v_nieve') h += V3.Inv.filas(sv, fila, this); if (d.cob === 'cor' || d.cob === 'net') h += V3.Com.filas(sv, fila); if (d.id === 'taller') h += V3.Calzada.filasTaller(this, sv, fila);
-        if (d.cob) { h += fila('Alcance por calle', Math.round(this.servicios._R(sv)) + ' m') + (mt.cal ? fila('Calidad', '+' + Math.round(mt.cal * 100) + ' %') : '') + fila(SV.COB[d.cob] + ' en la ciudad', (r.cob[d.cob] == null ? '—' : r.cob[d.cob] + '%')) + V3.Distr.fila(this, sv, fila); if (sv.cap != null) { const oc = sv.cap > 0 ? Math.round(100 * sv.usado / sv.cap) : 0, ef = sv.ef || { luz: 1, agua: 1, pres: 1 }; h += fila('Ocupación', `<span class="barra"><i style="width:${Math.min(100, oc)}%;background:${oc > 100 ? '#e0553a' : oc > 80 ? '#e0c13a' : '#4ad06a'}"></i></span> ${F(sv.usado)} / ${F(sv.cap)} (${oc}%)`) + fila('Eficiencia', 'luz ' + Math.round(ef.luz * 100) + '% · agua ' + Math.round(ef.agua * 100) + '% · presupuesto ' + Math.round(ef.pres * 100) + '%'); } }
+        if (d.cob) { h += fila('Llega en', V3.Alcance.texto(d, this.servicios.minDe(sv))) + fila('Recorre', '~' + V3.Alcance.lejos(d, this.servicios.minDe(sv)) + ' de calle') + (mt.cal ? fila('Calidad', '+' + Math.round(mt.cal * 100) + ' %') : '') + fila(SV.COB[d.cob] + ' en la ciudad', (r.cob[d.cob] == null ? '—' : r.cob[d.cob] + '%')) + V3.Distr.fila(this, sv, fila); if (sv.cap != null) { const oc = sv.cap > 0 ? Math.round(100 * sv.usado / sv.cap) : 0, ef = sv.ef || { luz: 1, agua: 1, pres: 1 }; h += fila('Ocupación', `<span class="barra"><i style="width:${Math.min(100, oc)}%;background:${oc > 100 ? '#e0553a' : oc > 80 ? '#e0c13a' : '#4ad06a'}"></i></span> ${F(sv.usado)} / ${F(sv.cap)} (${oc}%)`) + fila('Eficiencia', 'luz ' + Math.round(ef.luz * 100) + '% · agua ' + Math.round(ef.agua * 100) + '% · presupuesto ' + Math.round(ef.pres * 100) + '%'); } }
       } else if (l && l.info && !sobreVia) {
         const i = l.info, zn = i.zona === 3 && i.dens === 1 ? 'Agrícola' : ZN[i.zona]; cab = '🏢 Edificio';
         if (l.pie > 0.01 && i.pop) h += fila('Van a pie al trabajo', Math.round(l.pie * 100) + ' % de los vecinos'); else if (l.piet > 0.01 && i.emp) h += fila('Empleados que llegan a pie', Math.round(l.piet * 100) + ' %');
@@ -863,7 +865,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         const y = m.heightAt(x, z), sl = Math.hypot(m.heightAt(x + 8, z) - m.heightAt(x - 8, z), m.heightAt(x, z + 8) - m.heightAt(x, z - 8)) / 16, agua = y < m.WL;
         cab = agua ? '🌊 Agua' : '⛰️ Terreno'; h += fila('Altura', y.toFixed(1) + ' m') + fila('Pendiente', Math.round(Math.atan(sl) * 180 / Math.PI) + '°');
       }
-      if (sv && !sobreVia) this._marcaSel(sv.pw || V3.obbCorners(sv, 0.6));
+      if (sv && !sobreVia) { this._marcaSel(sv.pw || V3.obbCorners(sv, 0.6)); if (sv.def.cob) this.servicios.pintaTiempo(this.servicios._alcance(sv)); }
       else if (sobreVia) { const S = c.ch.pts, hw = c.ch.tp.hw; const L = [], D = []; if (S) S.forEach((p1, i) => { const a1 = S[Math.max(0, i - 1)], b1 = S[Math.min(S.length - 1, i + 1)], dx = b1.x - a1.x, dz = b1.z - a1.z, l1 = Math.hypot(dx, dz) || 1; L.push([p1.x - dz / l1 * hw, p1.z + dx / l1 * hw, p1.y]); D.unshift([p1.x + dz / l1 * hw, p1.z - dx / l1 * hw, p1.y]); }); this._marcaSel(L.concat(D)); }
       else this._marcaSel(l && l.poly || p && p.poly || null);
       let el = document.getElementById('inspector'); if (!el) { el = document.createElement('div'); el.id = 'inspector'; document.body.appendChild(el); }

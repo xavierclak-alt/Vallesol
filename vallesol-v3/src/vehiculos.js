@@ -6,7 +6,7 @@
   const T = THREE, V3 = window.V3;
   /* color de vértice + cuánto toma la pintura de la instancia (0-1) + brillo (reflejo del cielo) */
   const C = (h, br, pi) => { const c = new T.Color(h); return [c.r, c.g, c.b, pi || 0, br || 0]; };
-  const PIN = [1, 1, 1, 1, 0.55], PIN2 = [0.82, 0.82, 0.82, 1, 0.45], VID = C(0x1c2830, 1), VIDC = C(0x2c3d48, 1), NEG = C(0x1a1b1d, 0.12), GOMA = C(0x17181a), ARO = C(0xb4b9be, 0.5), BLA = C(0xf4f4f0, 0.35), CROMO = C(0xc4c9ce, 0.8), FARO = C(0xfff6dc, 0.6), ROJ = C(0xb8201a, 0.4), AMB = C(0xf09020, 0.3), PLACA = C(0xe8e6da);
+  const PIN = [1, 1, 1, 1, 0.55], PIN2 = [0.82, 0.82, 0.82, 1, 0.45], VID = C(0x1c2830, 1), VIDC = C(0x2c3d48, 1), NEG = C(0x1a1b1d, 0.12), GOMA = C(0x17181a), ARO = C(0xb4b9be, 0.5), BLA = C(0xf4f4f0, 0.35), CROMO = C(0xc4c9ce, 0.8), FARO = C(0xe4edf4, 0.9), ROJ = C(0xb8201a, 0.4), AMB = C(0xf09020, 0.3), PLACA = C(0xe8e6da);
   const mezcla = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
   class Mod {
@@ -32,7 +32,7 @@
     cabina(o, hi) {
       const { A, B, C: Cc, D, ya, yd, yr, w, wr, pil } = o, ref = [(A + D) / 2, (ya + yr) / 2 - 0.1, 0], g = o.vid || VID, p = o.k || PIN, v = hi ? [0, 0.08, 0.88, 1] : [0, 1], u = hi ? [0, 0.06, 0.94, 1] : [0, 1], f = (i, j) => (!hi || (i === 1 && j === 1) ? g : p);
       this.reja([A, ya, w], [A, ya, -w], [B, yr, -wr], [B, yr, wr], u, v, f, ref); if (o.atras !== 0) this.reja([D, yd, w], [D, yd, -w], [Cc, yr, -wr], [Cc, yr, wr], u, v, f, ref); else this.q([D, yd, w], [D, yd, -w], [Cc, yr, -wr], [Cc, yr, wr], p, ref);
-      const us = hi ? pil : o.solo ? [0, 1 - o.solo, 1] : [0, 1]; for (const s of [1, -1]) this.reja([D, yd, w * s], [A, ya, w * s], [B, yr, wr * s], [Cc, yr, wr * s], us, hi ? [0, 0.07, 0.87, 1] : [0, 1], (i, j) => (hi ? (i % 2 === 1 && j === 1 ? g : p) : o.solo && i === 0 ? p : g), ref);
+      const us = hi ? pil : o.solo ? [0, 1 - o.solo, 1] : [0, 1]; for (const s of [1, -1]) this.reja([D, yd, w * s], [A, ya, w * s], [B, yr, wr * s], [Cc, yr, wr * s], us, hi ? [0, 0.07, 0.87, 1] : [0, 1], (i, j) => (hi ? (i % 2 === 1 && j === 1 ? g : o.pn && i % 2 === 0 && i > 0 && i < us.length - 2 && j === 1 ? NEG : p) : o.solo && i === 0 ? p : g), ref);
       const c = o.cr == null ? 0.04 : o.cr; for (const s of [1, -1]) this.q([B, yr, wr * s], [Cc, yr, wr * s], [Cc + 0.1, yr + c, 0], [B - 0.1, yr + c, 0], o.techo || p, ref); this.q([B, yr, wr], [B, yr, -wr], [B - 0.1, yr + c, 0], [B - 0.1, yr + c, 0], p, ref); this.q([Cc, yr, wr], [Cc, yr, -wr], [Cc + 0.1, yr + c, 0], [Cc + 0.1, yr + c, 0], p, ref);
     }
     /* caja con bordes achaflanados (buses, furgones, camiones); lado/fr/tr = {us, vs, f} */
@@ -45,10 +45,17 @@
     rueda(x, w, r, hi, doble) {
       const n = hi ? 12 : 6; for (const s of [1, -1]) {
         const z = (w + 0.012) * s, disc = (R, zz, k, y0) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; this.q([x, r, zz], [x + Math.cos(a) * R, Math.max(y0 || 0, r + Math.sin(a) * R), zz], [x + Math.cos((a + b) / 2) * R, Math.max(y0 || 0, r + Math.sin((a + b) / 2) * R), zz], [x + Math.cos(b) * R, Math.max(y0 || 0, r + Math.sin(b) * R), zz], k, [x, r, 0]); } };
-        if (hi) disc(r + 0.075, z - 0.006 * s, NEG, r * 0.75); disc(r, z + 0.004 * s, GOMA); if (hi) { disc(r * 0.64, z + 0.014 * s, ARO); disc(r * 0.2, z + 0.022 * s, NEG); }
+        if (hi) disc(r + 0.075, z - 0.006 * s, NEG, r * 0.75); disc(r, z + 0.004 * s, GOMA); if (hi) { disc(r * 0.64, z + 0.014 * s, ARO); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.2832, p = (g, R) => [x + Math.cos(g) * R, r + Math.sin(g) * R, z + 0.02 * s]; this.q(p(a - 0.24, r * 0.3), p(a + 0.24, r * 0.3), p(a + 0.17, r * 0.54), p(a - 0.17, r * 0.54), NEG, [x, r, 0]); } disc(r * 0.16, z + 0.022 * s, NEG); }
         const zi = (w - (doble ? 0.5 : 0.24)) * s; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832; if (Math.sin((a + b) / 2) > 0.3) continue; this.q([x + Math.cos(a) * r, r + Math.sin(a) * r, z], [x + Math.cos(b) * r, r + Math.sin(b) * r, z], [x + Math.cos(b) * r, r + Math.sin(b) * r, zi], [x + Math.cos(a) * r, r + Math.sin(a) * r, zi], GOMA, [x, r, (z + zi) / 2]); }
       }
     }
+    /* rueda completa: llanta con cinco rayos, neumático con hombro y ancho real; z = cara exterior */
+    llanta(x, z0, r, hi, an) {
+      const n = hi ? 10 : 6, c = (a, R, z) => [x + Math.cos(a) * R, r + Math.sin(a) * R, z], T2 = 6.28319 / n;
+      for (const s of [1, -1]) for (let i = 0; i < n; i++) { const a = i * T2 + 0.157, b = a + T2, z = z0 * s, ref = [x, r, 0], ex = (R0, R1, z1, z2, k) => this.q(c(a, R0, z1), c(b, R0, z1), c(b, R1, z2), c(a, R1, z2), k, ref); ex(r, r, z - an * s, z - 0.02 * s, GOMA); if (hi) { ex(r * 0.66, r * 0.98, z, z - 0.015 * s, GOMA); ex(r * 0.2, r * 0.66, z - 0.03 * s, z - 0.004 * s, i % 2 ? ARO : NEG); ex(0, r * 0.2, z - 0.02 * s, z - 0.024 * s, ARO); } else { ex(r * 0.6, r, z, z, GOMA); ex(0, r * 0.6, z, z, ARO); } }
+    }
+    /* espejos con brazo */
+    casco2(x, y, w) { this.par(x - 0.07, x + 0.04, y + 0.03, y + 0.15, w * 0.99, w * 1.14, PIN2); this.par(x - 0.03, x + 0.02, y, y + 0.05, w * 0.88, w * 1.0, NEG); }
     /* normales suaves en las curvas y vivas en las aristas; pint = color fijo para los vehículos sueltos */
     geo(pint, espejo) { /* espejo: puesto de mando a la derecha */
       if (espejo) { const e = (v) => [v[0], v[1], -v[2]]; for (const f of this.t) { f.v = [e(f.v[0]), e(f.v[2]), e(f.v[1])]; f.n = e(f.n); } }
@@ -61,7 +68,7 @@
   /* ---------- modelos ---------- */
   /* piezas comunes de los autos: faros, calaveras, parrilla, placa, defensas y espejos */
   function frente(m, h, w, yb, yt, hi, o) {
-    o = o || {}; const a = yb + (yt - yb) * 0.62, b = yt - 0.03; m.par(h - 0.2, h + 0.004, a + 0.02, b - 0.02, w * 0.5, w * 0.79, FARO); m.par(h - 0.24, h - 0.05, a + 0.02, b - 0.02, w * 0.79, w * 0.93, AMB); m.par(-h - 0.006, -h + 0.16, a, b + 0.02, w * 0.46, w * 0.84, ROJ); if (!hi) return;
+    o = o || {}; const a = yb + (yt - yb) * 0.62, b = yt - 0.03; m.par(h - 0.2, h + 0.004, a + 0.02, b - 0.02, w * 0.5, w * 0.79, FARO); m.par(h - 0.16, h - 0.004, a - 0.06, a + 0.01, w * 0.52, w * 0.78, AMB); m.par(-h - 0.006, -h + 0.16, a, b + 0.02, w * 0.46, w * 0.84, ROJ); if (!hi) return;
     m.caja(h - 0.1, h + 0.012, a - 0.02, b - 0.01, -w * 0.42, w * 0.42, NEG, 1); m.caja(h - 0.1, h + 0.02, a + 0.05, a + 0.08, -w * 0.4, w * 0.4, CROMO, 1); m.caja(h - 0.2, h + 0.03, yb - 0.02, yb + 0.1, -w * 0.74, w * 0.74, NEG, 1); m.caja(-h - 0.03, -h + 0.2, yb - 0.02, yb + 0.12, -w * 0.78, w * 0.78, NEG, 1);
     m.caja(h, h + 0.035, yb + 0.12, yb + 0.23, -0.2, 0.2, PLACA, 1); m.caja(-h - 0.03, -h, a - 0.08, a + 0.05, -0.2, 0.2, PLACA, 1); if (o.espejo) m.par(o.espejo - 0.09, o.espejo + 0.05, o.ye, o.ye + 0.14, w * 0.96, w * 1.12, o.kEsp || PIN2);
   }
@@ -69,25 +76,41 @@
   function puertas(m, w, xs, y0, y1, man) { for (const x of xs) for (const s of [1, -1]) m.q([x - 0.012, y0, (w + 0.006) * s], [x + 0.012, y0, (w + 0.006) * s], [x + 0.012, y1, (w * 0.985 + 0.006) * s], [x - 0.012, y1, (w * 0.985 + 0.006) * s], NEG, [x, y0, 0]); for (const x of man || []) m.par(x, x + 0.16, y1 - 0.05, y1 - 0.015, w * 0.985, w * 0.985 + 0.02, CROMO); }
   const estaciones = (L, w, e) => e.map(([x, k, b, t, cr]) => ({ x: x * L / 2, w: w * k, b, t, cr }));
 
+  /* ---------- autos de calle: una sola carrocería paramétrica ----------
+     Costado con pasos de rueda recortados y ruedas metidas debajo, faros y calaveras a ras que doblan la esquina, parrilla, defensas y pilares negros.
+     o: L largo, w medio ancho, r radio de rueda, ej [eje delantero, trasero], b despeje, p perfil [[x relativa, ancho, alto, bombeo]…] de atrás hacia adelante,
+        cab cabina, bajo = plástico negro abajo, col(i, fila) = otro color por zonas, tr/de = alto de la nariz y la cola */
+  function auto(hi, o) {
+    const m = new Mod(), h = o.L / 2, w = o.w, R = o.r + 0.065, P = o.p, uso = (X, i) => { let a = 0; while (a < P.length - 2 && P[a + 1][0] * h < X) a++; const A = P[a], B = P[a + 1], t = Math.max(0, Math.min(1, (X / h - A[0]) / (B[0] - A[0] || 1))); return A[i] + (B[i] - A[i]) * t; };
+    let X = P.map((q) => [q[0] * h, 0]); if (hi) for (const e of o.ej) { X = X.filter((q) => Math.abs(q[0] - e) > R + 0.03 || Math.abs(Math.abs(q[0]) - h) < 0.01); for (const a of [0, 40, 90, 140, 180]) X.push([e - Math.cos(a / 57.2958) * R, Math.max(0.001, Math.sin(a / 57.2958) * R)]); } X.sort((a, b) => a[0] - b[0]);
+    const n = X.length, fr = o.b + 0.14, E = X.map(([x, arco], i) => { const an = uso(x, 1) * w, t = uso(x, 2), cr = uso(x, 3), pu = i === 0 || i === n - 1, b = pu ? fr : Math.min(fr, o.b + 0.3 * Math.max(0, Math.abs(x) - h + 0.4)), ar = arco ? o.r + arco : 0, y = (f, k) => Math.max(b + (t - b) * f, ar ? ar + k : 0); return hi ? [[an * 0.95, y(0, 0)], [an * 0.99, y(0.3, 0.012)], [an, y(0.7, 0.024)], [an * 0.955, t], [an * 0.6, t + cr * 0.8], [0, t + cr]].map(([z, q]) => [x, q, z]) : [[an * 0.96, b], [an, b + (t - b) * 0.3], [an, b + (t - b) * 0.7], [an * 0.955, t], [0, t + cr]].map(([z, q]) => [x, q, z]); });
+    const nf = E[0].length, K = (i, k) => { if (o.col) { const c = o.col(E[Math.min(n - 1, i)][0], k); if (c) return c; } return k === 0 && o.bajo ? NEG : PIN; }, lado = (p, s) => [p[0], p[1], p[2] * s];
+    for (let i = 0; i + 1 < n; i++) for (let k = 0; k + 1 < nf; k++) for (const s of [1, -1]) { let c = K(i, k); if (k === 1 && i === n - 2) c = FARO; else if (k === 1 && i === 0) c = ROJ; else if (k === 0 && (i === 0 || i === n - 2) && hi) c = NEG; const x = (E[i][0][0] + E[i + 1][0][0]) / 2; m.q(lado(E[i][k], s), lado(E[i + 1][k], s), lado(E[i + 1][k + 1], s), lado(E[i][k + 1], s), c, [x, k > 2 ? o.b : (E[i][k][1] + E[i][k + 1][1]) / 2, 0]); }
+    /* frente y cola: tres bandas (defensa, luces con parrilla, borde) */
+    for (const [i, sx, luz, u] of [[n - 1, 1, FARO, 0.2], [0, -1, ROJ, 0.24]]) for (let k = 0; k < 3; k++) { const a = E[i][k], b = E[i][k + 1], us = k === 1 ? [0, u, 1 - u, 1] : [0, 1]; m.reja(a, lado(a, -1), lado(b, -1), b, us, [0, 1], (q) => (k === 1 ? (q !== 1 ? luz : sx > 0 ? NEG : K(i, 1)) : k === 0 ? NEG : K(i, k)), [0, a[1], 0]); }
+    { const a = E[n - 1], c = E[0]; for (const [q] of [[a], [c]]) for (let k = 3; k + 1 < nf; k++) m.q(q[k], lado(q[k], -1), lado(q[k + 1], -1), q[k + 1], K(0, 3), [0, q[k][1], 0]); }
+    if (hi) { const a = E[n - 1], c = E[0], ym = (a[1][1] + a[2][1]) / 2; m.caja(h, h + 0.012, ym - 0.012, ym + 0.012, -w * 0.46, w * 0.46, CROMO, 1); m.caja(h, h + 0.02, a[0][1] + 0.02, a[0][1] + 0.12, -0.2, 0.2, PLACA, 1); const y2 = (c[1][1] + c[2][1]) / 2; m.caja(-h - 0.015, -h, y2 - 0.055, y2 + 0.055, -0.2, 0.2, PLACA, 1);
+      /* fondo negro de los pasos de rueda y panza */ const zi = w - 0.27, yt = o.r * 2 + 0.09; for (const e of o.ej) for (const s of [1, -1]) { m.q([e - R, 0.16, zi * s], [e + R, 0.16, zi * s], [e + R, yt, zi * s], [e - R, yt, zi * s], NEG, [e, 0.4, 0]); for (const [a0, a1] of [[0, 40], [40, 90], [90, 140], [140, 180]]) { const p = (g, z) => [e - Math.cos(g / 57.2958) * R, o.r + Math.sin(g / 57.2958) * R, z * s]; m.q(p(a0, zi), p(a1, zi), p(a1, w * 0.95), p(a0, w * 0.95), NEG, [e, o.r + 3, w * s]); } } }
+    for (const e of o.ej) m.llanta(e, w - 0.035, o.r, hi, o.an || 0.2);
+    m.cabina({ ...o.cab, w: w * 0.915, pn: 1 }, hi); if (hi && o.jun) { const y1 = o.b + 0.16, z = (y) => w + 0.004; for (const x of o.jun) { const t = uso(x, 2), ym = o.b + (t - o.b) * 0.7; for (const s of [1, -1]) { m.q([x - 0.009, y1, z() * 0.985 * s], [x + 0.009, y1, z() * 0.985 * s], [x + 0.009, ym, z() * s], [x - 0.009, ym, z() * s], NEG, [x, y1, 0]); m.q([x - 0.009, ym, z() * s], [x + 0.009, ym, z() * s], [x + 0.009, t, z() * 0.957 * s], [x - 0.009, t, z() * 0.957 * s], NEG, [x, y1, 0]); } } for (const x of o.man || []) { const y = o.b + (uso(x, 2) - o.b) * 0.74; m.par(x, x + 0.17, y - 0.02, y + 0.018, w * 0.99, w + 0.018, o.kMan || PIN2); } }
+    if (hi) { const x = o.cab.A - 0.28, y = o.cab.ya + 0.02; m.casco2(x, y, w); } return m;
+  }
+  const VEN = [0, 0.09, 0.49, 0.53, 0.91, 1];
   function sedan(hi, o) {
-    o = o || {}; const L = 4.5, w = 0.92, h = L / 2, m = new Mod(); m.casco(estaciones(L, w, [[-1, 0.86, 0.36, 0.86], [-0.93, 0.96, 0.24, 0.96], [-0.66, 1, 0.2, 0.98], [-0.1, 1, 0.19, 0.95], [0.42, 1, 0.19, 0.92, 0.05], [0.8, 0.98, 0.2, 0.8, 0.05], [0.95, 0.93, 0.24, 0.72, 0.03], [1, 0.82, 0.34, 0.62]]), hi, o.col);
-    m.cabina({ A: 1.0, B: 0.22, C: -0.82, D: -1.5, ya: 0.92, yd: 0.95, yr: 1.42, w: w * 0.9, wr: w * 0.7, pil: [0, 0.1, 0.47, 0.51, 0.9, 1], k: o.kCab, techo: o.techo }, hi); m.rueda(1.38, w, 0.33, hi); m.rueda(-1.34, w, 0.33, hi); frente(m, h, w, 0.3, 0.76, hi, { espejo: 0.78, ye: 0.94, kEsp: o.kEsp }); if (hi) puertas(m, w, [0.86, -0.12, -0.98], 0.32, 0.86, [-0.02, -0.9]); return m;
+    o = o || {}; return auto(hi, { L: 4.6, w: 0.92, r: 0.33, ej: [1.4, -1.36], b: 0.2, p: [[-1, 0.86, 0.86, 0.02], [-0.95, 0.95, 0.95, 0.02], [-0.62, 1, 0.98, 0.03], [0, 1, 0.94, 0.03], [0.4, 1, 0.92, 0.05], [0.78, 0.99, 0.86, 0.06], [0.93, 0.95, 0.79, 0.05], [1, 0.84, 0.71, 0.02]], cab: { A: 1.02, B: 0.24, C: -0.92, D: -1.66, ya: 0.925, yd: 0.98, yr: 1.44, wr: 0.71, pil: VEN, k: o.kCab, techo: o.techo }, jun: [0.86, -0.12, -0.96], man: [-0.02, -0.88], col: o.col });
   }
   function compacto(hi) {
-    const L = 3.95, w = 0.88, h = L / 2, m = new Mod(); m.casco(estaciones(L, w, [[-1, 0.9, 0.36, 0.92], [-0.93, 0.98, 0.25, 0.98], [-0.55, 1, 0.2, 0.98], [0, 1, 0.19, 0.95], [0.5, 1, 0.19, 0.93, 0.05], [0.82, 0.97, 0.21, 0.8, 0.05], [0.95, 0.92, 0.25, 0.72, 0.03], [1, 0.82, 0.34, 0.64]]), hi);
-    m.cabina({ A: 1.12, B: 0.42, C: -1.5, D: -1.9, ya: 0.92, yd: 0.94, yr: 1.48, w: w * 0.9, wr: w * 0.72, pil: [0, 0.14, 0.5, 0.54, 0.9, 1] }, hi); m.rueda(1.24, w, 0.32, hi); m.rueda(-1.24, w, 0.32, hi); frente(m, h, w, 0.3, 0.78, hi, { espejo: 0.85, ye: 0.95 }); if (hi) puertas(m, w, [0.92, -0.16, -0.9], 0.32, 0.86, [-0.06, -0.84]); return m;
+    return auto(hi, { L: 3.95, w: 0.88, r: 0.32, ej: [1.24, -1.26], b: 0.2, p: [[-1, 0.9, 0.92, 0.02], [-0.95, 0.97, 0.98, 0.02], [-0.5, 1, 0.98, 0.03], [0, 1, 0.95, 0.03], [0.5, 1, 0.94, 0.05], [0.8, 0.98, 0.88, 0.06], [0.94, 0.94, 0.81, 0.05], [1, 0.84, 0.73, 0.02]], cab: { A: 1.12, B: 0.4, C: -1.42, D: -1.86, ya: 0.945, yd: 0.98, yr: 1.5, wr: 0.71, pil: [0, 0.16, 0.5, 0.54, 0.91, 1] }, jun: [0.9, -0.14, -0.86], man: [-0.04, -0.8] });
   }
   function suv(hi) {
-    const L = 4.75, w = 0.98, h = L / 2, m = new Mod(), f = (i, k) => (k === 0 && i < 90 ? NEG : PIN); m.casco(estaciones(L, w, [[-1, 0.92, 0.42, 1.0], [-0.94, 0.98, 0.32, 1.08], [-0.5, 1, 0.28, 1.08], [0, 1, 0.27, 1.06], [0.46, 1, 0.27, 1.04, 0.05], [0.82, 0.98, 0.28, 0.96, 0.05], [0.95, 0.94, 0.32, 0.88, 0.03], [1, 0.86, 0.42, 0.78]]), hi, hi ? f : null);
-    m.cabina({ A: 1.12, B: 0.42, C: -1.95, D: -2.28, ya: 1.03, yd: 1.05, yr: 1.7, w: w * 0.9, wr: w * 0.76, pil: [0, 0.05, 0.27, 0.31, 0.58, 0.62, 0.92, 1] }, hi); m.rueda(1.45, w, 0.38, hi); m.rueda(-1.42, w, 0.38, hi); frente(m, h, w, 0.38, 0.92, hi, { espejo: 0.86, ye: 1.06, kEsp: NEG }); if (hi) { puertas(m, w, [0.92, -0.14, -1.05], 0.42, 0.96, [-0.04, -0.98]); m.par(-1.7, 0.3, 1.74, 1.79, w * 0.62, w * 0.67, CROMO); } return m;
+    const m = auto(hi, { L: 4.75, w: 0.97, r: 0.38, ej: [1.46, -1.42], b: 0.27, bajo: 1, an: 0.23, p: [[-1, 0.92, 1.0, 0.02], [-0.95, 0.98, 1.07, 0.02], [-0.5, 1, 1.09, 0.03], [0, 1, 1.07, 0.03], [0.46, 1, 1.05, 0.05], [0.8, 0.99, 1.03, 0.06], [0.94, 0.96, 0.97, 0.04], [1, 0.88, 0.89, 0.02]], cab: { A: 1.2, B: 0.5, C: -1.86, D: -2.24, ya: 1.05, yd: 1.08, yr: 1.7, wr: 0.76, pil: [0, 0.05, 0.27, 0.3, 0.58, 0.615, 0.92, 1] }, jun: [0.94, -0.1, -1.02], man: [0, -0.94] }); if (hi) m.par(-1.7, 0.3, 1.74, 1.785, 0.6, 0.64, NEG); return m;
   }
   function pickup(hi) {
-    const L = 5.4, w = 1.0, h = L / 2, m = new Mod(); m.casco(estaciones(L, w, [[-1, 0.95, 0.48, 1.06, 0], [-0.97, 0.99, 0.4, 1.1, 0], [-0.3, 1, 0.36, 1.1, 0], [0.1, 1, 0.33, 1.1], [0.44, 1, 0.33, 1.1, 0.05], [0.84, 0.99, 0.34, 1.04, 0.05], [0.96, 0.96, 0.38, 0.98, 0.03], [1, 0.9, 0.46, 0.9]]), hi);
-    m.cabina({ A: 1.2, B: 0.5, C: -0.72, D: -0.94, ya: 1.09, yd: 1.08, yr: 1.78, w: w * 0.9, wr: w * 0.74, pil: [0, 0.06, 0.42, 0.47, 0.9, 1] }, hi); m.caja(-2.56, -1.04, 1.1, 1.112, -0.76, 0.76, NEG, 1); if (hi) { m.par(-2.66, -0.98, 1.09, 1.17, 0.8, 0.9, PIN2); m.caja(-2.68, -2.58, 1.09, 1.17, -0.9, 0.9, PIN2, 1); puertas(m, w, [0.98, -0.02, -0.9], 0.46, 1.0, [0.06, -0.8]); } m.rueda(1.62, w, 0.4, hi); m.rueda(-1.6, w, 0.4, hi); frente(m, h, w, 0.42, 1.0, hi, { espejo: 0.94, ye: 1.14, kEsp: NEG }); return m;
+    const m = auto(hi, { L: 5.4, w: 0.99, r: 0.4, ej: [1.68, -1.6], b: 0.33, bajo: 1, an: 0.25, p: [[-1, 0.94, 1.02, 0], [-0.97, 0.99, 1.1, 0], [-0.3, 1, 1.1, 0], [0.1, 1, 1.1, 0.02], [0.44, 1, 1.1, 0.05], [0.84, 0.99, 1.08, 0.05], [0.96, 0.97, 1.04, 0.03], [1, 0.92, 0.98, 0.02]], cab: { A: 1.26, B: 0.56, C: -0.76, D: -0.94, ya: 1.1, yd: 1.09, yr: 1.8, wr: 0.76, pil: [0, 0.06, 0.44, 0.48, 0.92, 1] }, jun: [0.98, 0.02, -0.88], man: [0.1, -0.78] });
+    m.caja(-2.54, -1.04, 1.1, 1.112, -0.76, 0.76, NEG, 1); if (hi) { m.par(-2.62, -0.98, 1.09, 1.17, 0.79, 0.9, PIN2); m.caja(-2.66, -2.56, 1.09, 1.17, -0.9, 0.9, PIN2, 1); m.par(-1.14, -1.06, 1.1, 1.78, 0.66, 0.72, NEG); m.caja(-1.14, -1.06, 1.7, 1.78, -0.7, 0.7, NEG, 1); } return m;
   }
   function deportivo(hi) {
-    const L = 4.35, w = 0.94, h = L / 2, m = new Mod(); m.casco(estaciones(L, w, [[-1, 0.86, 0.36, 0.84], [-0.92, 0.98, 0.24, 0.9], [-0.6, 1.02, 0.18, 0.9], [-0.1, 0.98, 0.16, 0.86], [0.35, 1, 0.16, 0.82, 0.05], [0.78, 0.99, 0.17, 0.7, 0.05], [0.94, 0.92, 0.2, 0.62, 0.03], [1, 0.78, 0.28, 0.52]]), hi);
-    m.cabina({ A: 0.82, B: -0.06, C: -0.62, D: -1.7, ya: 0.83, yd: 0.88, yr: 1.24, w: w * 0.88, wr: w * 0.64, pil: [0, 0.3, 0.9, 1] }, hi); m.rueda(1.32, w, 0.34, hi); m.rueda(-1.3, w * 1.01, 0.34, hi); frente(m, h, w, 0.24, 0.66, hi, { espejo: 0.56, ye: 0.86 }); if (hi) { puertas(m, w, [0.66, -0.55], 0.28, 0.78, [-0.45]); m.caja(-2.12, -1.94, 0.93, 0.97, -0.72, 0.72, PIN, 1); } return m;
+    const m = auto(hi, { L: 4.35, w: 0.95, r: 0.34, ej: [1.32, -1.28], b: 0.15, an: 0.24, p: [[-1, 0.86, 0.8, 0.02], [-0.94, 0.97, 0.9, 0.02], [-0.6, 1.02, 0.92, 0.03], [-0.1, 0.97, 0.85, 0.03], [0.35, 0.99, 0.81, 0.05], [0.64, 1, 0.78, 0.04], [0.92, 0.93, 0.62, 0.05], [1, 0.8, 0.52, 0.02]], cab: { A: 0.94, B: 0, C: -0.58, D: -1.74, ya: 0.83, yd: 0.91, yr: 1.23, wr: 0.62, pil: [0, 0.32, 0.92, 1] }, jun: [0.66, -0.5], man: [-0.42] }); if (hi) { m.caja(-2.1, -1.92, 1.0, 1.03, -0.76, 0.76, NEG, 1); m.par(-2.04, -1.98, 0.9, 1.0, 0.5, 0.54, NEG); } return m;
   }
   function furgon(hi, o) { /* furgoneta de reparto; con otros colores, la ambulancia */
     o = o || {}; const L = o.L || 5.4, h = L / 2, w = 1.02, H = o.H || 2.2, m = new Mod(), k = o.k || PIN, a = h - 1.0; m.casco([{ x: h - 1.15, w, b: 0.34, t: 1.14, cr: 0.03 }, { x: h - 0.4, w, b: 0.34, t: 1.08, cr: 0.05 }, { x: h - 0.08, w: w * 0.95, b: 0.36, t: 0.98, cr: 0.03 }, { x: h, w: w * 0.86, b: 0.44, t: 0.86 }], hi, () => k);
@@ -120,7 +143,7 @@
       /* escalera sobre el techo */ m.par(-h - 0.1, h - 1.2, 2.72, 2.84, 0.3, 0.38, AL); if (hi) for (let x = -h + 0.1; x < h - 1.2; x += 0.55) m.caja(x, x + 0.06, 2.74, 2.8, -0.34, 0.34, AL, 1); m.caja(-h + 0.3, -h + 0.7, 2.44, 2.74, -0.5, 0.5, NEG, 1); } });
   }
   function patrulla(hi) {
-    const A = C(0x1d3a78, 0.55), m = sedan(hi, { col: (i, k) => (i === 3 || i === 2 ? (k < 3 ? A : BLA) : BLA), kCab: BLA, kEsp: A }); m.caja(-0.38, -0.12, 1.45, 1.5, -0.6, 0.6, NEG, 1); m.caja(-0.38, -0.12, 1.5, 1.61, 0.1, 0.6, C(0x2a50d0, 0.6), 1); m.caja(-0.38, -0.12, 1.5, 1.61, -0.6, -0.1, C(0xc82020, 0.6), 1); if (hi) m.par(-0.85, 0.75, 0.6, 0.68, 0.915, 0.93, C(0xf0c840, 0.2)); return m;
+    const A = C(0x1d3a78, 0.55), m = sedan(hi, { col: (x, k) => (x > -0.98 && x < 0.86 && k < 3 ? A : BLA), kCab: BLA }); m.caja(-0.38, -0.12, 1.45, 1.5, -0.6, 0.6, NEG, 1); m.caja(-0.38, -0.12, 1.5, 1.61, 0.1, 0.6, C(0x2a50d0, 0.6), 1); m.caja(-0.38, -0.12, 1.5, 1.61, -0.6, -0.1, C(0xc82020, 0.6), 1); if (hi) m.par(-0.85, 0.75, 0.56, 0.64, 0.915, 0.93, C(0xf0c840, 0.2)); return m;
   }
   function ambulancia(hi) {
     const R = C(0xd0281e, 0.4), m = furgon(hi, { L: 5.9, H: 2.5, k: BLA, lado: { us: hi ? [0, 0.68, 0.72, 0.93, 1] : [0, 0.72, 1], vs: [0, 0.26, 0.38, 0.5, 0.88, 1], f: (i, j) => (j === 1 ? R : j === 3 && i === (hi ? 2 : 1) ? VID : BLA) } }); m.caja(0.7, 0.95, 2.5, 2.66, -0.75, 0.75, R, 1); m.caja(-2.8, -2.6, 2.5, 2.64, -0.7, 0.7, R, 1);
@@ -210,16 +233,16 @@
     m.casco([{ x: 0.02, w: 0.18, b: 0.66, t: 1.2 }, { x: 0.24, w: 0.18, b: 0.68, t: 1.18 }], 0, () => ROPA); m.casco([{ x: 0.02, w: 0.09, b: 1.24, t: 1.44 }, { x: 0.2, w: 0.09, b: 1.22, t: 1.44 }], 0, (i, k) => (k > 1 ? PEL : PIEL)); m.caja(1.22, 1.3, 0.58, 0.76, -0.1, 0.1, FARO, 1); m.par(-1.29, -1.25, 0.6, 0.72, 0.46, 0.58, ROJ); return m;
   }
   const L = [
-    { id: 'sedan', n: 'Sedán', ic: '🚗', f: sedan, L: 4.5, W: 1.84, H: 1.46, v: 1, p: 30, fa: [0.62, 0.62], ca: [0.68, 0.64] },
-    { id: 'suv', n: 'Todoterreno', ic: '🚙', f: suv, L: 4.75, W: 1.96, H: 1.74, v: 0.95, p: 22, fa: [0.78, 0.68], ca: [0.8, 0.7] },
+    { id: 'sedan', n: 'Sedán', ic: '🚗', f: sedan, L: 4.6, W: 1.84, H: 1.46, v: 1, p: 30, fa: [0.525, 0.64], ca: [0.6, 0.62] },
+    { id: 'suv', n: 'Todoterreno', ic: '🚙', f: suv, L: 4.75, W: 1.96, H: 1.74, v: 0.95, p: 22, fa: [0.65, 0.7], ca: [0.7, 0.7] },
     { id: 'bus', n: 'Autobús', ic: '🚌', f: autobus, L: 11, W: 2.54, H: 3.05, v: 0.8, p: 0, fa: [0.73, 0.96], ca: [0.85, 1.04] },
-    { id: 'compacto', n: 'Compacto', ic: '🚗', f: compacto, L: 3.95, W: 1.76, H: 1.52, v: 0.97, p: 20, fa: [0.64, 0.6], ca: [0.7, 0.62] },
-    { id: 'pickup', n: 'Camioneta', ic: '🛻', f: pickup, L: 5.4, W: 2, H: 1.82, v: 0.93, p: 9, fa: [0.86, 0.7], ca: [0.88, 0.72] },
-    { id: 'deportivo', n: 'Deportivo', ic: '🏎️', f: deportivo, L: 4.35, W: 1.88, H: 1.28, v: 1.12, p: 4, fa: [0.54, 0.64], ca: [0.58, 0.66] },
+    { id: 'compacto', n: 'Compacto', ic: '🚗', f: compacto, L: 3.95, W: 1.76, H: 1.52, v: 0.97, p: 20, fa: [0.535, 0.62], ca: [0.63, 0.62] },
+    { id: 'pickup', n: 'Camioneta', ic: '🛻', f: pickup, L: 5.4, W: 2, H: 1.82, v: 0.93, p: 9, fa: [0.725, 0.76], ca: [0.745, 0.74] },
+    { id: 'deportivo', n: 'Deportivo', ic: '🏎️', f: deportivo, L: 4.35, W: 1.88, H: 1.28, v: 1.12, p: 4, fa: [0.405, 0.62], ca: [0.545, 0.64] },
     { id: 'furgon', n: 'Furgoneta', ic: '🚐', f: furgon, L: 5.4, W: 2.04, H: 2.2, v: 0.9, p: 8, fa: [0.84, 0.7], ca: [0.86, 0.72] },
-    { id: 'taxi', n: 'Taxi', ic: '🚕', f: taxi, L: 4.5, W: 1.84, H: 1.46, v: 1, p: 6, col: 0xe8b41c, fa: [0.62, 0.62], ca: [0.68, 0.64] },
+    { id: 'taxi', n: 'Taxi', ic: '🚕', f: taxi, L: 4.6, W: 1.84, H: 1.46, v: 1, p: 6, col: 0xe8b41c, fa: [0.525, 0.64], ca: [0.6, 0.62] },
     { id: 'camion', n: 'Camión de reparto', ic: '🚚', f: camion, L: 7.2, W: 2.4, H: 2.95, v: 0.82, p: 4, fa: [0.82, 0.85], ca: [0.71, 0.92] },
-    { id: 'patrulla', n: 'Patrulla', f: patrulla, L: 4.5, H: 1.6, fa: [0.62, 0.62], ca: [0.68, 0.64], sir: [-0.25, 1.62, 0.35] },
+    { id: 'patrulla', n: 'Patrulla', f: patrulla, L: 4.6, H: 1.6, fa: [0.525, 0.64], ca: [0.6, 0.62], sir: [-0.25, 1.62, 0.35] },
     { id: 'ambulancia', n: 'Ambulancia', f: ambulancia, L: 5.9, H: 2.6, fa: [0.84, 0.7], ca: [0.86, 0.72], sir: [0.82, 2.68, 0.55] },
     { id: 'funebre', n: 'Carro fúnebre', f: funebre, L: 5.7, H: 1.84, fa: [0.7, 0.7], ca: [0.72, 0.72] },
     { id: 'bomberos', n: 'Camión de bomberos', f: bomberos, L: 8.2, H: 2.85, fa: [0.82, 0.85], ca: [0.71, 0.92], sir: [3.0, 2.72, 0.75], barra: 1 },
