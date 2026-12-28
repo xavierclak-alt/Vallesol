@@ -7448,7 +7448,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
           const t = Math.max(Math.min(v.y - 0.3, WL + 0.5), v.y - 0.3 - 1.9 * V3.smoothstep(3.5, 7, v.e)), h = this.H[k]; if (h > t) this.H[k] = V3.lerp(h, t, V3.smoothstep(17, 9, v.e));
           const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j); continue;
         }
-        let w = v.e <= 6.5 ? 1 : V3.smoothstep(17, 6.5, v.e), ty = v.y - 0.3; /* corredor plano: ningún triángulo del terreno queda por encima de la vía */
+        let w = v.e <= 6.5 ? 1 : V3.smoothstep(17, 6.5, v.e), ty = v.y; /* corredor plano, a la altura de la vía: si se hunde, queda un escalón con el terreno de las vías que ya estaban y asoma césped en el cruce */
         if (v.orilla) { w = v.e <= 4.5 ? 1 : V3.smoothstep(RAMPA, 4.5, v.e); if (v.e > 4.5) ty = Math.max(this.H[k] - 3, Math.min(this.H[k] + 3, ty)); } /* rampa: el terreno sube o baja poco a poco, nunca más de 3 m fuera de la calzada */
         this.H[k] = V3.lerp(this.H[k], ty, w);
         const i = k % NV, j = (k / NV) | 0; a = Math.min(a, i); c = Math.max(c, i); b = Math.min(b, j); e = Math.max(e, j);
