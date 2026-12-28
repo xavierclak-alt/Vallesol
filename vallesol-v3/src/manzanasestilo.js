@@ -6,7 +6,7 @@
    so ingreso(0 auto,1 económico,2 estándar,3 lujoso) · mn/mx pisos mínimo y máximo · an ancho de lote · fo fondo · ll reparto
    md medidas reales del edificio, en metros: [retiro, ancho mín, ancho máx, fondo mín, fondo máx] (0 = las del generador). Son los cuartiles medidos en el barrio
    que se nombra en la descripción (huellas de Overture Maps / OpenStreetMap, dic 2026; tabla en datos-barrios/). Mandan sobre re y hu mientras el jugador no los cambie.
-   su edificios sueltos: nunca se cierran en manzana · nh no hilera · sec/pct uso secundario y proporción · mov movimiento de arquitectura (clave de V3.MOV; null = el de la región) */
+   su edificios sueltos: nunca se cierran en manzana · nh no hilera · sec/pct uso secundario y proporción · lg lugar (V3.LUGARES) · mov movimiento de arquitectura (clave de V3.MOV; null = el de la región) */
 (function () {
   'use strict';
   const V3 = window.V3;
@@ -20,34 +20,63 @@
   MOV.brownstone = { ...V, n: 'Brownstone', fac: ['piedra', 'piedra', 'ladrillo'], pint: { piedra: [0x8a5a44, 0x7a4a3a, 0x9a6a50, 0x6e4a3c], ladrillo: [0xb9917e, 0xa8806e], estuco: [0x8a5a44], madera: [0x8a5a44] }, acentos: [0x2f2a28, 0xf1ead9], plano: true, corona: ['plano'], tejas: TJ, rel: 'victoriano', est: { casaFac: ['piedra'], forma: [0, 0, 0], pisos2: 1, porche: 0, garaje: 0, cerca: 0 } };
   MOV.rowphilly = { ...V, n: 'Row house de ladrillo', fac: ['ladrillo'], pint: { ladrillo: [0xffffff, 0xe3cbbd, 0xd9b9a6, 0xc99a86], estuco: [0xe3cbbd], madera: [0xe3cbbd], piedra: [0xe6dccb] }, acentos: [0xf1ead9, 0x2f4f5a, 0x1f3a2a], plano: true, corona: ['plano'], tejas: TJ, rel: 'victoriano', est: { casaFac: ['ladrillo'], forma: [0, 0, 0], pisos2: 1, porche: 0, garaje: 0, cerca: 0 } };
   V3.ESTILOS_MANZANA = [
-    { id: 'suburbana', ic: '🏡', n: 'Suburbana americana', d: 'Como Levittown, Nueva York: casas de una planta de unos 14×12 m con garaje, en lotes de 18×30 m y a 8 m de la acera.',
+    { id: 'suburbana', lg: 'norte', ic: '🏡', n: 'Suburbana americana', d: 'Como Levittown, Nueva York: casas de una planta de unos 14×12 m con garaje, en lotes de 18×30 m y a 8 m de la acera.',
       t: 1, dd: 1, pi: 1, pa: 2, ve: 2, re: 2, hu: 2, so: 2, mn: 1, mx: 1, an: 18, fo: 30, ll: 'media', md: [8.5, 13.4, 15.2, 10.1, 13.5], nh: 1, mov: 'ranchoAm' },
-    { id: 'midwest', ic: '🌽', n: 'Midwest', d: 'Como Oak Park, junto a Chicago: casas de dos plantas con porche, de unos 10×16 m, en lotes de 15 m de ancho y 45 m de fondo.',
+    { id: 'midwest', lg: 'norte', ic: '🌽', n: 'Midwest', d: 'Como Oak Park, junto a Chicago: casas de dos plantas con porche, de unos 10×16 m, en lotes de 15 m de ancho y 45 m de fondo.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 2, hu: 2, so: 2, mn: 2, mx: 2, an: 15, fo: 45, ll: 'media', md: [5.5, 8.7, 11, 12, 17], nh: 1, mov: 'foursquare' },
-    { id: 'americana', ic: '🇺🇸', n: 'Americana clásica', d: 'Barrio de tranvía como Sunnyside, en Portland: casas de dos plantas con porche, de unos 9×14 m, en lotes de 15×30 m y a 3 m de la acera.',
+    { id: 'americana', lg: 'norte', ic: '🚋', n: 'Barrio de tranvía', d: 'Como Sunnyside, en Portland: casas de dos plantas con porche, de unos 9×14 m, en lotes de 15×30 m y a 3 m de la acera.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 1, hu: 2, so: 2, mn: 2, mx: 2, an: 15, fo: 30, ll: 'media', md: [3, 7.6, 10.5, 11.7, 15], nh: 1, mov: 'craftsman' },
-    { id: 'coloniarev', ic: '🏠', n: 'Colonial Revival', d: 'Como West Hartford, Connecticut: casas simétricas de dos plantas, de unos 11×13 m, en lotes de 16×47 m, con 10 m de césped al frente.',
+    { id: 'coloniarev', lg: 'norte', ic: '🏠', n: 'Colonial Revival', d: 'Como West Hartford, Connecticut: casas simétricas de dos plantas, de unos 11×13 m, en lotes de 16×47 m, con 10 m de césped al frente.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 3, hu: 2, so: 2, mn: 2, mx: 2, an: 16, fo: 47, ll: 'media', md: [10, 10, 12.4, 10.1, 14], nh: 1, mov: 'coloniaRev' },
-    { id: 'rowhouse', ic: '🏘️', n: 'Row house', d: 'Como el sur de Filadelfia: casas de ladrillo pared con pared, de 4,6 m de frente y 13,5 m de fondo, de dos o tres plantas y sin jardín al frente.',
+    { id: 'rowhouse', lg: 'norte', ic: '🏘️', n: 'Row house', d: 'Como el sur de Filadelfia: casas de ladrillo pared con pared, de 4,6 m de frente y 13,5 m de fondo, de dos o tres plantas y sin jardín al frente.',
       t: 11, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 18, fo: 18, ll: 'media', md: [1.2, 4.4, 5, 12.3, 13.5], mov: 'rowphilly' },
-    { id: 'brownstone', ic: '🧱', n: 'Brownstone', d: 'Como Park Slope, en Brooklyn: hilera de piedra rojiza con escalinata, 6,1 m de frente, 14 a 18 m de fondo y tres o cuatro plantas, en lotes de 30 m de fondo.',
+    { id: 'brownstone', lg: 'norte', ic: '🧱', n: 'Brownstone', d: 'Como Park Slope, en Brooklyn: hilera de piedra rojiza con escalinata, 6,1 m de frente, 14 a 18 m de fondo y tres o cuatro plantas, en lotes de 30 m de fondo.',
       t: 11, dd: 2, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 3, mn: 3, mx: 4, an: 18, fo: 30, ll: 'media', md: [2.1, 5.8, 6.7, 14, 18], mov: 'brownstone' },
-    { id: 'ranchosol', ic: '🌵', n: 'Rancho Sunbelt', d: 'Como Scottsdale, Arizona: casas de una planta de unos 22×19 m, con garaje, en lotes de 26×38 m y a 6 m de la acera.',
+    { id: 'ranchosol', lg: 'norte', ic: '☀️', n: 'Rancho Sunbelt', d: 'Como Scottsdale, Arizona: casas de una planta de unos 22×19 m, con garaje, en lotes de 26×38 m y a 6 m de la acera.',
       t: 1, dd: 1, pi: 1, pa: 2, ve: 2, re: 2, hu: 0, so: 2, mn: 1, mx: 1, an: 26, fo: 38, ll: 'media', md: [6, 18.7, 22.5, 16.4, 21], nh: 1, mov: 'sunbelt' },
-    { id: 'colinas', ic: '🏰', n: 'Colinas de lujo', d: 'Como Trousdale, en Beverly Hills: villas de una sola planta (allí la ley no deja pasar de 4,3 m de alto) de unos 27×25 m, en lotes de 34×44 m.',
+    { id: 'colinas', lg: 'norte', ic: '🏰', n: 'Colinas de lujo', d: 'Como Trousdale, en Beverly Hills: villas de una sola planta (allí la ley no deja pasar de 4,3 m de alto) de unos 27×25 m, en lotes de 34×44 m.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 1, hu: 0, so: 3, mn: 1, mx: 1, an: 34, fo: 44, ll: 'fijo', md: [4.6, 22, 29, 17, 25], nh: 1, mov: 'contemporaneo' },
-    { id: 'caribe', ic: '🌴', n: 'Colonial caribeño', d: 'Como el centro de Puerto Plata: casas de una o dos plantas, de unos 11×14 m, pegadas a la acera, en lotes de 17×26 m.',
+    { id: 'caribe', lg: 'caribe', ic: '🌴', n: 'Colonial caribeño', d: 'Como el centro de Puerto Plata: casas de una o dos plantas, de unos 11×14 m, pegadas a la acera, en lotes de 17×26 m.',
       t: 1, dd: 2, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 17, fo: 26, ll: 'media', md: [0, 8.7, 16, 10.6, 14.3], mov: 'victorianoCaribe' },
-    { id: 'colonial', ic: '🏛️', n: 'Casco colonial', d: 'Como la Ciudad Colonial de Santo Domingo: casas pegadas unas a otras, de 14 m de frente y 19 m de fondo, de uno a tres pisos, con patio detrás.',
+    { id: 'colonial', lg: 'caribe', ic: '🏛️', n: 'Casco colonial', d: 'Como la Ciudad Colonial de Santo Domingo: casas pegadas unas a otras, de 14 m de frente y 19 m de fondo, de uno a tres pisos, con patio detrás.',
       t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 3, an: 15, fo: 40, ll: 'media', md: [0, 10.6, 20.6, 17, 21], mov: 'colonial' },
-    { id: 'perimetral', ic: '🏙️', n: 'Manzana perimetral europea', d: 'Como Prenzlauer Berg, en Berlín: edificios de cinco plantas y unos 20 m de alto, de 18 m de frente cada uno, alrededor de un patio y con tiendas abajo.',
+    { id: 'perimetral', lg: 'europa', ic: '🏙️', n: 'Manzana perimetral europea', d: 'Como Prenzlauer Berg, en Berlín: edificios de cinco plantas y unos 20 m de alto, de 18 m de frente cada uno, alrededor de un patio y con tiendas abajo.',
       t: 1, dd: 3, pi: 2, pa: 3, ve: 2, re: 0, hu: 0, so: 2, mn: 5, mx: 5, an: 18, fo: 40, ll: 'toda', md: [0, 16.4, 23.9, 12, 14], sec: 2, pct: 0, mov: 'neoclasico' },
-    { id: 'mainstreet', ic: '🏪', n: 'Calle principal', d: 'Como el centro de Frederick, Maryland: edificios de dos o tres plantas, de 12 m de frente y 23 m de fondo, con tienda abajo y vivienda arriba, pegados a la acera.',
+    { id: 'mainstreet', lg: 'norte', ic: '🏪', n: 'Calle principal', d: 'Como el centro de Frederick, Maryland: edificios de dos o tres plantas, de 12 m de frente y 23 m de fondo, con tienda abajo y vivienda arriba, pegados a la acera.',
       t: 4, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 12, fo: 42, ll: 'media', md: [0, 9.2, 12.3, 18, 26], mov: 'deco' },
-    { id: 'asia', ic: '🏮', n: 'Asiático denso', d: 'Como el Barrio Antiguo de Hanói: casas-tienda de unos 5 m de frente y 20 m de fondo, de tres o cuatro plantas, muy juntas y con comercio en la calle.',
+    { id: 'hanoi', ic: '🏘️', n: 'Casas tubo de Hanói', d: 'Como el Barrio Antiguo de Hanói: casas-tienda de unos 5 m de frente y 20 m de fondo, de tres o cuatro plantas, muy juntas y con comercio en la calle.',
       t: 4, dd: 3, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 1, mn: 3, mx: 4, an: 5, fo: 28, ll: 'media', md: [0, 4.5, 6, 17, 23], mov: 'tiendaCasa' },
-    { id: 'torresparque', ic: '🏢', n: 'Torres en parque', d: 'Como Stuyvesant Town, en Nueva York: torres de 12 a 14 plantas que ocupan solo una cuarta parte del terreno; el resto es jardín.',
+    { id: 'torresparque', lg: 'norte', ic: '🏢', n: 'Torres en parque', d: 'Como Stuyvesant Town, en Nueva York: torres de 12 a 14 plantas que ocupan solo una cuarta parte del terreno; el resto es jardín.',
       t: 1, dd: 3, pi: 3, pa: 3, ve: 3, re: 3, hu: 0, so: 2, mn: 12, mx: 14, an: 60, fo: 60, ll: 'fijo', su: 1, md: [9, 40, 50, 37, 49], mov: 'brutalista' },
+    /* ---- barrios de cada lugar (lg = lugar al que pertenecen; en su ciudad salen primero) ---- */
+    { id: 'narvarte', lg: 'mexico', ic: '🏢', n: 'Edificios de Narvarte', d: 'Como Narvarte, en Ciudad de México: edificios de tres a cinco plantas, de unos 13×15 m, pegados a la acera y unos a otros.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 3, mx: 5, an: 16, fo: 34, ll: 'media', md: [0, 9.8, 16, 10.7, 19], mov: 'mxFuncional' },
+    { id: 'teusaquillo', lg: 'andes', ic: '🧱', n: 'Casas de ladrillo', d: 'Como La Soledad, en Bogotá: casas de ladrillo de dos plantas, de unos 12×14 m, unidas por los lados y con antejardín.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 2, mn: 2, mx: 2, an: 12, fo: 34, ll: 'media', md: [3, 8.3, 12, 10.6, 17], mov: 'anLadrillo' },
+    { id: 'chorizo', lg: 'plata', ic: '🚪', n: 'Casas de barrio porteño', d: 'Como Villa Crespo, en Buenos Aires: casas de una o dos plantas en lotes angostos de 9 m, pegadas a la acera y con patio.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 9, fo: 36, ll: 'media', md: [0, 8.2, 9.4, 11.8, 18.8], mov: 'plItaliana' },
+    { id: 'jordaan', lg: 'europa', ic: '🏘️', n: 'Casas de canal', d: 'Como el Jordaan, en Ámsterdam: casas de cuatro plantas, de unos 6 m de frente y 14 m de fondo, pared con pared.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 4, mx: 4, an: 6.5, fo: 26, ll: 'media', md: [0, 5.3, 6.5, 11.5, 15], mov: 'gabletes' },
+    { id: 'ruzafa', lg: 'mediterraneo', ic: '🏛️', n: 'Ensanche', d: 'Como Ruzafa, en Valencia: edificios de cinco a ocho plantas, de unos 13 m de frente y 22 m de fondo, pegados unos a otros.',
+      t: 1, dd: 3, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 5, mx: 8, an: 13, fo: 36, ll: 'media', md: [0, 12, 13.4, 17.1, 25], mov: 'nouveau' },
+    { id: 'medina', lg: 'marruecos', ic: '🚪', n: 'Medina', d: 'Como la medina de Rabat: casas de dos plantas alrededor de un patio, de unos 14×15 m, juntas y directas a la calle.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 1, mn: 2, mx: 2, an: 14, fo: 18, ll: 'media', md: [0, 11.2, 14, 12.5, 17], mov: 'mgPatio' },
+    { id: 'osu', lg: 'ghana', ic: '🏠', n: 'Casas de patio de Accra', d: 'Como Osu, en Accra: casas de una o dos plantas, de unos 12×12 m, en lotes de 15×30 m con patio delante.',
+      t: 1, dd: 1, pi: 0, pa: 1, ve: 2, re: 1, hu: 0, so: 2, mn: 1, mx: 2, an: 15, fo: 30, ll: 'media', md: [4, 9.3, 12.5, 9.4, 15], nh: 1, mov: 'ghCasa' },
+    { id: 'luweibdeh', lg: 'levante', ic: '🪨', n: 'Edificios de piedra', d: 'Como Jabal al-Luweibdeh, en Amán: edificios de piedra de tres o cuatro plantas, de unos 17×17 m, separados y con jardín estrecho.',
+      t: 1, dd: 2, pi: 0, pa: 2, ve: 2, re: 1, hu: 0, so: 2, mn: 3, mx: 4, an: 22, fo: 32, ll: 'media', su: 1, md: [3, 13.5, 17.5, 14.1, 20], nh: 1, mov: 'lvPiedra' },
+    { id: 'jumeirah', lg: 'golfo', ic: '🏡', n: 'Villas con muro', d: 'Como Jumeirah, en Dubái: villas de una o dos plantas, de unos 14×16 m, en lotes de 20×38 m.',
+      t: 1, dd: 1, pi: 0, pa: 2, ve: 2, re: 1, hu: 0, so: 3, mn: 1, mx: 2, an: 20, fo: 38, ll: 'media', md: [5, 11, 16, 11.4, 19.8], nh: 1, mov: 'gfVilla' },
+    { id: 'dadar', lg: 'india', ic: '🏢', n: 'Edificios de Dadar', d: 'Como Dadar, en Bombay: edificios de tres a cinco plantas, de unos 16×17 m, separados unos 5 m y con balcones.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 2, re: 1, hu: 0, so: 2, mn: 3, mx: 5, an: 22, fo: 32, ll: 'media', su: 1, md: [2, 12.5, 17, 13, 20], nh: 1, mov: 'inDeco' },
+    { id: 'caoyang', lg: 'china', ic: '🏢', n: 'Conjunto de bloques', d: 'Como Caoyang, en Shanghái: bloques de cinco o seis plantas y unos 13 m de fondo, en fila y con jardines entre ellos.',
+      t: 1, dd: 3, pi: 0, pa: 1, ve: 3, re: 1, hu: 0, so: 2, mn: 5, mx: 6, an: 44, fo: 30, ll: 'media', su: 1, md: [4, 21, 36, 12, 14], mov: 'cnBloque' },
+    { id: 'setagaya', lg: 'japon', ic: '🏠', n: 'Casas de Setagaya', d: 'Como Kyodo, en Setagaya, Tokio: casas de dos o tres plantas, de unos 10×12 m, muy juntas pero sin tocarse, en calles estrechas.',
+      t: 1, dd: 1, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 12, fo: 18, ll: 'media', md: [1, 7.9, 10.1, 9.8, 13], nh: 1, mov: 'jpCasa' },
+    { id: 'toapayoh', lg: 'singapur', ic: '🏙️', n: 'Bloques HDB', d: 'Como Toa Payoh, en Singapur: bloques públicos de diez a trece plantas, de 36 a 60 m de largo, entre jardines.',
+      t: 1, dd: 3, pi: 0, pa: 2, ve: 3, re: 3, hu: 0, so: 2, mn: 10, mx: 13, an: 70, fo: 50, ll: 'fijo', su: 1, md: [8, 36, 60, 14.9, 20], mov: 'sgHdb' },
+    { id: 'jooChiat', lg: 'singapur', ic: '🏪', n: 'Casas tienda', d: 'Como Joo Chiat, en Singapur: casas de dos o tres plantas, de 7 m de frente y 19 m de fondo, con tienda abajo y soportal.',
+      t: 4, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 7, fo: 32, ll: 'media', md: [0, 5.8, 7, 15.3, 22.5], mov: 'tiendaCasa' },
     /* ---- comercial y oficinas (z: 2) ---- */
     { id: 'comercio', z: 2, ic: '🏪', n: 'Comercio de barrio', d: 'Como Lincoln Square, en Chicago: tiendas, cafés y restaurantes de una o dos plantas pegados a la acera, en lotes de 15 m de frente (dos solares de 7,6 m).',
       t: 2, dd: 1, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 15, fo: 38, ll: 'media', md: [0, 7.5, 11.6, 17.6, 22.7], mov: null, tp: [['esquina', 4], ['cafe', 2], ['bar', 1], ['restaurante', 2]] },
@@ -77,6 +106,8 @@
     { id: 'agro', z: 3, ic: '🌾', n: 'Zona agrícola', d: 'Como Westland, en Países Bajos: invernaderos de unos 86×91 m, granjas y graneros en lotes de 90×110 m.',
       t: 3, dd: 1, pi: 0, pa: 2, ve: 3, re: 1, hu: 0, so: 1, mn: 0, mx: 0, an: 90, fo: 110, ll: 'fijo', md: [4, 0, 0, 0, 0], mov: null, tp: [['invernadero', 2], ['ganado', 2], ['avicola', 2], ['silos', 1]] },
   ];
+  /* primero los barrios del lugar de la ciudad, luego los que valen para cualquiera y al final los de otros lugares */
+  V3.barriosDe = (f) => { const o = (q) => (!q.lg ? 1 : q.lg === V3.estiloKey ? 0 : 2); return V3.ESTILOS_MANZANA.filter(f).map((q, i) => [o(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2]); };
   /* tamaños sueltos de Zonas (tipo_densidad): las mismas medidas, tomadas de los barrios de arriba. Los pisos en 0 los decide el generador */
   V3.TAMANOS = {
     '1_1': { re: 2, hu: 0, mn: 0, mx: 0, an: 16, fo: 32, ll: 'media', md: [6, 9, 13, 11, 15], d: 'Casas de una o dos plantas, de unos 11×13 m, en lotes de 16×32 m, a 6 m de la acera' },

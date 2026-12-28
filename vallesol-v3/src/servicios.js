@@ -162,17 +162,7 @@
         break;
       }
       case 'parque': {
-        const tp = def.p.tipo, tr = (u, v, s) => { const p = P(u, v); E.tree(p[0], p[1], s); };
-        E.flat(R(-hw + 0.8, hw - 0.8, -hd + 0.8, hd - 0.8), y0 + 0.06, pas);
-        const cam = R(-1.3, 1.3, -hd + 0.8, hd - 0.8), cam2 = R(-hw + 0.8, hw - 0.8, -1.3, 1.3); E.flat(cam, y0 + 0.1, V3.tint('concreto', 0.3)); E.flat(cam2, y0 + 0.1, V3.tint('concreto', 0.3));
-        const fu = P(0, 0); E.cyl(fu[0], y0, fu[1], tp === 'plaza' ? 3.2 : 2.6, 0.7, C(0xd8d6ce)); E.cyl(fu[0], y0 + 0.7, fu[1], tp === 'plaza' ? 2.8 : 2.2, 0.15, C(0x4aa8c8)); E.cyl(fu[0], y0 + 0.7, fu[1], 0.35, 1.8, C(0xd8d6ce));
-        if (tp === 'plaza') { E.flat(R(-hw + 2, hw - 2, -hd + 2, hd - 2), y0 + 0.08, V3.tint('concreto', 0.2)); for (const [u, v] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) tr(u, v, 0.7); for (const u of [-6, 6]) E.box(R(u - 1.1, u + 1.1, -4.6, -3.8), y0, y0 + 0.5, C(0x7a5a3a)); }
-        else {
-          if (tp === 'parque') { const lago = circ(P(hw * 0.45, hd * 0.45)[0], P(hw * 0.45, hd * 0.45)[1], 7, 16); E.flat(lago, y0 + 0.12, C(0x3a8fb0)); }
-          if (tp === 'jardin') for (let i = -Math.floor((hw - 8) / 9); i <= (hw - 8) / 9; i++) { if (i === 0) continue; E.box(R(i * 9 - 1, i * 9 + 1, -hd + 6, hd - 6), y0, y0 + 1.1, C(0x3f7a3a)); for (let k = -Math.floor((hd - 6) / 8); k <= (hd - 6) / 8; k++) { if (k % 2) E.box(R(i * 9 - 0.5, i * 9 + 0.5, k * 8 - 0.7, k * 8 + 0.7), y0 + 1.1, y0 + 1.3, C([0xe0507a, 0xf2c94c, 0xb06ae0][(i + k + 99) % 3])); } }
-          const n = Math.round(tp === 'jardin' ? 22 * w * d / 5376 : 14 * w * d / 2704); for (let i = 0; i < n; i++) { const a = i * 2.4 + 0.5, r2 = 0.35 + ((i * 7) % 10) / 16; const u = Math.cos(a) * (hw - 4) * r2, v = Math.sin(a) * (hd - 4) * r2; if (Math.abs(u) < 3 || Math.abs(v) < 3 || (tp === 'parque' && Math.hypot(u - hw * 0.45, v - hd * 0.45) < 9)) continue; /* ni sobre los caminos ni dentro del estanque */ tr(u, v, 0.9 + (i % 3) * 0.12); }
-          for (const u of [-hw * 0.5, hw * 0.5]) E.box(R(u - 1.1, u + 1.1, -4.6, -3.8), y0, y0 + 0.5, C(0x7a5a3a));
-        }
+        V3.parqueLugar(E, def, { P, R, y0, hw, hd, w, d, x: P(0, 0)[0], z: P(0, 0)[1] }); /* verdelugar.js */
         break;
       }
       case 'ayuntamiento': {

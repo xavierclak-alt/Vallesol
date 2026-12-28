@@ -9,7 +9,7 @@
   /* entra a la calle más cercana, por el carril de la derecha; con rumbo (hx, hz) conserva el sentido. null = no hay sitio ahora */
   P.pon = function (ext, x, z, hx, hz, ya) {
     const u = this.j.calles.cercano(x, z, 70, (c) => (c.cls === 'via' || c.cls === 'auto') && c.tp.carriles > 0 && c.len > 6 && (carriles(ext, c, 1).length || carriles(ext, c, -1).length)); if (!u) return null;
-    const ch = u.ch, p = u.p, lado = hx != null ? p.tx * hx + p.tz * hz : (x - p.x) * -p.tz + (z - p.z) * p.tx; let dir = lado >= 0 ? 1 : -1; if (ch.rot) dir = ch.rot; if (!carriles(ext, ch, dir).length) dir = -dir; const L = carriles(ext, ch, dir); if (!L.length) return null;
+    const ch = u.ch, p = u.p, lado = hx != null ? p.tx * hx + p.tz * hz : ((x - p.x) * -p.tz + (z - p.z) * p.tx) * V3.mano; let dir = lado >= 0 ? 1 : -1; if (ch.rot) dir = ch.rot; if (!carriles(ext, ch, dir).length) dir = -dir; const L = carriles(ext, ch, dir); if (!L.length) return null;
     const car = { ext, viaje: null, id: this.cid++, kind: 2, L: ext.L, lat: 0, col: null, st: 'ch', v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: ext.vf || 0.9, x: 0, y: 0, z: 0, hx: 1, hz: 0 }; this._enCadena(car, ch, dir, afuera(L), 0);
     car.d = Math.max(car.d0 + 0.5, Math.min(car.d1 - 0.5, dir > 0 ? p.s : ch.len - p.s)); if (!ya) for (const o of this.cars) if (o.key === car.key && Math.abs(o.d - car.d) < (o.L + car.L) / 2 + 2) return null;
     if (!this._elegir(car)) return null; const q = pose(ch, dir, car.c, car.d, car.lift); car.x = q.x; car.y = car.py = q.y; car.z = q.z; car.hx = q.hx; car.hz = q.hz; this.cars.push(car); ext.car = car; ext.pide = 1; return car;
@@ -23,7 +23,7 @@
   /* calle y altura más cercanas a un punto */
   P.puntoVia = function (x, z, bus) { const c = this.j.calles.cercano(x, z, 90, (q) => q.cls === 'via' && q.tp.carriles > 0 && q.len > 6 && (!bus || q.tp.carriles >= 2)); if (!c) return null; const ch = c.ch, a = Math.min(ch.len / 2, (ch.cutA || 0) + 6), b = Math.max(ch.len / 2, ch.len - (ch.cutB || 0) - 6); return { ch, s: Math.max(a, Math.min(b, c.p.s)) }; };
   P.visteGuiado = function (ext) {
-    const c = ext.car, m = ext.m; if (!c || c.dead) return; const l = (c.ap || 0) * 0.9 + (c.esq || 0) + (c.lc || 0); m.visible = !c.tun || !!V3.Manejo.tun; m.position.set(c.x - c.hz * l, c.y + 0.02, c.z + c.hx * l); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(c.hx, c.hz); m.rotation.x = -c.pitch; m.userData.giro = c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro : 0; m.userData.freno = c.fr > 0;
+    const c = ext.car, m = ext.m; if (!c || c.dead) return; const l = ((c.ap || 0) * 0.9 + (c.esq || 0)) * V3.mano + (c.lc || 0); m.visible = !c.tun || !!V3.Manejo.tun; m.position.set(c.x - c.hz * l, c.y + 0.02, c.z + c.hx * l); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(c.hx, c.hz); m.rotation.x = -c.pitch; m.userData.giro = c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro * V3.mano : 0; m.userData.freno = c.fr > 0;
   };
   /* carril correcto antes de girar: a la derecha se gira desde el de afuera y a la izquierda desde el de adentro; quien no llegó a tiempo sigue de frente */
   P._ordena = function (car) {

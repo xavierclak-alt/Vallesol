@@ -25,7 +25,7 @@
     },
     _auto() {
       const j = this.j, t = j.trafico, L = t ? t.cars.filter((c) => c.st === 'ch' && !c.tun && !c.dead && c.v > 2) : []; if (!L.length) return null; const c = uno(L), m = V3.Veh.L[c.kind] || {}; let yv = Math.atan2(c.hx, c.hz);
-      return { L: c.L, H: m.H || 1.6, ic: m.ic || '🚗', n: m.n || 'Auto', sub: () => { const v = c.viaje; return v && v.m ? 'Viaje: ' + String(v.m).toLowerCase() : Math.round(c.v * 3.6) + ' km/h'; }, pos: () => { if (c.dead || c.tun || !t.cars.includes(c)) return null; const l = (c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0); yv = Math.atan2(c.hx, c.hz); return { x: c.x - c.hz * l, y: c.y, z: c.z + c.hx * l, h: yv, v: c.v }; } };
+      return { L: c.L, H: m.H || 1.6, ic: m.ic || '🚗', n: m.n || 'Auto', sub: () => { const v = c.viaje; return v && v.m ? 'Viaje: ' + String(v.m).toLowerCase() : Math.round(c.v * 3.6) + ' km/h'; }, pos: () => { if (c.dead || c.tun || !t.cars.includes(c)) return null; const l = ((c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0)) * V3.mano; yv = Math.atan2(c.hx, c.hz); return { x: c.x - c.hz * l, y: c.y, z: c.z + c.hx * l, h: yv, v: c.v }; } };
     },
     _linea() {
       const j = this.j, L = []; for (const l of (j.transporte && j.transporte.lineas) || []) { if (l.tipo === 'metro' || l.sinRuta) continue; for (const b of l.buses || []) { const m = b.mesh; if (m && m.position && (m.position.x || m.position.z)) L.push([l, b]); } } if (!L.length) return null; const [l, b] = uno(L), m = b.mesh, t = IC[l.tipo || 'bus'] || IC.bus, gr = l.tipo && l.tipo !== 'bus', q = new T.Vector3(), d = new T.Vector3(); let u = null, h = null;

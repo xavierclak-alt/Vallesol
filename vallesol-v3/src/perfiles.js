@@ -11,6 +11,13 @@
      carril (dir 'f' = mismo sentido que el trazo, 'b' = contrario), estac, ciclo, acera, paseo, arbol, mediana, tranvia */
   const PRECIO = { carril: 1.7, estac: 1.0, ciclo: 1.2, acera: 1.4, paseo: 1.8, arbol: 1.8, mediana: 1.5, tranvia: 6, muro: 5 };
   V3.PERFILES = {};
+  /* mano por la que se circula: 1 = derecha, -1 = izquierda. La fija el lugar; carriles, giros, rotondas, rampas y señales salen de aquí */
+  V3.mano = 1;
+  /* sentido (1 = el del trazo) del carril más cercano a una franja que está a o metros del eje */
+  V3.sentidoEn = (tp, o) => { let m = 1e9, d = 1; for (const [L, k] of [[tp.carrilesB, 1], [tp.carrilesF, -1]]) for (const c of L || []) { const e = Math.abs(c - o); if (e < m) { m = e; d = k; } } return d; };
+  /* ¿el carril f trae autos hacia el extremo e (0 o 1)? */
+  V3.llega = (tp, f, e) => (f.dir === 'f') === ((e === 0) === (tp.unico || V3.mano > 0));
+  V3.ponMano = (m) => { V3.mano = m; for (const id in TIPOS) { const t = TIPOS[id]; if ((t.mano || 1) !== m && t.carrilesF.length && t.carrilesB.length) [t.carrilesF, t.carrilesB] = [t.carrilesB, t.carrilesF]; t.mano = m; } };
   V3.definirPerfil = function (id, nombre, franjas, extra) {
     extra = extra || {};
     const w = franjas.reduce((a, f) => a + f.w, 0), hw = w / 2; let x = 0;
@@ -24,6 +31,7 @@
     tp.hwCalz = hc || hw;
     /* borde de la calzada a cada lado del eje [lado −, lado +]: en perfiles asimétricos (malecón, marginal) no es el mismo */
     { const cz = [0, 0]; for (const f of fr) if (!['acera', 'paseo', 'arbol', 'muro'].includes(f.t)) { cz[0] = Math.max(cz[0], -f.o1); cz[1] = Math.max(cz[1], f.o2); } tp.cz = hc ? cz : [hw, hw]; }
+    if (V3.mano < 0 && F.length && B.length) { tp.carrilesF = B; tp.carrilesB = F; } tp.mano = V3.mano;
     TIPOS[id] = tp; V3.PERFILES[id] = tp; return tp;
   };
   const car = (dir, w) => ({ t: 'carril', w: w || 3.4, dir });
@@ -89,7 +97,7 @@
   V3.MEDIDA = {
     leer(tp) {
       const F = tp && tp.franjas; if (!F || F.some((f) => f.t === 'muro') || /^(carretera|callejon|marginal|anillo)/.test(tp.id)) return null; const i0 = F.findIndex((f) => f.t === 'carril'); if (i0 < 0) return null; let i1 = i0; F.forEach((f, i) => { if (f.t === 'carril') i1 = i; });
-      const lado = (A) => { const de = (t) => A.find((f) => f.t === t), ac = de('acera'), pk = de('estac'); return { ac: de('paseo') ? 3 : ac ? (ac.w > 4 ? 2 : 1) : 0, ar: de('arbol') ? 1 : 0, pk: pk ? (pk.ang ? 2 : 1) : 0, ci: de('ciclo') ? 1 : 0 }; }, C = F.slice(i0, i1 + 1);
+      const lado = (A) => { const de = (t) => A.find((f) => f.t === t), ac = de('acera'), pk = de('estac'); return { ac: de('paseo') ? 3 : ac ? (ac.w > 3.9 * V3.URB[V3.medidaLugar].via[1] / 3 ? 2 : 1) : 0, ar: de('arbol') ? 1 : 0, pk: pk ? (pk.ang ? 2 : 1) : 0, ci: de('ciclo') ? 1 : 0 }; }, C = F.slice(i0, i1 + 1);
       return { L: lado(F.slice(0, i0)), R: lado(F.slice(i1 + 1)), nb: C.filter((f) => f.t === 'carril' && f.dir === 'b').length, nf: C.filter((f) => f.t === 'carril' && f.dir === 'f').length, ce: C.some((f) => f.t === 'tranvia') ? 2 : C.some((f) => f.t === 'mediana') ? 1 : 0 };
     },
     id(o) { const l = (s) => '' + s.ac + s.ar + s.pk + s.ci; return ['mz-' + l(o.L), o.nb, o.ce, o.nf, l(o.R)].join('.'); },
@@ -98,7 +106,7 @@
     lado(s) { const f = []; if (s.ac) f.push(s.ac === 3 ? { t: 'paseo', w: 5.5 } : { t: 'acera', w: s.ac === 2 ? 4.6 : 3 }); if (s.ar) f.push({ t: 'arbol', w: 1.4 }); if (s.pk) f.push(s.pk === 2 ? { t: 'estac', w: 4.8, ang: 1 } : { t: 'estac', w: 2.3 }); if (s.pk && s.ci) f.push({ t: 'hombro', w: 0.7 }); if (s.ci) f.push({ t: 'ciclo', w: 1.8 }); return f; },
     crear(o) {
       const id = this.id(o); if (TIPOS[id]) return id; const w = o.nb + o.nf >= 4 ? 3.4 : 3.2, F = this.lado(o.L); for (let i = 0; i < o.nb; i++) F.push(car('b', w)); if (o.nb && o.nf && o.ce) F.push(o.ce === 2 ? { t: 'tranvia', w: 6.2 } : { t: 'mediana', w: 3, arbol: true }); for (let i = 0; i < o.nf; i++) F.push(car('f', w)); F.push(...this.lado(o.R).reverse());
-      const tp = V3.definirPerfil(id, this.nombre(o), F, { desc: 'Calle hecha a tu medida.' }); tp.derivado = true; tp.medida = true; if (!o.nb || !o.nf) tp.unico = true; return id;
+      const tp = V3.definirPerfil(id, this.nombre(o), V3.anchoLugar(F), { desc: 'Calle hecha a tu medida.' }); tp.derivado = true; tp.medida = true; if (!o.nb || !o.nf) tp.unico = true; return id;
     },
   };
   V3.resolverPerfil = function (id) { const oz = V3.MEDIDA.deId(id); if (oz) return V3.MEDIDA.crear(oz); const m = /^(.*)-c(\d)$/.exec(id); if (m && TIPOS[m[1]]) return V3.perfilCarriles(m[1], +m[2]); return null; };

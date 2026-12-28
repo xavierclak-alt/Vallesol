@@ -4,7 +4,7 @@
   'use strict';
   const V3 = window.V3, T = THREE, S = V3.Servicios, C = (h) => new T.Color(h), F = (n) => V3.fmtNum(Math.round(n)), cl = V3.clamp;
   /* media del año y cuánto sube o baja (°C). El mes más frío es enero */
-  const TEMP = { norte: [11, 14], europa: [10, 10], asia: [13, 12], mediterraneo: [16, 8], latino: [20, 4], desierto: [24, 9], caribe: [27, 2] };
+  const TEMP = { norte: [11, 14], europa: [10, 10], mediterraneo: [16, 8], caribe: [27, 2] };
   S.COB.cal = 'Calefacción'; S.COB.qn = 'Quitanieves'; Object.assign(S.CAP, { v_calor: 32000, v_nieve: 24000 });
   S.registrar({ id: 'v_calor', cat: 'en', n: 'Central de calor', ic: '♨️', w: 46, d: 34, costo: 26000, mant: 230, cob: 'cal', r: 620, m: 'calor', hum: 0.8, desc: 'Manda agua caliente por tuberías: en los días fríos los edificios no gastan luz en calentarse.' });
   S.registrar({ id: 'v_nieve', cat: 'cl', n: 'Base de quitanieves', ic: '🚜', w: 38, d: 30, costo: 11000, mant: 70, cob: 'qn', r: 620, m: 'nieve', desc: 'Sus camiones limpian las calles cuando nieva: menos accidentes y viajes normales.' });
@@ -13,7 +13,7 @@
     reset() { this.nieve = 0; this.modo = 'auto'; this.res = null; this._av = {}; if (this.co && this.co.parent) this.co.parent.remove(this.co); this.co = null; },
     toSave() { return this.nieve > 0.02 || this.modo !== 'auto' ? { n: +this.nieve.toFixed(2), m: this.modo === 'auto' ? undefined : this.modo } : undefined; },
     fromSave(d) { this.nieve = 0; this.modo = 'auto'; if (!d || typeof d !== 'object') return; this.nieve = cl(+d.n || 0, 0, 1); if (d.m === 'no' || d.m === 'si') this.modo = d.m; },
-    clima(j) { return TEMP[(j.reg && j.reg.estilo) || 'norte'] || TEMP.norte; },
+    clima(j) { const k = (j.reg && j.reg.estilo) || 'norte'; return TEMP[k] || V3.CLIMA_LUGAR[k] || TEMP.norte; },
     dia(j) { return ((j.sim ? j.sim.fecha : 0) / 200 + 14 / 24) % 360; },
     base(j) { const q = this.clima(j); return q[0] - q[1] * Math.cos((this.dia(j) - 15) / 360 * Math.PI * 2); },
     temp(j) { const c = j.ambiente ? j.ambiente.clima : 0; let t = this.base(j) + [1, -0.5, -1.5, 8, -8, -4][c] - 2.5 * Math.cos((j.hora - 14) / 24 * Math.PI * 2 + Math.PI) - 2.5; if (this.modo === 'si') t = Math.min(t, c === 4 ? -9 : -2); if (this.modo === 'no') t = Math.max(t, 3); return c === 5 ? Math.min(t, 0) : t; },

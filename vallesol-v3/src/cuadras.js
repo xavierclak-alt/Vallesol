@@ -69,7 +69,7 @@
   V3.TIPO_NOMBRE.supertorre = 'Supertorre'; V3.TIPO_NOMBRE.hilera = 'Casas en hilera'; V3.TIPO_NOMBRE.manzana = 'Edificio de manzana';
 
   /* ¿este lote será de casas en hilera? Forzado por el tipo de zona del jugador o por el carácter del barrio (depende solo de la posición: al cargar sale igual) */
-  const PROB = { norte: [0.3, 0.62], europa: [0.3, 0.45], latino: [0.25, 0.35], mediterraneo: [0.2, 0.3], desierto: [0.1, 0.2], caribe: [0.08, 0.15], asia: [0.1, 0.15] };
+  const PROB = { norte: [0.3, 0.62], europa: [0.3, 0.45], mediterraneo: [0.2, 0.3], caribe: [0.08, 0.15] };
   V3.esHilera = function (lote) {
     if (lote.zona !== 1 || lote.dens > 2 || lote.esq || lote.esquina || lote.manzanaCompleta) return false; const sc = ((lote.reg | 0) >> 10) & 3; if (sc === 1) return true; if (sc) return false;
     const fl = V3.persDe(lote); if (fl && (fl.t || fl.f || fl.nh)) return false;
