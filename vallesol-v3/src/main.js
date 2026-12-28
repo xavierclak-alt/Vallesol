@@ -150,15 +150,16 @@
     deshacer() { const u = this.undo && this.undo.pop(); if (!u) { this.aviso('Nada que deshacer'); return; } try { u.fn(); this.aviso('Deshecho: ' + u.n); } catch (e) { console.error('[Vallesol] deshacer', e); this.aviso('No se pudo deshacer'); } if (this.servicios) this.servicios.calcular(this.sim.pop, this.sim.empleos); }
     ayuda() {
       let el = $('ayuda'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'ayuda';
-const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${t}</dd>`).join('') + '</dl>', sec = (t, h, o) => `<details${o ? ' open' : ''}><summary>${t}</summary>${h}</details>`, dedo = this._tactil || matchMedia('(pointer:coarse)').matches;
+const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<kbd>${q}</kbd>`).join('')}</dt><dd>${t}</dd>`).join('') + '</dl>', sec = (t, h, o) => `<details${o ? ' open' : ''}><summary>${t}</summary>${h}</details>`, dedo = V3.dedo();
       el.innerHTML = '<button class="x">×</button><h3>Ayuda</h3>'
         + sec('Mover la cámara', dedo ? '<p>Toca un edificio, una calle o un servicio para seleccionarlo. Un dedo mueve el mapa. Con dos dedos acercas, alejas y giras.</p>' : tec([['Clic', 'Seleccionar lo que toques'], ['W A S D', 'Mover'], ['Q E', 'Girar'], ['Rueda', 'Acercar y alejar'], ['Arrastrar', 'Agarrar el mapa'], ['Clic\u00a0der.', 'Girar e inclinar'], ['Mayús', 'Ir más rápido']]), 1)
         + sec('Construir', '<p>Elige una categoría en la barra de abajo, luego lo que quieras construir y toca el mapa. «Cambiar» abre sus opciones.</p>' + (dedo ? '<p>Cuando traces una calle, el botón verde la construye y la equis la cancela.</p>' : tec([['Clic', 'Construir o poner un punto'], ['Clic\u00a0der.', 'Quitar el último punto'], ['Esc', 'Soltar la herramienta'], ['Ctrl+Z', 'Deshacer'], ['Mayús', 'Trazar cada 15 grados'], ['B', 'Cómo se marcan los lotes']])), 1)
         + (dedo ? '' : sec('Tiempo y vistas', tec([['Espacio', 'Pausa'], ['1 2 3', 'Velocidad'], ['V', 'Mapas de datos'], ['T', 'Rutas de transporte'], ['X', 'Bajo tierra'], ['L', 'Líneas del terreno'], ['M', 'Silenciar']])))
         + sec('Lotes y edificios', '<p>En Zonas eliges el uso y marcas lotes junto a la calle. Los edificios salen solos cuando hay demanda, que ves en las barras de la esquina.</p><p>Con «Diseñar un lote» le das las medidas y armas el edificio tú.</p><p>Necesitan luz, agua y alcantarillado, que viajan por las calles. Los servicios llegan por distancia de calle y tienen un cupo.</p>')
         + sec('Dinero', '<p>Toca el dinero, arriba, para cambiar impuestos, tarifas y presupuestos, o pedir un préstamo.</p>')
-        + sec('Transporte', '<p>Autobús: paradas en la acera. Tranvía: calles con su carril. Metro: entradas en la acera y túnel. Tren: estaciones junto a la vía.</p>');
-      document.body.appendChild(el); el.querySelector('.x').onclick = () => el.remove();
+        + sec('Transporte', '<p>Autobús: paradas en la acera. Tranvía: calles con su carril. Metro: entradas en la acera y túnel. Tren: estaciones junto a la vía.</p>')
+        + sec('Mini guías de cada herramienta', V3.Minis.ayuda());
+      document.body.appendChild(el); V3.Minis.enlaza(el); el.querySelector('.x').onclick = () => el.remove();
     }
     /* iconos de alerta flotando sobre los edificios con problemas (solo los cercanos a la cámara) */
     _alertas(dt) {

@@ -58,6 +58,7 @@
   const C2 = (t) => t.j.calles.slips || VACIO, VACIO = new Map();
   const hash = (a, b) => { const s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); };
 
+  const IGUAL = { sig: 1e9 };
   const JUNTOS = 24; /* distancia (m) hasta la que dos semáforos seguidos son un solo cruce; con 40 o 60 m se midió peor */
   class Trafico {
     constructor(j) {
@@ -74,13 +75,13 @@
     }
     /* ---------- grafo de la red (se rehace cuando cambian las calles) ---------- */
     _grafo() {
-      const C = this.j.calles, guiados = this.cars.filter((c) => c.ext && !c.dead); this.gen = (this.gen || 0) + 1; this.porId = new Map(C.chains.map((c) => [c.id, c])); this.ref = C.chains; this.cars.length = 0; this.peds.length = 0; this.nodes.clear(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.chB = []; this.totB = 0; this.dentro.length = 0;
+      const C = this.j.calles, guiados = this.cars.filter((c) => c.ext && !c.dead); this.gen = (this.gen || 0) + 1; this.porId = new Map(C.chains.map((c) => [c.id, c])); this.ref = C.chains; this.cars.length = 0; this.peds.length = 0; this.nodes.clear(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.chB = []; this.totB = 0; this.dentro.length = 0; this.cho = new Map(); this.rids = new Map();
       for (const ch of C.chains) {
         ch.cutA = ch.cutA || 0; ch.cutB = ch.cutB || 0; ch.cw = [false, false];
         if ((ch.cls === 'via' || ch.cls === 'auto') && ch.tp.carriles > 0 && ch.pts.length > 1 && ch.len > 6) { this.chV.push(ch); this.totV += ch.len; }
         for (const end of [0, 1]) {
           if (ch.cls !== 'via' && ch.cls !== 'auto') continue;
-          const nid = end ? ch.nb : ch.na, q = end ? ch.pts[ch.pts.length - 1] : ch.pts[0]; let nd = this.nodes.get(nid); if (!nd) this.nodes.set(nid, (nd = { id: nid, arms: [], sig: false, ctl: false, occ: null, off: (nid * 7) % 30, grp: new Map(), ocs: [] }));
+          const nid = end ? ch.nb : ch.na, q = end ? ch.pts[ch.pts.length - 1] : ch.pts[0]; let nd = this.nodes.get(nid); if (!nd) this.nodes.set(nid, (nd = { id: nid, arms: [], sal: [], sig: false, ctl: false, off: (nid * 7) % 30, grp: new Map(), ocs: [] }));
           nd.arms.push({ ch, end, dx: end ? -q.tx : q.tx, dz: end ? -q.tz : q.tz, cut: end ? ch.cutB : ch.cutA, key: ch.id + ':' + end });
         }
         if (ch.cls === 'via' && ch.tipo !== 'carretera' && ch.len > 8) { const ac = ch.tp.franjas.filter((f) => f.t === 'acera' || f.t === 'paseo').map((f) => f.c); if (ac.length) { ch.acs = ac; this.chP.push(ch); ch._pp = ch.len * (0.6 + 2.4 * Math.min(1, ch._pie || 0)); this.totP += ch.len; } }
@@ -261,7 +262,7 @@
     _stepFu(c, dt) {
       const sl = c.sl, l = this.lanes.get(c.key), lead = l && c.li > 0 && l[c.li] === c ? l[c.li - 1] : null; let vt = c.vmax, gap = 1e9, vl = 0; if (lead) { gap = lead.d - c.d - (lead.L + c.L) / 2; vl = lead.v; } const falta = sl.c.L - c.d, dc = sl.end ? -1 : 1, ch = sl.ch, d0 = (sl.end ? ch.cutB : ch.cutA) + 0.5;
       if (c.dir < 0) { const u = this.lanes.get(ch.id + '|' + dc + '|' + c.c), q = u && u[u.length - 1]; if (q && falta < 60) { const g = falta + q.d - (q.L + c.L) / 2; if (g < gap) { gap = g; vl = q.v; } } }
-      if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 10 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = Math.min(vt, vl * 0.6); }
+      if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 7 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = Math.min(vt, vl * 0.6); }
       c.v = Math.max(0, c.v + cl(vt - c.v, -9 * dt, 2.6 * dt)); c.fr = 0; c.d += c.v * dt; let p;
       if (c.d >= sl.c.L) { if (c.dir > 0) { c.dead = 1; return; } this._enCadena(c, ch, dc, c.c, d0 + c.d - sl.c.L); if (c.trae) { const D = this._destinos(), T = D.tienda.length ? D.tienda : D.ind.length ? D.ind : D.trab; if (T.length) c.viaje = { o: null, d: T[(rnd() * T.length) | 0], m: 'trae mercancía de ' + c.trae, ruta: null, i: 0 }; c.trae = null; } if (!this._elegir(c)) { c.dead = 1; return; } p = pose(ch, dc, c.c, c.d, c.lift); } else p = this._poseFu(sl, c.dir, c.d, c.r);
       const D = Math.hypot(p.x - c.x, p.z - c.z); if (D > 0.01) c.pitch += (cl(Math.atan2(p.y - c.py, D), -0.35, 0.35) - c.pitch) * Math.min(1, dt * 6); c.py = p.y; c.x = p.x; c.y = p.y; c.z = p.z; c.hx = p.hx; c.hz = p.hz; c.tun = p.tunel;
@@ -299,11 +300,34 @@
       return true;
     }
     _cola(nx) { const l = this.lanes.get(nx.key); if (!l || !l.length) return 99; if (nx.slip) { let m = 99; for (const o of l) if (o.d > nx.d0) m = Math.min(m, o.d - o.L / 2 - nx.d0); return m; } const o = l[l.length - 1]; return o.d - o.L / 2 - nx.d0; }
-    /* cruce sin semáforo: pasan a la vez los autos que no se estorban (misma calle, de frente o giros a la derecha). Si alguien de otra calle lleva más de 5 s esperando, le toca */
+    /* ---------- dentro del cruce: cada giro es un recorrido, y dos recorridos chocan o no según su forma ---------- */
+    _rid(c) { const n = c.next; if (n.rid) return n.rid; const k = c.arm + '|' + c.c + '>' + n.key + (n.slip ? 's' : ''); let i = this.rids.get(k); if (!i) this.rids.set(k, (i = this.rids.size + 1)); return (n.rid = i); }
+    /* cómo se estorban los recorridos de c y de o: { sig: hasta dónde van juntos (salen del mismo carril) } o { o: metro en que o deja libre el paso } o null */
+    _choque(c, o) {
+      const a = this._rid(c), b = this._rid(o); if (a === b) return IGUAL; const gr = c.L > 7 || o.L > 7, k = (a * 1048576 + b) * 2 + (gr ? 1 : 0); let r = this.cho.get(k); /* autobuses y camiones barren más ancho al girar */ if (r !== undefined) return r;
+      const A = c.next.conn, B = o.next.conn, junto = c.arm === o.arm && Math.abs(c.c - o.c) < 0.1 && !c.next.slip === !o.next.slip; let fin = -1, sep = 0;
+      for (let u = 0; ; u += 1) { const q = enConector(B, u); let cerca = false; for (let v = 0; v <= A.len + 0.99; v += 1) { const p = enConector(A, v); if ((p.x - q.x) ** 2 + (p.z - q.z) ** 2 < (gr ? 9.3 : 6)) { cerca = true; break; } } if (cerca) { fin = u; if (!sep) sep = 0; } else if (!sep && u > 0) sep = u; if (u >= B.len) break; }
+      r = junto ? { sig: sep || B.len + 50 } : fin < 0 ? null : { o: fin }; this.cho.set(k, r); return r;
+    }
+    /* metros recorridos dentro del cruce (negativo: aún no entra) */
+    _pr(o) { return o.st === 'cn' ? o.u : o.d - o.d1; }
+    /* los que están dentro del cruce o ya tienen el paso */
+    _en(nd) { return (nd.ocs = nd.ocs.filter((o) => !o.dead && o.next && o.node === nd.id && (o.hasOcc || o.st === 'cn'))); }
+    _entra(nd, c) { if (!nd.ocs.includes(c)) nd.ocs.push(c); }
+    /* ¿puede pasar? solo si nadie que tenga el paso va a cruzarse con él. Sin semáforo, a quien lleva más de 5 s esperando en otra calle le toca antes */
     _cabe(nd, c) {
-      const L = nd.ocs = (nd.ocs || []).filter((o) => !o.dead && o.hasOcc && o.node === nd.id && !(o.st === 'cn' && o.next && o.u > o.next.conn.len * 0.6)); /* quien ya pasó la zona de choque no estorba */ if (!L.length) return true;
-      const e = nd.espA; if (e && e !== c && !e.dead && !e.hasOcc && e.arm !== c.arm && e.wait > 5 && e.wait > c.wait) return false;
-      const g = nd.grp.get(c.arm); return L.length < 6 && L.every((o) => o.next && (o.arm === c.arm || (o.next.giro === 1 && c.next.giro === 1 && o.next.key !== c.next.key) || (nd.grp.get(o.arm) === g && o.next.giro >= 0 && c.next.giro >= 0 && o.next.key !== c.next.key)));
+      const e = nd.espA; if (!nd.sig && e && e !== c && !e.dead && !e.hasOcc && e.arm !== c.arm && e.wait > 5 && e.wait > c.wait) return false;
+      for (const o of this._en(nd)) { if (o === c) continue; const q = this._choque(c, o); if (q && q.o != null && this._pr(o) - o.L / 2 < q.o) return false; }
+      for (const m of (nd.sal = nd.sal.filter((q) => !q.o.dead && q.o.st === 'ch' && q.o.key === q.next.key && q.o.d - q.next.d0 < q.o.L / 2 + 1))) { if (m.o === c) continue; const q = this._choque(c, m); if (q && q.o != null && m.next.conn.len + m.o.d - m.next.d0 - m.L / 2 < q.o) return false; } /* los que acaban de salir y aún tienen la cola dentro */
+      return true;
+    }
+    /* distancia libre hasta el que va delante por el mismo recorrido, dentro del cruce */
+    _delante(nd, c) {
+      let g = 1e9, v = 0; const pc = this._pr(c); for (const o of nd.ocs) { if (o === c || o.dead || o.st !== 'cn' || o.node !== c.node || !o.next) continue; const po = this._pr(o); if (po <= pc && !(po === pc && o.id < c.id)) continue; const q = this._choque(c, o); if (!q || q.sig == null || po - o.L / 2 > q.sig) continue; const d = po - pc - (o.L + c.L) / 2; if (d < g) { g = d; v = o.v; } } return g < 1e9 ? [g, v] : null;
+    }
+    /* giro a la izquierda con luz verde: espera a los que vienen de frente; si lleva mucho, le dan el paso */
+    _frente(nd, c) {
+      if (c.next.giro !== -1 || c.wait > 7) return true; const g = nd.grp.get(c.arm); for (const a of nd.arms) { if (a.key === c.arm || nd.grp.get(a.key) !== g) continue; const d = a.end ? 1 : -1; for (const k of lanesTodos(a.ch, d)) { const l = this.lanes.get(a.ch.id + '|' + d + '|' + k); if (!l) continue; for (const o of l) { const f = o.d1 - o.d; if (f > o.v * 3 + 6) break; if (o.v > 0.6 && o.next && o.next.giro >= 0 && !o.next.slip && this._choque(c, o)) return false; } } } return true;
     }
     /* quien viene de la calle secundaria (o gira a la izquierda) espera a que no venga nadie cerca por la que tiene preferencia */
     _despejado(nd, c) {
@@ -313,7 +337,7 @@
     /* ¿cabe en el carril k a la altura d? */
     _hayHueco(car, key, d) { const l = this.lanes.get(key); if (l) for (const o of l) { if (o === car) continue; const g = o.d - d, m = (o.L + car.L) / 2; if (g >= 0 ? g < m + 2 + Math.max(0, car.v - o.v) * 1.2 : -g < m + 2 + o.v * 0.9) return false; } return true; }
     _aCarril(car, c2, d) { car.lc = (car.lc || 0) + (car.c - c2) * car.dir; car.c = c2; car.key = car.ch.id + '|' + car.dir + '|' + c2; let l = this.lanes.get(car.key); if (!l) this.lanes.set(car.key, (l = [])); l.push(car); l.sort((a, b) => b.d - a.d); l.forEach((o, i) => { if (o.key === car.key) o.li = i; });
-      const nx = car.next; if (nx) nx.conn = conector(pose(car.ch, car.dir, c2, car.d1, car.lift), pose(nx.ch, nx.dir, nx.c, nx.d0, LIFT[nx.ch.tipo] || 0.1), 0.38); }
+      const nx = car.next; if (nx) nx.rid = null, nx.conn = conector(pose(car.ch, car.dir, c2, car.d1, car.lift), pose(nx.ch, nx.dir, nx.c, nx.d0, LIFT[nx.ch.tipo] || 0.1), 0.38); }
     _izquierda(car) {
       const e = car.dir > 0 ? 1 : 0, B = car.ch.bahia && car.ch.bahia[e]; if (!B || car.bah || car.next.giro !== -1 || car.next.ch === car.ch) return; const falta = car.d1 - car.d, ini = B.L + B.T * 0.75; if (falta > ini + 70) return;
       const ls = lanesFor(car.ch, car.dir), izq = ls.slice().sort((a, b) => Math.abs(a) - Math.abs(b))[0];
@@ -323,7 +347,8 @@
       if (car.viaje) car.viaje.ruta = null; car.noIzq = 1; this._elegir(car); car.noIzq = 0;
     }
     _cede(car) { /* ¿hay alguien cruzando por delante? devuelve distancia de parada */
-      let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.z, f = dx * car.hx + dz * car.hz, lat = Math.abs(-dx * car.hz + dz * car.hx); if (f > -car.L / 2 && f < car.L / 2 + 4 + car.v * 1.3 && lat < 3.6) sd = Math.min(sd, f - car.L / 2 - 1.2); } return sd;
+let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.z, f = dx * car.hx + dz * car.hz; if (f < -car.L / 2 || f > car.L / 2 + 6 + car.v * 1.8) continue; const r = -dx * car.hz + dz * car.hx, lat = Math.abs(r), va = (-p.hx * car.hz + p.hz * car.hx) * r; /* va < 0: camina hacia el carril */
+        if (f < car.L / 2 + 0.6 && lat > 1.2) continue; /* ya está sobre la cebra: termina de pasar y la persona espera */ if (lat < 1.6 || (va < 0 && lat < 2.4 + 1.5 * Math.min(3, f / Math.max(2, car.v)))) sd = Math.min(sd, f - car.L / 2 - 1.4); } return sd;
     }
     /* límite de velocidad por curvatura del tramo: v = √(a·R) con a = 2,2 m/s²; las velocidades del juego van a 1 m/s = 5,3 km/h, o sea 1,47 m/s reales, así que v_juego ≈ √R. Se mira 27 m por delante */
     _vcurva(c) {
@@ -357,6 +382,7 @@
         const list = this.lanes.get(c.key), lead = list && c.li > 0 && list[c.li] === c ? list[c.li - 1] : null, remain = c.d1 - c.d;
         if (lead) { gap = lead.d - c.d - (lead.L + c.L) / 2; vl = lead.v; }
         if (c.next) {
+          if (remain < 45) { const n0 = this.nodes.get(c.node), q = !lead && n0 && this._delante(n0, c); if (q && q[0] < gap) { gap = q[0]; vl = q[1]; } vt = Math.min(vt, Math.sqrt(c.next.vc ** 2 + 6 * Math.max(0, remain))); /* llega al giro ya a la velocidad del giro */ }
           const tail = this._cola(c.next); if (remain < 45 && tail < 90) { const g = remain + c.next.conn.len + tail + c.next.d0 - c.next.d0 - c.L / 2; if (g < gap) { gap = g; vl = 0.5; } }
           const nd = this.nodes.get(c.node), front = c.d1 - (c.d + c.L / 2);
           if (c.next.slip) { if (!c.hasOcc && front < 6) { if (this._hueco(c) || c.wait > 8) { c.hasOcc = true; c.wait = 0; } else { stopDist = Math.min(stopDist, Math.max(0, front)); if (c.v < 0.6) c.wait += dt; } } }
@@ -364,28 +390,29 @@
             if (!c.ch.rot && c.ch.cls !== 'auto' && !c.hasOcc) { if (front < 6 && tail > c.L + 2 && (this._hueco(c) || c.wait > 14)) { c.hasOcc = true; c.wait = 0; } else { stopDist = Math.min(stopDist, front); if (c.v < 0.6) c.wait += dt; } }
           } else if (nd && nd.ctl && front - (c.ch.cw[c.dir > 0 ? 1 : 0] ? 5.1 : 0) > -1.2 && !nd.lib.has(c.arm)) {
             const fl = front - (c.ch.cw[c.dir > 0 ? 1 : 0] ? 5.1 : 0); /* se para en la línea de pare, antes de la cebra */
-            const bloq = tail < c.L + 3;
-            if (nd.sig) { if (fl < 45 && !bloq) { const s = (nd.lider || nd).fs; if (s) (c.bah ? s.qi : s.q)[nd.grp.get(c.arm) || 0]++; } /* quien no cabe del otro lado no pide verde: así no se gasta en una calle llena */ const l = this._luz(nd, c.arm, c.bah); if (l === 0 || (l === 1 && fl > c.v * c.v / 7 + 1) || bloq) stopDist = Math.min(stopDist, fl); }
-            else if (!c.hasOcc && nd.pref.has(c.arm) && c.next.giro >= 0) { /* calle con preferencia: pasa sin detenerse si nadie está cruzando */ if (fl < Math.max(5, c.v * c.v / 7 + 2)) { if (!bloq && this._cabe(nd, c)) { nd.ocs.push(c); c.hasOcc = true; } else { stopDist = Math.min(stopDist, fl); if (c.v < 0.6) c.wait += dt; } } }
-            else if (!c.hasOcc) { stopDist = Math.min(stopDist, fl); if (fl < 2.2 && c.v < 0.6) { c.wait += dt; if (nd.espT !== this.t) { nd.espA = nd.espT > this.t - 0.2 ? nd.espB : null; nd.espB = null; nd.espT = this.t; } if (!bloq && (!nd.espB || c.wait > nd.espB.wait)) nd.espB = c; if (c.wait > 0.6 && !bloq && (!nd.pref.size || c.wait > 9 || this._despejado(nd, c)) && (this._cabe(nd, c) || (c.jug && c.wait > 12))) { nd.occ = c; nd.ocs.push(c); c.hasOcc = true; } } }
+            const nx = c.next, bloq = tail < c.L + (nx.ch.cw[nx.dir > 0 ? 0 : 1] ? 8 : 3); /* no entra si no cabe del otro lado sin pisar la cebra */
+            if (nd.sig) { if (fl < 45 && !bloq) { const s = (nd.lider || nd).fs; if (s) (c.bah ? s.qi : s.q)[nd.grp.get(c.arm) || 0]++; } /* quien no cabe del otro lado no pide verde: así no se gasta en una calle llena */ const l = this._luz(nd, c.arm, c.bah); if (!c.hasOcc) { if (l === 0 || (l === 1 && fl > c.v * c.v / 7 + 1) || bloq) stopDist = Math.min(stopDist, fl);
+                else if (fl < Math.max(4, c.v * c.v / 7 + 2)) { if (this._cabe(nd, c) && (c.bah || this._frente(nd, c))) { this._entra(nd, c); c.hasOcc = true; } else { stopDist = Math.min(stopDist, fl); if (c.v < 0.6) c.wait += dt; } } } }
+            else if (!c.hasOcc && nd.pref.has(c.arm) && c.next.giro >= 0) { /* calle con preferencia: pasa sin detenerse si nadie está cruzando */ if (fl < Math.max(5, c.v * c.v / 7 + 2)) { if (!bloq && this._cabe(nd, c)) { this._entra(nd, c); c.hasOcc = true; } else { stopDist = Math.min(stopDist, fl); if (c.v < 0.6) c.wait += dt; } } }
+            else if (!c.hasOcc) { stopDist = Math.min(stopDist, fl); if (fl < 2.2 && c.v < 0.6) { c.wait += dt; if (nd.espT !== this.t) { nd.espA = nd.espT > this.t - 0.2 ? nd.espB : null; nd.espB = null; nd.espT = this.t; } if (!bloq && (!nd.espB || c.wait > nd.espB.wait)) nd.espB = c; if (c.wait > 0.6 && !bloq && (!nd.pref.size || c.wait > 9 || this._despejado(nd, c)) && (this._cabe(nd, c) || (c.jug && c.wait > 12))) { this._entra(nd, c); c.hasOcc = true; } } }
           }
         }
         if (c.ch.pasos) { const dp = V3.Pasos.auto(c, lead); if (dp < stopDist) stopDist = dp; if (dp < 25) c.stuck = 0; } /* paso a nivel */
       } else {
         const rest = c.next.conn.len - c.u, tail = this._cola(c.next); vt = Math.min(vt, c.next.vc);
         const g = rest + tail - c.L / 2; if (tail < 90 && g < gap) { gap = g; vl = 0.5; }
-        for (const o of this.cn) { if (o === c || o.node !== c.node || o.id > c.id) continue; const dx = o.x - c.x, dz = o.z - c.z, d = Math.hypot(dx, dz); if (d < 9 && (dx * c.hx + dz * c.hz) / (d || 1) > 0.3) { if (d < 4.2) stopDist = Math.min(stopDist, 0); else vt = Math.min(vt, 3); } }
+{ const nd = this.nodes.get(c.node), q = nd && this._delante(nd, c); if (q && q[0] < gap) { gap = q[0]; vl = q[1]; } }
       }
       if (c.meta != null && c.st === 'ch') vt = Math.min(vt, Math.max(c.jug || c.ext ? 0 : 2.2, Math.sqrt(2 * 2.5 * Math.max(0, (c.jug || c.ext ? Math.min(c.meta, c.d1 - 1) - 0.4 : c.meta) - c.d))));
-      if (stopDist < 1e8) vt = Math.min(vt, Math.sqrt(2 * 4.2 * Math.max(0, stopDist - 0.6)));
-      if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 10 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = Math.min(vt, vl * 0.6); }
+      if (stopDist < 1e8) vt = Math.min(vt, Math.sqrt(2 * 3.6 * Math.max(0, stopDist - 0.6)));
+      if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 7 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = Math.min(vt, vl * 0.6); }
       { let em = 0; if (!c.jug) for (const e of this.emer) { const dx = e.x - c.x, dz = e.z - c.z; if (dx * dx + dz * dz < 900) { em = 1; break; } } if (em) vt = Math.min(vt, 3); c.ap = (c.ap || 0) + cl((em && c.st === 'ch' ? 1 : 0) - (c.ap || 0), -dt, 1.6 * dt); }
       if (this.obst.length || c.esq) vt = this._esquiva(c, dt, vt); /* ceden el paso a las sirenas: frenan y se arriman */
       if (c.ext) { if (c.meta != null && c.st === 'ch' && c.v < 0.5 && c.d > Math.min(c.meta, c.d1 - 1) - 1.4) c.paro = 1; if (c.paro) { vt = 0; c.stuck = 0; } } /* guiado: llegó a su parada */
       const v0 = c.v; c.v = Math.max(0, c.v + cl(vt - c.v, -9 * dt, 2.6 * dt)); c.fr = c.v < v0 - 1.1 * dt || (c.v < 0.25 && vt < 0.6) ? 0.25 : Math.max(0, (c.fr || 0) - dt); c.stuck = c.v < 0.15 ? c.stuck + dt : 0;
       const adv = c.v * dt; let p;
-      if (c.st === 'ch') { c.d += adv; if (c.meta != null && !c.jug && !c.ext && c.d >= Math.min(c.meta, c.d1 - 1)) { c.dead = 1; return; } /* llegó: entra al garaje de su destino */ if (c.d >= c.d1) { if (c.sale) { const sl = c.sale, r = c.c * c.dir; this._entraFu(c, sl, 1, c.d - c.d1, r); this._stepFu(c, 0); return; } if (!c.next) { c.dead = 1; return; } c.st = 'cn'; c.u = c.d - c.d1; this.cn.push(c); p = enConector(c.next.conn, c.u); } else p = pose(c.ch, c.dir, c.c, c.d, c.lift); }
-      else { c.u += adv; if (c.u >= c.next.conn.len) { const nx = c.next, nd = this.nodes.get(c.node); if (nd && nd.occ === c) nd.occ = null; c.hasOcc = false; c.wait = 0; if (!c.ext && c.viaje && c.viaje.ruta && c.viaje.i >= c.viaje.ruta.length) c.meta = nx.dir > 0 ? c.viaje.d.s : nx.ch.len - c.viaje.d.s; this._enCadena(c, nx.ch, nx.dir, nx.c, nx.d0 + (c.u - nx.conn.len)); if (c.ext && c.meta == null && c.viaje && c.viaje.d.ch === c.ch) { const e = c.dir > 0 ? c.viaje.d.s : c.ch.len - c.viaje.d.s; if (e > c.d - 1) { c.meta = e; c.viaje = null; } } if (!this._elegir(c)) { c.dead = 1; return; } p = pose(c.ch, c.dir, c.c, c.d, c.lift); } else p = enConector(c.next.conn, c.u); }
+      if (c.st === 'ch') { c.d += adv; if (c.meta != null && !c.jug && !c.ext && c.d >= Math.min(c.meta, c.d1 - 1)) { c.dead = 1; return; } /* llegó: entra al garaje de su destino */ if (c.d >= c.d1) { if (c.sale) { const sl = c.sale, r = c.c * c.dir; this._entraFu(c, sl, 1, c.d - c.d1, r); this._stepFu(c, 0); return; } if (!c.next) { c.dead = 1; return; } c.st = 'cn'; c.u = c.d - c.d1; { const nd = this.nodes.get(c.node); if (nd) this._entra(nd, c); } p = enConector(c.next.conn, c.u); } else p = pose(c.ch, c.dir, c.c, c.d, c.lift); }
+      else { c.u += adv; if (c.u >= c.next.conn.len) { const nx = c.next, nd = this.nodes.get(c.node); if (nd) { nd.ocs = nd.ocs.filter((o) => o !== c); nd.sal.push({ o: c, arm: c.arm, c: c.c, L: c.L, next: nx }); if (nd.sal.length > 12) nd.sal.shift(); } c.hasOcc = false; c.wait = 0; if (!c.ext && c.viaje && c.viaje.ruta && c.viaje.i >= c.viaje.ruta.length) c.meta = nx.dir > 0 ? c.viaje.d.s : nx.ch.len - c.viaje.d.s; this._enCadena(c, nx.ch, nx.dir, nx.c, nx.d0 + (c.u - nx.conn.len)); if (c.ext && c.meta == null && c.viaje && c.viaje.d.ch === c.ch) { const e = c.dir > 0 ? c.viaje.d.s : c.ch.len - c.viaje.d.s; if (e > c.d - 1) { c.meta = e; c.viaje = null; } } if (!this._elegir(c)) { c.dead = 1; return; } p = pose(c.ch, c.dir, c.c, c.d, c.lift); } else p = enConector(c.next.conn, c.u); }
       const dxy = Math.hypot(p.x - c.x, p.z - c.z); if (dxy > 0.01) c.pitch += (Math.atan2(p.y - c.py, dxy) - c.pitch) * Math.min(1, dt * 6); c.pitch = cl(c.pitch, -0.35, 0.35); c.py = p.y;
       c.x = p.x; c.y = p.y; c.z = p.z; c.hx = p.hx; c.hz = p.hz; c.tun = p.tunel;
       if (c.stuck > (Math.hypot(c.x - this.F.x, c.z - this.F.z) < 140 ? 120 : 80) && !c.jug && !c.ext) c.dead = 1;
@@ -403,10 +430,12 @@
       const p = Object.assign({ id: this.cid++, st: 'w', wait: 0, x: 0, y: 0, z: 0, hx: 1, hz: 0, hecho: new Set() }, V3.Gente.nuevo(true));
       this._pEnCadena(p, ch, dir, c, a + rnd() * (b - a)); this.peds.push(p); this._pPos(p);
     }
+    /* cada quien camina por su derecha de la acera y a su propia distancia del centro: no van en fila ni se atraviesan */
+    _pc(p, ch, dir, c) { if (p.bici) return c; const f = ch.tp.franjas.find((q) => q.c === c && (q.t === 'acera' || q.t === 'paseo')), a = f ? cl(f.w / 2 - 0.45, 0, f.t === 'paseo' ? 2.2 : 0.8) : 0; if (p.lt == null) p.lt = 0.15 + rnd() * 0.85; return c + dir * a * p.lt; }
     _pEnCadena(p, ch, dir, c, d) { p.ch = ch; p.dir = dir; p.c = c; p.d = d; p.d1 = Math.max(0, ch.len - (dir > 0 ? ch.cutB : ch.cutA)); p.node = dir > 0 ? ch.nb : ch.na; p.arm = ch.id + ':' + (dir > 0 ? 1 : 0); p.st = 'w'; p.hecho = new Set(); }
-    _pPos(p) { const q = pose(p.ch, p.dir, p.c, p.d, 0.2); p.x = q.x; p.z = q.z; p.y = q.y; p.hx = q.hx; p.hz = q.hz; p.tun = q.tunel; }
+    _pPos(p) { const q = pose(p.ch, p.dir, this._pc(p, p.ch, p.dir, p.c), p.d, 0.2); p.x = q.x; p.z = q.z; p.y = q.y; p.hx = q.hx; p.hz = q.hz; p.tun = q.tunel; }
     _pSigue(p) { /* llegó al borde del cruce: elige la esquina que sigue */
-      const nd = this.nodes.get(p.node), own = nd && nd.arms.find((a) => a.key === p.arm), here = pose(p.ch, p.dir, p.c, p.d1, 0.2);
+      const nd = this.nodes.get(p.node), own = nd && nd.arms.find((a) => a.key === p.arm), here = pose(p.ch, p.dir, this._pc(p, p.ch, p.dir, p.c), p.d1, 0.2);
       const lis = (ch) => (p.bici && ch.cic && ch.cic.length ? ch.cic : ch.acs), conAcera = (a) => { const l = lis(a.ch); return l && l.length; }; let B = null, c2 = 0;
       if (nd && own) {
         const q = samp(p.ch, p.dir > 0 ? p.d1 : p.ch.len - p.d1), svx = Math.sign(p.c) * -q.tz, svz = Math.sign(p.c) * q.tx, ss = Math.sign(cross2(own.dx, own.dz, svx, svz)) || 1, others = nd.arms.filter((a) => a !== own && conAcera(a));
@@ -416,22 +445,25 @@
       let u = false; if (!B) { B = own; u = true; if (!B) return false; } if (p.bici && !(B.ch.cic && B.ch.cic.length)) return false; /* el ciclista sigue solo por ciclovías: si la calle siguiente no tiene, sale del mapa */
       const dir2 = B.end === 0 ? 1 : -1, d0 = Math.min(dir2 > 0 ? B.ch.cutA : B.ch.cutB, B.ch.len * 0.5); let bd = 1e9;
       let LL = lis(B.ch); if (p.bici && B.ch.cic && B.ch.cic.length) { const fl = LL.filter((k) => mano(B.ch, k) === dir2); if (fl.length) LL = fl; } for (const c of LL) { const pb = pose(B.ch, dir2, c, d0, 0.2); let dd = Math.hypot(pb.x - here.x, pb.z - here.z); if (u && B.ch === p.ch && Math.sign(c) === Math.sign(p.c) && B.ch.acs.some((k) => Math.sign(k) !== Math.sign(p.c))) dd += 50; if (dd < bd) { bd = dd; c2 = c; } }
-      const pb = pose(B.ch, dir2, c2, d0, 0.2); p.next = { ch: B.ch, dir: dir2, c: c2, d: d0, conn: conector(here, pb, u ? 0.7 : 0.45) }; p.u = 0; p.st = 'c'; return true;
+      const pb = pose(B.ch, dir2, this._pc(p, B.ch, dir2, c2), d0, 0.2); p.next = { ch: B.ch, dir: dir2, c: c2, d: d0, conn: conector(here, pb, u ? 0.7 : 0.45) }; p.u = 0; p.st = 'c'; return true;
     }
+    /* ¿hay un auto justo delante de los pies? */
+    _tapado(p) { const x = p.x + p.hx * 0.8, z = p.z + p.hz * 0.8; for (const c of this.cars) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 49 || Math.abs(c.y - p.y) > 2) continue; if (Math.abs(dx * c.hx + dz * c.hz) < c.L / 2 + 0.3 && Math.abs(-dx * c.hz + dz * c.hx) < 1.35) { if (Math.abs(-(p.x - c.x) * c.hz + (p.z - c.z) * c.hx) > 1.15) return true; } /* quien ya está delante del auto termina de cruzar */ } return false; }
     _stepPed(p, dt) {
       if (V3.Gente.vida(this, p, dt)) { V3.Gente.avanza(p, dt, p.v * p.esc * 0.9); return; } const v = p.v * p.esc; V3.Gente.avanza(p, dt, v);
       if (p.st === 'w') {
-        const endi = p.dir > 0 ? 1 : 0, cw = p.ch.cw[endi], dz = p.ch.len - (p.dir > 0 ? p.ch.cutB : p.ch.cutA) - 2.2 - 0;
+        const endi = p.dir > 0 ? 1 : 0, cw = p.ch.cw[endi], dz = p.ch.len - (p.dir > 0 ? p.ch.cutB : p.ch.cutA) - 2.2 + (p.zo == null ? (p.zo = (rnd() - 0.5) * 2) : p.zo); /* se reparten a lo ancho de la cebra */
         const prev = p.d; p.d += v * dt; if (p.ch.pasos && V3.Pasos.pie(p.ch, p.dir, prev, p.d)) p.d = prev; /* espera al tren */
         if (cw && !p.bici && !p.hecho.has(p.arm) && prev < dz && p.d >= dz) { p.hecho.add(p.arm); const op = p.ch.acs.filter((k) => Math.sign(k) !== Math.sign(p.c)); if (op.length && rnd() < 0.5) { p.st = 'e'; p.wait = 0; p.c2 = op[0]; p.d = dz; } }
         if (p.st === 'w' && p.d >= p.d1) { if (!this._pSigue(p)) p.dead = 1; else { const q = enConector(p.next.conn, 0); p.x = q.x; p.z = q.z; p.y = q.y; } }
         if (p.st === 'w') this._pPos(p);
       } else if (p.st === 'e') { /* espera en la cebra hasta que no vengan autos */
-        p.wait += dt; let libre = true; const ni = this.nodes.get(p.dir > 0 ? p.ch.nb : p.ch.na), se = ni && ni.sig && (ni.lider || ni).fs; if (se) { /* con semáforo se cruza al empezar el rojo de esa calle, y esperar cuenta como pedir paso */ const g = ni.grp.get(p.ch.id + ':' + (p.dir > 0 ? 1 : 0)) || 0; se.q[1 - g] += 0.5; libre = se.g !== g && se.f === 0 && !se.iz && se.t < 5; } for (const c of this.cars) { if (c.v < 0.5) continue; const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < 18 && (p.wait < 6 || d < c.v * c.v / 12 + 5)) { libre = false; break; } }
-        if (libre && p.wait > 0.8) { p.st = 'x'; p.u = 0; const a = pose(p.ch, p.dir, p.c, p.d, 0.2), b = pose(p.ch, p.dir, p.c2, p.d, 0.2); p.ax = a.x; p.az = a.z; p.bx = b.x; p.bz = b.z; p.ay = a.y; p.by = b.y; p.cl = Math.hypot(b.x - a.x, b.z - a.z) || 1; if (se) se.pm = Math.max(se.pm || 0, se.t + p.cl / Math.max(0.5, v * 1.1) + 1.2); }
+        p.wait += dt; let libre = true; const ni = this.nodes.get(p.dir > 0 ? p.ch.nb : p.ch.na), se = ni && ni.sig && (ni.lider || ni).fs; if (se) { /* con semáforo se cruza al empezar el rojo de esa calle, y esperar cuenta como pedir paso */ const g = ni.grp.get(p.ch.id + ':' + (p.dir > 0 ? 1 : 0)) || 0; se.q[1 - g] += 0.5; libre = se.g !== g && se.f === 0 && !se.iz && se.t < 5; } { const m = pose(p.ch, p.dir, 0, p.d, 0); for (const c of this.cars) if (c.v < 0.5 && Math.abs(c.x - m.x) + Math.abs(c.z - m.z) < 16) { const dx = m.x - c.x, dz = m.z - c.z; if (Math.abs(c.hx * m.hx + c.hz * m.hz) > 0.7 ? Math.abs(dx * m.hx + dz * m.hz) < c.L / 2 + 0.5 : Math.hypot(dx, dz) < c.L / 2 + 3) { libre = false; break; } } } /* hay un auto parado sobre la cebra */ if (libre) for (const c of this.cars) { if (c.v < 0.5) continue; const d = Math.hypot(c.x - p.x, c.z - p.z); if (d < 18 && (p.wait < 6 || d < c.v * c.v / 12 + 5)) { libre = false; break; } }
+        if (libre && p.wait > 0.8) { p.st = 'x'; p.u = 0; p.tp = 0; const a = pose(p.ch, p.dir, this._pc(p, p.ch, p.dir, p.c), p.d, 0.2), b = pose(p.ch, p.dir, this._pc(p, p.ch, p.dir, p.c2), p.d, 0.2); p.ax = a.x; p.az = a.z; p.bx = b.x; p.bz = b.z; p.ay = a.y; p.by = b.y; p.cl = Math.hypot(b.x - a.x, b.z - a.z) || 1; if (se) se.pm = Math.max(se.pm || 0, se.t + p.cl / Math.max(0.5, v * 1.1) + 1.2); }
         else if (p.wait > (se ? 45 : 25)) p.st = 'w';
         if (p.st === 'e') this._pPos(p);
       }
+      if (p.st === 'x') { if ((p.tp || 0) < 5 && this._tapado(p)) { p.tp = (p.tp || 0) + dt; return; } }
       if (p.st === 'x') {
         p.u += v * 1.1 * dt; const t = Math.min(1, p.u / p.cl); p.x = p.ax + (p.bx - p.ax) * t; p.z = p.az + (p.bz - p.az) * t; p.y = p.ay + (p.by - p.ay) * t + 0.2; p.hx = (p.bx - p.ax) / p.cl; p.hz = (p.bz - p.az) / p.cl;
         if (t >= 1) { p.c = p.c2; p.st = 'w'; this._pPos(p); }
@@ -451,13 +483,14 @@
       this.obst = V3.Calzada ? V3.Calzada.estorbos(this.j) : [];
       this.emer = this.j.vida ? this.j.vida.movs.filter((m) => m.sirena && m.dir > 0 && m.wait <= 0).map((m) => m.mesh.position) : []; if (V3.Manejo.on && V3.Manejo.sir) this.emer.push(V3.Manejo.p);
       for (let k = 0; k < n; k++) {
-        this.t += h; this._fases(h); this.lanes = new Map(); this.cn = []; this.xp = this.peds.filter((p) => p.st === 'x');
-        for (const c of this.cars) { if (c.st === 'cn') this.cn.push(c); else { let l = this.lanes.get(c.key); if (!l) this.lanes.set(c.key, (l = [])); l.push(c); } }
+        this.t += h; this._fases(h); this.lanes = new Map(); this.xp = this.peds.filter((p) => p.st === 'x');
+        for (const c of this.cars) { if (c.st !== 'cn') { let l = this.lanes.get(c.key); if (!l) this.lanes.set(c.key, (l = [])); l.push(c); } }
+        for (const m of this.mn || []) { const d = m.tipo === 'in' ? (m.fase === 0 ? m.d0 + (m.dA - m.d0) * Math.min(1, m.t / m.T) : m.fase === 2 && m.t > 3.4 ? null : m.dA) : m.fase === 2 && m.t > 0.7 ? m.d0 + 4 : null; if (d == null) continue; const k = m.ch.id + '|' + m.dir + '|' + m.c; let l = this.lanes.get(k); if (!l) this.lanes.set(k, (l = [])); l.push({ key: k, d, d1: 1e9, v: 0, L: m.L + 1, maniobra: 1 }); } /* quien se está parqueando ocupa el carril */
         for (const l of this.lanes.values()) { l.sort((a, b) => b.d - a.d); l.forEach((c, i) => { c.li = i; }); }
         const paso = (q, r) => { q._ac = (q._ac || 0) + h; if (!q.jug && q._ac + h <= 0.051 && !W.ve(q.x, q.y || 0, q.z, r)) return 0; const e = q._ac; q._ac = 0; return e; }, W = V3.Vista; /* lo que no se ve avanza a pasos de 0,05 s, el mismo tope de siempre, en vez de en cada cuadro */
         for (const c of this.cars) { const e = paso(c, 30); if (e) this._stepCar(c, e); }
         for (const p of this.peds) { const e = paso(p, 12); if (e) this._stepPed(p, e); } V3.Gente.dentro(this, h);
-        this.cars = this.cars.filter((c) => { if (c.dead) { const nd = this.nodes.get(c.node); if (nd && nd.occ === c) nd.occ = null; } return !c.dead; }); this.peds = this.peds.filter((p) => !p.dead);
+        this.cars = this.cars.filter((c) => !c.dead); this.peds = this.peds.filter((p) => !p.dead);
         this._spawnFu(F, noche); let nu = 0; for (const c of this.cars) if (c.st !== 'fu' && !c.ext) nu++; if (nu < nC) { const fa = nC - nu, lle = fa < nC * 0.35 && F.lleno; for (let i = 0; i < (lle ? 5 : 24); i++) this._spawnCar(lle); } else if (nu > nC + 8) { const c = this.cars[(rnd() * this.cars.length) | 0]; if (c && !c.jug && !c.ext && c.st === 'ch' && c.v < 14 && Math.hypot(c.x - this.j.camTarget.x, c.z - this.j.camTarget.z) > 80) { c.dead = 1; } }
         if (this.chB.length) { let nb = 0; for (const p of this.peds) if (p.bici) nb++; if (nb < nBi) this._spawnBici(); else if (nb > nBi + 4) { const p = this.peds.find((q) => q.bici && Math.hypot(q.x - this.j.camTarget.x, q.z - this.j.camTarget.z) > 80); if (p) p.dead = 1; } }
         if (this.peds.length < nP) { const lle = this.peds.length > nP * 0.65 && F.lleno; for (let i = 0; i < (lle ? 5 : 24); i++) this._spawnPed(lle); } else if (this.peds.length > nP + 8) { const p = this.peds[(rnd() * this.peds.length) | 0]; if (p && Math.hypot(p.x - this.j.camTarget.x, p.z - this.j.camTarget.z) > 80) p.dead = 1; }
