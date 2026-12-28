@@ -9,7 +9,7 @@
   class Ambiente {
     constructor(j) {
       this.j = j; const SZ = V3.CFG.SZ; this.N = Math.ceil(SZ / CELL) + 1; this.poll = new Float32Array(this.N * this.N); this.ruido = new Float32Array(this.N * this.N);
-      this.mp = 0; this.mr = 0; this.dist = new Map(); this.pol = {}; this.verDistritos = false; this.acu = null; this.acuMax = 1; this.clima = 0; this.climaT = 0; this.kEn = 1; this.kAg = 1; this.merc = { prod: 0, dem: 0 };
+      this.mp = 0; this.mr = 0; this.dist = new Map(); this.pol = {}; this.verDistritos = false; this.acu = null; this.acuMax = 1; this.clima = 0; this.climaT = 99; this.kEn = 1; this.kAg = 1; this.merc = { prod: 0, dem: 0 };
       this.dg = new T.Group(); j.scene.add(this.dg); this.dm = null; this.lluvia = null; this.llT = 0;
     }
     /* ---------- distritos ---------- */
@@ -49,8 +49,8 @@
     }
     /* ---------- clima ---------- */
     update(dt) {
-      const J = this.j; this.climaT += dt; if (this.climaT > 90) { this.climaT = 0; this.clima = V3.Inv.elige(J, Math.random()); J.aviso('Clima: ' + CLIMAS[this.clima][2]); }
-      this.kEn = (this.clima === 3 ? 1.15 : 1) * V3.Inv.k(J); this.kAg = this.clima === 3 ? 1.2 : this.clima === 2 ? 0.9 : 1;
+      const J = this.j; this.climaT += dt; { const c = V3.Cal.clima(J); if (this.climaT > 90 && c !== this.clima) { this.clima = c; if (c > 2) J.aviso(CLIMAS[c][2]); } } /* sigue la previsión; quien lo cambie a mano (desastres, foto) pone climaT a 0 y manda 90 s */
+      this.kEn = V3.Cal.aire(J) * V3.Inv.k(J); this.kAg = (this.clima === 3 ? 1.2 : this.clima === 2 ? 0.9 : 1) * V3.Cal.agua(J);
       const ll = this.clima === 2; if (ll && !this.lluvia) this._lluvia(); if (this.lluvia) { this.lluvia.visible = ll; if (ll) { const c = J.camTarget, P = this.lluvia.geometry.attributes.position, A = P.array, h = 120; this.llT += dt; const sp = 220 * dt; for (let i = 0; i < A.length; i += 6) { A[i + 1] -= sp; A[i + 4] -= sp; if (A[i + 1] < c.y - 5) { const dx = (Math.random() - 0.5) * 420, dz = (Math.random() - 0.5) * 420, y = c.y + h * (0.5 + Math.random()); A[i] = A[i + 3] = c.x + dx; A[i + 2] = A[i + 5] = c.z + dz; A[i + 1] = y; A[i + 4] = y + 6; } } P.needsUpdate = true; } }
     }
     _lluvia() { const n = 900, A = new Float32Array(n * 6), c = this.j.camTarget; for (let i = 0; i < n; i++) { const x = c.x + (Math.random() - 0.5) * 420, z = c.z + (Math.random() - 0.5) * 420, y = c.y + Math.random() * 140; A.set([x, y, z, x, y + 6, z], i * 6); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(A, 3)); this.lluvia = new T.LineSegments(g, new T.LineBasicMaterial({ color: 0x9fbfd8, transparent: true, opacity: 0.55 })); this.lluvia.frustumCulled = false; this.dg.add(this.lluvia); }

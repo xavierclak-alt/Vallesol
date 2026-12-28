@@ -10,6 +10,7 @@
     { t: 'Mueve la cámara', dib: 'camara', x: 'Usa <b>W A S D</b> o las flechas para desplazarte, <b>Q / E</b> para girar y la <b>rueda</b> para acercar o alejar. Con el botón derecho orbitas.', ok: (c) => c.cam() },
     { t: 'Elige una calle', dib: 'via', ruta: ['transporte', 'Calles', null], x: 'Abajo está la barra para construir. Abre <b>Calles</b> y escoge un tipo de calle. Ya hay autopista y tren de la región cruzando el mapa.', hi: 'transporte', ok: () => J().tool && J().tool.k === 'via' },
     { t: 'Traza tu primera calle', dib: 'via', x: 'Haz clic para poner nodos y <b>doble clic</b> (o Esc) para terminar. Junto a una autopista o en terreno plano es más barato. <b>Ctrl+Z</b> deshace.', ok: (c) => cnt('via') > c.b.via },
+    { t: 'Coloca tu ayuntamiento', dib: 'servicio', ruta: '#nxPre', junto: 1, x: 'La ciudad te lo regala. Toca el <b>regalo</b> de arriba y luego un sitio junto a tu calle. Cada hito que cumplas trae otro edificio gratis.', ok: () => J().servicios.items.some((i) => i.id === 'ayuntamiento') },
     { t: 'Zona residencial', dib: 'lotes', ruta: ['zonas', 'Vivienda', 'zn1_1'], junto: 1, x: 'Primero traza una calle: no hay parcelas hechas, los lotes los dibujas tú. Abre <b>Zonas → Vivienda</b> y elige <b>Casas</b>. Haz clic al inicio y al final del frente, junto a la calle: aparece una franja de lotes. En <b>Cambiar</b> ajustas pisos, terreno, parqueo y medidas. Las casas crecen según la demanda (barras de Vivienda, Comercio e Industria).', hi: 'zonas', ok: (c) => c.zona(1) },
     { t: 'Zona comercial', dib: 'lotes', ruta: ['zonas', 'Comercio', 'zn2_1'], junto: 1, x: 'Ahora <b>Zonas → Comercio</b> (o <b>Oficinas</b> para torres, que piden buen valor del suelo) y marca otra franja. Las tiendas dan empleos y servicios a tus vecinos.', hi: 'zonas', ok: (c) => c.zona(2) },
     { t: 'Zona industrial', dib: 'lotes', ruta: ['zonas', 'Industria', 'zn3_1'], junto: 1, x: 'Y <b>Zonas → Industria</b> (granjas, naves, fábricas); con «Puntos» dibujas un lote de cualquier forma. En <b>Mixto</b> (tiendas con vivienda, taller con casa…) se combinan dos usos en un mismo lote. Contamina: mantenla lejos de las casas.', hi: 'zonas', ok: (c) => c.zona(3) },
@@ -84,7 +85,7 @@
   const f = () => {
     const j = J(), hud = $('hud');
     if (!$('tutoBtn') && $('barraSup')) T.ui();
-    if (j && j.mundo && !j.cargando && hud && !hud.classList.contains('oculto') && !T._visto) { T._visto = true; if (!T.estado() && !T.activo) setTimeout(() => { if (!T.activo && J().mundo) T._oferta(); }, 2500); }
+    if (j && j.mundo && !j.cargando && !$('premioC') && hud && !hud.classList.contains('oculto') && !T._visto) { T._visto = true; if (!T.estado() && !T.activo) setTimeout(() => { if (!T.activo && J().mundo) T._oferta(); }, 2500); }
     T.paso();
   };
   setInterval(f, 300);

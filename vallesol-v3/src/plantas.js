@@ -15,7 +15,7 @@
     /* parte de su potencia que da ahora cada central (1 = toda) */
     k(sv, it) {
       const d = it.def, j = sv.j; if (d.quema) return this._q;
-      if (d.hidro) { const c = j.ambiente ? j.ambiente.clima : 0; return caudal(it.L) * (c === 2 ? 1.25 : c === 3 ? 0.7 : 1); }
+      if (d.hidro) { const c = j.ambiente ? j.ambiente.clima : 0; return caudal(it.L) * (c === 2 ? 1.15 : c === 3 ? 0.8 : 1) * V3.Cal.rio(j); }
       if (d.geo) { if (it._calor == null) it._calor = V3.Ind.rinde(j, 'calor', it.x, it.z).k; return it._calor; } return 1;
     },
     /* la basura se reparte entre todos los sitios según su capacidad: eso es lo que queman los hornos */

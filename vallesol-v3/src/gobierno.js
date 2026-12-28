@@ -1,8 +1,8 @@
-/* Vallesol v3 — panel ⚖️ con trece pestañas: alcalde (aprobación y elecciones), emergencias, invierno, leyes, distritos, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito. Mientras está abierto marca sobre el mapa los lugares de los que habla. */
+/* Vallesol v3 — panel ⚖️ con catorce pestañas: alcalde (aprobación y elecciones), calendario, emergencias, invierno, leyes, distritos, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito. Mientras está abierto marca sobre el mapa los lugares de los que habla. */
 (function () {
   'use strict';
   const V3 = window.V3, F = (n) => V3.fmtNum(Math.round(n)), $ = (i) => document.getElementById(i);
-  const TABS = [['alcalde', '🗳️ Alcalde'], ['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno']];
+  const TABS = [['alcalde', '🗳️ Alcalde'], ['calendario', '📅 Calendario'], ['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno']];
   const plata = (v) => (Math.abs(v) < 0.5 ? '<span>gratis</span>' : v > 0 ? `<span class="pos">+Ⓥ ${F(v)}</span>` : `<span class="neg">−Ⓥ ${F(-v)}</span>`);
   const barras = (L, col) => { const mx = Math.max(...L.map((a) => a[1]), 1e-9); return L.map((a) => `<div class="gbF"><span>${a[0]}</span><em><u style="width:${Math.round(100 * a[1] / mx)}%;background:${col}"></u></em><b>${F(a[1])}</b></div>`).join(''); };
   const kpi = (L) => `<div class="gbK">${L.map((a) => `<div><b class="${a[2] || ''}">${a[0]}</b><small>${a[1]}</small></div>`).join('')}</div>`;
@@ -24,7 +24,7 @@
     refrescar() { if (this.abierto() && !(document.activeElement && document.activeElement.tagName === 'INPUT' && $('panelGob').contains(document.activeElement))) this.pintar(); },
     pintar() {
       const el = $('panelGob'), j = this.j, y = el.scrollTop; el.classList.toggle('ancho', this.tab === 'leyes' || (this.tab === 'distritos' && j.ambiente.dist.size > 0));
-      el.innerHTML = `<h3>Ciudad<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${[['res', 'Resumen'], ['eco', 'Dinero'], ['hit', 'Hitos']].map((t) => `<button class="pest" data-tb="${t[0]}">${t[1]}</button>`).join('')}${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${V3.Ico.limpio(t[1])}</button>`).join('')}</div>` + this['_' + this.tab](j);
+      el.innerHTML = `<h3>Ciudad<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${[['res', 'Resumen'], ['eco', 'Dinero'], ['hit', 'Premios']].map((t) => `<button class="pest" data-tb="${t[0]}">${t[1]}</button>`).join('')}${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${V3.Ico.limpio(t[1])}</button>`).join('')}</div>` + this['_' + this.tab](j);
       el.scrollTop = y; { const t = el.querySelector('.gbT'), on = t.querySelector('.on'); if (on) t.scrollLeft = on.offsetLeft - t.offsetLeft - 60; } el.querySelector('.x').onclick = () => V3.UI.cerrar();
       el.querySelectorAll('[data-t]').forEach((b) => { b.onclick = () => this.abrir(j, b.dataset.t); });
       if (V3.NX) V3.NX.pestanas(el.querySelector('.gbT'));
@@ -38,7 +38,7 @@
       el.querySelectorAll('[data-asf]').forEach((b) => { b.onclick = () => { const c = V3.Calzada, ch = j.calles.chains.find((q) => q.id === +b.dataset.asf); if (ch && c.reasfaltar(j, ch, true)) { j.servicios.calcular(j.sim.pop, j.sim.empleos); j.servicios._vistaMalla(); } }; });
       el.querySelectorAll('[data-nor]').forEach((b) => { b.onclick = () => { const it = V3.UI.menu.flatMap((m) => m.subs || []).flatMap((s) => s.items).find((q) => q.id === b.dataset.nor), no = V3.Desbloqueo.bloqueo(j, it); if (no) { j.aviso(no); return; } V3.UI.cerrar(); j.setTool(it.tool); if (V3.UI._chip) V3.UI._chip(it); j.aviso(it.nombre + ': toca una calle'); }; });
       el.querySelectorAll('[data-tar]').forEach((b) => { b.onclick = () => { const [i, t] = b.dataset.tar.split(',').map(Number), p = (j.calles.peajes || [])[i]; if (!p) return; if (t) V3.Calzada.tarifa(j, p, t); else V3.Calzada.quitarPeaje(j, p); j.servicios.calcular(j.sim.pop, j.sim.empleos); this.pintar(); }; });
-      if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); if (this.tab === 'alcalde') V3.Elec.enlazar(j, this, el); if (this.tab === 'emerg') V3.Des.enlazar(j, this, el); if (this.tab === 'invierno') V3.Inv.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
+      if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); if (this.tab === 'alcalde') V3.Elec.enlazar(j, this, el); if (this.tab === 'emerg') V3.Des.enlazar(j, this, el); if (this.tab === 'invierno') V3.Inv.enlazar(j, this, el); if (this.tab === 'calendario') V3.Cal.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
       el.querySelectorAll('[data-ren]').forEach((b) => { b.onclick = () => { const t = V3.Tratos.L[+b.dataset.ren]; if (t) t.a = !t.a; this.pintar(); }; });
     },
     /* cierra el panel y deja la herramienta lista; si está bloqueada por un hito, lo dice */
@@ -107,6 +107,7 @@
     },
     _alcalde(j) { return V3.Elec.panel(j, this); },
     _emerg(j) { return V3.Des.panel(j, this); },
+    _calendario(j) { return V3.Cal.panel(j, this); },
     _invierno(j) { return V3.Inv.panel(j, this); },
     _distritos(j) { return V3.Distr.panel(j, this); },
     _correo(j) {

@@ -31,4 +31,4 @@ Menú **Paisaje → Costa**:
 Las costas de los mapas importados se suavizan solas al cargar, con rocas, arena y espuma.
 
 ## Agua y cielo
-Agua con olas, color por profundidad y espuma en la orilla. Cielo con sol, luna con fases, estrellas y nubes. El día y la noche siguen el **calendario**: 200 s de juego son un día, 30 días un mes y 12 meses un año. El clima (lluvia, calor, frío) cambia la demanda.
+Agua con olas, color por profundidad y espuma en la orilla. Cielo con sol, luna con fases, estrellas y nubes. El día y la noche siguen el **calendario**: 200 s de juego son un día, y las estaciones dependen del lugar (ver [Calendario y estaciones](Calendario-y-estaciones.md)). El clima (lluvia, calor, frío) cambia la demanda.

@@ -37,6 +37,8 @@
     for (const z of [-0.95, 0.95]) { caja(0.25, 0.32, z, 1.3, 0.09, 0.62, B); caja(-0.68, 0.52, z, 0.72, 0.09, 0.62, B, -0.62); caja(0.25, 0.38, z, 1.1, 0.04, 0.5, A); for (const x of [-0.3, 0.8]) caja(x, 0.1, z, 0.06, 0.4, 0.56, V3.col('tronco')); }
     return mb.geometry();
   }
+  /* cómo le sientan las estaciones a cada copa (va en uv.y): 1 pierde la hoja, 2 se enciende en otoño, 3 y 4 florecen (cerezo, jacarandá); sin número, siempre verde */
+  const TIPO = { 0: 1, 3: 2, 12: 3, 13: 4 };
   function build(kind, lejos) {
     if (esSombrilla(kind)) return sombrilla(kind);
     const mb = new V3.MB(), tr = V3.col('tronco'), R = V3.rng(1000 + kind * 77), lados = lejos ? 5 : 8;
@@ -51,7 +53,7 @@
           let ex = px - cx, ey = (py - cy) * 1.25, ez = pz - cz; const l = Math.hypot(ex, ey, ez) || 1; ex /= l; ey /= l; ez /= l;
           let ax = nx * 0.55 + ex * 0.6, ay = v[1] * 0.55 + ey * 0.6 + 0.12, az = nz * 0.55 + ez * 0.6; const n = Math.hypot(ax, ay, az) || 1; ax /= n; ay /= n; az /= n;
           let hueco = 0; for (let o = 0; o < L.length; o++) if (o !== q) { const w = L[o], e = Math.hypot((px - w[0]) / w[3], (py - w[1]) / w[4], (pz - w[2]) / w[3]); hueco = Math.max(hueco, V3.clamp((1.18 - e) / 0.4, 0, 1)); }
-          c.copy(A).lerp(B, V3.clamp((py - y0) / (y1 - y0), 0, 1)).multiplyScalar((1 + jit) * (1 - 0.3 * hueco)); mb.vert(px, py, pz, ax, ay, az, 1, 0, c); }
+          c.copy(A).lerp(B, V3.clamp((py - y0) / (y1 - y0), 0, 1)).multiplyScalar((1 + jit) * (1 - 0.3 * hueco)); mb.vert(px, py, pz, ax, ay, az, 1, TIPO[kind] || 0, c); }
         for (const t of F) mb.i.push(i0 + t[0], i0 + t[1], i0 + t[2]); });
     };
     /* corona de n bolas en anillo más una o varias arriba; la versión lejana usa menos y más grandes */
