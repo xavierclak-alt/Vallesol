@@ -374,7 +374,7 @@
       wt(P(rc[3]), P(rc[0]), r0); wt(P(rc[1]), P(rc[2]), r1);
     };
     E.box = (rc, y0, y1, c) => { if (y0 < E.y0 + 0.5) ocupar(E.pies, rc, y1 - y0); E.plainWalls(rc, y0, y1, c); E.flat(rc, y1, c); };
-    E.tree = (x, z, s) => { if (E.alzado) return; E.copas.push([x, z]); if (arboles) arboles.add(x, z, (() => { const q = V3.azar2(x, z), car = V3.estiloKey === 'caribe'; return q < 0.07 ? (car ? 2 : 3) : q < 0.15 ? 4 : q < 0.32 ? 5 : car && q < 0.5 ? 2 : 0; })(), s || 0.75 + V3.azar2(z, x) * 0.3, 1000000 + lote.id, V3.azar2(x + 3, z) * 6.28); }; /* especie fija por posición: antes cambiaba en cada carga */
+    E.tree = (x, z, s, k) => { if (E.alzado) return; E.copas.push([x, z]); if (arboles) arboles.add(x, z, k == null ? V3.Flora.jardin(V3.azar2(x, z)) : k, s || 0.75 + V3.azar2(z, x) * 0.3, 1000000 + lote.id, V3.azar2(x + 3, z) * 6.28); }; /* especie del lugar, fija por posición */
     return E;
   }
 

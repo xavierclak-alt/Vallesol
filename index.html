@@ -921,7 +921,7 @@ body#nx #velBtns{display:flex;gap:2px;background:var(--pz);border-radius:12px;pa
 #nxDemC{position:absolute;right:16px;bottom:16px;width:196px;box-sizing:border-box;padding:6px 12px 9px;border-radius:14px;background:var(--p);box-shadow:0 3px 14px #0006;z-index:11}
 .nxDem{padding:7px 3px 2px;display:grid;gap:4px;cursor:pointer}.nxDem div{display:flex;align-items:center;gap:8px;font-size:12px}.nxDem span{width:58px}.nxDem u{flex:1;height:8px;border-radius:4px;background:var(--pz);overflow:hidden}.nxDem i{display:block;height:100%;border-radius:4px}
 #nxUndo{position:absolute;left:14px;bottom:14px;width:48px;height:48px;border:0;border-radius:14px;background:var(--p);color:var(--tx);display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 14px #0006;z-index:11}#nxUndo:hover{background:var(--p3)}@media (max-width:1180px){#nxDemC{display:none}#nxCam{right:14px!important}}
-#nxCam{display:none;position:absolute;right:226px;bottom:16px;gap:6px;z-index:11}.nx-dedo #nxCam{display:grid}#nxCam button{width:44px;height:44px;border:0;border-radius:13px;background:var(--p);color:var(--tx);display:grid;place-items:center}
+#nxCam{display:none;position:absolute;right:226px;bottom:16px;gap:6px;z-index:11}.nx-dedo #nxCam{display:grid}body#nx.nx-dedo:not(.nx-tel) #nxCam{right:16px!important;bottom:calc(var(--br,0px) + 100px)!important}#nxCam button{width:44px;height:44px;border:0;border-radius:13px;background:var(--p);color:var(--tx);display:grid;place-items:center}
 #nxFin{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--sob) + 10px);height:50px;padding:0 20px 0 14px;border-radius:25px;background:var(--ok);color:#06240f;display:flex;align-items:center;gap:8px;font:700 15px Figtree,sans-serif;cursor:pointer;box-shadow:0 3px 14px #0006;z-index:12}#nxFin.oculto{display:none}
 #nxSi{position:absolute;display:flex;gap:10px;translate:-50% 0;z-index:14}#nxSi.oculto{display:none}#nxSi button{width:56px;height:56px;border:0;border-radius:50%;display:grid;place-items:center;box-shadow:0 3px 12px #0009;background:#fff;color:#a32212}#nxSi button:last-child{background:var(--ok);color:#06240f}
 #nxGiros{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}#nxGiros path{fill:none;stroke-width:4.5;stroke-linecap:round}#nxGiros .b{stroke:#1b242e;stroke-width:8.5}#nxGiros marker path{stroke:none}
@@ -5591,7 +5591,7 @@ const ISO = {
   tz1: casa, tz11: hilera, tz2: tienda, tz10: edif, tz3: fabrica, tz4: mixto('#3f86d8', '#e9d3a8'), tz5: mixto('#8fb6d6', '#d2603f'), tz6: mixto('#e0b02c', '#7fb0dd'), tz7: mixto('#e0b02c', '#d99a7c'), tz8: mixto('#3f86d8', '#e0b02c'), tz9: mixto('#d2603f', '#e0b02c'),
   subir: SI.loma, bajar: base(pas) + pol([I(-14, -14), I(14, -14), I(14, 14), I(-14, 14)], '#8a6a42') + pol([I(-8, -8, -5), I(14, -8, -5), I(14, 14, -5), I(-8, 14, -5)], '#6b4f35'), nivelar: SI.llano,
   suavizar: base(pas) + pol([I(-18, 12), I(-10, 0, 9), I(0, -4, 12), I(12, -2, 8), I(18, 12)], '#79a653'), playa2: SI.playa, sombrillas: SI.playa.replace(/$/, '') + pol([I(2, -8, 16), I(16, -8, 10), I(2, 6, 10)], '#cf4a38') + lin([I(6, -3, 12), I(6, -3)], '#f3e6cf', 2), malecon: SI.playa + bx(-22, 0, 0, 44, 3, 4, '#c9ccc8'),
-  roble: SI.bosque, conifera: base(pas) + [[-12, -12], [6, -12], [-14, 4], [2, 3], [13, 12], [-4, 15]].map((q) => pino(...q)).join(''), palma: base('#e8d49b') + palma(-10, -10) + palma(8, -4, 22) + palma(-4, 12, 16), talar: base(pas) + [[-12, -6], [2, 2], [12, -12]].map(([x, y]) => bx(x, y, 0, 7, 7, 5, '#b98552')).join('') + arb(-10, 14, 5),
+  roble: SI.bosque, ...Object.fromEntries([['cipres', '#2f6b46', 4, 15, 20], ['olivo', '#8a9a72', 9, 6, 9], ['acacia', '#7f9a58', 13, 4, 15], ['jacaranda', '#8f78cc', 10, 8, 14], ['cerezo', '#f2b6c8', 10, 8, 11], ['bambu', '#86ab45', 5, 11, 18]].map(([k, c, a, b, h]) => [k, base(pas) + [[-13, -6], [7, -13], [3, 11]].map(([x, y]) => { const p = I(x, y), q = I(x, y, h); return lin([p, q], '#6b4a2b', 2.4) + `<ellipse cx="${q[0]}" cy="${q[1]}" rx="${a}" ry="${b}" fill="${c}"/><ellipse cx="${q[0] - a * 0.25}" cy="${q[1] - b * 0.3}" rx="${a * 0.55}" ry="${b * 0.5}" fill="#fff" opacity=".18"/>`; }).join('')])), conifera: base(pas) + [[-12, -12], [6, -12], [-14, 4], [2, 3], [13, 12], [-4, 15]].map((q) => pino(...q)).join(''), palma: base('#e8d49b') + palma(-10, -10) + palma(8, -4, 22) + palma(-4, 12, 16), talar: base(pas) + [[-12, -6], [2, 2], [12, -12]].map(([x, y]) => bx(x, y, 0, 7, 7, 5, '#b98552')).join('') + arb(-10, 14, 5),
   bus, tram: SI.tram, met: SI.metro, met_sup: SI.metro + bx(-20, 12, 0, 36, 5, 3, '#ffc83d'), rail: base('#8d8672') + [-6, 5].map((y) => pol([I(-22, y), I(22, y), I(22, y + 2), I(-22, y + 2)], '#3b4149')).join('') + [-18, -9, 0, 9, 18].map((x) => pol([I(x, -9), I(x + 3, -9), I(x + 3, 10), I(x, 10)], '#6b4f35')).join(''), tren: SI.tren, carga: base('#8d8672') + bx(-20, -6, 2, 18, 13, 13, '#cf4a38') + bx(1, -6, 2, 18, 13, 13, '#3f86d8'), ferry: SI.ferry,
   mono: base(pas) + bx(-3, -3, 0, 6, 6, 16, '#c9ccc8') + bx(-20, -4, 16, 40, 8, 9, '#e9eef2') + pol([I(-17, 4, 19), I(17, 4, 19), I(17, 4, 23), I(-17, 4, 23)], '#26323c'), tele: base(pas) + lin([I(-22, 0, 30), I(22, 0, 22)], '#e9eef2', 1.6) + lin([I(0, 0, 26), I(0, 0, 18)], '#e9eef2', 2) + bx(-7, -5, 6, 14, 10, 12, '#cf4a38'),
   autopista: base(pas) + pol([I(-22, -17), I(22, -17), I(22, 17), I(-22, 17)], '#3b4149') + pol([I(-22, -1.5), I(22, -1.5), I(22, 1.5), I(-22, 1.5)], '#c9ccc8') + [-9, 9].map((y) => [-18, -4, 10].map((x) => pol([I(x, y - .7), I(x + 8, y - .7), I(x + 8, y + .7), I(x, y + .7)], '#fff')).join('')).join(''),
@@ -5688,7 +5688,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     pasto: 0x62903f, pastoSeco: 0x93914f, tierra: 0x7b5d3f, tierraOscura: 0x5a4430, arena: 0xd8c590, roca: 0x7f7c76,
     concreto: 0x9c9c9a, adoquin: 0xa99c88, grava: 0x8f8b84,
     agua: 0x2fb0c0, aguaProfunda: 0x17708f, aguaOrilla: 0x93dcd2,
-    tronco: 0x6b4a2f, hoja: 0x4f8a38, hojaClara: 0x77a83f, conifera: 0x2f6a3e, otono: 0xc7792b, palma: 0x6fae45,
+    tronco: 0x6b4a2f, hoja: 0x4f8a38, hojaClara: 0x77a83f, conifera: 0x2f6a3e, otono: 0xc7792b, palma: 0x6fae45, cerezo: 0xf2bccb, jacaranda: 0x8f78cc, bambu: 0x86ab45, olivo: 0x7f9163,
     ladrillo: 0xab7460, piedra: 0xd8d1c0, tejaRoja: 0x9a4a38, tejaGris: 0x6c6f75, tejaOscura: 0x4a4540,
     vidrioVerde: 0xa6ddc0, vidrioAzul: 0xa9cdee, vidrioOscuro: 0x7d8794, blanco: 0xf2f2ee, metal: 0x9aa3ab,
     zonaR: 0x4fbf5a, zonaC: 0x4a8be0, zonaI: 0xe0b73a, zonaAgr: 0xa6c24a,
@@ -6324,7 +6324,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       }
     }
     /* normales suaves en las curvas y vivas en las aristas; pint = color fijo para los vehículos sueltos */
-    geo(pint) {
+    geo(pint, espejo) { /* espejo: puesto de mando a la derecha */
+      if (espejo) { const e = (v) => [v[0], v[1], -v[2]]; for (const f of this.t) { f.v = [e(f.v[0]), e(f.v[2]), e(f.v[1])]; f.n = e(f.n); } }
       const M = new Map(), key = (v) => ((v[0] * 200) | 0) + ',' + ((v[1] * 200) | 0) + ',' + ((v[2] * 200 + 4000) | 0); for (const f of this.t) for (const v of f.v) { const k = key(v); let a = M.get(k); if (!a) M.set(k, (a = [])); a.push(f.n); }
       const P = [], N = [], K = [], G = [], c = pint == null ? null : new T.Color(pint); for (const f of this.t) for (const v of f.v) { let x = 0, y = 0, z = 0; for (const m of M.get(key(v))) if (m[0] * f.n[0] + m[1] * f.n[1] + m[2] * f.n[2] > 0.72) { x += m[0]; y += m[1]; z += m[2]; } const l = Math.hypot(x, y, z) || 1; P.push(...v); N.push(x / l, y / l, z / l); const k = f.k, p = c ? k[3] : 0; K.push(k[0] * (1 - p + (c ? c.r * p : 0)), k[1] * (1 - p + (c ? c.g * p : 0)), k[2] * (1 - p + (c ? c.b * p : 0))); G.push(c ? 0 : k[3], k[4]); }
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(K, 3)); g.setAttribute('acab', new T.Float32BufferAttribute(G, 2)); return g;
@@ -6471,6 +6472,17 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   }
   /* guagua pequeña de ruta (voladora): furgoneta con ventanas y techo claro */
   function guagua(hi) { return furgon(hi, { L: 5.6, H: 2.35, techo: BLA, lado: { us: hi ? [0, 0.05, 0.27, 0.31, 0.52, 0.56, 0.76, 0.8, 0.96, 1] : [0, 0.05, 0.96, 1], vs: [0, 0.22, 0.34, 0.48, 0.9, 1], f: (i, j) => (j === 3 && i % 2 === 1 ? VID : j === 1 ? BLA : PIN) } }); }
+  /* autorickshaw: tres ruedas, cabina abierta a los lados, capota y conductor delante */
+  function triciclo(hi) {
+    const m = new Mod(), n = hi ? 12 : 6, CAP = C(0xe2b21e, 0.15), ROPA = C(0x8a8468), PIEL = C(0x7a4a30), PEL = C(0x1a1614), ASI = C(0x3a2a24);
+    const rueda = (x, z0) => { const R = 0.24, r = [x, R, z0]; for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, p = (t, z, k) => [x + Math.cos(t) * R * k, R + Math.sin(t) * R * k, z0 + z]; m.q(p(a, 0.05, 1), p(b, 0.05, 1), p(b, -0.05, 1), p(a, -0.05, 1), GOMA, r); for (const z of [0.05, -0.05]) m.q(p(a, z, 1), p(b, z, 1), p(b, z, 0), p(a, z, 0), i % 2 ? GOMA : ARO, r); } };
+    rueda(1.0, 0); rueda(-0.78, 0.56); rueda(-0.78, -0.56);
+    m.caja(-1.22, 0.75, 0.26, 0.36, -0.62, 0.62, NEG, 1); m.casco([{ x: 0.72, w: 0.6, b: 0.32, t: 1.02 }, { x: 1.0, w: 0.46, b: 0.36, t: 1.0 }, { x: 1.24, w: 0.26, b: 0.44, t: 0.86 }], hi); m.caja(-1.26, -0.98, 0.34, 1.0, -0.64, 0.64, PIN);
+    m.par(-1.0, -0.2, 0.34, 0.72, 0.58, 0.64, PIN); m.caja(-0.98, -0.42, 0.36, 0.68, -0.56, 0.56, ASI, 1); m.caja(-1.0, -0.88, 0.68, 1.16, -0.56, 0.56, ASI, 1);
+    m.q([1.0, 1.0, 0.5], [1.0, 1.0, -0.5], [0.66, 1.62, -0.52], [0.66, 1.62, 0.52], VID, [0, 1.2, 0]); m.par(0.62, 0.68, 1.0, 1.62, 0.5, 0.56, NEG); m.par(-0.34, -0.28, 0.7, 1.62, 0.58, 0.63, NEG);
+    m.casco([{ x: -1.26, w: 0.62, b: 1.02, t: 1.5 }, { x: -0.95, w: 0.65, b: 1.3, t: 1.7 }, { x: 0.2, w: 0.64, b: 1.56, t: 1.74 }, { x: 0.78, w: 0.55, b: 1.56, t: 1.66 }], hi, () => CAP);
+    m.casco([{ x: 0.02, w: 0.18, b: 0.66, t: 1.2 }, { x: 0.24, w: 0.18, b: 0.68, t: 1.18 }], 0, () => ROPA); m.casco([{ x: 0.02, w: 0.09, b: 1.24, t: 1.44 }, { x: 0.2, w: 0.09, b: 1.22, t: 1.44 }], 0, (i, k) => (k > 1 ? PEL : PIEL)); m.caja(1.22, 1.3, 0.58, 0.76, -0.1, 0.1, FARO, 1); m.par(-1.29, -1.25, 0.6, 0.72, 0.46, 0.58, ROJ); return m;
+  }
   const L = [
     { id: 'sedan', n: 'Sedán', ic: '🚗', f: sedan, L: 4.5, W: 1.84, H: 1.46, v: 1, p: 30, fa: [0.62, 0.62], ca: [0.68, 0.64] },
     { id: 'suv', n: 'Todoterreno', ic: '🚙', f: suv, L: 4.75, W: 1.96, H: 1.74, v: 0.95, p: 22, fa: [0.78, 0.68], ca: [0.8, 0.7] },
@@ -6494,6 +6506,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     { id: 'tranvia', n: 'Tranvía', f: tranvia, L: 26, H: 3.8, fa: [0.6, 0.85], ca: [0.85, 0.9] },
     { id: 'moto', n: 'Motor', ic: '🏍️', f: motor, L: 2.0, W: 0.75, H: 1.75, v: 1.1, p: 3, hf: 0.69, hb: 0.94, fa: [0.92, 0.05], ca: [0.76, 0.05] },
     { id: 'guagua', n: 'Guagua de ruta', ic: '🚐', f: guagua, L: 5.6, W: 2.04, H: 2.35, v: 0.92, p: 2, fa: [0.84, 0.7], ca: [0.86, 0.72] },
+    { id: 'triciclo', n: 'Autorickshaw', ic: '🛺', f: triciclo, L: 2.6, W: 1.3, H: 1.75, v: 0.82, p: 0, hf: 1.32, hb: 1.31, fa: [0.67, 0.05], ca: [0.66, 0.52] },
   ];
   const X = {}; for (const m of L) X[m.id] = m;
   /* más blancos, negros y grises que colores vivos, como en una calle real */
@@ -6508,7 +6521,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   mat.customProgramCacheKey = () => 'carro'; V3.mat.carro = mat;
   { const s = V3.setNight; V3.setNight = function (n) { uD.value = 1 - 0.93 * n; return s.call(this, n); }; }
 
-  const cache = {}, geo = (id, hi, pint) => { const k = id + (hi ? 1 : 0) + (pint == null ? '' : pint); return cache[k] || (cache[k] = X[id].f(hi).geo(pint)); };
+  const cache = {}, geo = (id, hi, pint) => { const k = id + (hi ? 1 : 0) + (pint == null ? '' : pint); const z = V3.mano < 0 ? k + 'i' : k; return cache[z] || (cache[z] = X[id].f(hi).geo(pint, V3.mano < 0)); };
   /* vehículo suelto (servicios, líneas): objeto que mira hacia +Z, como los demás móviles */
   function suelto(id, col, flota) {
     if (flota) { const g = new T.Group(); g.rotation.order = 'YXZ'; g.userData.veh = X[id]; g.userData.col = new T.Color(col == null ? 0xffffff : col); return g; } /* los que circulan se dibujan por lotes en Efectos.sueltos */
@@ -6547,7 +6560,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     fin() { for (const [o, n] of [[this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
     /* vehículos sueltos: servicios en ronda o en emergencia y líneas de bus y tren */
     sueltos() {
-      const j = this.j, ct = j.cam.position, uno = (g, freno, sir) => { const m = g.userData.veh; if (!m || !g.visible || !V3.Vista.ve(g.position.x, g.position.y, g.position.z, 40)) return; const lj = (g.position.x - ct.x) ** 2 + (g.position.y - ct.y) ** 2 + (g.position.z - ct.z) ** 2 > 60000 ? 1 : 0, k = m.id + lj; let f = this.flota[k]; if (!f) { const o = new T.InstancedMesh(geo(m.id, !lj), mat, 64); o.frustumCulled = false; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); j.scene.add(o); f = this.flota[k] = { o, n: 0 }; } if (f.n >= 64) return;
+      const j = this.j, ct = j.cam.position, uno = (g, freno, sir) => { const m = g.userData.veh; if (!m || !g.visible || !V3.Vista.ve(g.position.x, g.position.y, g.position.z, 40)) return; const lj = (g.position.x - ct.x) ** 2 + (g.position.y - ct.y) ** 2 + (g.position.z - ct.z) ** 2 > 60000 ? 1 : 0, k = m.id + lj + (V3.mano < 0 ? 'i' : ''); let f = this.flota[k]; if (!f) { const o = new T.InstancedMesh(geo(m.id, !lj), mat, 64); o.frustumCulled = false; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); j.scene.add(o); f = this.flota[k] = { o, n: 0 }; } if (f.n >= 64) return;
         g.updateMatrixWorld(); const w = g.matrixWorld.elements, e = this._e || (this._e = new Float32Array(16)); for (let i = 0; i < 4; i++) { e[i] = w[8 + i]; e[4 + i] = w[4 + i]; e[8 + i] = -w[i]; e[12 + i] = w[12 + i]; } /* el modelo mira a +X y el objeto a +Z */ f.o.instanceMatrix.array.set(e, f.n * 16); f.o.setColorAt(f.n++, g.userData.col); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); };
       for (const f of Object.values(this.flota)) f.n = 0;
       if (j.vida) { for (const m of j.vida.movs) uno(m.mesh, m.wait > 0 || m.mesh.userData.freno, m.sirena && (m.dir > 0 || m.wait > 0) ? m : null); for (const l of j.vida.fuegos) { const f = l.fuego, m = f && f.cam; if (f && f.llego && m && !m.dead && f.mesh) { const p = m.mesh.position; if (Math.hypot(p.x - l.cx, p.z - l.cz) < 90) this.chorro({ x: p.x, y: p.y + 2.8, z: p.z }, f.mesh.position); } } }
@@ -6732,7 +6745,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
 (function () {
   'use strict';
   const T = THREE, V3 = window.V3;
-  const SPECIES = ['roble', 'conifera', 'palma', 'otono', 'ceiba', 'arbusto', 'pino', 'sombrilla1', 'sombrilla2', 'sombrilla3']; /* las sombrillas de playa van aquí para compartir instancias, guardado y talado */
+  const SPECIES = ['roble', 'conifera', 'palma', 'otono', 'ceiba', 'arbusto', 'pino', 'sombrilla1', 'sombrilla2', 'sombrilla3', 'cipres', 'acacia', 'cerezo', 'jacaranda', 'bambu', 'olivo']; /* las sombrillas de playa van aquí para compartir instancias, guardado y talado */
 
   function addGeo(mb, geo, m, col, hoja) {
     geo = geo.index ? geo : geo;
@@ -6752,9 +6765,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   const BOLA0 = (() => { const t = (1 + Math.sqrt(5)) / 2, V = [[-1, t, 0], [1, t, 0], [-1, -t, 0], [1, -t, 0], [0, -1, t], [0, 1, t], [0, -1, -t], [0, 1, -t], [t, 0, -1], [t, 0, 1], [-t, 0, -1], [-t, 0, 1]].map((v) => { const l = Math.hypot(...v); return v.map((c) => c / l); }); return [V, [[0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11], [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8], [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9], [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1]]]; })();
   const BOLA1 = (() => { const V = BOLA0[0].slice(), F = [], M = new Map(), med = (a, b) => { const k = a < b ? a * 99 + b : b * 99 + a; if (!M.has(k)) { const v = [0, 1, 2].map((i) => V[a][i] + V[b][i]), l = Math.hypot(...v); M.set(k, V.length); V.push(v.map((c) => c / l)); } return M.get(k); }; for (const [a, b, c] of BOLA0[1]) { const x = med(a, b), y = med(b, c), z = med(c, a); F.push([a, x, z], [b, y, x], [c, z, y], [x, y, z]); } return [V, F]; })();
   /* radio de copa de cada especie a escala 1, y escala al dibujar: natural (dueño 0) o de calle y lote */
-  const RADIO = [2.85, 2.6, 3.0, 2.6, 4.3, 1.25, 1.9], escala = (k, o) => (k >= 7 ? 1.9 : o === 0 && k !== 2 ? 1.6 : 1.4);
-  /* en clima caribeño no hay árboles de otoño ni abetos: se dibujan como árbol de sombra, también en partidas viejas */
-  const especie = (k) => ((V3.estiloKey === 'caribe' || V3.ESTILOS[V3.estiloKey].tropical) && (k === 3 || k === 1) ? 0 : k);
+  const RADIO = [2.85, 2.6, 3.0, 2.6, 4.3, 1.25, 1.9, 1, 1, 1, 0.85, 3.7, 2.7, 2.8, 1.7, 2.2], esSombrilla = (k) => k > 6 && k < 10, escala = (k, o) => (esSombrilla(k) ? 1.9 : o === 0 && k !== 2 ? 1.6 : 1.4);
   V3.azar2 = (x, z) => { let h = Math.imul(Math.round(x * 10), 73856093) ^ Math.imul(Math.round(z * 10), 19349663); h = Math.imul(h ^ (h >>> 15), 1274126177); return ((h ^ (h >>> 13)) >>> 0) / 4294967296; };
 
   /* Árboles de referencia: copas densas e irregulares (muchas masas con tonos que bajan del claro al oscuro), troncos con ramas,
@@ -6769,7 +6780,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     return mb.geometry();
   }
   function build(kind, lejos) {
-    if (kind >= 7) return sombrilla(kind);
+    if (esSombrilla(kind)) return sombrilla(kind);
     const mb = new V3.MB(), tr = V3.col('tronco'), R = V3.rng(1000 + kind * 77), lados = lejos ? 5 : 8;
     const cyl = (r0, r1, h, x, y, z, rx, rz, c) => lejos && (rx || Math.abs(rz || 0) > 0.5) ? 0 : addGeo(mb, new T.CylinderGeometry(r0, r1, h, lejos ? 3 : 6, 1, true), new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx || 0, 0, rz || 0)), new T.Vector3(1, 1, 1)), c || tr);
     /* copa: racimo de bolas de hoja alrededor de un centro. La luz sale de una mezcla entre la bola y la copa entera, así se lee como un solo volumen
@@ -6809,6 +6820,20 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       copa(0, 6.1, 0, [[0, 6.6, 0, 2.5, 1.35], ...anillo(8, 2.75, 6.0, 1.55, 0.62, 0.5), ...anillo(4, 1.3, 7.2, 1.4, 0.65, 0.3)], 'hoja', -0.38, -0.15);
     } else if (kind === 5) { /* arbusto */
       copa(0, 0.5, 0, [[0, 0.7, 0, 0.85, 0.7], ...anillo(4, 0.65, 0.55, 0.62, 0.85, 0.2)], 'hoja', -0.32, -0.14);
+    } else if (kind === 10) { /* ciprés: columna estrecha */
+      cyl(0.12, 0.18, 1, 0, 0.5, 0); copa(0, 4.2, 0, [[0, 1.8, 0, 0.72, 1.3], [0.05, 3.4, 0, 0.8, 1.6], [-0.04, 5.2, 0.03, 0.66, 1.5], [0, 6.8, 0, 0.42, 1.3]], 'conifera', -0.3, 0.02);
+    } else if (kind === 11) { /* acacia: copa plana en sombrilla sobre ramas abiertas */
+      cyl(0.16, 0.3, 2.6, 0, 1.3, 0); cyl(0.08, 0.15, 2.9, 0.95, 3.4, 0, 0, -0.75); cyl(0.08, 0.15, 2.8, -0.9, 3.4, 0.2, 0, 0.75); cyl(0.07, 0.14, 2.6, 0, 3.4, -0.8, 0.75, 0);
+      copa(0, 4.4, 0, [[0, 4.75, 0, 2, 0.5], ...anillo(8, 2.4, 4.5, 1.2, 0.36, 0.3)], 'olivo', -0.32, 0);
+    } else if (kind === 12 || kind === 13) { /* cerezo y jacarandá: copa abierta en flor */
+      const f = kind === 12, h = f ? 0 : 1; cyl(0.15, 0.26, 2.4 + h, 0, 1.2 + h / 2, 0); cyl(0.07, 0.14, 2, 0.6, 2.9 + h, 0, 0, -0.7); cyl(0.07, 0.14, 2, -0.55, 2.9 + h, 0.1, 0, 0.7);
+      copa(0, 3.9 + h, 0, [[0, 4.1 + h, 0, 1.7, 1.15], ...anillo(7, 1.6, 3.7 + h, 1.15, 0.7, 0.6), ...anillo(3, 0.8, 4.8 + h, 1, 0.7, 0.3)], f ? 'cerezo' : 'jacaranda', -0.2, 0.12);
+    } else if (kind === 14) { /* mata de bambú: cañas que se abren arriba */
+      const n = lejos ? 4 : 8; for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + R() * 0.5, q = 0.35 + R() * 0.35, in1 = 0.1 + R() * 0.1; addGeo(mb, new T.CylinderGeometry(0.035, 0.06, 6, lejos ? 3 : 5, 1, true), new T.Matrix4().compose(new T.Vector3(Math.cos(a) * (q + 0.3), 3, Math.sin(a) * (q + 0.3)), new T.Quaternion().setFromEuler(new T.Euler(Math.sin(a) * in1, 0, -Math.cos(a) * in1)), new T.Vector3(1, 1, 1)), V3.tint('bambu', 0.08)); }
+      copa(0, 5, 0, [[0, 5.6, 0, 0.9, 1.2], ...anillo(6, 0.95, 4.7, 0.66, 1.5, 1.4), ...anillo(4, 1.2, 6, 0.55, 1.1, 0.6)], 'bambu', -0.32, 0.04);
+    } else if (kind === 15) { /* olivo: tronco corto y torcido, copa gris verdosa */
+      cyl(0.2, 0.36, 1.5, 0.05, 0.75, 0, 0, 0.12); cyl(0.1, 0.18, 1.5, 0.4, 1.9, 0, 0, -0.6); cyl(0.1, 0.18, 1.5, -0.45, 1.9, 0.1, 0, 0.6);
+      copa(0, 2.8, 0, [[0, 3.1, 0, 1.3, 0.95], ...anillo(6, 1.2, 2.7, 0.92, 0.8, 0.5)], 'olivo', -0.24, 0.1);
     } else { /* pino alto: tronco largo y copa estrecha */
       cyl(0.18, 0.34, 7.5, 0, 3.75, 0);
       for (let i = 0; i < 7; i++) { const t = i / 6, r = 1.9 - t * 1.3, y = 5.0 + i * 1.4; addGeo(mb, new T.ConeGeometry(1, 1, lados, 1, true), mat4((R() - 0.5) * 0.35, y + 0.8, (R() - 0.5) * 0.35, r, 2.0, r, R() * 6.28), V3.tint('conifera', -0.2 + t * 0.26), 1); }
@@ -6831,7 +6856,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     }
     add(x, z, kind, scale, owner, rot) {
       if (this.x.length >= this.cap * 3) return;
-      if (kind >= 7 && kind <= 9 && this.terrain && this.terrain.marcarArena) this.terrain.marcarArena(x, z, 20);
+      if (esSombrilla(kind) && this.terrain && this.terrain.marcarArena) this.terrain.marcarArena(x, z, 20);
       this.x.push(x); this.z.push(z); this.y.push(this.terrain ? this.terrain.heightAt(x, z) : 0); this.k.push(kind); this.s.push(scale || 1); this.o.push(owner || 0); this.r.push(rot == null ? Math.random() * 6.28 : rot);
       this.dirty = true; if (!owner) this.nuevos = true; /* árbol natural nuevo: calles.js revisa si cayó sobre una vía */
     }
@@ -6849,7 +6874,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* los árboles de un lote se ajustan al hueco que dejó su edificio: la copa no se mete en las paredes ni pasa mucho del lindero; si no cabe, queda un arbusto o nada */
     ajustar(owner, pies, poly) {
       const seg = (P, x, z) => { let e = 1e9, d = false; for (let i = 0, k = P.length - 1; i < P.length; k = i++) { const a = P[i], b = P[k], vx = b[0] - a[0], vz = b[1] - a[1], t = V3.clamp(((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz || 1), 0, 1); e = Math.min(e, Math.hypot(a[0] + vx * t - x, a[1] + vz * t - z)); if ((a[1] > z) !== (b[1] > z) && x < (b[0] - a[0]) * (z - a[1]) / (b[1] - a[1]) + a[0]) d = !d; } return [e, d]; };
-      const mal = new Set(), p = []; let i = this.o.length - 1; for (; i >= 0 && this.o[i] === owner; i--) { const k = this.k[i], x = this.x[i], z = this.z[i]; if (k > 6) continue;
+      const mal = new Set(), p = []; let i = this.o.length - 1; for (; i >= 0 && this.o[i] === owner; i--) { const k = this.k[i], x = this.x[i], z = this.z[i]; if (esSombrilla(k)) continue;
         let h = 1e9, dentro = false; for (const q of pies) { if (x < q.x0 - 7 || x > q.x1 + 7 || z < q.z0 - 7 || z > q.z1 + 7) continue; const [e, d] = seg(q.p, x, z); if (d) dentro = true; h = Math.min(h, e); }
         if (poly && poly.length > 2) h = Math.min(h, seg(poly, x, z)[0] + 1.6); for (const e of p) h = Math.min(h, Math.hypot(e[0] - x, e[1] - z) - e[2] * 0.75);
         if (dentro || h < 0.7) { mal.add(i); continue; }
@@ -6867,7 +6892,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       if (!this.dirty) return; this.dirty = false; this.nr++; /* graficos.js rehace la sombra */
       const cn = SPECIES.map(() => 0), cl = SPECIES.map(() => 0), col = new T.Color(), W = V3.Vista, cam = W.c, r2 = W.lista ? DET * DET : 0;
       for (let i = 0; i < this.x.length; i++) {
-        if (!W.veAncho(this.x[i], this.y[i] + 5, this.z[i], 45)) continue; const k = especie(this.k[i]), dx = this.x[i] - cam[0], dy = this.y[i] - cam[1], dz = this.z[i] - cam[2], cerca = dx * dx + dy * dy + dz * dz < r2, cnt = cerca ? cn : cl, mesh = (cerca ? this.meshes : this.lejos)[k], n = cnt[k]; if (n >= this.cap) continue;
+        if (!W.veAncho(this.x[i], this.y[i] + 5, this.z[i], 45)) continue; const k = this.k[i], dx = this.x[i] - cam[0], dy = this.y[i] - cam[1], dz = this.z[i] - cam[2], cerca = dx * dx + dy * dy + dz * dz < r2, cnt = cerca ? cn : cl, mesh = (cerca ? this.meshes : this.lejos)[k], n = cnt[k]; if (n >= this.cap) continue;
         const s = this.s[i] * escala(k, this.o[i]), c = Math.cos(this.r[i]) * s, d = Math.sin(this.r[i]) * s, M = mesh.instanceMatrix.array, q = n * 16; /* copas de 7-12 m en bosque, 5-9 m en calles y lotes */
         M[q] = c; M[q + 1] = 0; M[q + 2] = -d; M[q + 3] = 0; M[q + 4] = 0; M[q + 5] = s; M[q + 6] = 0; M[q + 7] = 0; M[q + 8] = d; M[q + 9] = 0; M[q + 10] = c; M[q + 11] = 0; M[q + 12] = this.x[i]; M[q + 13] = this.y[i] - 0.1; M[q + 14] = this.z[i]; M[q + 15] = 1;
         const v = ((((this.x[i] * 97 + this.z[i] * 57) | 0) * 2654435761) >>> 0) / 4294967296, w = (v * 997) % 1; col.setRGB((0.9 + v * 0.2) * (1 + (w - 0.5) * 0.16), 0.9 + v * 0.2, (0.9 + v * 0.2) * (1 - (w - 0.5) * 0.16)); mesh.setColorAt(n, col); /* cada árbol con su tono, fijo por su posición (antes cambiaba al talar otro) */
@@ -6878,6 +6903,120 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     clear() { for (const a of [this.x, this.z, this.y, this.k, this.s, this.o, this.r]) a.length = 0; this.dirty = true; }
   }
   V3.Arboles = Arboles;
+})();
+
+/* Vallesol v3 — el verde de cada lugar: qué árboles crecen en el monte, en los jardines y en los parques, y cómo se traza una plaza o un parque.
+   Especies (arboles.js): 0 sombra · 1 abeto · 2 palma · 3 otoño · 4 ceiba · 5 arbusto · 6 pino · 10 ciprés · 11 acacia · 12 cerezo · 13 jacarandá · 14 bambú · 15 olivo */
+(function () {
+  'use strict';
+  const T = THREE, V3 = window.V3, C = (h) => new T.Color(h);
+  /* monte, jardin: [especie, peso]… · ladera: pendiente fuerte · orilla: junto al agua · ralo: cuántos árboles quedan en el monte (1 = todos) */
+  const F = {
+    norte: { monte: [0, 52, 3, 10, 1, 14, 6, 8, 5, 16], jardin: [0, 58, 3, 14, 1, 8, 5, 20], ladera: [6, 1], orilla: 0 },
+    mexico: { monte: [0, 44, 6, 16, 13, 4, 5, 28, 10, 3], jardin: [0, 36, 13, 18, 10, 8, 2, 8, 5, 30], ladera: [6, 0], orilla: 2, ralo: 0.8 },
+    caribe: { monte: [0, 46, 4, 18, 2, 14, 5, 22], jardin: [0, 38, 2, 24, 4, 10, 5, 28], ladera: [6, 0], orilla: 2 },
+    andes: { monte: [0, 46, 6, 24, 5, 30], jardin: [0, 48, 6, 10, 2, 6, 5, 36], ladera: [6, 5], orilla: 0 },
+    plata: { monte: [0, 62, 3, 6, 5, 32], jardin: [0, 46, 13, 18, 3, 6, 5, 30], ladera: [0, 5], orilla: 0, ralo: 0.7 },
+    europa: { monte: [0, 64, 3, 10, 1, 10, 5, 16], jardin: [0, 58, 3, 8, 12, 5, 1, 5, 5, 24], ladera: [1, 0], orilla: 0 },
+    mediterraneo: { monte: [6, 26, 15, 26, 10, 10, 5, 28, 0, 10], jardin: [15, 20, 10, 16, 2, 14, 0, 20, 5, 30], ladera: [6, 5], orilla: 6, ralo: 0.75 },
+    marruecos: { monte: [15, 30, 11, 16, 5, 34, 2, 8, 0, 12], jardin: [2, 26, 15, 26, 10, 10, 0, 10, 5, 28], ladera: [5, 6], orilla: 2, ralo: 0.5 },
+    ghana: { monte: [0, 42, 4, 22, 11, 8, 2, 8, 5, 20], jardin: [0, 38, 2, 20, 4, 14, 5, 28], ladera: [0, 5], orilla: 2 },
+    levante: { monte: [15, 28, 6, 20, 10, 14, 5, 30, 0, 8], jardin: [15, 26, 10, 20, 6, 10, 0, 14, 5, 30], ladera: [6, 5], orilla: 6, ralo: 0.55 },
+    golfo: { monte: [11, 34, 2, 16, 5, 50], jardin: [2, 50, 11, 18, 5, 32], ladera: [5, 11], orilla: 2, ralo: 0.22 },
+    india: { monte: [0, 46, 4, 18, 14, 8, 2, 10, 5, 18], jardin: [0, 42, 2, 16, 4, 12, 5, 30], ladera: [0, 14], orilla: 2 },
+    china: { monte: [0, 48, 14, 14, 6, 14, 3, 6, 5, 18], jardin: [0, 48, 14, 10, 12, 8, 3, 6, 5, 28], ladera: [6, 14], orilla: 0 },
+    japon: { monte: [1, 34, 0, 32, 3, 8, 14, 10, 12, 3, 5, 13], jardin: [0, 24, 12, 14, 6, 14, 3, 8, 5, 40], ladera: [1, 0], orilla: 6 },
+    singapur: { monte: [0, 46, 4, 26, 2, 10, 14, 4, 5, 14], jardin: [0, 38, 2, 22, 4, 16, 5, 24], ladera: [0, 4], orilla: 2 },
+  };
+  const flora = () => F[V3.estiloKey] || F.norte;
+  const elige = (L, q) => { let t = 0; for (let i = 1; i < L.length; i += 2) t += L[i]; q *= t; for (let i = 0; i < L.length; i += 2) if ((q -= L[i + 1]) < 0) return L[i]; return L[0]; };
+  V3.Flora = {
+    de: flora, ralo: () => flora().ralo || 1,
+    jardin: (q) => elige(flora().jardin, q),
+    monte: (q, q2, pend, agua) => { const f = flora(); return pend > 0.3 ? f.ladera[q < 0.65 ? 0 : 1] : agua && q < 0.55 ? f.orilla : elige(f.monte, q2); },
+    /* árboles altos de un parque, sin arbustos */
+    copa: (q) => { const L = flora().jardin, o = []; for (let i = 0; i < L.length; i += 2) if (L[i] !== 5) o.push(L[i], L[i + 1]); return elige(o, q); },
+  };
+
+  /* ---------- plazas, parques y jardines ----------
+     traza: diagonal (cruz y diagonales hacia un centro) · anillo (paseo curvo alrededor de un prado) · cuarteles (cuadros con setos) · canales (cuatro cuadros con agua) · barrio (explanada de juegos y paseo)
+     cen: lo que hay en medio · pav, sen, bor: pavimento de la plaza, senderos y bordes · hil: especie de las hileras · lago: estanque del parque */
+  const P = {
+    norte: { traza: 'anillo', cen: 'pabellon', pav: 0xb9a596, sen: 0xc4c0b6, bor: 0x8d8a82, hil: 0, lago: 1, juegos: 1, techo: 0x5a6258 },
+    mexico: { traza: 'diagonal', cen: 'quiosco', pav: 0xc29a88, sen: 0xc8a898, bor: 0xa07a6c, hil: 0, extra: 13, techo: 0x3f5a50, banca: 0x2f4a40 },
+    caribe: { traza: 'diagonal', cen: 'quiosco', pav: 0xd8cbb0, sen: 0xd0c6b2, bor: 0xb8ae9a, hil: 2, extra: 4, techo: 0xa8584a, banca: 0xe8e6de },
+    andes: { traza: 'diagonal', cen: 'monumento', pav: 0xb4765c, sen: 0xbc8268, bor: 0xc8c2b6, hil: 0, extra: 6, juegos: 1, banca: 0x9a968e },
+    plata: { traza: 'diagonal', cen: 'monumento', pav: 0xc4bca8, sen: 0xb8745a, bor: 0xd0c8b8, hil: 0, extra: 13, juegos: 1, banca: 0x3a5a48 },
+    europa: { traza: 'cuarteles', cen: 'fuente', pav: 0xa8a49a, sen: 0xd2c6ae, bor: 0xb8b4aa, hil: 0, extra: 12, flor: [0xc8586a, 0xe8d48a, 0xf0ece2], banca: 0x3f5a48 },
+    mediterraneo: { traza: 'cuarteles', cen: 'fuente', pav: 0xd6c09a, sen: 0xd8b67c, bor: 0xe0d6c4, hil: 10, extra: 2, flor: [0xc8486a, 0xe08a3a], banca: 0x6a4a36 },
+    marruecos: { traza: 'canales', cen: 'alberca', pav: 0xc88e70, sen: 0xd2a084, bor: 0xe8dcc8, hil: 2, extra: 15, flor: [0xc84a5a, 0xe0a83a], azul: 0x2f7a8a, banca: 0xd8c8b0 },
+    ghana: { traza: 'anillo', cen: 'ramada', pav: 0xc4b094, sen: 0xc49a78, bor: 0xe4ddd0, hil: 0, extra: 4, juegos: 1, techo: 0x8a5a44 },
+    levante: { traza: 'cuarteles', cen: 'fuente', pav: 0xdcd0b8, sen: 0xd8ccb4, bor: 0xe6dcc8, hil: 10, extra: 15, flor: [0xb8485a, 0xe8e0d0], muro: 1, banca: 0xcabca2 },
+    golfo: { traza: 'anillo', cen: 'velas', pav: 0xd8c8a8, sen: 0xd0c0a2, bor: 0xe8e0d0, hil: 2, extra: 11, juegos: 1, techo: 0xf0e8d8 },
+    india: { traza: 'anillo', cen: 'ramada', pav: 0xb89a84, sen: 0xb47860, bor: 0xd8cfc0, hil: 0, extra: 4, flor: [0xe0902a, 0xc8485a], techo: 0xa86a4c },
+    china: { traza: 'anillo', cen: 'pabellon', pav: 0xa8a8a4, sen: 0xb4b0a8, bor: 0x8a8a86, hil: 0, extra: 14, lago: 2, techo: 0x4a5054, juegos: 1 },
+    japon: { traza: 'barrio', cen: 'juegos', pav: 0xbcb8ae, sen: 0xc8b898, bor: 0x9a9a94, hil: 12, extra: 6, lago: 2, techo: 0x565a5c },
+    singapur: { traza: 'anillo', cen: 'pabellon', pav: 0xb8b4a8, sen: 0xa8785e, bor: 0xd0ccc0, hil: 4, extra: 2, lago: 1, juegos: 1, techo: 0x8a5a44 },
+  };
+  V3.PARQUE_LUGAR = P;
+
+  V3.parqueLugar = (E, def, o) => {
+    const q = P[V3.estiloKey] || P.norte, tp = def.p.tipo, { P: W, R, y0, hw, hd, w, d } = o, plaza = tp === 'plaza', gde = tp === 'jardin', sen = C(q.sen), pav = C(q.pav), bor = C(q.bor), ver = V3.tint('hojaClara', -0.1), setoC = V3.tint('hoja', -0.12), agua = C(0x3f8ba6), met = C(0x4a5056), ban = C(q.banca || 0x7a5a3a), flor = (q.flor || [0xc8586a, 0xe8c85a, 0xa878b8]).map(C);
+    const box = (a, b, c, e, h0, h1, k) => E.box(R(a, b, c, e), y0 + h0, y0 + h1, k), flat = (a, b, c, e, h, k) => E.flat(R(a, b, c, e), y0 + h, k), cil = (u, v, r, h, k, rt, h0) => { const p = W(u, v); E.cyl(p[0], y0 + (h0 || 0), p[1], r, h, k, rt); };
+    const disco = (u, v, ru, rv, h, k, n) => { const L = []; n = n || 24; for (let i = 0; i < n; i++) { const a = i / n * 6.2832; L.push(W(u + Math.cos(a) * ru, v + Math.sin(a) * rv)); } E.flat(L, y0 + h, k); };
+    const zonas = [], ocupa = (f) => zonas.push(f), libre = (u, v, m) => Math.abs(u) < hw - 1.6 && Math.abs(v) < hd - 1.6 && !zonas.some((f) => f(u, v, m));
+    const arbol = (u, v, k, s, m) => { if (!libre(u, v, m == null ? 1 : m)) return false; const p = W(u, v); E.tree(p[0], p[1], s, k); ocupa((a, b, r) => Math.hypot(a - u, b - v) < 2.4 + r); return true; };
+    const tramo = (a, b, an, k, h) => { const du = b[0] - a[0], dv = b[1] - a[1], L = Math.hypot(du, dv) || 1, x = -dv / L * an / 2, y = du / L * an / 2; E.flat([W(a[0] - x, a[1] - y), W(b[0] - x, b[1] - y), W(b[0] + x, b[1] + y), W(a[0] + x, a[1] + y)], y0 + h, k); };
+    const camino = (a, b, an) => { tramo(a, b, an, sen, 0.1); const du = b[0] - a[0], dv = b[1] - a[1], L2 = du * du + dv * dv || 1; ocupa((u, v, m) => { const t = Math.max(0, Math.min(1, ((u - a[0]) * du + (v - a[1]) * dv) / L2)); return Math.hypot(u - a[0] - du * t, v - a[1] - dv * t) < an / 2 + m; }); };
+    const banca = (u, v, gir) => { const [a, b] = gir ? [0.28, 0.95] : [0.95, 0.28]; box(u - a, u + a, v - b, v + b, 0.36, 0.48, ban); box(u - a * 0.75, u + a * 0.75, v - b * 0.75, v + b * 0.75, 0, 0.36, met); };
+    const farol = (u, v) => { cil(u, v, 0.08, 3.6, met); box(u - 0.2, u + 0.2, v - 0.2, v + 0.2, 3.6, 4, C(0xf4e8c0)); };
+    const tejado = (u, v, r, n, h, alto) => { const po = q.cen === 'quiosco' ? C(0xe8e4d8) : C(0x6a4e3a); for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * 6.2832; cil(u + Math.cos(a) * r * 0.86, v + Math.sin(a) * r * 0.86, 0.12, h, po, 0.12, 0.3); } cil(u, v, r * 1.12, alto, C(q.techo || 0x6a5a4a), 0.12, h + 0.3); cil(u, v, r * 1.14, 0.18, po, r * 1.14, h + 0.16); };
+    const juegos = (u, v) => { const g = C(V3.estiloKey === 'japon' ? 0xd0bc94 : 0xb8745e), az = C(0x3f7a9a), am = C(0xd8a83a); disco(u, v, 5.6, 5.6, 0.12, g); for (const s of [-1.6, 1.6]) for (const t of [-0.8, 0.8]) cil(u - 2.2 + s, v + 2 + t * 0.6, 0.07, 2.4, az); box(u - 3.9, u - 0.5, v + 1.94, v + 2.06, 2.34, 2.46, az); for (const s of [-0.7, 0.7]) box(u - 2.2 + s - 0.25, u - 2.2 + s + 0.25, v + 1.85, v + 2.15, 0.5, 0.58, met);
+      box(u + 1, u + 2.4, v + 1.2, v + 2.6, 1.5, 1.62, am); for (const a of [1.1, 2.3]) for (const b of [1.3, 2.5]) cil(u + a, v + b, 0.07, 2.4, az); for (let i = 0; i < 6; i++) box(u + 1.35, u + 2.05, v + 1.2 - (i + 1) * 0.42, v + 1.2 - i * 0.42, Math.max(0.1, 1.36 - i * 0.25), Math.max(0.2, 1.5 - i * 0.25), am); box(u - 2.6, u - 0.4, v - 2.4, v - 2.1, 0.45, 0.56, am); cil(u - 1.5, v - 2.25, 0.16, 0.45, met); ocupa((a, b, m) => Math.hypot(a - u, b - v) < 5.6 + m); };
+    const centro = (u, v, r) => {
+      disco(u, v, r + 2.6, r + 2.6, 0.12, pav); ocupa((a, b, m) => Math.hypot(a - u, b - v) < r + 2.6 + m);
+      switch (q.cen) {
+        case 'quiosco': cil(u, v, r * 0.9, 0.9, bor); cil(u, v, r * 0.9, 0.12, pav, r * 0.9, 0.9); { const po = C(0xe8e4d8); for (let i = 0; i < 8; i++) { const a = (i + 0.5) / 8 * 6.2832; cil(u + Math.cos(a) * r * 0.8, v + Math.sin(a) * r * 0.8, 0.09, 3, po, 0.09, 1); } cil(u, v, r * 1.02, 0.2, po, r * 1.02, 3.9); cil(u, v, r, 1.1, C(q.techo), r * 0.35, 4.1); cil(u, v, r * 0.35, 0.9, C(q.techo), 0.06, 5.2); } for (let i = 0; i < 3; i++) box(u - 1, u + 1, v - r * 0.9 - 0.9 + i * 0.3, v - r * 0.8, 0, 0.3 + i * 0.3, bor); break;
+        case 'pabellon': cil(u, v, r, 0.3, bor); tejado(u, v, r * 0.92, V3.estiloKey === 'china' ? 6 : 8, 2.9, V3.estiloKey === 'china' ? 2.4 : 1.7); for (const s of [-1, 1]) banca(u + s * r * 0.5, v, 1); break;
+        case 'ramada': cil(u, v, r, 0.25, bor); { const m = r * 0.8, po = C(0x7a5a42); for (const a of [-m, m]) for (const b of [-m * 0.7, m * 0.7]) cil(u + a, v + b, 0.13, 3, po, 0.13, 0.2); for (let i = 0; i < 5; i++) { const t = m * 0.2 * i; box(u - m - 0.6 + t, u + m + 0.6 - t, v - (m * 0.7 + 0.6) * (1 - i / 5), v + (m * 0.7 + 0.6) * (1 - i / 5), 3.1 + i * 0.3, 3.42 + i * 0.3, C(q.techo)); } } for (const s of [-1, 1]) banca(u, v + s * r * 0.35); break;
+        case 'velas': for (let i = 0; i < 3; i++) { const a = i * 2.094 + 0.5, L = [0, 1, 2].map((k) => [u + Math.cos(a) * r * 0.65 + Math.cos(a + k * 2.094) * r * 0.75, v + Math.sin(a) * r * 0.65 + Math.sin(a + k * 2.094) * r * 0.75]); for (const p of L) cil(p[0], p[1], 0.09, 3.9 + i * 0.35, met); E.flat(L.map((p) => W(p[0], p[1])), y0 + 3.8 + i * 0.35, C(q.techo)); E.flat(L.slice().reverse().map((p) => W(p[0], p[1])), y0 + 3.78 + i * 0.35, C(q.techo)); } banca(u, v); banca(u + 2.4, v, 1); banca(u - 2.4, v, 1); break;
+        case 'monumento': cil(u, v, r * 0.8, 0.3, bor); cil(u, v, r * 0.6, 0.3, bor, r * 0.6, 0.3); box(u - 0.9, u + 0.9, v - 0.9, v + 0.9, 0.6, 3.2, C(0xd8d2c4)); box(u - 1.1, u + 1.1, v - 1.1, v + 1.1, 3.2, 3.45, C(0xe4dfd2)); { const br = C(0x4a5a50); cil(u, v, 0.34, 1.1, br, 0.42, 3.45); cil(u, v, 0.44, 0.75, br, 0.3, 4.55); cil(u, v, 0.2, 0.4, br, 0.16, 5.35); } break;
+        case 'alberca': { const m = r * 0.9; box(u - m, u + m, v - m, v + m, 0, 0.35, bor); box(u - m + 0.35, u + m - 0.35, v - m + 0.35, v + m - 0.35, 0.35, 0.37, C(q.azul)); flat(u - m + 0.8, u + m - 0.8, v - m + 0.8, v + m - 0.8, 0.41, agua); cil(u, v, 0.22, 1, bor, 0.18, 0.35); cil(u, v, 0.3, 0.3, bor, 0.95, 1.3); cil(u, v, 0.85, 0.02, agua, 0.85, 1.58); break; }
+        case 'juegos': juegos(u, v); break;
+        default: cil(u, v, r * 0.9, 0.6, bor); cil(u, v, r * 0.8, 0.04, agua, r * 0.8, 0.6); cil(u, v, 0.35, 1.3, bor, 0.25, 0.6); cil(u, v, 0.4, 0.35, bor, 1.3, 1.9); cil(u, v, 1.18, 0.02, agua, 1.18, 2.23); }
+    };
+    const lago = (u, v, ru, rv) => { disco(u, v, ru + 0.7, rv + 0.7, 0.09, bor, 28); disco(u, v, ru, rv, 0.13, agua, 28); if (q.lago === 2) { const m = C(V3.estiloKey === 'china' ? 0x9a9488 : 0x7a5a42); let a = [u - ru - 0.8, v - 1.2]; for (let i = 1; i <= 4; i++) { const b = [u - ru - 0.8 + (2 * ru + 1.6) * i / 4, v + (i === 4 ? -1.2 : i % 2 ? 1.4 : -1.4)], du = b[0] - a[0], dv = b[1] - a[1], L = Math.hypot(du, dv), x = -dv / L * 0.75, y = du / L * 0.75; E.box([W(a[0] - x, a[1] - y), W(b[0] - x, b[1] - y), W(b[0] + x, b[1] + y), W(a[0] + x, a[1] + y)], y0 + 0.45, y0 + 0.6, m); cil(b[0], b[1], 0.95, 0.14, m, 0.95, 0.46); a = b; } } ocupa((a, b, m) => ((a - u) / (ru + 0.7 + m)) ** 2 + ((b - v) / (rv + 0.7 + m)) ** 2 < 1); };
+    const hilera = (a, b, sep, k, s) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(L / sep)); for (let i = 0; i <= n; i++) arbol(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n, k, s, 0.4); };
+    const parterre = (a, b, c, e, i) => { box(a, b, c, e, 0, 0.55, setoC); flat(a + 0.5, b - 0.5, c + 0.5, e - 0.5, 0.58, flor[i % flor.length]); ocupa((u, v, m) => u > a - m && u < b + m && v > c - m && v < e + m); };
+
+    E.flat(R(-hw + 0.8, hw - 0.8, -hd + 0.8, hd - 0.8), y0 + 0.06, plaza ? pav : ver);
+    const an = plaza ? 2.4 : gde ? 3.6 : 3, Rc = plaza ? 3 : gde ? 5.2 : 4, sep = 7.5;
+    if (plaza) { /* plaza: pavimento, un centro y canteros con árboles */
+      centro(0, 0, Rc); const m = Math.max(3.2, hd - 4.4), n = Math.max(1, Math.round((hw - 5) / 9)); for (const s of [-1, 1]) for (let i = 0; i <= n; i++) for (const t of [-1, 1]) { const u = t * (hw - 3.6 - i * 9), v = s * m; if (t * u < 4.5 || !libre(u, v, 1.6)) continue; box(u - 1.5, u + 1.5, v - 1.5, v + 1.5, 0, 0.42, bor); flat(u - 1.2, u + 1.2, v - 1.2, v + 1.2, 0.45, ver); arbol(u, v, i % 2 && q.extra ? q.extra : q.hil, 0.72, 0); ocupa((a, b, r) => Math.abs(a - u) < 1.5 + r && Math.abs(b - v) < 1.5 + r); }
+      for (const s of [-1, 1]) { banca(s * (Rc + 3.6), 0, 1); if (hw > 20) { banca(s * (Rc + 9), 0, 1); farol(s * (Rc + 6.4), 2.5); } }
+      return;
+    }
+    if (q.traza === 'diagonal') {
+      camino([-hw + 0.8, 0], [hw - 0.8, 0], an); camino([0, -hd + 0.8], [0, hd - 0.8], an); for (const s of [-1, 1]) for (const t of [-1, 1]) camino([0, 0], [s * (hw - 1.4), t * (hd - 1.4)], an * 0.8); centro(0, 0, Rc * 1.2); if (gde) for (const s of [-1, 1]) { const u = s * hw * 0.62; if (q.juegos) juegos(u, hd * 0.3 * s + 9 * s); }
+    } else if (q.traza === 'cuarteles' || q.traza === 'canales') {
+      const nu = Math.max(2, Math.round(w / 34)), nv = Math.max(2, Math.round(d / 34)), U = (i) => -hw + 0.8 + (w - 1.6) * i / nu, Vv = (i) => -hd + 0.8 + (d - 1.6) * i / nv, ca = q.traza === 'canales';
+      for (let i = 1; i < nu; i++) camino([U(i), -hd + 0.8], [U(i), hd - 0.8], an); for (let i = 1; i < nv; i++) camino([-hw + 0.8, Vv(i)], [hw - 0.8, Vv(i)], an); const cu = U(nu >> 1), cv = Vv(nv >> 1); 
+      if (ca) { for (const [a, b, c, e] of [[-hw + 3, hw - 3, cv - 0.55, cv + 0.55], [cu - 0.55, cu + 0.55, -hd + 3, hd - 3]]) { flat(a, b, c, e, 0.12, C(q.azul)); flat(a + 0.15, b - 0.15, c + 0.2, e - 0.2, 0.14, agua); } }
+      centro(cu, cv, Rc); let k = 0; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = U(i) + an / 2 + 1, b = U(i + 1) - an / 2 - 1, c = Vv(j) + an / 2 + 1, e = Vv(j + 1) - an / 2 - 1, mu = (a + b) / 2, mv = (c + e) / 2; if (q.muro) for (const t of [c - 0.5, e + 0.1]) box(a, b, t, t + 0.4, 0, 0.5, bor); if ((i + j) % 2 === 0) for (const s of [-1, 1]) if (libre(mu + s * (b - a) * 0.22, mv, 2.4)) parterre(mu + s * (b - a) * 0.22 - 2.2, mu + s * (b - a) * 0.22 + 2.2, mv - 3.2, mv + 3.2, k++); }
+      for (let i = 0; i <= nu; i++) for (const s of [-1, 1]) hilera([U(i) + s * (an / 2 + 1.9), -hd + 3], [U(i) + s * (an / 2 + 1.9), hd - 3], sep, q.hil, 0.8);
+    } else {
+      /* paseo cerrado: óvalo con entradas por los cuatro lados */
+      const ru = hw * 0.7, rv = hd * 0.66, N = 28, O = (i) => [Math.cos(i / N * 6.2832) * ru, Math.sin(i / N * 6.2832) * rv]; for (let i = 0; i < N; i++) camino(O(i), O(i + 1), an * 0.85); for (const [a, b] of [[[ru, 0], [hw - 0.8, 0]], [[-ru, 0], [-hw + 0.8, 0]], [[0, rv], [0, hd - 0.8]], [[0, -rv], [0, -hd + 0.8]]]) camino(a, b, an * 0.85);
+      const cu = q.lago ? -ru * 0.42 : 0; camino([cu, -rv * Math.sqrt(1 - (cu / ru) ** 2)], [cu, rv * Math.sqrt(1 - (cu / ru) ** 2)], an * 0.7);
+      if (q.traza === 'barrio') { disco(cu, 0, Math.min(ru * 0.42, 14), rv * 0.62, 0.115, sen, 28); ocupa((a, b, m) => ((a - cu) / (Math.min(ru * 0.42, 14) + m)) ** 2 + (b / (rv * 0.62 + m)) ** 2 < 1); juegos(cu, 0); } else centro(cu, 0, Rc);
+      if (q.lago) lago(ru * 0.42, 0, ru * 0.33, rv * 0.5); if (q.juegos) { const v = gde ? rv * 0.52 : hd - 7.5, u = gde ? cu - ru * 0.3 : -hw + 7.5; juegos(u, v); }
+      for (let i = 0; i < N; i += 2) { const p = O(i + 0.5), k = 1 + (an / 2 + 2.6) / Math.min(ru, rv); arbol(p[0] * k, p[1] * k, q.hil, 0.85, 0.3); }
+    }
+    if (q.traza === 'diagonal') { for (const s of [-1, 1]) { hilera([-hw + 4, s * (hd - 3.4)], [hw - 4, s * (hd - 3.4)], sep, q.hil, 0.9); hilera([s * (hw - 3.4), -hd + 6], [s * (hw - 3.4), hd - 6], sep, q.hil, 0.9); } }
+    for (const s of [-1, 1]) for (const t of [0.42, 0.78]) { banca(s * hw * t, q.traza === 'anillo' || q.traza === 'barrio' ? hd * 0.9 * s : an / 2 + 0.7); farol(s * hw * (t - 0.12), q.traza === 'anillo' || q.traza === 'barrio' ? hd * 0.93 * s : -an / 2 - 0.6); }
+    /* arboleda suelta en lo que queda de césped */
+    const n = Math.round(w * d / (gde ? 260 : 190) * (V3.Flora.ralo() < 0.4 ? 0.6 : 1)); let k = 0; for (let i = 0; i < n * 4 && k < n; i++) { const u = (V3.azar2(i * 3.7 + o.x, o.z) * 2 - 1) * (hw - 3), v = (V3.azar2(o.x, i * 5.3 + o.z) * 2 - 1) * (hd - 3), z = V3.azar2(u * 7, v * 7); if (arbol(u, v, z < 0.3 && q.extra ? q.extra : V3.Flora.copa(z * 1.4 % 1), 0.85 + z * 0.35, 1.6)) k++; }
+  };
 })();
 
 /* Vallesol v3 — trazado de la red regional: una autopista y un ferrocarril de borde a borde, y carreteras que unen los pueblos.
@@ -7092,9 +7231,9 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   }
   const uneOtra = (q, p, car) => car.some((o) => o !== p && o.includes(q));
   function diamante(hw, p, x, agua, otras) {
-    const DD = 235, c0 = enS(hw, x.c.r), a0 = enS(hw, x.c.r - DD), b0 = enS(hw, x.c.r + DD); if (a0.tx * b0.tx + a0.tz * b0.tz < 0.9) return null; /* autopista en curva: no caben */
+    const DD = 235 * V3.mano, c0 = enS(hw, x.c.r), a0 = enS(hw, x.c.r - DD), b0 = enS(hw, x.c.r + DD); if (a0.tx * b0.tx + a0.tz * b0.tz < 0.9) return null; /* autopista en curva: no caben */
     const VA = p[vertice(p, x.a)], VB = p[vertice(p, x.b)]; let TP = VA, TM = VB; if ((VA.x - c0.x) * -c0.tz + (VA.z - c0.z) * c0.tx < 0) [TP, TM] = [VB, VA];
-    const A = hw[vertice(hw, x.c.r - DD)], B = hw[vertice(hw, x.c.r + DD)], c = Math.cos(0.384), s = Math.sin(0.384), v = (q, t, a, b) => P2(q.x + t.tx * a - t.tz * b, q.z + t.tz * a + t.tx * b), bz = (p0, c1, c2, p3) => { const o = [p0], n = 7; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; o.push(P2(a * p0.x + b * c1.x + d * c2.x + e * p3.x, a * p0.z + b * c1.z + d * c2.z + e * p3.z)); } o.push(p3); return o; };
+    const A = hw[vertice(hw, x.c.r - DD)], B = hw[vertice(hw, x.c.r + DD)], c = Math.cos(0.384), s = Math.sin(0.384), v = (q, t, a0, b) => { const a = a0 * V3.mano; return P2(q.x + t.tx * a - t.tz * b, q.z + t.tz * a + t.tx * b); }, bz = (p0, c1, c2, p3) => { const o = [p0], n = 7; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; o.push(P2(a * p0.x + b * c1.x + d * c2.x + e * p3.x, a * p0.z + b * c1.z + d * c2.z + e * p3.z)); } o.push(p3); return o; };
     const R = [bz(A, v(A, a0, 80 * c, 80 * s), v(TP, c0, -95, 0), TP), bz(TP, v(TP, c0, 95, 0), v(B, b0, -90 * c, 90 * s), B), bz(B, v(B, b0, -80 * c, -80 * s), v(TM, c0, 95, 0), TM), bz(TM, v(TM, c0, -95, 0), v(A, a0, 90 * c, -90 * s), A)];
     for (const r of R) { if (r.some((q) => agua(q.x, q.z))) return null; if (otras.some((o) => cruces(r, o).length)) return null; if (cruces(r.slice(0, -1), p).some((k) => k.s > 8) || cruces(r.slice(1, -1), hw).length) return null; }
     return R;
@@ -7236,13 +7375,15 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   const ESTILOS_REG = {}; /* lo llena tradiciones.js */
   const hashSemilla = (s) => { let h = (s | 0) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
   const mundoDeSemilla = (s) => { const k = ['llanura', 'valle', 'costa', 'continental', 'valle', 'llanura', 'costa', 'continental', 'valle', 'costa', 'istmo', 'isla', 'llanura', 'archipielago']; /* automático: solo mundos de poca altura; 'montana' hay que elegirlo */ return k[hashSemilla(s) % k.length]; };
-  function make(seed, agua, mundo, estilo, gen) {
+  /* las rampas de la autopista nacen del lado por el que se circula allí; al acabar vuelve la mano de la ciudad abierta (la vista previa también pasa por aquí) */
+  function make(seed, agua, mundo, estilo, gen) { const m = V3.mano; V3.mano = V3.manoDe(estilo); try { return crea(seed, agua, mundo, estilo, gen); } finally { V3.mano = m; } }
+  function crea(seed, agua, mundo, estilo, gen) {
     const reg = { seed: seed | 0, agua: agua || 0, mundo: MUNDOS[mundo] ? mundo : 'continental', estilo: ESTILOS_REG[estilo] ? estilo : 'norte', gen: normGen(gen) };
     reg.rn = reg.gen.rn; reg.RS = PSZ * reg.rn;
     if (reg.gen.real) { reg.real = leeReal(reg.gen.real); reg.arterias = (reg.gen.real.art || []).map((a) => ({ tipo: a[0], pts: a[1] })); reg.pueblos = []; }
     else if (reg.gen.boceto) { reg.arterias = []; reg.pueblos = []; }
     else {
-      const k = [reg.seed, reg.agua, reg.mundo, JSON.stringify(reg.gen)].join('|'); let hd = hidCache.get(k);
+      const k = [V3.mano, reg.seed, reg.agua, reg.mundo, JSON.stringify(reg.gen)].join('|'); let hd = hidCache.get(k);
       if (!hd) { hd = V3.Hidro.construir(reg, (X, Z) => height1(reg, X, Z, true), reg.RS, WL); hidCache.set(k, hd); if (hidCache.size > 3) hidCache.delete(hidCache.keys().next().value); }
       reg.hid = hd; reg.pueblos = hd.pueblos; reg.arterias = hd.arterias.length ? hd.arterias : (hd.arterias = V3.Trazado.deLineas(arterias(reg), sample));
     }
@@ -7711,6 +7852,13 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
      carril (dir 'f' = mismo sentido que el trazo, 'b' = contrario), estac, ciclo, acera, paseo, arbol, mediana, tranvia */
   const PRECIO = { carril: 1.7, estac: 1.0, ciclo: 1.2, acera: 1.4, paseo: 1.8, arbol: 1.8, mediana: 1.5, tranvia: 6, muro: 5 };
   V3.PERFILES = {};
+  /* mano por la que se circula: 1 = derecha, -1 = izquierda. La fija el lugar; carriles, giros, rotondas, rampas y señales salen de aquí */
+  V3.mano = 1;
+  /* sentido (1 = el del trazo) del carril más cercano a una franja que está a o metros del eje */
+  V3.sentidoEn = (tp, o) => { let m = 1e9, d = 1; for (const [L, k] of [[tp.carrilesB, 1], [tp.carrilesF, -1]]) for (const c of L || []) { const e = Math.abs(c - o); if (e < m) { m = e; d = k; } } return d; };
+  /* ¿el carril f trae autos hacia el extremo e (0 o 1)? */
+  V3.llega = (tp, f, e) => (f.dir === 'f') === ((e === 0) === (tp.unico || V3.mano > 0));
+  V3.ponMano = (m) => { V3.mano = m; for (const id in TIPOS) { const t = TIPOS[id]; if ((t.mano || 1) !== m && t.carrilesF.length && t.carrilesB.length) [t.carrilesF, t.carrilesB] = [t.carrilesB, t.carrilesF]; t.mano = m; } };
   V3.definirPerfil = function (id, nombre, franjas, extra) {
     extra = extra || {};
     const w = franjas.reduce((a, f) => a + f.w, 0), hw = w / 2; let x = 0;
@@ -7724,6 +7872,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     tp.hwCalz = hc || hw;
     /* borde de la calzada a cada lado del eje [lado −, lado +]: en perfiles asimétricos (malecón, marginal) no es el mismo */
     { const cz = [0, 0]; for (const f of fr) if (!['acera', 'paseo', 'arbol', 'muro'].includes(f.t)) { cz[0] = Math.max(cz[0], -f.o1); cz[1] = Math.max(cz[1], f.o2); } tp.cz = hc ? cz : [hw, hw]; }
+    if (V3.mano < 0 && F.length && B.length) { tp.carrilesF = B; tp.carrilesB = F; } tp.mano = V3.mano;
     TIPOS[id] = tp; V3.PERFILES[id] = tp; return tp;
   };
   const car = (dir, w) => ({ t: 'carril', w: w || 3.4, dir });
@@ -8727,8 +8876,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         if (nv.some((c) => c.pts.some((q) => q.bridge))) { for (const q of this.segs.values()) q.nuevo = false; return this.rebuild(true); } } /* con el terreno ya cortado, los puentes se recalculan: queda igual que al volver a abrir la partida */
       V3.Cruces.perfilar(this);
       for (const s of this.segs.values()) s.nuevo = false;
-      /* tramos del anillo de una rotonda: un solo sentido, rodeando el centro por la derecha */
-      for (const ch of this.chains) { ch.rot = 0; if (ch.cls !== 'via') continue; for (const q of this.rotondas) { const P = ch.pts; const M = P[P.length >> 1], M0 = P[Math.max(0, (P.length >> 1) - 1)], rl = Math.hypot(M.x - q.x, M.z - q.z) || 1, tl = Math.hypot(M.x - M0.x, M.z - M0.z) || 1; if (P.length > 2 && Math.abs((M.x - q.x) * (M.x - M0.x) + (M.z - q.z) * (M.z - M0.z)) / rl / tl < 0.45 && P.every((v) => { const d = Math.hypot(v.x - q.x, v.z - q.z); return d > q.r * 0.75 && d < q.r * 1.26; })) { const a = P[0], b = P[Math.min(P.length - 1, 2)]; ch.rot = (a.x - q.x) * (b.z - a.z) - (a.z - q.z) * (b.x - a.x) > 0 ? -1 : 1; break; } } }
+      /* tramos del anillo de una rotonda: un solo sentido, rodeando el centro por la mano del lugar */
+      for (const ch of this.chains) { ch.rot = 0; if (ch.cls !== 'via') continue; for (const q of this.rotondas) { const P = ch.pts; const M = P[P.length >> 1], M0 = P[Math.max(0, (P.length >> 1) - 1)], rl = Math.hypot(M.x - q.x, M.z - q.z) || 1, tl = Math.hypot(M.x - M0.x, M.z - M0.z) || 1; if (P.length > 2 && Math.abs((M.x - q.x) * (M.x - M0.x) + (M.z - q.z) * (M.z - M0.z)) / rl / tl < 0.45 && P.every((v) => { const d = Math.hypot(v.x - q.x, v.z - q.z); return d > q.r * 0.75 && d < q.r * 1.26; })) { const a = P[0], b = P[Math.min(P.length - 1, 2)]; ch.rot = (a.x - q.x) * (b.z - a.z) - (a.z - q.z) * (b.x - a.x) > 0 ? -V3.mano : V3.mano; break; } } }
       /* tangentes */
       for (const ch of this.chains) {
         const p = ch.pts, n = p.length;
@@ -8832,7 +8981,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* ¿se puede pasar por este cruce entrando con rumbo (hx,hz) y saliendo con (dx,dz)? Con la isleta cerrada: seguir recto por la avenida o doblar a la derecha */
     giroLibre(nid, hx, hz, dx, dz) {
       const m = this.isletas && this.isletas.get(nid); if (!m) return true; const a = Math.abs(hx * m.dx + hz * m.dz) > 0.8 * Math.hypot(hx, hz), b = Math.abs(dx * m.dx + dz * m.dz) > 0.8 * Math.hypot(dx, dz);
-      if (a && b) return true; if (!a && !b) return false; return hx * dz - hz * dx > 0;
+      if (a && b) return true; if (!a && !b) return false; return (hx * dz - hz * dx) * V3.mano > 0;
     }
     /* qué cambió desde la última vez: casillas de 32 m tocadas por vías nuevas, quitadas o modificadas y por cambios de relieve */
     /* parte de la firma de una cadena con lo que se cambia sin mover la geometría: semáforo de cada nodo, límite y carril bus de cada tramo, peajes sobre ella */
@@ -9182,9 +9331,9 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         ch.bahia = null; if (ch.cls !== 'via' || ch.rot || ch.corto || !ch.tp.franjas || ch.tp.unico || ch.pts.length < 3) continue; const fm = ch.tp.franjas.find((f) => f.t === 'mediana' && f.o1 < 0 && f.o2 > 0); if (!fm || fm.w < 2.6 || ch.tp.carriles < 4 || Math.abs(fm.c) > 0.05) continue;
         const util = ch.len - ch.cutA - ch.cutB, sirve = [0, 1].map((e) => {
           const nid = e ? ch.nb : ch.na, arms = armsDe.get(nid) || [], me = arms.find((m) => m.ch === ch && m.end === e); if (arms.length < 3 || !me || ch.med[e] || (ch.tap && ch.tap[e]) || autoDe.has(nid) || (this.isletas && this.isletas.has(nid)) || arms.some((m) => m.ch.rot || m.ch.tipo === 'rampa')) return false;
-          if (ch.pts.some((q) => (q.bridge || q.tunel) && (e ? ch.len - q.s : q.s) < 40)) return false; return arms.some((m) => { if (m === me || !m.ch.tp.carriles) return false; const s = Math.sin(m.a - me.a), c = Math.cos(m.a - me.a); return s > 0.3 && c > -0.75; }); /* hay calle a la izquierda */
+          if (ch.pts.some((q) => (q.bridge || q.tunel) && (e ? ch.len - q.s : q.s) < 40)) return false; return arms.some((m) => { if (m === me || !m.ch.tp.carriles) return false; const s = Math.sin(m.a - me.a), c = Math.cos(m.a - me.a); return s * V3.mano > 0.3 && c > -0.75; }); /* hay calle del lado del giro largo */
         }); if (!sirve[0] && !sirve[1]) continue;
-        const tot = Math.min(56, util * (sirve[0] && sirve[1] ? 0.44 : 0.8)); if (tot < 26) continue; const T0 = Math.min(20, tot * 0.4); ch.bahia = sirve.map((v, e) => (v ? { T: T0, L: tot - T0, c: 0.2 * (e ? 1 : -1), w: fm.w - 0.4 } : null));
+        const tot = Math.min(56, util * (sirve[0] && sirve[1] ? 0.44 : 0.8)); if (tot < 26) continue; const T0 = Math.min(20, tot * 0.4); ch.bahia = sirve.map((v, e) => (v ? { T: T0, L: tot - T0, c: 0.2 * (e ? 1 : -1) * V3.mano, w: fm.w - 0.4 } : null));
       }
       const D = this.cambio, toca = (x, z) => D.cel.has(Math.floor(x / 32) * 8192 + Math.floor(z / 32)), sucias = D.tes, porT = new Map();
       const deT = (k) => porT.get(k) || (porT.set(k, { ch: [], n: [], r: [] }), porT.get(k)), extremo = new Map();
@@ -9239,7 +9388,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
                 const M = 7; /* sin parqueo a menos de 7 m de un cruce: la acera se ensancha (extensión de esquina) */
                 const lb = ch.entL && ((s) => junto(ch, f.c, s, 4)); if (lb) strip(ch, o1, o2, lf, asf, null, false, 0, (s) => !lb(s)); /* nadie se estaciona frente a la boca de un callejón */
                 strip(ch, o1, o2, lf, V3.tint('asfalto', 0.07), null, false, M, lb); strip(ch, f.c < 0 ? o2 - 0.12 : o1, f.c < 0 ? o2 : o1 + 0.12, lf + 0.03, bla, null, false, M, lb);
-                if (f.ang) { /* en ángulo (60°): rayas inclinadas; se entra de frente desde el carril de ese lado */ const enp = (s) => { let i = 0; while (i < pc.length - 2 && pc[i + 1].s < s) i++; const A = pc[i], B = pc[i + 1], t = V3.clamp((s - A.s) / Math.max(1e-6, B.s - A.s), 0, 1), q = { ...A }; for (const c of ['x', 'y', 'z', 'tx', 'tz', 's']) q[c] = A[c] + (B[c] - A[c]) * t; return q; }, v = f.c < 0 ? 1 : -1, g = (o2 - o1) * 0.55, a0 = f.c < 0 ? o1 : o2, b0 = f.c < 0 ? o2 : o1; for (let s0 = 3; s0 < ch.len - 4; s0 += 3) { const s1 = s0 + v * g; if ((ch.cutA && Math.min(s0, s1) < ch.cutA + M) || (ch.cutB && Math.max(s0, s1) > ch.len - ch.cutB - M) || (lb && lb(s0)) || s1 < 1 || s1 > ch.len - 1) continue; const qa = enp(s1), qb = enp(s0), qa2 = enp(s1 + 0.14), qb2 = enp(s0 + 0.14), y0 = lf + 0.03, A = [P3(qa, a0, y0), P3(qb, b0, y0), P3(qb2, b0, y0), P3(qa2, a0, y0)]; if (f.c < 0) mb.quad(A[0], A[1], A[2], A[3], bla, 1, 1); else mb.quad(A[3], A[2], A[1], A[0], bla, 1, 1); } }
+                if (f.ang) { /* en ángulo (60°): rayas inclinadas; se entra de frente desde el carril de ese lado */ const enp = (s) => { let i = 0; while (i < pc.length - 2 && pc[i + 1].s < s) i++; const A = pc[i], B = pc[i + 1], t = V3.clamp((s - A.s) / Math.max(1e-6, B.s - A.s), 0, 1), q = { ...A }; for (const c of ['x', 'y', 'z', 'tx', 'tz', 's']) q[c] = A[c] + (B[c] - A[c]) * t; return q; }, v = V3.sentidoEn(ch.tp, f.c), g = (o2 - o1) * 0.55, a0 = f.c < 0 ? o1 : o2, b0 = f.c < 0 ? o2 : o1; for (let s0 = 3; s0 < ch.len - 4; s0 += 3) { const s1 = s0 + v * g; if ((ch.cutA && Math.min(s0, s1) < ch.cutA + M) || (ch.cutB && Math.max(s0, s1) > ch.len - ch.cutB - M) || (lb && lb(s0)) || s1 < 1 || s1 > ch.len - 1) continue; const qa = enp(s1), qb = enp(s0), qa2 = enp(s1 + 0.14), qb2 = enp(s0 + 0.14), y0 = lf + 0.03, A = [P3(qa, a0, y0), P3(qb, b0, y0), P3(qb2, b0, y0), P3(qa2, a0, y0)]; if (f.c < 0) mb.quad(A[0], A[1], A[2], A[3], bla, 1, 1); else mb.quad(A[3], A[2], A[1], A[0], bla, 1, 1); } }
                 else for (let s0 = 3; s0 < ch.len; s0 += 6) if ((!ch.cutA || s0 > ch.cutA + M) && (!ch.cutB || s0 < ch.len - ch.cutB - M) && !(lb && lb(s0))) cross(o1 + 0.1, o2 - 0.1, s0, 0.14, bla, lf + 0.03);
                 if (ch.cutA || ch.cutB) { const ei = f.c < 0 ? o2 : o1, ac = V3.col('acera'), bo = V3.col('bordillo');
                   for (let i = 0; i < pc.length - 1; i++) {
@@ -9289,7 +9438,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
                 /* entrada de rotonda: la mediana llega hasta el paso de peatones (sigue como isleta partidora hasta el anillo) */
                 const rE = [0, 1].map((e) => !!armsDe.get(e ? ch.nb : ch.na) && armsDe.get(e ? ch.nb : ch.na).some((m) => m.ch.rot)), kk = (s) => (ch.corto ? 0 : Math.min(ch.cutA ? V3.smoothstep(rE[0] ? -1 : g, rE[0] ? 0 : Tm, s - ch.cutA) : 1, ch.cutB ? V3.smoothstep(rE[1] ? -1 : g, rE[1] ? 0 : Tm, ch.len - ch.cutB - s) : 1));
                 /* con bahía de giro: bordes de la isleta en s (el lado de la llegada se mete hasta dejar 0,4 m) */
-                const bh = ch.bahia, W2 = f.w / 2, borde = (s) => { let a = -W2, b = W2, k = 1; for (const e of [0, 1]) { const B = bh[e], d = e ? ch.len - ch.cutB - s : s - ch.cutA; if (!B) { if (e ? ch.cutB : ch.cutA) k = Math.min(k, V3.smoothstep(g, Tm, d)); continue; } if (d < 5.2) { k = 0; continue; } const m = (f.w - 0.4) * (1 - V3.smoothstep(B.L, B.L + B.T, d)); if (e) b -= m; else a += m; } return k <= 0 ? null : [cc + a * k, cc + b * k]; };
+                const bh = ch.bahia, W2 = f.w / 2, borde = (s) => { let a = -W2, b = W2, k = 1; for (const e of [0, 1]) { const B = bh[e], d = e ? ch.len - ch.cutB - s : s - ch.cutA; if (!B) { if (e ? ch.cutB : ch.cutA) k = Math.min(k, V3.smoothstep(g, Tm, d)); continue; } if (d < 5.2) { k = 0; continue; } const m = (f.w - 0.4) * (1 - V3.smoothstep(B.L, B.L + B.T, d)); if ((e ? 1 : -1) * V3.mano > 0) b -= m; else a += m; } return k <= 0 ? null : [cc + a * k, cc + b * k]; };
                 if (bh) {
                   strip(ch, o1, o2, lf, asf); const con = V3.col('acera'), y = lf + 0.15;
                   for (let i = 0; i < pc.length - 1; i++) {
@@ -9297,8 +9446,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
                     mb.quad(P3(q0, a[0], y), P3(q0, a[1], y), P3(q1, b[1], y), P3(q1, b[0], y), fino ? con : V3.col('pasto'), 1, 1); mb.quad(P3(q0, a[1], lf), P3(q1, b[1], lf), P3(q1, b[1], y), P3(q0, a[1], y), V3.col('bordillo'), 1, 1); mb.quad(P3(q1, b[0], lf), P3(q0, a[0], lf), P3(q0, a[0], y), P3(q1, b[0], y), V3.col('bordillo'), 1, 1);
                   }
                   for (const e of [0, 1]) if (bh[e]) { /* raya continua entre la fila y el carril de al lado, discontinua en la entrada, y flechas */
-                    const B = bh[e], sg = e ? 1 : -1, S0 = (d) => (e ? ch.len - ch.cutB - d : ch.cutA + d), ol = sg * W2; strip(ch, ol - 0.07, ol + 0.07, lf + 0.035, bla, null, false, 0, (s) => { const d = e ? ch.len - ch.cutB - s : s - ch.cutA; return d < 5.2 || d > B.L; }); strip(ch, ol - 0.07, ol + 0.07, lf + 0.035, bla, [1.2, 1.8], false, 0, (s) => { const d = e ? ch.len - ch.cutB - s : s - ch.cutA; return d <= B.L || d > B.L + B.T; });
-                    for (const d of B.L > 24 ? [9.5, B.L - 5] : [Math.min(9.5, B.L - 3)]) { const s = S0(d), q = p[V3.clamp(Math.round(s / ch.len * (p.length - 1)), 0, p.length - 1)], X = q.x - q.tz * B.c, Z = q.z + q.tx * B.c, ux = q.tx * sg, uz = q.tz * sg, y2 = q.y + lf + 0.04, R = (u, r) => [X + ux * u - uz * r, y2, Z + uz * u + ux * r], cara = (...P) => { const v = P.map((w) => mb.vert(w[0], w[1], w[2], 0, 1, 0, 0, 0, bla)); for (let k = 2; k < v.length; k++) upT(v[0], v[k - 1], v[k]); };
+                    const B = bh[e], sg = e ? 1 : -1, S0 = (d) => (e ? ch.len - ch.cutB - d : ch.cutA + d), ol = sg * W2 * V3.mano; strip(ch, ol - 0.07, ol + 0.07, lf + 0.035, bla, null, false, 0, (s) => { const d = e ? ch.len - ch.cutB - s : s - ch.cutA; return d < 5.2 || d > B.L; }); strip(ch, ol - 0.07, ol + 0.07, lf + 0.035, bla, [1.2, 1.8], false, 0, (s) => { const d = e ? ch.len - ch.cutB - s : s - ch.cutA; return d <= B.L || d > B.L + B.T; });
+                    for (const d of B.L > 24 ? [9.5, B.L - 5] : [Math.min(9.5, B.L - 3)]) { const s = S0(d), q = p[V3.clamp(Math.round(s / ch.len * (p.length - 1)), 0, p.length - 1)], X = q.x - q.tz * B.c, Z = q.z + q.tx * B.c, ux = q.tx * sg, uz = q.tz * sg, y2 = q.y + lf + 0.04, R = (u, r0) => { const r = r0 * V3.mano; return [X + ux * u - uz * r, y2, Z + uz * u + ux * r]; }, cara = (...P) => { const v = P.map((w) => mb.vert(w[0], w[1], w[2], 0, 1, 0, 0, 0, bla)); for (let k = 2; k < v.length; k++) upT(v[0], v[k - 1], v[k]); };
                       cara(R(-1.7, 0.32), R(-1.7, 0.56), R(0.7, 0.56), R(0.7, 0.32)); cara(R(0.46, 0.32), R(0.7, 0.32), R(0.7, -0.2), R(0.46, -0.2)); cara(R(0.05, -0.2), R(1.11, -0.2), R(0.58, -0.95)); }
                   }
                 } else for (let i = 0; i < pc.length - 1; i++) {
@@ -9504,7 +9653,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
           if (!(armsDe.get(nid) || []).some((m) => m.ch.rot)) {
             const qa = { ...q, x: q.x + q.tx * 4.1 * sg, z: q.z + q.tz * 4.1 * sg }, qb = { ...q, x: q.x + q.tx * 4.6 * sg, z: q.z + q.tz * 4.6 * sg };
             const bq = ch.bahia && ch.bahia[end], am = armsDe.get(nid) || [], paso = !(this._conSem(nid, am)) && V3.prioridadAlto(am).has(am.findIndex((m) => m.ch === ch && m.end === end)); /* quien lleva la preferencia no tiene línea de pare */
-            if (!paso) for (const f of bq ? [...ch.tp.franjas, { t: 'carril', dir: end === 0 ? 'f' : 'b', o1: bq.c - bq.w / 2, o2: bq.c + bq.w / 2 }] : ch.tp.franjas) { if (f.t !== 'carril' || f.dir !== (end === 0 ? 'f' : 'b')) continue;
+            if (!paso) for (const f of bq ? [...ch.tp.franjas, { t: 'carril', bah: 1, o1: bq.c - bq.w / 2, o2: bq.c + bq.w / 2 }] : ch.tp.franjas) { if (f.t !== 'carril' || !f.bah && !V3.llega(ch.tp, f, end)) continue;
               const a = P3(qa, f.o1 + 0.1, ly + 0.04), b = P3(qa, f.o2 - 0.1, ly + 0.04), c = P3(qb, f.o2 - 0.1, ly + 0.04), d = P3(qb, f.o1 + 0.1, ly + 0.04);
               const vs = [a, b, c, d].map((p) => mb.vert(p[0], p[1], p[2], 0, 1, 0, 0, 0, bla)); upTri(vs[0], vs[1], vs[2]); upTri(vs[0], vs[2], vs[3]); }
           }
@@ -9598,7 +9747,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         const tira = (L) => { for (let i = 0; i < L.length - 1; i++) { let [d0, w0] = L[i], [d1, w1] = L[i + 1]; if (e) { [d0, w0, d1, w1] = [d1, w1, d0, w0]; } mb.quad(pt(d0, -w0, 0.16), pt(d0, w0, 0.16), pt(d1, w1, 0.16), pt(d1, -w1, 0.16), V3.col('acera'), 1, 1); mb.quad(pt(d0, w0, 0), pt(d1, w1, 0), pt(d1, w1, 0.16), pt(d0, w0, 0.16), V3.col('bordillo'), 1, 1); mb.quad(pt(d1, -w1, 0), pt(d0, -w0, 0), pt(d0, -w0, 0.16), pt(d1, -w1, 0.16), V3.col('bordillo'), 1, 1); } };
         const c0 = cut + 3.8, c1 = Math.min(cut + 15, ch.len * 0.45); tira([[c0, 0.05], [c0 + 0.35, w], [c0 + 3, w], [(c0 + c1) / 2 + 1.5, w * 0.7], [c1, 0.1]]); const a0 = Math.max(1.2, ring.hw + 0.9), a1 = cut + 0.6; if (a1 - a0 > 2.4) tira([[a0, 0.12], [a0 + 0.5, w * 1.15], [a1, w]]);
         for (const [d0, d1] of [[c1, Math.min(c1 + 9, ch.len * 0.48)]]) for (const sd of [-1, 1]) mb.quad(...(e ? [pt(d1, sd * 0.14 - 0.06, 0.035), pt(d1, sd * 0.14 + 0.06, 0.035), pt(d0, sd * 0.3 + 0.06, 0.035), pt(d0, sd * 0.3 - 0.06, 0.035)] : [pt(d0, sd * 0.3 - 0.06, 0.035), pt(d0, sd * 0.3 + 0.06, 0.035), pt(d1, sd * 0.14 + 0.06, 0.035), pt(d1, sd * 0.14 - 0.06, 0.035)]), amar, 1, 1);
-        const q = pt(c1 - 1.2, 0, 0.16), dx = Math.cos(m.a), dz = Math.sin(m.a); caja(mb, q[0], q[2], q[1], q[1] + 1.5, 1, 0, 0.035, 0.035, gris); caja(mb, q[0] + dx * 0.06, q[2] + dz * 0.06, q[1] + 1.05, q[1] + 1.6, dx, dz, 0.02, 0.27, new T.Color(0x1f5fa8)); /* señal «paso por la derecha» */
+        const q = pt(c1 - 1.2, 0, 0.16), dx = Math.cos(m.a), dz = Math.sin(m.a); caja(mb, q[0], q[2], q[1], q[1] + 1.5, 1, 0, 0.035, 0.035, gris); caja(mb, q[0] + dx * 0.06, q[2] + dz * 0.06, q[1] + 1.05, q[1] + 1.6, dx, dz, 0.02, 0.27, new T.Color(0x1f5fa8)); /* señal de paso obligado */
       };
       for (const n of noT) { /* bocas de callejón: relleno hasta la acera, línea y señal de alto para el que sale */
         const E = entr.get(n.id); if (!E) continue; for (const m of E.cal) {
@@ -9631,10 +9780,10 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         const pegado = cruceN.some((o) => o !== n && Math.hypot(o.x - n.x, o.z - n.z) < 22); if (pegado && !art) continue; /* nodos pegados en calles chicas: sin mobiliario suelto. En vías anchas forman un solo cruce con semáforo en los brazos de afuera (autos.js los coordina) */
         const hy = (() => { for (const ch of extremo.get(n.id) || nada) { if (ch.na === n.id) return ch.pts[0].y; if (ch.nb === n.id) return ch.pts[ch.pts.length - 1].y; } return this.mundo.heightAt(n.x, n.z); })();
         for (const m of arms) {
-          { const v = m.ch.med[m.end]; if (Math.abs(v) === 1 && v === (m.end ? -1 : 1) * -1) continue; } /* carriles que llegan por el lado sin calles: ni semáforo ni alto */
+          { const v = m.ch.med[m.end]; if (Math.abs(v) === 1 && v === (m.end ? 1 : -1) * V3.mano) continue; } /* carriles que llegan por el lado sin calles: ni semáforo ni alto */
           if (m.ch.pts.some((q) => q.bridge && q.s < 30) || m.ch.len < m.ch.cutA + m.ch.cutB + 10) continue; /* tramo corto entre dos nodos: nada en medio del asfalto */
           if (pegado && m.ch.len < 24) continue; /* el tramo corto de adentro no lleva luz */
-          const d = (m.end ? m.ch.cutB : m.ch.cutA) + 0.7, dx = Math.cos(m.a), dz = Math.sin(m.a), hwc = m.hd, px = dz, pz = -dx; /* lado derecho de quien llega */
+          const d = (m.end ? m.ch.cutB : m.ch.cutA) + 0.7, dx = Math.cos(m.a), dz = Math.sin(m.a), zu = V3.mano < 0 && !m.ch.tp.unico, hwc = zu ? m.hi : m.hd, px = zu ? -dz : dz, pz = zu ? dx : -dx; /* lado de la acera de quien llega */
           const x = n.x + dx * d + px * (hwc + 0.8), z = n.z + dz * d + pz * (hwc + 0.8);
           if (art || n.sem) { semaforo(x, z, hy + 0.28, dx, dz, -px, -pz); sems.push({ x: x - px * 3.6 + dx * 0.19, z: z - pz * 3.6 + dz * 0.19, y: hy + 0.28, dx, dz, nid: n.id, seg: m.end ? m.ch.segs[m.ch.segs.length - 1] : m.ch.segs[0], chid: 0, end: m.end }); }
           else if (m.hw <= mx && m.ch.tp.carriles && !V3.prioridadAlto(arms).has(arms.indexOf(m))) alto(x, z, hy + 0.28, dx, dz);
@@ -10198,7 +10347,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     const W = (a, b) => [q.x + ux * a - uz * b, q.z + uz * a + ux * b];
     /* la autopista debe seguir recta a lo largo de todo el intercambio */
     if (sn) for (let a = -(D * K + 40); a <= D * K + 40; a += 30) { const p = W(a, 0), c = this.cercano(p[0], p[1], 30, (ch) => ch.cls === 'auto'); if (!c || c.d > 5) { res.razon = 'La autopista debe ser recta a lo largo de ' + Math.round(2 * (D * K + 40)) + ' m'; return res; } }
-    const geo = GEOM[tipo](D, 105, H); let costo = 0; res.esc = K; for (const r of geo) r.pts = r.pts.map((p) => [p[0] * K, p[1] * K]);
+    const geo = GEOM[tipo](D, 105, H); if (V3.mano < 0) for (const r of geo) r.pts = r.pts.map((p) => [-p[0], p[1]]); /* por la izquierda, el enlace es su espejo */ let costo = 0; res.esc = K; for (const r of geo) r.pts = r.pts.map((p) => [p[0] * K, p[1] * K]);
     if (res.libre) { const Lh = D * K + 60; geo.unshift({ n: 'Autopista', tipo: 'autopista', pts: [[-Lh, 0], [Lh, 0]], puerto: 'auto' }); }
     for (const r of geo) {
       const tp = TIPOS[r.tipo || 'rampa'], nv = r.nivel | 0; r.w = r.pts.map((p) => W(p[0], p[1])); r.tipoVia = r.tipo || 'rampa';
@@ -11447,7 +11596,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       wt(P(rc[3]), P(rc[0]), r0); wt(P(rc[1]), P(rc[2]), r1);
     };
     E.box = (rc, y0, y1, c) => { if (y0 < E.y0 + 0.5) ocupar(E.pies, rc, y1 - y0); E.plainWalls(rc, y0, y1, c); E.flat(rc, y1, c); };
-    E.tree = (x, z, s) => { if (E.alzado) return; E.copas.push([x, z]); if (arboles) arboles.add(x, z, (() => { const q = V3.azar2(x, z), car = V3.estiloKey === 'caribe'; return q < 0.07 ? (car ? 2 : 3) : q < 0.15 ? 4 : q < 0.32 ? 5 : car && q < 0.5 ? 2 : 0; })(), s || 0.75 + V3.azar2(z, x) * 0.3, 1000000 + lote.id, V3.azar2(x + 3, z) * 6.28); }; /* especie fija por posición: antes cambiaba en cada carga */
+    E.tree = (x, z, s, k) => { if (E.alzado) return; E.copas.push([x, z]); if (arboles) arboles.add(x, z, k == null ? V3.Flora.jardin(V3.azar2(x, z)) : k, s || 0.75 + V3.azar2(z, x) * 0.3, 1000000 + lote.id, V3.azar2(x + 3, z) * 6.28); }; /* especie del lugar, fija por posición */
     return E;
   }
 
@@ -13130,17 +13279,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         break;
       }
       case 'parque': {
-        const tp = def.p.tipo, tr = (u, v, s) => { const p = P(u, v); E.tree(p[0], p[1], s); };
-        E.flat(R(-hw + 0.8, hw - 0.8, -hd + 0.8, hd - 0.8), y0 + 0.06, pas);
-        const cam = R(-1.3, 1.3, -hd + 0.8, hd - 0.8), cam2 = R(-hw + 0.8, hw - 0.8, -1.3, 1.3); E.flat(cam, y0 + 0.1, V3.tint('concreto', 0.3)); E.flat(cam2, y0 + 0.1, V3.tint('concreto', 0.3));
-        const fu = P(0, 0); E.cyl(fu[0], y0, fu[1], tp === 'plaza' ? 3.2 : 2.6, 0.7, C(0xd8d6ce)); E.cyl(fu[0], y0 + 0.7, fu[1], tp === 'plaza' ? 2.8 : 2.2, 0.15, C(0x4aa8c8)); E.cyl(fu[0], y0 + 0.7, fu[1], 0.35, 1.8, C(0xd8d6ce));
-        if (tp === 'plaza') { E.flat(R(-hw + 2, hw - 2, -hd + 2, hd - 2), y0 + 0.08, V3.tint('concreto', 0.2)); for (const [u, v] of [[-8, -8], [8, -8], [-8, 8], [8, 8]]) tr(u, v, 0.7); for (const u of [-6, 6]) E.box(R(u - 1.1, u + 1.1, -4.6, -3.8), y0, y0 + 0.5, C(0x7a5a3a)); }
-        else {
-          if (tp === 'parque') { const lago = circ(P(hw * 0.45, hd * 0.45)[0], P(hw * 0.45, hd * 0.45)[1], 7, 16); E.flat(lago, y0 + 0.12, C(0x3a8fb0)); }
-          if (tp === 'jardin') for (let i = -Math.floor((hw - 8) / 9); i <= (hw - 8) / 9; i++) { if (i === 0) continue; E.box(R(i * 9 - 1, i * 9 + 1, -hd + 6, hd - 6), y0, y0 + 1.1, C(0x3f7a3a)); for (let k = -Math.floor((hd - 6) / 8); k <= (hd - 6) / 8; k++) { if (k % 2) E.box(R(i * 9 - 0.5, i * 9 + 0.5, k * 8 - 0.7, k * 8 + 0.7), y0 + 1.1, y0 + 1.3, C([0xe0507a, 0xf2c94c, 0xb06ae0][(i + k + 99) % 3])); } }
-          const n = Math.round(tp === 'jardin' ? 22 * w * d / 5376 : 14 * w * d / 2704); for (let i = 0; i < n; i++) { const a = i * 2.4 + 0.5, r2 = 0.35 + ((i * 7) % 10) / 16; const u = Math.cos(a) * (hw - 4) * r2, v = Math.sin(a) * (hd - 4) * r2; if (Math.abs(u) < 3 || Math.abs(v) < 3 || (tp === 'parque' && Math.hypot(u - hw * 0.45, v - hd * 0.45) < 9)) continue; /* ni sobre los caminos ni dentro del estanque */ tr(u, v, 0.9 + (i % 3) * 0.12); }
-          for (const u of [-hw * 0.5, hw * 0.5]) E.box(R(u - 1.1, u + 1.1, -4.6, -3.8), y0, y0 + 0.5, C(0x7a5a3a));
-        }
+        V3.parqueLugar(E, def, { P, R, y0, hw, hd, w, d, x: P(0, 0)[0], z: P(0, 0)[1] }); /* verdelugar.js */
         break;
       }
       case 'ayuntamiento': {
@@ -14864,7 +15003,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   add('arbol', 'Roble', '🌳', 'desc', 2.2, 2.2, 90, 0.1, 0.3, 8, 0, 'Árbol de sombra.');
   add('conifera', 'Conífera', '🌲', 'desc', 2.2, 2.2, 90, 0.1, 0.3, 8, 0, 'Árbol de hoja perenne.');
   add('palma', 'Palmera', '🌴', 'desc', 2, 2, 110, 0.1, 0.3, 8, 0, 'Palmera tropical.');
-  add('arboleda', 'Arboleda', '🌳', 'desc', 10, 10, 700, 0.8, 1.6, 60, 0, 'Grupo de seis árboles de varias especies y arbustos.');
+  add('arboleda', 'Arboleda', '🌳', 'desc', 10, 10, 700, 0.8, 1.6, 60, 0, 'Grupo de seis árboles propios del lugar, con arbustos.');
   add('flores', 'Jardín de flores', '🌷', 'desc', 6, 6, 600, 1.2, 1.4, 70, 0, 'Parterre de flores de colores.');
   add('seto', 'Seto', '🌿', 'desc', 6, 1.1, 180, 0.3, 0.4, 10, 1, 'Seto bajo para separar zonas.');
   add('pergola', 'Pérgola', '⛩️', 'desc', 8, 3.6, 1500, 1.5, 1.8, 90, 0, 'Sombra con vigas de madera.');
@@ -14950,7 +15089,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* árboles de relleno: pocos y lejos de caminos y elementos (el jugador añade el resto) */
     const ocup = (u, v, r) => { for (const t of sm) { const c = cercaDeTrazo(t.pts, u, v); if (c && c.d < t.hw + r) return true; } for (const p of it.pk.props) { const c = CAT[p.e]; if (c && Math.hypot(u - p.u, v - p.v) < Math.max(c.w, c.d) / 2 + r) return true; } return false; };
     const sembrados = []; let intentos = Math.min(240, Math.round(it.w * it.d / 40)), nmax = it.def.campus ? Math.min(16, Math.round(area / 500)) : Math.min(60, Math.round(area / 160));
-    while (intentos-- > 0 && sembrados.length < nmax) { const u = (rng() - 0.5) * (it.w - 4), v = (rng() - 0.5) * (it.d - 4), k = rng(), kind = k < 0.55 ? 0 : k < 0.7 ? 1 : k < 0.8 ? 3 : k < 0.9 ? 4 : 5; if (!dentro(it, u, v, 2.2) || ocup(u, v, 2.2)) continue; if (sembrados.some((q) => Math.hypot(q[0] - u, q[1] - v) < 5)) continue; sembrados.push([u, v]); const w = P(u, v); J.arboles.add(w[0], w[1], kind, kind === 5 ? 0.8 : 0.85 + rng() * 0.3, it.ownerId); }
+    while (intentos-- > 0 && sembrados.length < nmax) { const u = (rng() - 0.5) * (it.w - 4), v = (rng() - 0.5) * (it.d - 4), kind = V3.Flora.jardin(rng()); if (!dentro(it, u, v, 2.2) || ocup(u, v, 2.2)) continue; if (sembrados.some((q) => Math.hypot(q[0] - u, q[1] - v) < 5)) continue; sembrados.push([u, v]); const w = P(u, v); J.arboles.add(w[0], w[1], kind, kind === 5 ? 0.8 : 0.85 + rng() * 0.3, it.ownerId); }
     /* elementos */
     for (const p of it.pk.props) { try { dibujarElemento(J, it, E, p); } catch (e) { console.error('[Vallesol] elemento de parque', p.e, e); } }
     return E;
@@ -14972,7 +15111,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       case 'arbol': arbol(0, 0, 0, 1.05 + rng() * 0.2); break;
       case 'conifera': arbol(0, 0, 1, 1.05 + rng() * 0.2); break;
       case 'palma': arbol(0, 0, 2, 1.0 + rng() * 0.2); break;
-      case 'arboleda': for (let i = 0; i < 7; i++) { const a = i * 2.4 + rng(), r = i === 0 ? 0 : 2.4 + rng() * 2.2, k = i < 3 ? 0 : i === 3 ? 1 : i === 4 ? 3 : i === 5 ? 4 : 5; arbol(Math.cos(a) * r, Math.sin(a) * r, k, k === 5 ? 0.8 : 0.85 + rng() * 0.3); } break;
+      case 'arboleda': for (let i = 0; i < 7; i++) { const a = i * 2.4 + rng(), r = i === 0 ? 0 : 2.4 + rng() * 2.2, k = i > 5 ? 5 : V3.Flora.copa(rng()); arbol(Math.cos(a) * r, Math.sin(a) * r, k, k === 5 ? 0.8 : 0.85 + rng() * 0.3); } break;
       case 'flores': { flat(-hw, hw, -hd, hd, 0.1, C(0x5a4030)); box(-hw, hw, -hd, -hd + 0.25, 0, 0.3, C(0xb7b2a4)); box(-hw, hw, hd - 0.25, hd, 0, 0.3, C(0xb7b2a4)); box(-hw, -hw + 0.25, -hd, hd, 0, 0.3, C(0xb7b2a4)); box(hw - 0.25, hw, -hd, hd, 0, 0.3, C(0xb7b2a4)); const cols = [0xe0507a, 0xf2c94c, 0xb06ae0, 0xff8a3c, 0xf4f0e6]; for (let i = 0; i < 26; i++) { const u = (rng() - 0.5) * (c.w - 1.2), v = (rng() - 0.5) * (c.d - 1.2); cyl(u, v, 0.28, 0.36, C(cols[(i * 3 + (rng() * 3 | 0)) % 5]), 0.34, 0.1); } break; }
       case 'seto': box(-hw, hw, -hd, hd, 0, 1.05, C(0x2f6a36)); break;
       case 'pergola': for (const u of [-3.4, -1.1, 1.1, 3.4]) for (const v of [-1.5, 1.5]) box(u - 0.14, u + 0.14, v - 0.14, v + 0.14, 0, 2.7, madera); for (const v of [-1.5, 1.5]) box(-3.7, 3.7, v - 0.14, v + 0.14, 2.7, 2.95, madera); for (let u = -3.6; u <= 3.7; u += 0.7) box(u - 0.1, u + 0.1, -1.8, 1.8, 2.95, 3.1, madera); box(-3.2, 3.2, -0.4, 0.4, 0.4, 0.5, madera); break;
@@ -17148,7 +17287,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* punto del carril a la distancia s: las esquinas se unen en inglete para que el carril no dé saltos de un tramo a otro */
     _carril(l, s, lat) {
       const sp = l.sp, P = l.pts, n = P.length; let i = 1; if (s > 0) { let a = 1, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (sp[m] < s) a = m + 1; else b = m; } i = a; } const A = P[i - 1], C = P[i], dir = (u, v) => { const x = v.x - u.x, z = v.z - u.z, L = Math.hypot(x, z); return L > 0.01 ? [x / L, z / L] : null; }, d = dir(A, C) || [0, 1];
-      const la = lat == null ? 0 : lat * (l.tipo === 'metro' ? 3 : (l.tipo === 'tren' || l.tipo === 'carga') ? 2.6 : C.ce || A.ce || 2.4), nor = (e) => { if (!e) return [-d[1], d[0]]; const c = d[0] * e[0] + d[1] * e[1]; return c < -0.2 ? [-d[1], d[0]] : [-(d[1] + e[1]) / (1 + c), (d[0] + e[0]) / (1 + c)]; };
+      const la = lat == null ? 0 : lat * (l.tipo === 'metro' ? 3 : (l.tipo === 'tren' || l.tipo === 'carga') ? 2.6 : (C.ce || A.ce || 2.4) * (V3.Elev.es(l.tipo) ? 1 : V3.mano)), nor = (e) => { if (!e) return [-d[1], d[0]]; const c = d[0] * e[0] + d[1] * e[1]; return c < -0.2 ? [-d[1], d[0]] : [-(d[1] + e[1]) / (1 + c), (d[0] + e[0]) / (1 + c)]; };
       const n0 = nor(i > 1 && dir(P[i - 2], A)), n1 = nor(i < n - 1 && dir(C, P[i + 1])), t = (s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]), tc = Math.max(0, Math.min(1, t)); /* fuera de la ruta sigue recto */
       return { x: A.x + (C.x - A.x) * t + (n0[0] + (n1[0] - n0[0]) * tc) * la, y: A.y + (C.y - A.y) * tc, z: A.z + (C.z - A.z) * t + (n0[1] + (n1[1] - n0[1]) * tc) * la, dx: d[0], dz: d[1], cr: C.cr };
     }
@@ -17211,7 +17350,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     _buses(l, dt) {
       const tf = this.j.trafico; if (!tf || !tf.listo()) return; const n = l.paradas.length;
       if (l._lg !== tf.gen || l._ln !== l.pts) {
-        l._lg = tf.gen; l._ln = l.pts; l.par = l.paradas.map((q) => { const p = tf.puntoVia(q.x, q.z, 1); if (p) { const a = p.ch.pts, i = Math.min(a.length - 2, Math.max(0, a.findIndex((u) => u.s >= p.s) - 1)), t = a[Math.max(0, i)]; p.dir = -t.tz * q.nx + t.tx * q.nz >= 0 ? 1 : -1; } return p; }); let mx = 0; for (let i = 1; i < n; i++) mx = Math.max(mx, Math.hypot(l.paradas[i].x - l.paradas[i - 1].x, l.paradas[i].z - l.paradas[i - 1].z));
+        l._lg = tf.gen; l._ln = l.pts; l.par = l.paradas.map((q) => { const p = tf.puntoVia(q.x, q.z, 1); if (p) { const a = p.ch.pts, i = Math.min(a.length - 2, Math.max(0, a.findIndex((u) => u.s >= p.s) - 1)), t = a[Math.max(0, i)]; p.dir = (-t.tz * q.nx + t.tx * q.nz) * V3.mano >= 0 ? 1 : -1; } return p; }); let mx = 0; for (let i = 1; i < n; i++) mx = Math.max(mx, Math.hypot(l.paradas[i].x - l.paradas[i - 1].x, l.paradas[i].z - l.paradas[i - 1].z));
         l.circ = n > 2 && Math.hypot(l.paradas[0].x - l.paradas[n - 1].x, l.paradas[0].z - l.paradas[n - 1].z) < mx * 1.25; const ok = l.par.every(Boolean), Z = ok ? tf.lazo(l.circ ? l.par : l.par.concat(l.par.slice(1, -1).reverse()), 1) : null; if (Z) this._cinta(l, Z); else if (ok && !l.sinVuelta) this.j.aviso('🚌 ' + (l.nombre || 'Línea ' + l.id) + ': los autobuses no tienen por dónde dar la vuelta. Pon una rotonda o cierra la calle con otra.'); l.sinVuelta = ok && !Z;
       }
       const sig = (b) => { if (l.circ) b.k = (b.k + 1) % n; else { if (b.k + b.sen < 0 || b.k + b.sen >= n) b.sen = -b.sen; b.k += b.sen; } };
@@ -17319,7 +17458,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       if (m.guia) { this._guiado(m, dt); return; } if (m.fase === 1 && m.wait <= 0) { m.guia = 1; m.ya = 1; m.dir = -1; m.sirena = 0; m.lle = 0; this._guiado(m, dt); return; } /* terminada la emergencia vuelve sin sirena, como los demás */
       if (m.wait > 0) m.wait -= dt; else if (V3.Pasos.frena(m.mesh.position.x, m.mesh.position.z, Math.sin(m.ry || 0), Math.cos(m.ry || 0))) { /* barrera abajo */ } else { m.s += m.dir * m.v * dt; if (m.dir > 0 && m.s >= m.len) { m.s = m.len; m.wait = m.espera || 3; m.fase = 1; if (m.llega) m.llega(m); } else if (m.dir < 0 && m.s <= 0) { m.dead = 1; } }
       const sp = m.sp; let i = 1; while (i < sp.length - 1 && sp[i] < m.s) i++; const a = m.pts[i - 1], c = m.pts[i], t = (m.s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]); const sg = m.wait > 0 && m.fase === 1 ? 1 : m.dir; let dx = c.x - a.x, dz = c.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; /* sentido de la ruta; sg = hacia dónde mira (no da la vuelta hasta que arranca) */
-      const la = sg * (m.sirena && sg > 0 ? c.ci == null ? 0.7 : c.ci : c.ce || a.ce || 2.4); m.lat = m.lat == null ? la : m.wait > 0 ? m.lat : m.lat + Math.max(-3 * dt, Math.min(3 * dt, la - m.lat)); /* con sirena va por el centro de la calle */
+      const la = sg * V3.mano * (m.sirena && sg > 0 ? c.ci == null ? 0.7 : c.ci : c.ce || a.ce || 2.4); m.lat = m.lat == null ? la : m.wait > 0 ? m.lat : m.lat + Math.max(-3 * dt, Math.min(3 * dt, la - m.lat)); /* con sirena va por el centro de la calle */
       m.mesh.position.set(a.x + (c.x - a.x) * t - dz * m.lat, a.y + (c.y - a.y) * t + 0.14, a.z + (c.z - a.z) * t + dx * m.lat); const ry = Math.atan2(dx * sg, dz * sg); let dg = ry - (m.ry == null ? ry : m.ry); dg = Math.atan2(Math.sin(dg), Math.cos(dg)); m.ry = (m.ry == null ? ry : m.ry) + dg * Math.min(1, dt * 6); m.mesh.rotation.y = m.ry; m.mesh.rotation.x = -Math.atan2((c.y - a.y) * sg, L);
     }
     _basura() {
@@ -18439,7 +18578,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     dibujar(T, cnt, cam, fx, M, A) {
       if (!T.mn) return; for (const c of T.mn) {
         const m = T.mod[c.kind]; if (!m || !V3.Vista.ve(c.x, c.y, c.z, 30)) continue; const d2 = (c.x - cam.x) ** 2 + (c.y - cam.y) ** 2 + (c.z - cam.z) ** 2, q = d2 < 40000 ? 0 : 1, o = q ? m.lejos : m.cerca, i = cnt[c.kind][q]++; if (i >= (q ? 500 : 300)) { cnt[c.kind][q]--; continue; }
-        T._mat(M, 0, c.x, c.y + 0.02, c.z, c.hx, 0, c.hz, 1, 1, 1); o.instanceMatrix.array.set(A, i * 16); o.setColorAt(i, c.col); fx.coche(A, m, !!c.fr, c.giro || 0, null);
+        T._mat(M, 0, c.x, c.y + 0.02, c.z, c.hx, 0, c.hz, 1, 1, 1); o.instanceMatrix.array.set(A, i * 16); o.setColorAt(i, c.col); fx.coche(A, m, !!c.fr, (c.tipo === 'out' ? -1 : 1) * (c.giro || 0) * V3.mano, null);
       }
     },
   };
@@ -18447,7 +18586,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
 })();
 
 /* Vallesol v3 — tráfico y peatones.
-   Los autos recorren las cadenas de la red de calles por sus carriles (mano derecha), giran en los cruces por conectores curvos,
+   Los autos recorren las cadenas de la red de calles por sus carriles (por la derecha o la izquierda según el lugar: V3.mano), giran en los cruces por conectores curvos,
    respetan semáforos reales (fase por cruce), paran en las señales de alto de los cruces pequeños, guardan distancia entre sí,
    ceden el paso a quien cruza por la cebra y se estacionan (los parados fijos) en las franjas de parqueo.
    Los peatones caminan por las aceras, doblan las esquinas, cruzan por las cebras cuando no vienen autos y dan la vuelta en los fondos de saco. */
@@ -18471,9 +18610,9 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     return g;
   }
   const BL = [1, 1, 1], VID = [0.16, 0.2, 0.26], NEG = [0.07, 0.07, 0.08];
-  const MODELOS = V3.Veh.L.slice(0, 9).concat(V3.Veh.L.filter((m) => m.id === 'moto' || m.id === 'guagua')), KMOTO = 9, KGUA = 10, PINTURA = V3.Veh.PINTURA, KBUS = 2, KTAXI = 7, KCAM = 8; /* carrocerías en vehiculos.js; el índice 2 es siempre el autobús */
-  const PESO = []; MODELOS.forEach((m, i) => { for (let k = 0; k < m.p; k++) PESO.push(i); }); const PARK = PESO.filter((k) => k !== KTAXI && k !== KCAM && k < KMOTO), PESO_CAR = PESO.concat(Array(34).fill(KMOTO), Array(11).fill(KGUA), Array(8).fill(KTAXI)); /* Caribe: muchos motores, guaguas de ruta y carros de concho */
-  const BUSES = [0xe0a020, 0x2a7ab0, 0xc23b2e, 0x2f8a5a].map((h) => new T.Color(h)), TAXI = new T.Color(MODELOS[KTAXI].col);
+  const MODELOS = V3.Veh.L.slice(0, 9).concat(V3.Veh.L.filter((m) => m.id === 'moto' || m.id === 'guagua' || m.id === 'triciclo')), KMOTO = 9, KGUA = 10, KTRI = 11, PINTURA = V3.Veh.PINTURA, KBUS = 2, KTAXI = 7, KCAM = 8; /* carrocerías en vehiculos.js; el índice 2 es siempre el autobús */
+  const pesos = (w) => { const L = []; MODELOS.forEach((m, i) => { for (let k = w && w[m.id] != null ? w[m.id] : m.p; k > 0; k--) L.push(i); }); return L; };
+  const uno = (L) => L[(rnd() * L.length) | 0];
   const ROPA = [0xc9302c, 0x2c5fa8, 0xe8e8e8, 0x3d7a4a, 0xd9b13b, 0x7a4a8a, 0x2a2d31, 0xe07a30, 0x4fa3b8].map((h) => new T.Color(h));
   const LUZ = [new T.Color(0xff3a2a), new T.Color(0xffb020), new T.Color(0x3cff6a)];
 
@@ -18511,9 +18650,10 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     constructor(j) {
       this.j = j; this.scene = j.scene; this.cars = []; this.peds = []; this.t = 0; this.ref = null; this.cid = 1; this.nodes = new Map(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.on = true; this.dentro = []; this.chB = []; this.cumB = []; this.totB = 0;
       const lam = new T.MeshLambertMaterial({ vertexColors: true });
+      { const f = V3.flotaLugar(), c = (h) => new T.Color(h); this.flo = { bus: f.bus.map(c), taxi: c(f.taxi), tri: (f.tri || [0x1d1f22]).map(c), n: f.n }; this.peso = pesos(f.w); this.park = this.peso.filter((k) => k !== KTAXI && k !== KCAM && k < KMOTO); } /* vehículos del lugar: callelugar.js */
       this.mod = MODELOS.map((m) => {
         const inst = (hi, n, sinSombra) => { const o = new T.InstancedMesh(V3.Veh.geo(m.id, hi), V3.Veh.mat, n); o.frustumCulled = false; o.count = 0; o.visible = false; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.castShadow = !sinSombra; o.setColorAt(0, PINTURA[0]); this.scene.add(o); return o; };
-        return { ...m, cerca: inst(true, 300), lejos: inst(false, 500), pc: m.p && m.id !== 'moto' && m.id !== 'guagua' ? inst(true, 260) : null, pl: m.p && m.id !== 'moto' && m.id !== 'guagua' ? inst(false, 700, true) : null };
+        return { ...m, n: m.id === 'guagua' ? this.flo.n : m.n, cerca: inst(true, 300), lejos: inst(false, 500), pc: m.p && m.id !== 'moto' && m.id !== 'guagua' && m.id !== 'triciclo' ? inst(true, 260) : null, pl: m.p && m.id !== 'moto' && m.id !== 'guagua' && m.id !== 'triciclo' ? inst(false, 700, true) : null };
       });
       const gp = cajas([[-0.1, 0.1, 0, 0.78, -0.17, 0.17, [0.15, 0.17, 0.3]], [-0.12, 0.12, 0.78, 1.45, -0.22, 0.22, BL], [-0.1, 0.1, 1.45, 1.7, -0.1, 0.1, [0.9, 0.72, 0.6]]]);
       this.pm = new T.InstancedMesh(gp, lam, 320); this.pm.frustumCulled = false; this.pm.count = 0; this.pm.castShadow = true; this.pm.instanceMatrix.setUsage(T.DynamicDrawUsage); this.pm.setColorAt(0, ROPA[0]); this.scene.add(this.pm);
@@ -18547,7 +18687,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         for (const [ch, a, b] of L) { const ka = ch.id + ':0', kb = ch.id + ':1'; junta(a, b, a.grp.get(ka) !== b.grp.get(kb)); if (ch.len < 24 && jefe(a) === jefe(b)) { a.lib.add(ka); b.lib.add(kb); } } }
       this.conSem = [...this.nodes.values()].filter((n) => n.sig || n.lider); for (const n of this.conSem) if (n.lider && !this.conSem.includes(n.lider)) this.conSem.push(n.lider); for (const n of this.conSem) n.fs = { g: n.off < 15 ? 0 : 1, f: 0, t: n.off % 15, q: [0, 0], qi: [0, 0], iz: 0 };
       this.cumV = []; let ac = 0; for (const ch of this.chV) { ac += ch.len; this.cumV.push(ac); } this.cumP = []; ac = 0; for (const ch of this.chP) { ac += ch._pp; this.cumP.push(ac); } /* más gente a pie donde se vive cerca del trabajo */ this.cumB = []; ac = 0; for (const ch of this.chB) { ac += ch.len; this.cumB.push(ac); }
-      this.F = null; this.peso = this.j.reg && this.j.reg.estilo === 'caribe' ? PESO_CAR : PESO; this._estacionados(); this._semaforos(); this._repon(guiados);
+      this.F = null;  this._estacionados(); this._semaforos(); this._repon(guiados);
     }
     _pick(list, cum) { const r = rnd() * cum[cum.length - 1]; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; } return list[lo]; }
     /* autos estacionados: en las franjas de la calle (fijos) y en las plazas de cada edificio (según la hora y el uso) */
@@ -18556,19 +18696,19 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       for (const ch of this.chV) {
         if (ch.cls !== 'via' || !ch.tp.estac || !ch.tp.estac.length) continue;
         for (const e of ch.tp.estac) if (e.ang) { /* parqueo en ángulo: un auto cada 3 m, de frente a la acera; se llena más que el de línea */
-          const v = e.o < 0 ? 1 : -1, sg = v, g = e.w * 0.275; for (let s = ch.cutA + 13, k = 0; s < ch.len - ch.cutB - 13; s += 3, k++) { if ((ch.pasos && V3.Pasos.en(ch, s, 14)) || hash(ch.id * 2.3 + e.o, k) > this.ocE + 0.14) continue; const sl = Math.floor((s - 3) / 3) * 3 + 4.5, q = samp(ch, sl + v * g); if (q.tunel) continue;
-            const an = 0.5236 + (hash(ch.id, k * 3) - 0.5) * 0.05, ax = Math.sign(e.o) * Math.cos(an), at = sg * Math.sin(an), hx = q.tx * at - q.tz * ax, hz = q.tz * at + q.tx * ax, l = Math.hypot(hx, hz) || 1; L.push([q.x - q.tz * e.o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * e.o, hx / l, hz / l, PARK[(hash(k * 1.7, ch.id) * PARK.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0]]); } }
+          const v = V3.sentidoEn(ch.tp, e.o), sg = v, g = e.w * 0.275; for (let s = ch.cutA + 13, k = 0; s < ch.len - ch.cutB - 13; s += 3, k++) { if ((ch.pasos && V3.Pasos.en(ch, s, 14)) || hash(ch.id * 2.3 + e.o, k) > this.ocE + 0.14) continue; const sl = Math.floor((s - 3) / 3) * 3 + 4.5, q = samp(ch, sl + v * g); if (q.tunel) continue;
+            const an = 0.5236 + (hash(ch.id, k * 3) - 0.5) * 0.05, ax = Math.sign(e.o) * Math.cos(an), at = sg * Math.sin(an), hx = q.tx * at - q.tz * ax, hz = q.tz * at + q.tx * ax, l = Math.hypot(hx, hz) || 1; L.push([q.x - q.tz * e.o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * e.o, hx / l, hz / l, this.park[(hash(k * 1.7, ch.id) * this.park.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0]]); } }
         for (const e of ch.tp.estac) if (!e.ang) for (let s = ch.cutA + 9 + (ch.tap && ch.tap[0] ? ch.tap[0].L : 0), k = 0; s < ch.len - ch.cutB - 9 - (ch.tap && ch.tap[1] ? ch.tap[1].L : 0); s += 6.4, k++) {
           if (ch.pasos && V3.Pasos.en(ch, s, 14)) continue; /* nada estacionado junto a la vía del tren */
-          if (hash(ch.id * 3.1 + e.o, k) > this.ocE) { this.libres.push({ ch, s, o: e.o, sg: e.o < 0 ? 1 : -1 }); continue; } const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.8); if (q.tunel) continue;
-          const o = e.o + (hash(k, e.o) - 0.5) * 0.24, sg = e.o < 0 ? 1 : -1, yaw = (hash(ch.id, k * 3) - 0.5) * 0.06, hx = sg * q.tx, hz = sg * q.tz, c = Math.cos(yaw), sn = Math.sin(yaw);
-          L.push([q.x - q.tz * o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * o, hx * c - hz * sn, hx * sn + hz * c, PARK[(hash(k * 1.7, ch.id) * PARK.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0], { ch, s, o, sg }]);
+          if (hash(ch.id * 3.1 + e.o, k) > this.ocE) { this.libres.push({ ch, s, o: e.o, sg: V3.sentidoEn(ch.tp, e.o) }); continue; } const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.8); if (q.tunel) continue;
+          const o = e.o + (hash(k, e.o) - 0.5) * 0.24, sg = V3.sentidoEn(ch.tp, e.o), yaw = (hash(ch.id, k * 3) - 0.5) * 0.06, hx = sg * q.tx, hz = sg * q.tz, c = Math.cos(yaw), sn = Math.sin(yaw);
+          L.push([q.x - q.tz * o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * o, hx * c - hz * sn, hx * sn + hz * c, this.park[(hash(k * 1.7, ch.id) * this.park.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0], { ch, s, o, sg }]);
         }
       }
       /* ciudad caribeña densa: en las calles estrechas se parquea con dos ruedas sobre una de las aceras, y por ahí ya no se camina */
       if (this.j.reg && this.j.reg.estilo === 'caribe' && this.j.edificios && this.j.edificios.lotes.size > 1500) for (const ch of this.chV) {
         if (ch.tipo !== 'calle' || ch.nivel || ch.rot || ch.len < 30 || !ch.acs || ch.acs.length < 2 || hash(ch.id, 4.4) > 0.65) continue; const o = ch.acs[hash(ch.id, 7.7) < 0.5 ? 0 : 1], ac = ch.tp.franjas.find((f) => f.t === 'acera' && f.c === o); if (!ac) continue; const sg = Math.sign(o), of = sg * (Math.abs(o) - ac.w / 2 + 0.55); let k = 0;
-        for (let s = ch.cutA + 11; s < ch.len - ch.cutB - 11; s += 5.9) { if (hash(ch.id * 1.7, ++k) > 0.62) continue; const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.7); if (q.tunel || q.bridge) continue; const g = sg < 0 ? 1 : -1; L.push([q.x - q.tz * of, q.y + 0.17, q.z + q.tx * of, g * q.tx, g * q.tz, PARK[(hash(k * 1.7, ch.id) * PARK.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0]]); }
+        for (let s = ch.cutA + 11; s < ch.len - ch.cutB - 11; s += 5.9) { if (hash(ch.id * 1.7, ++k) > 0.62) continue; const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.7); if (q.tunel || q.bridge) continue; const g = sg < 0 ? 1 : -1; L.push([q.x - q.tz * of, q.y + 0.17, q.z + q.tx * of, g * q.tx, g * q.tz, this.park[(hash(k * 1.7, ch.id) * this.park.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0]]); }
         if (k) ch.acs = ch.acs.filter((c) => c !== o);
       }
       this._pk = null;
@@ -18577,7 +18717,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const J = this.j, c = J.cam.position, hr = (J.hora || 12) | 0, nl = J.edificios.lotes.size + J.servicios.items.length * 7, p = this._pk; this._pt = (this._pt || 0) + dt; if (p && Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < 30 && p.hr === hr && (p.nl === nl || this._pt < 2)) { if (this._pv !== V3.Vista.ver) this._aparcaVer(); return; } this._pk = { x: c.x, y: c.y, z: c.z, hr, nl }; this._pt = 0;
       const E = this._est = [], pon = (x, y, z, hx, hz, kind, col) => { const m = this.mod[kind]; if (m && m.pc && (x - c.x) ** 2 + (y - c.y) ** 2 + (z - c.z) ** 2 <= 1e6) E.push([x, y, z, hx, hz, kind, col]); };
       for (const a of this.aparc || []) if (!a.h) pon(...a);
-      const dia = hr >= 8 && hr < 18, plazas = (P, y, oc, id) => { for (let i = 0; i < P.length; i++) { const h = hash(id * 0.37 + i * 3.1, i + 1); if (h > oc) continue; const q = P[i], g = hash(i * 2.3, id) < 0.6 ? 1 : -1, l = Math.hypot(q.nx, q.nz) || 1; pon(q.x, y + (q.dy || 0), q.z, g * q.nx / l, g * q.nz / l, PARK[(hash(id, i * 1.9) * PARK.length) | 0], PINTURA[(hash(i * 4.7, id * 1.3) * PINTURA.length) | 0]); } };
+      const dia = hr >= 8 && hr < 18, plazas = (P, y, oc, id) => { for (let i = 0; i < P.length; i++) { const h = hash(id * 0.37 + i * 3.1, i + 1); if (h > oc) continue; const q = P[i], g = hash(i * 2.3, id) < 0.6 ? 1 : -1, l = Math.hypot(q.nx, q.nz) || 1; pon(q.x, y + (q.dy || 0), q.z, g * q.nx / l, g * q.nz / l, this.park[(hash(id, i * 1.9) * this.park.length) | 0], PINTURA[(hash(i * 4.7, id * 1.3) * PINTURA.length) | 0]); } };
       for (const l of J.edificios.lotes.values()) { const P = l.info && l.info.plazas; if (!Array.isArray(P) || !P.length || l.estado !== 'listo') continue; if (Math.abs(l.cx - c.x) + Math.abs(l.cz - c.z) > 1500) continue; plazas(P, (l.y0 || 0) + 0.09, l.zona === 1 ? (dia ? 0.4 : 0.85) : l.zona === 2 ? (hr >= 9 && hr < 21 ? 0.75 : 0.12) : dia ? 0.7 : 0.2, l.id % 9973); }
       for (const it of J.servicios.items) if (it.plazas && it.plazas.length) plazas(it.plazas, it.y0 + (it.def.neg ? 0.32 : 0.1), it.def.neg ? (it.abierto === false ? 0 : (hr >= 8 && hr < 22 ? 0.3 + 0.55 * Math.min(1, it.ocup || 0.4) : 0.08)) : dia ? 0.65 : 0.25, it.uid * 13 + 5);
       this._aparcaVer();
@@ -18640,7 +18780,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const key = ch.id + '|' + dir + '|' + c; for (const o of this.cars) if (o.key === key && Math.abs(o.d - d) < (o.L + m.L) / 2 + 3.5) return;
       const sal = expo.length ? expo[(rnd() * expo.length) | 0] : null, viaje = sal && sal.ch !== ch ? { o: null, d: sal, m: 'lleva mercancía a ' + V3.Vecindad.nombreDe(sal.x, sal.z), ruta: null, i: 0 } : bus || rnd() > 0.55 ? null : this._viaje(ch, d);
       if (viaje && viaje.o && Math.abs(viaje.o.s - (dir > 0 ? d : ch.len - d)) > 60) viaje.o = null;
-      const car = { viaje, id: this.cid++, kind, L: m.L, lat: kind === KMOTO ? (rnd() < 0.7 ? 0.85 : -0.8) + (rnd() - 0.5) * 0.3 : 0, col: bus || kind === KGUA ? BUSES[(rnd() * BUSES.length) | 0] : kind === KTAXI ? TAXI : PINTURA[(rnd() * PINTURA.length) | 0], st: 'ch', v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, x: 0, y: 0, z: 0, hx: 1, hz: 0 };
+      const car = { viaje, id: this.cid++, kind, L: m.L, lat: kind === KMOTO ? (rnd() < 0.7 ? 0.85 : -0.8) + (rnd() - 0.5) * 0.3 : 0, col: bus || kind === KGUA ? uno(this.flo.bus) : kind === KTAXI ? this.flo.taxi : kind === KTRI ? uno(this.flo.tri) : PINTURA[(rnd() * PINTURA.length) | 0], st: 'ch', v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, x: 0, y: 0, z: 0, hx: 1, hz: 0 };
       this._enCadena(car, ch, dir, c, d); if (!this._elegir(car)) return; car.v = Math.min(car.vmax, 6) * 0.7; const p = pose(ch, dir, c, d, LIFT[ch.tipo] || 0.1); car.x = p.x; car.y = p.y; car.z = p.z; car.hx = p.hx; car.hz = p.hz; car.py = p.y; this.cars.push(car);
     }
     _enCadena(car, ch, dir, c, d) {
@@ -18672,7 +18812,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         const [t, nid, arm] = pop(); if (t > dist.get(arm)) continue; const nd = this.nodes.get(nid), own = nd && nd.arms.find((a) => a.key === arm); if (!own) continue; if (own.ch === meta && arm !== ini) { fin = arm; break; }
         const hx = -own.dx, hz = -own.dz;
         for (const a of nd.arms) {
-          if ((a === own && !((car.jug || car.ext) && nd.arms.length === 1)) || !(a.ch.tp.carriles > 0) || !carr(a.ch, a.end === 0 ? 1 : -1).length) continue; /* el del jugador puede dar la vuelta en un fondo de saco */ const giro = cross2(hx, hz, a.dx, a.dz);
+          if ((a === own && !((car.jug || car.ext) && nd.arms.length === 1)) || !(a.ch.tp.carriles > 0) || !carr(a.ch, a.end === 0 ? 1 : -1).length) continue; /* el del jugador puede dar la vuelta en un fondo de saco */ const giro = cross2(hx, hz, a.dx, a.dz) * V3.mano;
           if (nd.enl && !(a.ch.cls === 'auto' && own.ch.cls === 'auto' ? hx * a.dx + hz * a.dz > 0.5 : (a.ch.cls === 'auto' || own.ch.cls === 'auto') && giro > 0.25)) continue;
           if (nd.isl && !this.j.calles.giroLibre(nid, hx, hz, a.dx, a.dz)) continue;
           const k = a.ch.id + ':' + (a.end ? 0 : 1), q = a.end ? a.ch.na : a.ch.nb, c = t + a.ch.len / (V3.velVia(a.ch) / (1 + Math.max(0, (a.ch._rat || 0) - 0.7) * 1.5)) + (nd.ctl && !a.pri ? 4 : 0) + (a === own && car.ext ? 20 : 0); if (k === ini && a.ch === meta && (!vu || c < vu[0])) vu = [c, arm, a.key]; /* da la vuelta a la manzana y vuelve a la misma calle */ if (c < (dist.has(k) ? dist.get(k) : 1e9)) { dist.set(k, c); prev.set(k, [arm, a.key]); push([c, q, k]); }
@@ -18720,7 +18860,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         const ds = sl.end ? -1 : 1, dens = (sl.ch.cls === 'auto' ? 0.0075 : 0.0045) * (0.6 + 0.8 * Math.min(1.2, sl.ch._rat || 0)) * (1 - 0.6 * noche);
         for (const dir of [1, -1]) { const dch = dir > 0 ? -ds : ds, ls = lanesFor(sl.ch, dch); if (!ls.length) continue; const meta = Math.min(26, Math.max(1, Math.round(sl.c.L * dens * ls.length))); if (dir > 0 && sl.ya) continue; /* los que se van salen solos de la ciudad */
           for (let i = n[dir]; i < meta; i++) { const cam = rnd() < V3.Vecindad.camiones(sl.x, sl.z, dir), kind = cam ? KCAM : this.peso[(rnd() * this.peso.length) | 0], m = this.mod[kind], c = ls[(rnd() * ls.length) | 0], d = sl.ya ? 0 : rnd() * sl.c.L * 0.97, r = c * dch, key = sl.k + '|' + dir + '|' + Math.round(r * 2); if (this.cars.some((o) => o.key === key && Math.abs(o.d - d) < 26)) continue; if (sl.ya && rnd() > 0.02) break;
-            const car = { viaje: null, id: this.cid++, kind, L: m.L, lat: 0, col: kind === KGUA ? BUSES[(rnd() * BUSES.length) | 0] : kind === KTAXI ? TAXI : PINTURA[(rnd() * PINTURA.length) | 0], v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, c, ch: sl.ch, lift: 0.1 }; this._entraFu(car, sl, dir, d, r); if (cam && dir < 0) car.trae = V3.Vecindad.nombreDe(sl.x, sl.z); car.v = car.vmax * 0.9; const p = this._poseFu(sl, dir, d, r); car.x = p.x; car.y = car.py = p.y; car.z = p.z; car.hx = p.hx; car.hz = p.hz; this.cars.push(car); } }
+            const car = { viaje: null, id: this.cid++, kind, L: m.L, lat: 0, col: kind === KGUA ? uno(this.flo.bus) : kind === KTAXI ? this.flo.taxi : kind === KTRI ? uno(this.flo.tri) : PINTURA[(rnd() * PINTURA.length) | 0], v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: (0.85 + rnd() * 0.25) * m.v, c, ch: sl.ch, lift: 0.1 }; this._entraFu(car, sl, dir, d, r); if (cam && dir < 0) car.trae = V3.Vecindad.nombreDe(sl.x, sl.z); car.v = car.vmax * 0.9; const p = this._poseFu(sl, dir, d, r); car.x = p.x; car.y = car.py = p.y; car.z = p.z; car.hx = p.hx; car.hz = p.hz; this.cars.push(car); } }
         sl.ya = 1;
       }
     }
@@ -18730,19 +18870,19 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const carr = car.ext && car.ext.bus ? lanesTodos : lanesFor, hx = -own.dx, hz = -own.dz; let cand = nd.arms.filter((a) => a !== own && a.ch.tp.carriles > 0 && carr(a.ch, a.end === 0 ? 1 : -1).length);
       if (!cand.length) { if (!carr(own.ch, car.dir > 0 ? -1 : 1).length) return false; cand = [own]; }
       if (nd.enl) { /* enlace: solo se entra o se sale por la derecha, nunca se cruza la autopista */
-        const der = (a) => cross2(hx, hz, a.dx, a.dz) > 0.25; cand = cand.filter((a) => a.ch.cls === 'auto' && own.ch.cls === 'auto' ? hx * a.dx + hz * a.dz > 0.5 : (a.ch.cls === 'auto' || own.ch.cls === 'auto') && der(a)); if (!cand.length) return false;
+        const der = (a) => cross2(hx, hz, a.dx, a.dz) * V3.mano > 0.25; cand = cand.filter((a) => a.ch.cls === 'auto' && own.ch.cls === 'auto' ? hx * a.dx + hz * a.dz > 0.5 : (a.ch.cls === 'auto' || own.ch.cls === 'auto') && der(a)); if (!cand.length) return false;
       }
       if (nd.isl) { cand = cand.filter((a) => a === own || this.j.calles.giroLibre(nd.id, hx, hz, a.dx, a.dz)); if (!cand.length) return false; }
-      if (car.noIzq) { const s = cand.filter((a) => a !== own && !(cross2(hx, hz, a.dx, a.dz) < 0 && hx * a.dx + hz * a.dz <= 0.7)); if (s.length) cand = s; }
+      if (car.noIzq) { const s = cand.filter((a) => a !== own && !(cross2(hx, hz, a.dx, a.dz) * V3.mano < 0 && hx * a.dx + hz * a.dz <= 0.7)); if (s.length) cand = s; }
       if (car.noGiro) { const s = cand.filter((a) => a !== own && hx * a.dx + hz * a.dz > 0.7); if (s.length) cand = s; }
       const guia = car.noIzq || car.noGiro ? null : this._siguiente(car, cand); if (guia) cand = [guia];
       const w = cand.map((a) => { const dt = hx * a.dx + hz * a.dz; return a === own ? 0.02 : V3.esCallejon(a.ch) && !V3.esCallejon(own.ch) ? 0.12 : dt > 0.7 ? 3 : dt > -0.3 ? 1.5 : 0.3; }); let tot = 0; for (const x of w) tot += x; let r = rnd() * tot, B = cand[0]; for (let i = 0; i < cand.length; i++) { r -= w[i]; if (r <= 0) { B = cand[i]; break; } }
       const dir2 = B.end === 0 ? 1 : -1, lanes = carr(B.ch, dir2), turn = cross2(hx, hz, B.dx, B.dz), straight = hx * B.dx + hz * B.dz > 0.7; let c2;
-      if (lanes.length === 1) c2 = lanes[0]; else if (straight) { /* de frente se conserva el carril: no se cambia dentro del cruce */ const der = (L, d) => L.slice().sort((a, b) => (b - a) * d), A = der(lanes, dir2), O = der(carr(car.ch, car.dir), car.dir), i = O.findIndex((q) => Math.abs(q - car.c) < 0.1); c2 = car.ext || i === 0 && O.length > 1 ? A[0] : i < 0 || O.length < A.length ? A[(rnd() * A.length) | 0] : O.length === A.length ? A[i] : A[Math.min(i, A.length - 1)]; } else { const sorted = lanes.slice().sort((a, b) => -a * dir2 + b * dir2); c2 = turn < 0 ? sorted[sorted.length - 1] : sorted[0]; } /* derecha = carril más a la derecha, izquierda = el más a la izquierda */
+      if (lanes.length === 1) c2 = lanes[0]; else if (straight) { /* de frente se conserva el carril: no se cambia dentro del cruce */ const der = (L, d) => L.slice().sort((a, b) => (b - a) * d * V3.mano), A = der(lanes, dir2), O = der(carr(car.ch, car.dir), car.dir), i = O.findIndex((q) => Math.abs(q - car.c) < 0.1); c2 = car.ext || i === 0 && O.length > 1 ? A[0] : i < 0 || O.length < A.length ? A[(rnd() * A.length) | 0] : O.length === A.length ? A[i] : A[Math.min(i, A.length - 1)]; } else { const sorted = lanes.slice().sort((a, b) => -a * dir2 + b * dir2); c2 = turn < 0 ? sorted[sorted.length - 1] : sorted[0]; } /* derecha = carril más a la derecha, izquierda = el más a la izquierda */
       const d0 = dir2 > 0 ? B.ch.cutA : B.ch.cutB, pa = pose(car.ch, car.dir, car.c, car.d1, car.lift), pb = pose(B.ch, dir2, c2, Math.min(d0, B.ch.len * 0.5), LIFT[B.ch.tipo] || 0.1);
-      car.next = { ch: B.ch, dir: dir2, c: c2, d0: Math.min(d0, B.ch.len * 0.5), key: B.ch.id + '|' + dir2 + '|' + c2, conn: conector(pa, pb, B === own ? 0.8 : 0.38), giro: B === own ? -1 : straight ? 0 : turn > 0 ? 1 : -1, vc: straight ? 8 : B === own ? 3.2 : 4.6 };
+      car.next = { ch: B.ch, dir: dir2, c: c2, d0: Math.min(d0, B.ch.len * 0.5), key: B.ch.id + '|' + dir2 + '|' + c2, conn: conector(pa, pb, B === own ? 0.8 : 0.38), giro: B === own ? -1 : straight ? 0 : turn * V3.mano > 0 ? 1 : -1, /* 1 = giro corto, sin cruzar el sentido contrario; -1 = giro largo */ vc: straight ? 8 : B === own ? 3.2 : 4.6 };
       const cs = C2(this).get(nd.id + '|' + own.key + '|' + B.key); /* canal de giro a la derecha: sale antes del cruce y no espera el semáforo */
-      if (cs && turn > 0 && car.c === cs.c0 && car.d < car.ch.len - cs.d0 - 2) { car.d1 = car.ch.len - cs.d0; const p0 = pose(car.ch, car.dir, car.c, car.d1, car.lift), p1 = pose(B.ch, dir2, cs.c1, cs.d1, LIFT[B.ch.tipo] || 0.1), D = Math.hypot(p1.x - p0.x, p1.z - p0.z); Object.assign(car.next, { c: cs.c1, d0: cs.d1, key: B.ch.id + '|' + dir2 + '|' + cs.c1, conn: conector(p0, p1, 22 / D), giro: 1, vc: 6, slip: true }); }
+      if (cs && turn * V3.mano > 0 && car.c === cs.c0 && car.d < car.ch.len - cs.d0 - 2) { car.d1 = car.ch.len - cs.d0; const p0 = pose(car.ch, car.dir, car.c, car.d1, car.lift), p1 = pose(B.ch, dir2, cs.c1, cs.d1, LIFT[B.ch.tipo] || 0.1), D = Math.hypot(p1.x - p0.x, p1.z - p0.z); Object.assign(car.next, { c: cs.c1, d0: cs.d1, key: B.ch.id + '|' + dir2 + '|' + cs.c1, conn: conector(p0, p1, 22 / D), giro: 1, vc: 6, slip: true }); }
       return true;
     }
     _cola(nx) { const l = this.lanes.get(nx.key); if (!l || !l.length) return 99; if (nx.slip) { let m = 99; for (const o of l) if (o.d > nx.d0) m = Math.min(m, o.d - o.L / 2 - nx.d0); return m; } const o = l[l.length - 1]; return o.d - o.L / 2 - nx.d0; }
@@ -18788,11 +18928,11 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* obras y choques en la calle: el auto frena, espera hueco en el carril de al lado y los rodea */
     _esquiva(c, dt, vt) {
       let meta = 0, lejos = 1e9; if (c.st === 'ch') for (const o of this.obst) {
-        const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 1600 || o.hx * c.hx + o.hz * c.hz < 0.5) continue; const f = dx * c.hx + dz * c.hz, r = -dx * c.hz + dz * c.hx;
+        const dx = o.x - c.x, dz = o.z - c.z; if (dx * dx + dz * dz > 1600 || o.hx * c.hx + o.hz * c.hz < 0.5) continue; const f = dx * c.hx + dz * c.hz, r = (-dx * c.hz + dz * c.hx) * V3.mano;
         if (f > 27 || f < -o.l - c.L / 2 - 1 || Math.abs(r) > 2.7) continue; meta = Math.min(meta, r - 3); lejos = Math.min(lejos, f - o.l - c.L / 2);
       }
       const e = c.esq || 0; if (meta < 0) { vt = Math.min(vt, 4);
-        if (e > meta + 0.4 && c.stuck < 9) for (const q of this.cars) { if (q === c || q.st !== 'ch') continue; const dx = q.x - c.x, dz = q.z - c.z, f = dx * c.hx + dz * c.hz, r = -dx * c.hz + dz * c.hx; if (f > -c.L - 2 && f < c.L + 2 && r + (q.esq || 0) < -1.2 && r + (q.esq || 0) > meta - 2) { if (lejos < 9) vt = 0; meta = e; break; } }
+        if (e > meta + 0.4 && c.stuck < 9) for (const q of this.cars) { if (q === c || q.st !== 'ch') continue; const dx = q.x - c.x, dz = q.z - c.z, f = dx * c.hx + dz * c.hz, r = (-dx * c.hz + dz * c.hx) * V3.mano; if (f > -c.L - 2 && f < c.L + 2 && r + (q.esq || 0) < -1.2 && r + (q.esq || 0) > meta - 2) { if (lejos < 9) vt = 0; meta = e; break; } }
         if (e > meta + 0.8 && lejos < 3) vt = Math.min(vt, 1.5); }
       c.esq = Math.abs(meta - e) < 0.02 ? meta : e + cl(meta - e, -dt * Math.min(2, c.v), dt * Math.min(1.6, c.v)); return vt;
     }
@@ -18916,9 +19056,9 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const cnt = this.mod.map(() => [0, 0]), cam = this.j.cam.position, fx = this.fx || (this.fx = new V3.Veh.Efectos(this.j)), M = this._M || (this._M = { instanceMatrix: { array: new Float32Array(16) } }), A = M.instanceMatrix.array; fx.ini();
       for (const c of this.cars) {
         if (c.jug || c.ext || (c.tun && !V3.Manejo.tun)) continue; /* el del jugador lo dibuja manejo.js */ if (!V3.Vista.ve(c.x, c.y, c.z, 30)) continue; const m = this.mod[c.kind], d2 = (c.x - cam.x) ** 2 + (c.y - cam.y) ** 2 + (c.z - cam.z) ** 2, q = d2 < 40000 ? 0 : 1, o = q ? m.lejos : m.cerca, i = cnt[c.kind][q]++; if (i >= (q ? 500 : 300)) { cnt[c.kind][q]--; continue; }
-        const cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), hx = c.hx * cp, hz = c.hz * cp, ap = (c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0) + (c.lc || 0);
+        const cp = Math.cos(c.pitch), sp = Math.sin(c.pitch), hx = c.hx * cp, hz = c.hz * cp, ap = ((c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0)) * V3.mano + (c.lc || 0);
         this._mat(M, 0, c.x - c.hz * ap, c.y + 0.02, c.z + c.hx * ap, hx, sp, hz, 1, 1, 1); o.instanceMatrix.array.set(A, i * 16); o.setColorAt(i, c.col);
-        fx.coche(A, m, c.fr > 0, c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro : 0, null);
+        fx.coche(A, m, c.fr > 0, c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro * V3.mano : 0, null);
       }
       if (V3.Parqueo) V3.Parqueo.dibujar(this, cnt, cam, fx, M, A); /* autos que entran y salen de los parqueos */
       fx.sueltos(); fx.fin(); this._aparcar(0.05);
@@ -18952,7 +19092,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   /* entra a la calle más cercana, por el carril de la derecha; con rumbo (hx, hz) conserva el sentido. null = no hay sitio ahora */
   P.pon = function (ext, x, z, hx, hz, ya) {
     const u = this.j.calles.cercano(x, z, 70, (c) => (c.cls === 'via' || c.cls === 'auto') && c.tp.carriles > 0 && c.len > 6 && (carriles(ext, c, 1).length || carriles(ext, c, -1).length)); if (!u) return null;
-    const ch = u.ch, p = u.p, lado = hx != null ? p.tx * hx + p.tz * hz : (x - p.x) * -p.tz + (z - p.z) * p.tx; let dir = lado >= 0 ? 1 : -1; if (ch.rot) dir = ch.rot; if (!carriles(ext, ch, dir).length) dir = -dir; const L = carriles(ext, ch, dir); if (!L.length) return null;
+    const ch = u.ch, p = u.p, lado = hx != null ? p.tx * hx + p.tz * hz : ((x - p.x) * -p.tz + (z - p.z) * p.tx) * V3.mano; let dir = lado >= 0 ? 1 : -1; if (ch.rot) dir = ch.rot; if (!carriles(ext, ch, dir).length) dir = -dir; const L = carriles(ext, ch, dir); if (!L.length) return null;
     const car = { ext, viaje: null, id: this.cid++, kind: 2, L: ext.L, lat: 0, col: null, st: 'ch', v: 0, wait: 0, stuck: 0, hasOcc: false, pitch: 0, vf: ext.vf || 0.9, x: 0, y: 0, z: 0, hx: 1, hz: 0 }; this._enCadena(car, ch, dir, afuera(L), 0);
     car.d = Math.max(car.d0 + 0.5, Math.min(car.d1 - 0.5, dir > 0 ? p.s : ch.len - p.s)); if (!ya) for (const o of this.cars) if (o.key === car.key && Math.abs(o.d - car.d) < (o.L + car.L) / 2 + 2) return null;
     if (!this._elegir(car)) return null; const q = pose(ch, dir, car.c, car.d, car.lift); car.x = q.x; car.y = car.py = q.y; car.z = q.z; car.hx = q.hx; car.hz = q.hz; this.cars.push(car); ext.car = car; ext.pide = 1; return car;
@@ -18966,7 +19106,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   /* calle y altura más cercanas a un punto */
   P.puntoVia = function (x, z, bus) { const c = this.j.calles.cercano(x, z, 90, (q) => q.cls === 'via' && q.tp.carriles > 0 && q.len > 6 && (!bus || q.tp.carriles >= 2)); if (!c) return null; const ch = c.ch, a = Math.min(ch.len / 2, (ch.cutA || 0) + 6), b = Math.max(ch.len / 2, ch.len - (ch.cutB || 0) - 6); return { ch, s: Math.max(a, Math.min(b, c.p.s)) }; };
   P.visteGuiado = function (ext) {
-    const c = ext.car, m = ext.m; if (!c || c.dead) return; const l = (c.ap || 0) * 0.9 + (c.esq || 0) + (c.lc || 0); m.visible = !c.tun || !!V3.Manejo.tun; m.position.set(c.x - c.hz * l, c.y + 0.02, c.z + c.hx * l); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(c.hx, c.hz); m.rotation.x = -c.pitch; m.userData.giro = c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro : 0; m.userData.freno = c.fr > 0;
+    const c = ext.car, m = ext.m; if (!c || c.dead) return; const l = ((c.ap || 0) * 0.9 + (c.esq || 0)) * V3.mano + (c.lc || 0); m.visible = !c.tun || !!V3.Manejo.tun; m.position.set(c.x - c.hz * l, c.y + 0.02, c.z + c.hx * l); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(c.hx, c.hz); m.rotation.x = -c.pitch; m.userData.giro = c.next && c.next.giro && (c.st === 'cn' || c.d1 - c.d < 32) ? c.next.giro * V3.mano : 0; m.userData.freno = c.fr > 0;
   };
   /* carril correcto antes de girar: a la derecha se gira desde el de afuera y a la izquierda desde el de adentro; quien no llegó a tiempo sigue de frente */
   P._ordena = function (car) {
@@ -20547,7 +20687,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const p = this.p; if (!p || p.j !== j) return; if (!this._vive(p, p.casa)) { j.aviso(p.nom + ' ' + p.ape + ' se mudó: su casa ya no está'); this.cerrar(); return; } if (p.lug !== 'casa' && !this._vive(p, this._obj(p, p.lug))) { this._fuera(); p.viaje = null; p.est = 'sitio'; p.lug = 'casa'; p[p.lug] = p[p.lug]; }
       const o = this._obj(p, p.lug); if (p.est === 'sitio') { p.x = this._x(o); p.z = this._z(o); p.y = (o.y0 == null ? j.mundo.heightAt(p.x, p.z) : o.y0) + cl((o.info && o.info.h) || 8, 4, 60); const q = this.toca(p, j.hora); if (q.a !== p.lug && !j.horaCongelada && this._vive(p, this._obj(p, q.a))) this._sale(p, q.a); return; }
       const v = p.viaje; let vm = 1; if (!v.pie && p.ry != null && j.trafico) { /* frena detrás del auto que tenga delante */ const hx = Math.sin(p.ry), hz = Math.cos(p.ry); for (const c of j.trafico.cars) { const dx = c.x - p.x, dz = c.z - p.z; if (dx * dx + dz * dz > 400 || Math.abs(c.y - p.y) > 3 || hx * c.hx + hz * c.hz < 0.3) continue; const f = dx * hx + dz * hz, l = Math.abs(-dx * hz + dz * hx), g = f - 2.3 - c.L / 2; if (f > 0 && l < 1.9 && g < 11) vm = Math.min(vm, cl((c.v + g - 1.5) / v.v, 0, 1)); } } if (vm < 0.05) { v.esp = (v.esp || 0) + dt; if (v.esp > 25) vm = 0.4; } else if (vm > 0.5) v.esp = 0; v.fr = vm < 0.5; v.k = v.k == null ? vm : v.k + cl(vm - v.k, -3 * dt, 0.8 * dt); v.s += v.v * v.k * dt * Math.min(1, 0.35 + v.s / 12); if (v.s >= v.len) { this._llega(p); return; } let i = 1; while (i < v.sp.length - 1 && v.sp[i] < v.s) i++; const a = v.P[i - 1], c = v.P[i], t = (v.s - v.sp[i - 1]) / Math.max(0.01, v.sp[i] - v.sp[i - 1]); let dx = c.x - a.x, dz = c.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
-      let la = c.ce || a.ce || 2.4; if (v.pie) { if ((v.qt = (v.qt || 0) - dt) < 0) { v.qt = 0.5; const q = j.calles.cercano(a.x + (c.x - a.x) * t, a.z + (c.z - a.z) * t, 12); v.hw = q ? q.ch.hw - 1.1 : 3; } la = Math.max(1.5, v.hw || 3); } v.lat = v.lat == null ? la : v.lat + cl(la - v.lat, -2.5 * dt, 2.5 * dt);
+      let la = (c.ce || a.ce || 2.4) * V3.mano; if (v.pie) { if ((v.qt = (v.qt || 0) - dt) < 0) { v.qt = 0.5; const q = j.calles.cercano(a.x + (c.x - a.x) * t, a.z + (c.z - a.z) * t, 12); v.hw = q ? q.ch.hw - 1.1 : 3; } la = Math.max(1.5, v.hw || 3); } v.lat = v.lat == null ? la : v.lat + cl(la - v.lat, -2.5 * dt, 2.5 * dt);
       p.x = a.x + dx * L * t - dz * v.lat; p.z = a.z + dz * L * t + dx * v.lat; p.y = a.y + (c.y - a.y) * t; const ry = Math.atan2(dx, dz); if (p.ry == null) p.ry = ry; p.ry += Math.atan2(Math.sin(ry - p.ry), Math.cos(ry - p.ry)) * Math.min(1, dt * 6);
       if (v.pie) { const q = p.ped; q.st = 'w'; q.x = p.x; q.y = p.y + 0.2; q.z = p.z; q.hx = Math.sin(p.ry); q.hz = Math.cos(p.ry); V3.Gente.avanza(q, dt, Math.min(2.6, v.v)); } else if (p.ex) { p.ex.mesh.position.set(p.x, p.y + 0.14, p.z); p.ex.mesh.rotation.y = p.ry; p.ex.mesh.rotation.x = -Math.atan2(c.y - a.y, L); p.ex.freno = v.fr || v.len - v.s < 14; }
     },
@@ -20704,8 +20844,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     },
     clic(j, id, x, z) {
       const y0 = j.mundo.heightAt(x, z), v = this.via(j, x, z, null, 40); if (!v || v.tun) { j.aviso('Toca una calle para empezar a manejar'); return; } if (V3.Foto && V3.Foto.on) V3.Foto.cerrar();
-      const LF = V3.Trafico.util.lanesFor; let s = (x - v.x) * -v.tz + (z - v.z) * v.tx >= 0 ? 1 : -1; if (!LF(v.ch, s).length && LF(v.ch, -s).length) s = -s; const L = LF(v.ch, s), c = L.length ? L.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a)) : 2.4, hx = v.tx * s, hz = v.tz * s;
-      setTimeout(() => { j.setTool(null); V3.UI.cerrar(); this.empezar(j, id, { x: v.x - hz * c, z: v.z + hx * c, y: v.y, h: Math.atan2(hx, hz) }); }, 0);
+      const LF = V3.Trafico.util.lanesFor; let s = ((x - v.x) * -v.tz + (z - v.z) * v.tx) * V3.mano >= 0 ? 1 : -1; if (!LF(v.ch, s).length && LF(v.ch, -s).length) s = -s; const L = LF(v.ch, s), c = L.length ? L.reduce((a, b) => (Math.abs(b) > Math.abs(a) ? b : a)) : 2.4 * s * V3.mano, hx = v.tx * s, hz = v.tz * s;
+      setTimeout(() => { j.setTool(null); V3.UI.cerrar(); this.empezar(j, id, { x: v.x - v.tz * c, z: v.z + v.tx * c, y: v.y, h: Math.atan2(hx, hz) }); }, 0);
     },
     empezar(j, id, p) {
       if (!VEH[id] || !p || ![p.x, p.y, p.z, p.h].every(Number.isFinite)) return;
@@ -20733,7 +20873,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     },
     _pone() { const m = this.ex.mesh, p = this.p; m.position.set(p.x, p.y, p.z); m.rotation.set(this.pit || 0, p.h, this.roll || 0); const c = this.j.camTarget; c.set(p.x, p.y, p.z); this.j.camDist = 105; },
     _cerca(j, x, z, y, hx, hz) {
-      const C = j.trafico ? j.trafico.cars : [], S = this.L / 2; for (const c of C) { if ((c.tun && !this.tun) || Math.abs(c.y - y) > 2.6) continue; const lt = (c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0), dx = c.x - c.hz * lt - x, dz = c.z + c.hx * lt - z; if (dx * dx + dz * dz > 200) continue; const f = dx * hx + dz * hz, r = -dx * hz + dz * hx, co = Math.abs(hx * c.hx + hz * c.hz), a = S + lp(0.95, c.L / 2, co), b = this.W / 2 + lp(c.L / 2, 0.9, co); if (Math.abs(f) < a && Math.abs(r) < b) return { c, f, r, a, b, vx: c.hx * c.v, vz: c.hz * c.v }; }
+      const C = j.trafico ? j.trafico.cars : [], S = this.L / 2; for (const c of C) { if ((c.tun && !this.tun) || Math.abs(c.y - y) > 2.6) continue; const lt = ((c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0)) * V3.mano, dx = c.x - c.hz * lt - x, dz = c.z + c.hx * lt - z; if (dx * dx + dz * dz > 200) continue; const f = dx * hx + dz * hz, r = -dx * hz + dz * hx, co = Math.abs(hx * c.hx + hz * c.hz), a = S + lp(0.95, c.L / 2, co), b = this.W / 2 + lp(c.L / 2, 0.9, co); if (Math.abs(f) < a && Math.abs(r) < b) return { c, f, r, a, b, vx: c.hx * c.v, vz: c.hz * c.v }; }
       for (const m of j.vida ? j.vida.movs : []) { const q = m.mesh.position, dx = q.x - x, dz = q.z - z; if (dx * dx + dz * dz > 90 || Math.abs(q.y - y) > 2.6) continue; const f = dx * hx + dz * hz, r = -dx * hz + dz * hx; if (Math.abs(f) < S + 2 && Math.abs(r) < this.W / 2 + 1) return { f, r, a: S + 2, b: this.W / 2 + 1, vx: 0, vz: 0 }; } return null;
     },
     /* lo esquiva el tráfico que viene detrás en su mismo sentido */
@@ -20748,7 +20888,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* ---------- encargos ---------- */
     _punto(o) { const S = this.j.servicios; S._grafo(); const x = o.cx == null ? o.x : o.cx, z = o.cz == null ? o.z : o.cz, v = this.via(this.j, x, z, null, 95); return v ? { x: v.x, z: v.z, y: v.y, o } : null; },
     _lote(f, a, b) { const p = this.p, L = []; if (V3.Piloto.c) b = Math.max(a + 150, b * 0.5); /* yendo solo, encargos más cortos */ for (const l of this.j.edificios.lotes.values()) { if (!l.info || l.estado !== 'listo' || !f(l)) continue; const d = Math.hypot(l.cx - p.x, l.cz - p.z); if (d > a && d < b) L.push(l); } for (let i = 0; i < 12 && L.length; i++) { const q = this._punto(L.splice((Math.random() * L.length) | 0, 1)[0]); if (q && this._ruta(p, q)) return q; } return null; },
-    _ruta(a, b) { const S = this.j.servicios, n0 = S._nodoDe(a.x, a.z), n1 = S._nodoDe(b.x, b.z); if (!n0 || !n1) return null; let P = n0.n === n1.n ? [] : this.j.vida._pts(n0.n, n1.n); if (!P) return null; P = P.map((q, i) => { /* por el carril derecho */ const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, c = Math.min(q.ce || 2.4, 6); return { x: q.x - dz / l * c, y: q.y, z: q.z + dx / l * c }; }); while (P.length > 1 && Math.hypot(P[1].x - a.x, P[1].z - a.z) < Math.hypot(P[0].x - P[1].x, P[0].z - P[1].z)) P.shift(); P.unshift({ x: a.x, y: a.y, z: a.z }); P.push({ x: b.x, y: b.y, z: b.z }); let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); P.len = l; return P; },
+    _ruta(a, b) { const S = this.j.servicios, n0 = S._nodoDe(a.x, a.z), n1 = S._nodoDe(b.x, b.z); if (!n0 || !n1) return null; let P = n0.n === n1.n ? [] : this.j.vida._pts(n0.n, n1.n); if (!P) return null; P = P.map((q, i) => { /* por su carril */ const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1, c = Math.min(q.ce || 2.4, 6) * V3.mano; return { x: q.x - dz / l * c, y: q.y, z: q.z + dx / l * c }; }); while (P.length > 1 && Math.hypot(P[1].x - a.x, P[1].z - a.z) < Math.hypot(P[0].x - P[1].x, P[0].z - P[1].z)) P.shift(); P.unshift({ x: a.x, y: a.y, z: a.z }); P.push({ x: b.x, y: b.y, z: b.z }); let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i].x - P[i - 1].x, P[i].z - P[i - 1].z); P.len = l; return P; },
     pedir(solo) {
       const j = this.j, en = this.D.en, N = (o) => this._nom(o), cas = (l) => l.info.pop > 0, com = (l) => l.zona === 2 || l.info.zona === 2, P = []; let tit = ''; const pon = (q, t, para) => { if (q) P.push({ q, t, para }); return q; };
       if (en === 'taxi') { tit = 'Carrera de taxi'; const a = pon(this._lote(cas, 60, 450), 'Recoge al pasajero', 1); if (a) pon(this._lote((l) => !cas(l) || Math.random() < 0.3, 250, 1100), 'Llévalo a su destino', 1); }
@@ -20849,7 +20989,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* ---------- cada cuadro: copia la posición de su auto del tráfico ---------- */
     paso(dt) {
       let c = this.c; const j = M.j, t = j.trafico, p = M.p; if (c.dead || !t.cars.includes(c)) { /* se rehizo la red o la calle se acaba: busca otro carril */ const k = c.ch.id + '|' + c.dir; this.c = null; if (!this.entra(c.dead ? k : null)) { this.fijo = true; M.v = 0; j.aviso('La calle termina aquí: toma tú el control'); this.rotulo(); return; } c = this.c; }
-      const k = Math.exp(-dt * 1.5), hc = Math.atan2(c.hx, c.hz), la = (c.lat || 0) + (c.esq || 0), x = c.x - c.hz * la, z = c.z + c.hx * la; this.dx *= k; this.dz *= k; this.dh *= Math.exp(-dt * 2.6); const h0 = p.h, X = x + this.dx, Z = z + this.dz; M.km += Math.min(5, Math.hypot(X - p.x, Z - p.z)); p.x = X; p.z = Z; p.y += (c.y - p.y) * Math.min(1, dt * 14); if (Math.abs(p.y - c.y) > 2.5) p.y = c.y; { const e = ang(hc + this.dh - p.h), m = (0.5 + Math.min(2.6, c.v * 0.55)) * dt; p.h += cl(e * Math.min(1, dt * 14), -m, m); } /* gira como un auto, nunca de golpe */
+      const k = Math.exp(-dt * 1.5), hc = Math.atan2(c.hx, c.hz), la = ((c.lat || 0) + (c.esq || 0)) * V3.mano, x = c.x - c.hz * la, z = c.z + c.hx * la; this.dx *= k; this.dz *= k; this.dh *= Math.exp(-dt * 2.6); const h0 = p.h, X = x + this.dx, Z = z + this.dz; M.km += Math.min(5, Math.hypot(X - p.x, Z - p.z)); p.x = X; p.z = Z; p.y += (c.y - p.y) * Math.min(1, dt * 14); if (Math.abs(p.y - c.y) > 2.5) p.y = c.y; { const e = ang(hc + this.dh - p.h), m = (0.5 + Math.min(2.6, c.v * 0.55)) * dt; p.h += cl(e * Math.min(1, dt * 14), -m, m); } /* gira como un auto, nunca de golpe */
       const gr = ang(p.h - h0) / dt, ac = c.v - M.v; M.v = c.v; M.st = 0; M.tun = !!c.tun; if (M.tm) M.tm.visible = M.tun; M.pit = (M.pit || 0) + (-c.pitch - (M.pit || 0)) * Math.min(1, dt * 8); M.roll += (cl(gr * c.v * 0.006, -0.05, 0.05) - M.roll) * Math.min(1, dt * 6); M.ex.freno = !!c.fr; M.ex.sir = M.sir ? M : null; c.vf = cl(M.D.v / 34, 0.85, 1.2) * (M.sir ? 1.2 : 1);
       /* el camino calculado se pinta en cuanto lo hay */
       const r = c.viaje && c.viaje.ruta; if (r && r !== this.pin) { this.pin = r; this.traza(); }
@@ -20943,7 +21083,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     },
     _auto() {
       const j = this.j, t = j.trafico, L = t ? t.cars.filter((c) => c.st === 'ch' && !c.tun && !c.dead && c.v > 2) : []; if (!L.length) return null; const c = uno(L), m = V3.Veh.L[c.kind] || {}; let yv = Math.atan2(c.hx, c.hz);
-      return { L: c.L, H: m.H || 1.6, ic: m.ic || '🚗', n: m.n || 'Auto', sub: () => { const v = c.viaje; return v && v.m ? 'Viaje: ' + String(v.m).toLowerCase() : Math.round(c.v * 3.6) + ' km/h'; }, pos: () => { if (c.dead || c.tun || !t.cars.includes(c)) return null; const l = (c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0); yv = Math.atan2(c.hx, c.hz); return { x: c.x - c.hz * l, y: c.y, z: c.z + c.hx * l, h: yv, v: c.v }; } };
+      return { L: c.L, H: m.H || 1.6, ic: m.ic || '🚗', n: m.n || 'Auto', sub: () => { const v = c.viaje; return v && v.m ? 'Viaje: ' + String(v.m).toLowerCase() : Math.round(c.v * 3.6) + ' km/h'; }, pos: () => { if (c.dead || c.tun || !t.cars.includes(c)) return null; const l = ((c.ap || 0) * 0.9 + (c.lat || 0) + (c.esq || 0)) * V3.mano; yv = Math.atan2(c.hx, c.hz); return { x: c.x - c.hz * l, y: c.y, z: c.z + c.hx * l, h: yv, v: c.v }; } };
     },
     _linea() {
       const j = this.j, L = []; for (const l of (j.transporte && j.transporte.lineas) || []) { if (l.tipo === 'metro' || l.sinRuta) continue; for (const b of l.buses || []) { const m = b.mesh; if (m && m.position && (m.position.x || m.position.z)) L.push([l, b]); } } if (!L.length) return null; const [l, b] = uno(L), m = b.mesh, t = IC[l.tipo || 'bus'] || IC.bus, gr = l.tipo && l.tipo !== 'bus', q = new T.Vector3(), d = new T.Vector3(); let u = null, h = null;
@@ -21936,9 +22076,15 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
           { id: 'sombrillas', icon: '⛱️', nombre: 'Sombrillas', desc: 'Pinta sombrillas y tumbonas sobre la arena. Ⓥ 4 cada una; se quitan con Talar.', tool: { k: 'flora', m: 'sombrilla' } },
           { id: 'malecon', icon: '🌊', nombre: 'Malecón', desc: 'Paseo marítimo con muro, farolas, bancos, palmeras y escaleras a la arena. Traza a lo largo de la orilla: el muro se pone solo del lado del agua.', perfil: 'malecon', tool: { k: 'via', tipo: 'malecon' } }] },
         { icon: '🌳', nombre: 'Flora', items: [
-          { id: 'roble', icon: '🌳', nombre: 'Plantar árboles', desc: 'Pinta árboles.', tool: { k: 'flora', m: 'plantar', kind: 0 } },
+          { id: 'roble', icon: '🌳', nombre: 'Árboles del lugar', desc: 'Pinta la mezcla de árboles y arbustos propia de esta ciudad.', tool: { k: 'flora', m: 'plantar' } },
           { id: 'conifera', icon: '🌲', nombre: 'Plantar coníferas', desc: 'Pinta coníferas.', tool: { k: 'flora', m: 'plantar', kind: 1 } },
           { id: 'palma', icon: '🌴', nombre: 'Plantar palmeras', desc: 'Pinta palmeras.', tool: { k: 'flora', m: 'plantar', kind: 2 } },
+          { id: 'cipres', icon: '🌲', nombre: 'Cipreses', desc: 'Altos y estrechos.', tool: { k: 'flora', m: 'plantar', kind: 10 } },
+          { id: 'olivo', icon: '🌳', nombre: 'Olivos', desc: 'Bajos, de copa gris verdosa.', tool: { k: 'flora', m: 'plantar', kind: 15 } },
+          { id: 'acacia', icon: '🌳', nombre: 'Acacias', desc: 'Copa plana y ancha.', tool: { k: 'flora', m: 'plantar', kind: 11 } },
+          { id: 'jacaranda', icon: '🌳', nombre: 'Jacarandás', desc: 'En flor, de color violeta.', tool: { k: 'flora', m: 'plantar', kind: 13 } },
+          { id: 'cerezo', icon: '🌸', nombre: 'Cerezos', desc: 'En flor, de color rosa.', tool: { k: 'flora', m: 'plantar', kind: 12 } },
+          { id: 'bambu', icon: '🎋', nombre: 'Bambú', desc: 'Matas altas de cañas.', tool: { k: 'flora', m: 'plantar', kind: 14 } },
           { id: 'talar', icon: '🪓', nombre: 'Talar', desc: 'Quita árboles.', tool: { k: 'flora', m: 'talar' } }] }] },
       { id: 'zonas', icon: '🏘️', aro: '#9ccc3c', nombre: 'Zonas', subs: [
         { icon: '📐', nombre: 'Lotes', items: [
@@ -22024,7 +22170,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
   const usos = () => ['Vivienda', 'Comercio', 'Oficinas', 'Industria', 'Mixto'].map((nombre) => ({ icon: '', nombre, uso: 1, get items() {
     const Z = V3.TIPOS_ZONA, B = V3.Ico.barrio, L = nombre === 'Mixto' ? TIPOS.filter((q) => q[0] > 3 && q[0] < 10).map(([n, ic, nom, d]) => ({ id: 'tz' + n, icon: ic, nombre: nom, desc: d, dens: n === 7 || n === 9 ? 1 : 2, tool: { k: 'lote', tipo: n } }))
       : TAM[nombre].map(([t, dens, n, d], i) => ({ id: 'zn' + t + '_' + dens, icon: '', nombre: n, nota: 'Densidad ' + NIV[dens], desc: (V3.TAMANOS[t + '_' + dens] || {}).d || d, dens, dib: B({ id: 'zn' + t + dens, z: Z[t].zona, pisos: [0, t === 3 ? 1 : 2, t === 11 ? 3 : 5, t === 3 ? 3 : 12][dens], hilera: t === 11, verde: dens === 1 ? 3 : 0 }), tool: { k: 'lote', tipo: t } }));
-    V3.ESTILOS_MANZANA.filter((q) => USO(q) === nombre).forEach((q, i) => L.push({ id: 'be_' + q.id, icon: '', nombre: q.n, desc: q.d, estilo: q.id, sep: i ? '' : 'Barrios', dib: B({ id: q.id, z: Z[q.t].zona, pisos: q.mx || (q.dd > 1 ? 2 : 1), hilera: q.t === 11, verde: q.ve }), tool: { k: 'lote', tipo: q.t } }));
+    let gr = ''; const grupo = (q) => (!q.lg ? 'Barrios' : q.lg === V3.estiloKey ? 'Barrios de aquí' : 'De otros lugares'); V3.barriosDe((q) => USO(q) === nombre).forEach((q) => L.push({ id: 'be_' + q.id, icon: '', nombre: q.n, desc: q.d, estilo: q.id, sep: gr === grupo(q) ? '' : (gr = grupo(q)), dib: B({ id: q.id, z: Z[q.t].zona, pisos: q.mx || (q.dd > 1 ? 2 : 1), hilera: q.t === 11, verde: q.ve }), tool: { k: 'lote', tipo: q.t } }));
     if (V3.NX) V3.NX.misBarrios().forEach((n, i) => L.push({ id: 'mb_' + i, icon: '', nombre: n, desc: 'Tus ajustes guardados', mio: i, sep: i ? '' : 'Míos', dib: B({ id: n, z: { Comercio: 2, Oficinas: 2, Industria: 3 }[nombre] || 1, pisos: 3, verde: 2 }), tool: { k: 'lote', tipo: nombre === 'Mixto' ? 4 : TAM[nombre][0][0] } }));
     return L; } }));
   function reagrupa(M) {
@@ -22086,7 +22232,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
         if (f.t === 'acera') c = '#b9b3a6'; else if (f.t === 'paseo') c = '#d3c4a0'; else if (f.t === 'ciclo') c = '#3f9a63'; else if (f.t === 'estac') c = '#4b4f56'; else if (f.t === 'arbol') c = '#7da35a'; else if (f.t === 'mediana') c = '#7c9a62'; else if (f.t === 'tranvia') c = '#5a5e66'; else if (f.t === 'muro') c = '#8f9296';
         g.fillStyle = c; g.fillRect(x, yB, w, hB);
         const cx = x + w / 2, cy = yB + hB / 2;
-        if (f.t === 'carril') { g.strokeStyle = '#ecece4'; g.fillStyle = '#ecece4'; g.lineWidth = 1.4; g.beginPath(); const d = f.dir === 'f' ? 1 : -1; g.moveTo(cx - 4 * d, cy); g.lineTo(cx + 4 * d, cy); g.stroke(); g.beginPath(); g.moveTo(cx + 5.5 * d, cy); g.lineTo(cx + 1.5 * d, cy - 3); g.lineTo(cx + 1.5 * d, cy + 3); g.closePath(); g.fill(); }
+        if (f.t === 'carril') { g.strokeStyle = '#ecece4'; g.fillStyle = '#ecece4'; g.lineWidth = 1.4; g.beginPath(); const d = (f.dir === 'f' ? 1 : -1) * (tp.unico ? 1 : V3.mano); g.moveTo(cx - 4 * d, cy); g.lineTo(cx + 4 * d, cy); g.stroke(); g.beginPath(); g.moveTo(cx + 5.5 * d, cy); g.lineTo(cx + 1.5 * d, cy - 3); g.lineTo(cx + 1.5 * d, cy + 3); g.closePath(); g.fill(); }
         else if (f.t === 'estac') { g.strokeStyle = '#d9d9d0'; g.lineWidth = 1; g.strokeRect(x + 1.5, yB + 4, Math.max(2, w - 3), hB - 8); g.fillStyle = '#d9d9d0'; g.font = 'bold 9px system-ui'; g.textAlign = 'center'; g.fillText('P', cx, cy + 3.5); }
         else if (f.t === 'arbol' || (f.t === 'mediana' && f.arbol)) { g.fillStyle = '#2f7a3a'; g.beginPath(); g.arc(cx, cy, Math.max(3, Math.min(6, w * 0.55)), 0, 7); g.fill(); g.fillStyle = '#4fae52'; g.beginPath(); g.arc(cx - 1, cy - 1, Math.max(2, Math.min(4, w * 0.35)), 0, 7); g.fill(); }
         else if (f.t === 'ciclo') { g.strokeStyle = '#e8f5ec'; g.lineWidth = 1.1; g.beginPath(); g.arc(cx - 3, cy + 2, 2.2, 0, 7); g.arc(cx + 3, cy + 2, 2.2, 0, 7); g.stroke(); g.beginPath(); g.moveTo(cx - 3, cy + 2); g.lineTo(cx, cy - 2); g.lineTo(cx + 3, cy + 2); g.stroke(); }
@@ -23356,7 +23502,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
    so ingreso(0 auto,1 económico,2 estándar,3 lujoso) · mn/mx pisos mínimo y máximo · an ancho de lote · fo fondo · ll reparto
    md medidas reales del edificio, en metros: [retiro, ancho mín, ancho máx, fondo mín, fondo máx] (0 = las del generador). Son los cuartiles medidos en el barrio
    que se nombra en la descripción (huellas de Overture Maps / OpenStreetMap, dic 2026; tabla en datos-barrios/). Mandan sobre re y hu mientras el jugador no los cambie.
-   su edificios sueltos: nunca se cierran en manzana · nh no hilera · sec/pct uso secundario y proporción · mov movimiento de arquitectura (clave de V3.MOV; null = el de la región) */
+   su edificios sueltos: nunca se cierran en manzana · nh no hilera · sec/pct uso secundario y proporción · lg lugar (V3.LUGARES) · mov movimiento de arquitectura (clave de V3.MOV; null = el de la región) */
 (function () {
   'use strict';
   const V3 = window.V3;
@@ -23370,34 +23516,63 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
   MOV.brownstone = { ...V, n: 'Brownstone', fac: ['piedra', 'piedra', 'ladrillo'], pint: { piedra: [0x8a5a44, 0x7a4a3a, 0x9a6a50, 0x6e4a3c], ladrillo: [0xb9917e, 0xa8806e], estuco: [0x8a5a44], madera: [0x8a5a44] }, acentos: [0x2f2a28, 0xf1ead9], plano: true, corona: ['plano'], tejas: TJ, rel: 'victoriano', est: { casaFac: ['piedra'], forma: [0, 0, 0], pisos2: 1, porche: 0, garaje: 0, cerca: 0 } };
   MOV.rowphilly = { ...V, n: 'Row house de ladrillo', fac: ['ladrillo'], pint: { ladrillo: [0xffffff, 0xe3cbbd, 0xd9b9a6, 0xc99a86], estuco: [0xe3cbbd], madera: [0xe3cbbd], piedra: [0xe6dccb] }, acentos: [0xf1ead9, 0x2f4f5a, 0x1f3a2a], plano: true, corona: ['plano'], tejas: TJ, rel: 'victoriano', est: { casaFac: ['ladrillo'], forma: [0, 0, 0], pisos2: 1, porche: 0, garaje: 0, cerca: 0 } };
   V3.ESTILOS_MANZANA = [
-    { id: 'suburbana', ic: '🏡', n: 'Suburbana americana', d: 'Como Levittown, Nueva York: casas de una planta de unos 14×12 m con garaje, en lotes de 18×30 m y a 8 m de la acera.',
+    { id: 'suburbana', lg: 'norte', ic: '🏡', n: 'Suburbana americana', d: 'Como Levittown, Nueva York: casas de una planta de unos 14×12 m con garaje, en lotes de 18×30 m y a 8 m de la acera.',
       t: 1, dd: 1, pi: 1, pa: 2, ve: 2, re: 2, hu: 2, so: 2, mn: 1, mx: 1, an: 18, fo: 30, ll: 'media', md: [8.5, 13.4, 15.2, 10.1, 13.5], nh: 1, mov: 'ranchoAm' },
-    { id: 'midwest', ic: '🌽', n: 'Midwest', d: 'Como Oak Park, junto a Chicago: casas de dos plantas con porche, de unos 10×16 m, en lotes de 15 m de ancho y 45 m de fondo.',
+    { id: 'midwest', lg: 'norte', ic: '🌽', n: 'Midwest', d: 'Como Oak Park, junto a Chicago: casas de dos plantas con porche, de unos 10×16 m, en lotes de 15 m de ancho y 45 m de fondo.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 2, hu: 2, so: 2, mn: 2, mx: 2, an: 15, fo: 45, ll: 'media', md: [5.5, 8.7, 11, 12, 17], nh: 1, mov: 'foursquare' },
-    { id: 'americana', ic: '🚋', n: 'Barrio de tranvía', d: 'Como Sunnyside, en Portland: casas de dos plantas con porche, de unos 9×14 m, en lotes de 15×30 m y a 3 m de la acera.',
+    { id: 'americana', lg: 'norte', ic: '🚋', n: 'Barrio de tranvía', d: 'Como Sunnyside, en Portland: casas de dos plantas con porche, de unos 9×14 m, en lotes de 15×30 m y a 3 m de la acera.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 1, hu: 2, so: 2, mn: 2, mx: 2, an: 15, fo: 30, ll: 'media', md: [3, 7.6, 10.5, 11.7, 15], nh: 1, mov: 'craftsman' },
-    { id: 'coloniarev', ic: '🏠', n: 'Colonial Revival', d: 'Como West Hartford, Connecticut: casas simétricas de dos plantas, de unos 11×13 m, en lotes de 16×47 m, con 10 m de césped al frente.',
+    { id: 'coloniarev', lg: 'norte', ic: '🏠', n: 'Colonial Revival', d: 'Como West Hartford, Connecticut: casas simétricas de dos plantas, de unos 11×13 m, en lotes de 16×47 m, con 10 m de césped al frente.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 3, hu: 2, so: 2, mn: 2, mx: 2, an: 16, fo: 47, ll: 'media', md: [10, 10, 12.4, 10.1, 14], nh: 1, mov: 'coloniaRev' },
-    { id: 'rowhouse', ic: '🏘️', n: 'Row house', d: 'Como el sur de Filadelfia: casas de ladrillo pared con pared, de 4,6 m de frente y 13,5 m de fondo, de dos o tres plantas y sin jardín al frente.',
+    { id: 'rowhouse', lg: 'norte', ic: '🏘️', n: 'Row house', d: 'Como el sur de Filadelfia: casas de ladrillo pared con pared, de 4,6 m de frente y 13,5 m de fondo, de dos o tres plantas y sin jardín al frente.',
       t: 11, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 18, fo: 18, ll: 'media', md: [1.2, 4.4, 5, 12.3, 13.5], mov: 'rowphilly' },
-    { id: 'brownstone', ic: '🧱', n: 'Brownstone', d: 'Como Park Slope, en Brooklyn: hilera de piedra rojiza con escalinata, 6,1 m de frente, 14 a 18 m de fondo y tres o cuatro plantas, en lotes de 30 m de fondo.',
+    { id: 'brownstone', lg: 'norte', ic: '🧱', n: 'Brownstone', d: 'Como Park Slope, en Brooklyn: hilera de piedra rojiza con escalinata, 6,1 m de frente, 14 a 18 m de fondo y tres o cuatro plantas, en lotes de 30 m de fondo.',
       t: 11, dd: 2, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 3, mn: 3, mx: 4, an: 18, fo: 30, ll: 'media', md: [2.1, 5.8, 6.7, 14, 18], mov: 'brownstone' },
-    { id: 'ranchosol', ic: '☀️', n: 'Rancho Sunbelt', d: 'Como Scottsdale, Arizona: casas de una planta de unos 22×19 m, con garaje, en lotes de 26×38 m y a 6 m de la acera.',
+    { id: 'ranchosol', lg: 'norte', ic: '☀️', n: 'Rancho Sunbelt', d: 'Como Scottsdale, Arizona: casas de una planta de unos 22×19 m, con garaje, en lotes de 26×38 m y a 6 m de la acera.',
       t: 1, dd: 1, pi: 1, pa: 2, ve: 2, re: 2, hu: 0, so: 2, mn: 1, mx: 1, an: 26, fo: 38, ll: 'media', md: [6, 18.7, 22.5, 16.4, 21], nh: 1, mov: 'sunbelt' },
-    { id: 'colinas', ic: '🏰', n: 'Colinas de lujo', d: 'Como Trousdale, en Beverly Hills: villas de una sola planta (allí la ley no deja pasar de 4,3 m de alto) de unos 27×25 m, en lotes de 34×44 m.',
+    { id: 'colinas', lg: 'norte', ic: '🏰', n: 'Colinas de lujo', d: 'Como Trousdale, en Beverly Hills: villas de una sola planta (allí la ley no deja pasar de 4,3 m de alto) de unos 27×25 m, en lotes de 34×44 m.',
       t: 1, dd: 1, pi: 0, pa: 2, ve: 3, re: 1, hu: 0, so: 3, mn: 1, mx: 1, an: 34, fo: 44, ll: 'fijo', md: [4.6, 22, 29, 17, 25], nh: 1, mov: 'contemporaneo' },
-    { id: 'caribe', ic: '🌴', n: 'Colonial caribeño', d: 'Como el centro de Puerto Plata: casas de una o dos plantas, de unos 11×14 m, pegadas a la acera, en lotes de 17×26 m.',
+    { id: 'caribe', lg: 'caribe', ic: '🌴', n: 'Colonial caribeño', d: 'Como el centro de Puerto Plata: casas de una o dos plantas, de unos 11×14 m, pegadas a la acera, en lotes de 17×26 m.',
       t: 1, dd: 2, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 17, fo: 26, ll: 'media', md: [0, 8.7, 16, 10.6, 14.3], mov: 'victorianoCaribe' },
-    { id: 'colonial', ic: '🏛️', n: 'Casco colonial', d: 'Como la Ciudad Colonial de Santo Domingo: casas pegadas unas a otras, de 14 m de frente y 19 m de fondo, de uno a tres pisos, con patio detrás.',
+    { id: 'colonial', lg: 'caribe', ic: '🏛️', n: 'Casco colonial', d: 'Como la Ciudad Colonial de Santo Domingo: casas pegadas unas a otras, de 14 m de frente y 19 m de fondo, de uno a tres pisos, con patio detrás.',
       t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 3, an: 15, fo: 40, ll: 'media', md: [0, 10.6, 20.6, 17, 21], mov: 'colonial' },
-    { id: 'perimetral', ic: '🏙️', n: 'Manzana perimetral europea', d: 'Como Prenzlauer Berg, en Berlín: edificios de cinco plantas y unos 20 m de alto, de 18 m de frente cada uno, alrededor de un patio y con tiendas abajo.',
+    { id: 'perimetral', lg: 'europa', ic: '🏙️', n: 'Manzana perimetral europea', d: 'Como Prenzlauer Berg, en Berlín: edificios de cinco plantas y unos 20 m de alto, de 18 m de frente cada uno, alrededor de un patio y con tiendas abajo.',
       t: 1, dd: 3, pi: 2, pa: 3, ve: 2, re: 0, hu: 0, so: 2, mn: 5, mx: 5, an: 18, fo: 40, ll: 'toda', md: [0, 16.4, 23.9, 12, 14], sec: 2, pct: 0, mov: 'neoclasico' },
-    { id: 'mainstreet', ic: '🏪', n: 'Calle principal', d: 'Como el centro de Frederick, Maryland: edificios de dos o tres plantas, de 12 m de frente y 23 m de fondo, con tienda abajo y vivienda arriba, pegados a la acera.',
+    { id: 'mainstreet', lg: 'norte', ic: '🏪', n: 'Calle principal', d: 'Como el centro de Frederick, Maryland: edificios de dos o tres plantas, de 12 m de frente y 23 m de fondo, con tienda abajo y vivienda arriba, pegados a la acera.',
       t: 4, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 12, fo: 42, ll: 'media', md: [0, 9.2, 12.3, 18, 26], mov: 'deco' },
     { id: 'hanoi', ic: '🏘️', n: 'Casas tubo de Hanói', d: 'Como el Barrio Antiguo de Hanói: casas-tienda de unos 5 m de frente y 20 m de fondo, de tres o cuatro plantas, muy juntas y con comercio en la calle.',
       t: 4, dd: 3, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 1, mn: 3, mx: 4, an: 5, fo: 28, ll: 'media', md: [0, 4.5, 6, 17, 23], mov: 'tiendaCasa' },
-    { id: 'torresparque', ic: '🏢', n: 'Torres en parque', d: 'Como Stuyvesant Town, en Nueva York: torres de 12 a 14 plantas que ocupan solo una cuarta parte del terreno; el resto es jardín.',
+    { id: 'torresparque', lg: 'norte', ic: '🏢', n: 'Torres en parque', d: 'Como Stuyvesant Town, en Nueva York: torres de 12 a 14 plantas que ocupan solo una cuarta parte del terreno; el resto es jardín.',
       t: 1, dd: 3, pi: 3, pa: 3, ve: 3, re: 3, hu: 0, so: 2, mn: 12, mx: 14, an: 60, fo: 60, ll: 'fijo', su: 1, md: [9, 40, 50, 37, 49], mov: 'brutalista' },
+    /* ---- barrios de cada lugar (lg = lugar al que pertenecen; en su ciudad salen primero) ---- */
+    { id: 'narvarte', lg: 'mexico', ic: '🏢', n: 'Edificios de Narvarte', d: 'Como Narvarte, en Ciudad de México: edificios de tres a cinco plantas, de unos 13×15 m, pegados a la acera y unos a otros.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 3, mx: 5, an: 16, fo: 34, ll: 'media', md: [0, 9.8, 16, 10.7, 19], mov: 'mxFuncional' },
+    { id: 'teusaquillo', lg: 'andes', ic: '🧱', n: 'Casas de ladrillo', d: 'Como La Soledad, en Bogotá: casas de ladrillo de dos plantas, de unos 12×14 m, unidas por los lados y con antejardín.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 2, mn: 2, mx: 2, an: 12, fo: 34, ll: 'media', md: [3, 8.3, 12, 10.6, 17], mov: 'anLadrillo' },
+    { id: 'chorizo', lg: 'plata', ic: '🚪', n: 'Casas de barrio porteño', d: 'Como Villa Crespo, en Buenos Aires: casas de una o dos plantas en lotes angostos de 9 m, pegadas a la acera y con patio.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 9, fo: 36, ll: 'media', md: [0, 8.2, 9.4, 11.8, 18.8], mov: 'plItaliana' },
+    { id: 'jordaan', lg: 'europa', ic: '🏘️', n: 'Casas de canal', d: 'Como el Jordaan, en Ámsterdam: casas de cuatro plantas, de unos 6 m de frente y 14 m de fondo, pared con pared.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 4, mx: 4, an: 6.5, fo: 26, ll: 'media', md: [0, 5.3, 6.5, 11.5, 15], mov: 'gabletes' },
+    { id: 'ruzafa', lg: 'mediterraneo', ic: '🏛️', n: 'Ensanche', d: 'Como Ruzafa, en Valencia: edificios de cinco a ocho plantas, de unos 13 m de frente y 22 m de fondo, pegados unos a otros.',
+      t: 1, dd: 3, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 5, mx: 8, an: 13, fo: 36, ll: 'media', md: [0, 12, 13.4, 17.1, 25], mov: 'nouveau' },
+    { id: 'medina', lg: 'marruecos', ic: '🚪', n: 'Medina', d: 'Como la medina de Rabat: casas de dos plantas alrededor de un patio, de unos 14×15 m, juntas y directas a la calle.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 1, mn: 2, mx: 2, an: 14, fo: 18, ll: 'media', md: [0, 11.2, 14, 12.5, 17], mov: 'mgPatio' },
+    { id: 'osu', lg: 'ghana', ic: '🏠', n: 'Casas de patio de Accra', d: 'Como Osu, en Accra: casas de una o dos plantas, de unos 12×12 m, en lotes de 15×30 m con patio delante.',
+      t: 1, dd: 1, pi: 0, pa: 1, ve: 2, re: 1, hu: 0, so: 2, mn: 1, mx: 2, an: 15, fo: 30, ll: 'media', md: [4, 9.3, 12.5, 9.4, 15], nh: 1, mov: 'ghCasa' },
+    { id: 'luweibdeh', lg: 'levante', ic: '🪨', n: 'Edificios de piedra', d: 'Como Jabal al-Luweibdeh, en Amán: edificios de piedra de tres o cuatro plantas, de unos 17×17 m, separados y con jardín estrecho.',
+      t: 1, dd: 2, pi: 0, pa: 2, ve: 2, re: 1, hu: 0, so: 2, mn: 3, mx: 4, an: 22, fo: 32, ll: 'media', su: 1, md: [3, 13.5, 17.5, 14.1, 20], nh: 1, mov: 'lvPiedra' },
+    { id: 'jumeirah', lg: 'golfo', ic: '🏡', n: 'Villas con muro', d: 'Como Jumeirah, en Dubái: villas de una o dos plantas, de unos 14×16 m, en lotes de 20×38 m.',
+      t: 1, dd: 1, pi: 0, pa: 2, ve: 2, re: 1, hu: 0, so: 3, mn: 1, mx: 2, an: 20, fo: 38, ll: 'media', md: [5, 11, 16, 11.4, 19.8], nh: 1, mov: 'gfVilla' },
+    { id: 'dadar', lg: 'india', ic: '🏢', n: 'Edificios de Dadar', d: 'Como Dadar, en Bombay: edificios de tres a cinco plantas, de unos 16×17 m, separados unos 5 m y con balcones.',
+      t: 1, dd: 2, pi: 0, pa: 1, ve: 2, re: 1, hu: 0, so: 2, mn: 3, mx: 5, an: 22, fo: 32, ll: 'media', su: 1, md: [2, 12.5, 17, 13, 20], nh: 1, mov: 'inDeco' },
+    { id: 'caoyang', lg: 'china', ic: '🏢', n: 'Conjunto de bloques', d: 'Como Caoyang, en Shanghái: bloques de cinco o seis plantas y unos 13 m de fondo, en fila y con jardines entre ellos.',
+      t: 1, dd: 3, pi: 0, pa: 1, ve: 3, re: 1, hu: 0, so: 2, mn: 5, mx: 6, an: 44, fo: 30, ll: 'media', su: 1, md: [4, 21, 36, 12, 14], mov: 'cnBloque' },
+    { id: 'setagaya', lg: 'japon', ic: '🏠', n: 'Casas de Setagaya', d: 'Como Kyodo, en Setagaya, Tokio: casas de dos o tres plantas, de unos 10×12 m, muy juntas pero sin tocarse, en calles estrechas.',
+      t: 1, dd: 1, pi: 0, pa: 1, ve: 2, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 12, fo: 18, ll: 'media', md: [1, 7.9, 10.1, 9.8, 13], nh: 1, mov: 'jpCasa' },
+    { id: 'toapayoh', lg: 'singapur', ic: '🏙️', n: 'Bloques HDB', d: 'Como Toa Payoh, en Singapur: bloques públicos de diez a trece plantas, de 36 a 60 m de largo, entre jardines.',
+      t: 1, dd: 3, pi: 0, pa: 2, ve: 3, re: 3, hu: 0, so: 2, mn: 10, mx: 13, an: 70, fo: 50, ll: 'fijo', su: 1, md: [8, 36, 60, 14.9, 20], mov: 'sgHdb' },
+    { id: 'jooChiat', lg: 'singapur', ic: '🏪', n: 'Casas tienda', d: 'Como Joo Chiat, en Singapur: casas de dos o tres plantas, de 7 m de frente y 19 m de fondo, con tienda abajo y soportal.',
+      t: 4, dd: 2, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 2, mx: 3, an: 7, fo: 32, ll: 'media', md: [0, 5.8, 7, 15.3, 22.5], mov: 'tiendaCasa' },
     /* ---- comercial y oficinas (z: 2) ---- */
     { id: 'comercio', z: 2, ic: '🏪', n: 'Comercio de barrio', d: 'Como Lincoln Square, en Chicago: tiendas, cafés y restaurantes de una o dos plantas pegados a la acera, en lotes de 15 m de frente (dos solares de 7,6 m).',
       t: 2, dd: 1, pi: 0, pa: 1, ve: 1, re: 0, hu: 0, so: 2, mn: 1, mx: 2, an: 15, fo: 38, ll: 'media', md: [0, 7.5, 11.6, 17.6, 22.7], mov: null, tp: [['esquina', 4], ['cafe', 2], ['bar', 1], ['restaurante', 2]] },
@@ -23427,6 +23602,8 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
     { id: 'agro', z: 3, ic: '🌾', n: 'Zona agrícola', d: 'Como Westland, en Países Bajos: invernaderos de unos 86×91 m, granjas y graneros en lotes de 90×110 m.',
       t: 3, dd: 1, pi: 0, pa: 2, ve: 3, re: 1, hu: 0, so: 1, mn: 0, mx: 0, an: 90, fo: 110, ll: 'fijo', md: [4, 0, 0, 0, 0], mov: null, tp: [['invernadero', 2], ['ganado', 2], ['avicola', 2], ['silos', 1]] },
   ];
+  /* primero los barrios del lugar de la ciudad, luego los que valen para cualquiera y al final los de otros lugares */
+  V3.barriosDe = (f) => { const o = (q) => (!q.lg ? 1 : q.lg === V3.estiloKey ? 0 : 2); return V3.ESTILOS_MANZANA.filter(f).map((q, i) => [o(q), i, q]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((q) => q[2]); };
   /* tamaños sueltos de Zonas (tipo_densidad): las mismas medidas, tomadas de los barrios de arriba. Los pisos en 0 los decide el generador */
   V3.TAMANOS = {
     '1_1': { re: 2, hu: 0, mn: 0, mx: 0, an: 16, fo: 32, ll: 'media', md: [6, 9, 13, 11, 15], d: 'Casas de una o dos plantas, de unos 11×13 m, en lotes de 16×32 m, a 6 m de la acera' },
@@ -23456,19 +23633,19 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
   const U = V3.URB = {
     norte: { via: [3.3, 3, 2.3, 34], eje: 'doble', amar: 1, farola: 'brazo', gris: 0x8f979c, arbol: [0, 0, 0, 3], props: [['hidrante', 0xb8392e], ['buzon', 0x2b4f86], ['papelera', 0x3b4046], ['bici', 0x6a7278], ['puesto', 0x3f6a8a]], caja: 0xd9a92c },
     caribe: { via: [3.3, 3, 2.3, 34], eje: 'doble', amar: 1, farola: 'brazo', gris: 0x9aa3a0, arbol: [0, 0, 2, 0], props: [['papelera', 0x3f7a4a], ['banco', 0x7a5a3a]], caja: 0x23272b },
-    mexico: { via: [3.1, 2.5, 2.2, 30], eje: 'raya', amar: 1, acera: 0xbdb6aa, bordillo: 0xc2bcb0, farola: 'brazo', gris: 0x6f7678, arbol: [0, 0, 5, 0], props: [['papelera', 0x7a7f82], ['bolardo', 0xd0b040], ['puesto', 0xb8503c], ['bici', 0xa04a6a]], caja: 0x23272b },
+    mexico: { via: [3.1, 2.5, 2.2, 30], eje: 'raya', amar: 1, acera: 0xbdb6aa, bordillo: 0xc2bcb0, farola: 'brazo', gris: 0x6f7678, arbol: [0, 13, 0, 0], props: [['papelera', 0x7a7f82], ['bolardo', 0xd0b040], ['puesto', 0xb8503c], ['bici', 0xa04a6a]], caja: 0x23272b },
     andes: { via: [3.1, 2.8, 2.2, 32], eje: 'raya', amar: 1, acera: 0xb98a72, bordillo: 0xc4beb2, farola: 'led', gris: 0x7f878a, arbol: [0, 6, 0, 0], props: [['bolardo', 0x8f8f8a], ['papelera', 0x9aa0a2], ['banco', 0x8a8a84], ['bici', 0x4a7a5a]], caja: 0x23272b },
-    plata: { via: [3, 3.2, 2.1, 30], eje: 'raya', amar: 1, acera: 0xd2c49a, bordillo: 0xa8a49a, farola: 'clasica', gris: 0x2f4038, arbol: [0], sep: 9, props: [['papelera', 0x3a5a48], ['kiosco', 0x3f5a4a], ['buzon', 0xa83a30], ['bici', 0xc8a03a]], caja: 0xd9a92c },
+    plata: { via: [3, 3.2, 2.1, 30], eje: 'raya', amar: 1, acera: 0xd2c49a, bordillo: 0xa8a49a, farola: 'clasica', gris: 0x2f4038, arbol: [0, 0, 0, 13], sep: 9, props: [['papelera', 0x3a5a48], ['kiosco', 0x3f5a4a], ['buzon', 0xa83a30], ['bici', 0xc8a03a]], caja: 0xd9a92c },
     europa: { via: [3, 2.8, 2, 28], eje: 'raya', acera: 0xb4b0a8, bordillo: 0xcac5ba, farola: 'clasica', gris: 0x2b3430, arbol: [0], sep: 9, props: [['bolardo', 0x3a3f42], ['papelera', 0x4a6a52], ['bici', 0x59636a], ['banco', 0x4a5a44], ['buzon', 0xd9b02c]], caja: 0x23272b },
-    mediterraneo: { via: [2.9, 2.3, 2, 26], eje: 'raya', acera: 0xcdb89a, bordillo: 0xd6cdbb, farola: 'clasica', gris: 0x3a3a38, arbol: [0, 2, 0, 5], props: [['papelera', 0x5a6a5a], ['banco', 0x7a5236], ['buzon', 0xd9b02c], ['bolardo', 0x59554c]], caja: 0x23272b },
-    marruecos: { via: [3.1, 3.2, 2.1, 30], eje: 'raya', acera: 0xc7a58c, bordillo: 0xe0d6c6, farola: 'led', gris: 0x5f6a66, arbol: [2, 0, 0, 2], props: [['papelera', 0x4a7a5a], ['banco', 0xb8a890], ['buzon', 0xd9b02c]], caja: 0x23272b },
+    mediterraneo: { via: [2.9, 2.3, 2, 26], eje: 'raya', acera: 0xcdb89a, bordillo: 0xd6cdbb, farola: 'clasica', gris: 0x3a3a38, arbol: [0, 2, 0, 15], props: [['papelera', 0x5a6a5a], ['banco', 0x7a5236], ['buzon', 0xd9b02c], ['bolardo', 0x59554c]], caja: 0x23272b },
+    marruecos: { via: [3.1, 3.2, 2.1, 30], eje: 'raya', acera: 0xc7a58c, bordillo: 0xe0d6c6, farola: 'led', gris: 0x5f6a66, arbol: [2, 15, 0, 2], props: [['papelera', 0x4a7a5a], ['banco', 0xb8a890], ['buzon', 0xd9b02c]], caja: 0x23272b },
     ghana: { via: [3.4, 2.3, 2.3, 38], eje: 'raya', acera: 0xbfb09a, bordillo: 0xd8d2c6, farola: 'led', gris: 0x868c8c, arbol: [0, 4, 0, 2], props: [['marquesina', 0x7f98a4], ['bolardo', 0xc9c4b8], ['papelera', 0x4a5a6a], ['banco', 0x8a6a4a], ['puesto', 0x3f7a86]], caja: 0x23272b },
-    levante: { via: [3, 2.2, 2.1, 30], eje: 'raya', acera: 0xd6cbb4, bordillo: 0xe6dfcf, farola: 'brazo', gris: 0x5a6066, arbol: [6, 0, 5, 0], props: [['bolardo', 0x4a4f54], ['papelera', 0x3f6a4a], ['banco', 0x6a5a48], ['kiosco', 0x4a7a6a]], caja: 0x23272b },
-    golfo: { via: [3.6, 3.6, 2.5, 36], eje: 'raya', acera: 0xd0bfa4, bordillo: 0xe0dace, farola: 'led', gris: 0xb8b4aa, arbol: [2, 0], props: [['banco', 0xb8a88e], ['papelera', 0x8a8478], ['marquesina', 0x7f98a4], ['bolardo', 0xa8a294]], caja: 0x23272b },
-    india: { via: [3.1, 2.2, 2, 32], eje: 'raya', acera: 0xb8a898, bordillo: 0xccc6ba, farola: 'brazo', gris: 0x8a9092, arbol: [0, 4, 0, 0], props: [['marquesina', 0x7f98a4], ['bolardo', 0xd8d2c0], ['buzon', 0xb8392e], ['papelera', 0x3f7a5a], ['puesto', 0xc88a3a], ['bici', 0x4a8a5a]], caja: 0xd9a92c },
+    levante: { via: [3, 2.2, 2.1, 30], eje: 'raya', acera: 0xd6cbb4, bordillo: 0xe6dfcf, farola: 'brazo', gris: 0x5a6066, arbol: [15, 0, 10, 0], props: [['bolardo', 0x4a4f54], ['papelera', 0x3f6a4a], ['banco', 0x6a5a48], ['kiosco', 0x4a7a6a]], caja: 0x23272b },
+    golfo: { via: [3.6, 3.6, 2.5, 36], eje: 'raya', acera: 0xd0bfa4, bordillo: 0xe0dace, farola: 'led', gris: 0xb8b4aa, arbol: [2, 2, 11], props: [['banco', 0xb8a88e], ['papelera', 0x8a8478], ['marquesina', 0x7f98a4], ['bolardo', 0xa8a294]], caja: 0x23272b },
+    india: { via: [3.1, 2.2, 2, 32], eje: 'raya', acera: 0xb8a898, bordillo: 0xccc6ba, farola: 'brazo', gris: 0x8a9092, arbol: [0, 4, 0, 0], props: [['marquesina', 0x7f98a4], ['bolardo', 0xd8d2c0], ['buzon', 0xb8392e], ['papelera', 0x3f7a5a], ['puesto', 0xc88a3a], ['bici', 0x4a8a5a]], caja: 0xd9a92c, izq: 1 },
     china: { via: [3.5, 3.8, 2.3, 32], eje: 'raya', amar: 1, tactil: 0xd9b23c, acera: 0xb8aaa2, bordillo: 0xc9c5bc, farola: 'led', gris: 0xa8adb0, arbol: [0], sep: 8, props: [['bici', 0x3f8ab0], ['papelera', 0x5a7a8a], ['bici', 0xd9b02c], ['hidrante', 0xb8392e], ['bolardo', 0x9a9a96]], caja: 0x23272b },
-    japon: { via: [2.75, 1.9, 2, 30], eje: 'raya', tactil: 0xe0b52c, acera: 0xa9a9a6, bordillo: 0xc6c6c2, farola: 'poste', gris: 0xa8a69e, arbol: [0, 3, 0, 5], props: [['expendedora', 0xe6e6e2], ['bici', 0x7a8288], ['expendedora', 0xb8392e], ['buzon', 0xc03a30], ['bolardo', 0xe0e0dc]], alto: 'tri', caja: 0xdedfda, semH: 1 },
-    singapur: { via: [3.2, 2.6, 2.2, 30], eje: 'raya', tactil: 0xcfc8b4, acera: 0xb4b4aa, bordillo: 0xd6d4ca, farola: 'led', gris: 0x9aa2a0, arbol: [4, 0, 4, 2], sep: 13, props: [['papelera', 0x3f7a5a], ['banco', 0x7a6248], ['marquesina', 0x7aa090], ['buzon', 0xe6e4de], ['bici', 0xd98a3a]], caja: 0x23272b },
+    japon: { via: [2.75, 1.9, 2, 30], eje: 'raya', tactil: 0xe0b52c, acera: 0xa9a9a6, bordillo: 0xc6c6c2, farola: 'poste', gris: 0xa8a69e, arbol: [0, 12, 0, 3], props: [['expendedora', 0xe6e6e2], ['bici', 0x7a8288], ['expendedora', 0xb8392e], ['buzon', 0xc03a30], ['bolardo', 0xe0e0dc]], alto: 'tri', caja: 0xdedfda, semH: 1, izq: 1 },
+    singapur: { via: [3.2, 2.6, 2.2, 30], eje: 'raya', tactil: 0xcfc8b4, acera: 0xb4b4aa, bordillo: 0xd6d4ca, farola: 'led', gris: 0x9aa2a0, arbol: [4, 0, 4, 2], sep: 13, props: [['papelera', 0x3f7a5a], ['banco', 0x7a6248], ['marquesina', 0x7aa090], ['buzon', 0xe6e4de], ['bici', 0xd98a3a]], caja: 0x23272b, izq: 1 },
   };
 
   /* ---------- lotes: [frente, fondo, retiro, casa ancho mín–máx, casa fondo mín–máx, pisos mín–máx] ---------- */
@@ -23501,12 +23678,37 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
   /* ---------- vías: los perfiles de calle toman el ancho del lugar ---------- */
   const VIAS = ['calle', 'calle-estac', 'calle-ciclo', 'avenida', 'bulevar', 'tranvia', 'unica'], CRUDO = {}, FLAG = {};
   for (const id of VIAS) { const t = V3.TIPOS_VIA[id]; CRUDO[id] = t.franjas.map(({ o1, o2, c, ...f }) => f); FLAG[id] = t.unico; }
+  const MARG = V3.TIPOS_VIA.marginal.franjas.map(({ o1, o2, c, ...f }) => f);
   V3.anchoLugar = (F) => { const v = (U[V3.medidaLugar] || U.norte).via, r = (x) => Math.round(x * 20) / 20; return F.map((f) => (f.t === 'carril' ? { ...f, w: r(f.w * v[0] / 3.3) } : f.t === 'acera' ? { ...f, w: r(f.w * v[1] / 3) } : f.t === 'estac' && !f.ang ? { ...f, w: r(f.w * v[2] / 2.3) } : f)); };
   /* en una ciudad real importada las calles ya vienen medidas: solo cambian los lotes */
+  V3.manoDe = (k) => (U[k] && U[k].izq ? -1 : 1);
   V3.setMedidas = (k, real) => {
+    V3.ponMano(V3.manoDe(k));
     V3.medidaLugar = U[k] && !real ? k : 'norte'; const TV = V3.TIPOS_VIA; for (const id in TV) if (/^mz-|-c\d$/.test(id)) { delete TV[id]; delete V3.PERFILES[id]; }
-    for (const id of VIAS) { const a = TV[id], t = V3.definirPerfil(id, a.nombre, V3.anchoLugar(CRUDO[id]), { lotes: a.lotes, desc: a.desc }); if (FLAG[id]) t.unico = FLAG[id]; } lotes(k);
+    for (const id of VIAS) { const a = TV[id], t = V3.definirPerfil(id, a.nombre, V3.anchoLugar(CRUDO[id]), { lotes: a.lotes, desc: a.desc }); if (FLAG[id]) t.unico = FLAG[id]; }
+    { const a = TV.marginal, F = MARG.slice(); if (V3.mano < 0) F.reverse(); const t = V3.definirPerfil('marginal', a.nombre, F, { lotes: a.lotes, desc: a.desc }); t.derivado = true; t.unico = true; } /* la acera queda siempre del lado de las casas */
+    lotes(k);
   };
+
+  /* ---------- vehículos: color del taxi y de los buses, nombre del microbús y cuántos hay de cada clase (lo que no se dice queda como en el modelo base) ---------- */
+  const FLOTA = {
+    norte: { taxi: 0xe8b41c, bus: [0xe6e8ea, 0xb5302a, 0x2a5a92], n: 'Microbús', w: { moto: 1, guagua: 0, pickup: 14 } },
+    mexico: { taxi: 0xc83a6e, bus: [0xb52a30, 0x2f7f52, 0xe8e8e4], n: 'Combi', w: { moto: 9, guagua: 9, taxi: 12, compacto: 30 } },
+    caribe: { taxi: 0xe8b41c, bus: [0xe0a020, 0x2a7ab0, 0xc23b2e, 0x2f8a5a], n: 'Guagua de ruta', w: { moto: 37, guagua: 13, taxi: 14 } },
+    andes: { taxi: 0xe8b81c, bus: [0xb8302c, 0x2a6ab0, 0x3a8a5a], n: 'Buseta', w: { moto: 16, guagua: 7, taxi: 16, compacto: 28, pickup: 5 } },
+    plata: { taxi: 0x23252a, bus: [0x2a5a9a, 0xb5302a, 0x2f7a4a, 0xe0a020, 0x5a4a7a], n: 'Combi', w: { moto: 9, guagua: 1, taxi: 14, compacto: 32, suv: 12 } },
+    europa: { taxi: 0xe9eae6, bus: [0xdfe8e4, 0x2f7fb0, 0x58a89a], n: 'Minibús', w: { moto: 5, guagua: 1, compacto: 38, sedan: 20, suv: 14, pickup: 1, furgon: 12 } },
+    mediterraneo: { taxi: 0xf0f0ec, bus: [0xb5302a, 0xe8e8e4, 0x2a6a9a], n: 'Minibús', w: { moto: 26, guagua: 1, compacto: 40, sedan: 16, suv: 10, pickup: 1 } },
+    marruecos: { taxi: 0xb8302a, bus: [0xe8e8e4, 0x2a7a8a, 0xb5302a], n: 'Minibús', w: { moto: 18, guagua: 3, taxi: 16, compacto: 32, pickup: 3 } },
+    ghana: { taxi: 0xd9862a, bus: [0xe8e8e4, 0xd9a52a, 0x2a7a4a], n: 'Trotro', w: { moto: 12, guagua: 20, taxi: 16, pickup: 11 } },
+    levante: { taxi: 0xe2b52a, bus: [0xe8e8e4, 0xb5302a, 0x3a7a5a], n: 'Servís', w: { moto: 10, guagua: 8, taxi: 14, pickup: 6 } },
+    golfo: { taxi: 0xe4d8bc, bus: [0xb5302a, 0xe8e8e4, 0x2f8a8a], n: 'Minibús', w: { moto: 5, guagua: 2, taxi: 10, suv: 38, pickup: 8, compacto: 8, deportivo: 6 } },
+    india: { taxi: 0x23252a, bus: [0xb8281f, 0xb8281f, 0xd9822a], n: 'Minibús', w: { moto: 58, guagua: 3, triciclo: 30, compacto: 30, sedan: 14, suv: 14, pickup: 2, deportivo: 0 }, tri: [0x1f2124, 0x1f2124, 0x2f7a46] },
+    china: { taxi: 0x2f8f9a, bus: [0x2a7ab0, 0xc23b2e, 0x3f9a6a, 0xe8e8e4], n: 'Minibús', w: { moto: 24, guagua: 1, taxi: 10, sedan: 34, pickup: 1 } },
+    japon: { taxi: 0x24262c, bus: [0x2f8a5a, 0xe6e2cc, 0x2a6aa0], n: 'Minibús', w: { moto: 5, guagua: 1, taxi: 8, compacto: 50, sedan: 14, suv: 8, pickup: 1, furgon: 14, deportivo: 1 } },
+    singapur: { taxi: 0x2a62b0, bus: [0x6aa83a, 0x6aa83a, 0xb5302a], n: 'Minibús', w: { moto: 14, guagua: 1, taxi: 12, sedan: 32, pickup: 1 } },
+  };
+  V3.flotaLugar = () => FLOTA[V3.estiloKey] || FLOTA.norte;
 
   /* ---------- colores del pavimento: se cambian junto con el estilo ---------- */
   const antes = V3.setEstilo;
@@ -24643,7 +24845,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       V3.movLote = null; V3.tpLote = null; V3.medLote = null; this._estAct = null;
       const estB = () => $('rzEst').querySelectorAll('button'), limpiaEst = () => { V3.medLote = null; V3.sueltoLote = false; V3.movLote = null; V3.sinHilera = false; V3.tpLote = null; this._estAct = null; estB().forEach((x) => x.classList.remove('act')); $('rzEstD').textContent = ''; };
       /* solo se muestran los estilos del uso que se está zonificando (residencial, comercial u oficinas, industrial) */
-      this._pintaEst = (t) => { const z = (t && t.zona) || 1, L = V3.ESTILOS_MANZANA.filter((q) => (q.z || 1) === z), act = this._estAct; $('rzEst').innerHTML = L.map((q) => `<button type="button" data-id="${q.id}" class="${act === q.id ? 'act' : ''}" title="${q.d}">${q.ic} ${q.n}</button>`).join('');
+      this._pintaEst = (t) => { const z = (t && t.zona) || 1, L = V3.barriosDe((q) => (q.z || 1) === z), act = this._estAct; $('rzEst').innerHTML = L.map((q) => `<button type="button" data-id="${q.id}" class="${act === q.id ? 'act' : ''}" title="${q.d}">${q.ic} ${q.n}</button>`).join('');
         estB().forEach((b) => b.onclick = () => this._estilo(V3.ESTILOS_MANZANA.find((q) => q.id === b.dataset.id)));
         const q0 = V3.ESTILOS_MANZANA.find((q) => q.id === act); $('rzEstD').textContent = q0 && (q0.z || 1) === z ? q0.d + (q0.mov ? ' · Arquitectura: ' + V3.MOV[q0.mov].n : '') : ''; };
       this._estilo = (q) => { this.setTool({ k: 'lote', tipo: q.t });
@@ -25151,7 +25353,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const t = this.tool, x = h.x, z = h.z;
       if ((t.k === 'terreno' || t.k === 'flora' || t.k === 'demoler' || t.k === 'destruir') && !this.mundo.propia(x, z)) { if (first) this.aviso('Terreno sin comprar: usa «Comprar terreno»'); return; }
       if (t.k === 'terreno') { if (!this.sim.puede(6)) { this.aviso('No tienes Ⓥ suficiente'); return; } this.mundo.edit(t.m, x, z, this.tamPincel || 26, (t.m === 'level' ? 1 : 0.7), first ? (this._lvlY = this.mundo.heightAt(x, z)) : this._lvlY); this._terrenoSucio = true; this.needCost = true; this.sim.gasto(6); if (this._pin) this._pin.gasto = (this._pin.gasto || 0) + 6; }
-      else if (t.k === 'flora') { if (t.m === 'talar') this.arboles.removeInCircle(x, z, (this.tamPincel || 28) / 2, false); else if (t.m === 'sombrilla') { let hay = false; for (let i = 0; i < 5; i++) { const tx = x + (Math.random() - 0.5) * 24, tz = z + (Math.random() - 0.5) * 24; if (!this._sitioSombrilla(tx, tz)) continue; hay = true; if (!this.sim.puede(4)) { this.aviso('No tienes Ⓥ suficiente'); break; } this.sim.gasto(4); this.arboles.add(tx, tz, 7 + ((Math.random() * 3) | 0), 0.95 + Math.random() * 0.1, 0); } if (first && !hay) this.aviso('Las sombrillas van sobre la arena, cerca del agua'); } else for (let i = 0, w = (this.tamPincel || 28) * 0.8, n = Math.max(1, Math.min(14, Math.round((w / 22) ** 2 * 3))); i < n; i++) { const tx = x + (Math.random() - 0.5) * w, tz = z + (Math.random() - 0.5) * w; if (this._sitioArbol(tx, tz)) this.arboles.add(tx, tz, t.kind, 0.8 + Math.random() * 0.4, 0); } this.arboles.dirty = true; }
+      else if (t.k === 'flora') { if (t.m === 'talar') this.arboles.removeInCircle(x, z, (this.tamPincel || 28) / 2, false); else if (t.m === 'sombrilla') { let hay = false; for (let i = 0; i < 5; i++) { const tx = x + (Math.random() - 0.5) * 24, tz = z + (Math.random() - 0.5) * 24; if (!this._sitioSombrilla(tx, tz)) continue; hay = true; if (!this.sim.puede(4)) { this.aviso('No tienes Ⓥ suficiente'); break; } this.sim.gasto(4); this.arboles.add(tx, tz, 7 + ((Math.random() * 3) | 0), 0.95 + Math.random() * 0.1, 0); } if (first && !hay) this.aviso('Las sombrillas van sobre la arena, cerca del agua'); } else for (let i = 0, w = (this.tamPincel || 28) * 0.8, n = Math.max(1, Math.min(14, Math.round((w / 22) ** 2 * 3))); i < n; i++) { const tx = x + (Math.random() - 0.5) * w, tz = z + (Math.random() - 0.5) * w; if (this._sitioArbol(tx, tz)) this.arboles.add(tx, tz, t.kind == null ? V3.Flora.jardin(Math.random()) : t.kind, 0.8 + Math.random() * 0.4, 0); } this.arboles.dirty = true; }
       else if (t.k === 'demoler' || t.k === 'destruir') {
         const md = t.k === 'destruir' ? 'todo' : (t.m || 'todo'), todo = md === 'todo';
         const sv = (todo || md === 'edificio') ? this.servicios.en(x, z, 0.5) : null; if (sv) { if (first) { const mo = V3.inObb(sv, x, z, 0.5) ? null : this.servicios.enMod(x, z, 0.5); if (mo) this.servicios.quitarMod(mo); else { const spec = this.servicios.toSave()[this.servicios.items.indexOf(sv)], S0 = this.servicios; S0.demoler(sv); if (spec) this._undoPush('demoler ' + sv.def.n, () => { const sitio = { x: spec.x, z: spec.z, rot: spec.r || 0, w: sv.w, d: sv.d }, mv = S0._motivo(sitio, sv.def); if (/^(Choca|Hay una calle|Solo se)/.test(mv)) { this.aviso('No se pudo restaurar ' + sv.def.n + ': ' + mv.toLowerCase()); return; } if (sitio.derriba) this._quitarZona(0, 0, 0, sitio.derriba.parcelas); /* lo que creció encima se quita, igual que al construir */ const n0 = S0.items.length; S0.fromSave([spec]); S0.j.manz.recalc(); S0.j.edificios.dirtyOverlay = true; if (S0.items.length === n0) this.aviso('No se pudo restaurar: el sitio está ocupado'); }); } if (this.servicios.vista) this.servicios._vistaMalla(); } this.edificios.dirtyOverlay = true; return; } /* un servicio se demuele entero y solo con la herramienta de demoler */
@@ -25430,7 +25632,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         if (ex && x >= ex.di * P && z >= ex.dj * P && x < (ex.di + ex.k) * P && z < (ex.dj + ex.k) * P) continue;
         const bq = V3.Region.bosque(this.reg, this.sx * P + x, this.sy * P + z); if (bq >= 0) { if (R() > 0.015 + bq * 0.985) continue; } else { const dens = V3.fbm(x / 120, z / 120, s + 3, 3), bosque = V3.smoothstep(0.32, 0.5, dens); if (R() > 0.06 + bosque * 0.94) continue; } /* manchas de bosque denso entre claros */
         if (this.calles.holgura(x, z) < 4 || (this.servicios && this.servicios.en(x, z, 3))) continue;
-        const slope = m.slopeAt(x, z), q = R(), kind = slope > 0.3 ? (q < 0.6 ? 6 : 1) : h < WL + 3 && q < 0.55 ? 2 : q < 0.03 ? 3 : q < 0.2 ? 4 : q < 0.38 ? 5 : q < 0.46 ? 6 : 0; /* variedad: roble, ceiba, arbusto, pino, palma junto al agua */
+        if (R() > V3.Flora.ralo()) continue; const kind = V3.Flora.monte(R(), R(), m.slopeAt(x, z), h < WL + 3);
         this.arboles.add(x, z, kind, 0.7 + R() * 0.6, 0);
       }
       this.arboles.dirty = true;

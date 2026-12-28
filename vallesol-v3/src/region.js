@@ -25,13 +25,15 @@
   const ESTILOS_REG = {}; /* lo llena tradiciones.js */
   const hashSemilla = (s) => { let h = (s | 0) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return (h ^ (h >>> 15)) >>> 0; };
   const mundoDeSemilla = (s) => { const k = ['llanura', 'valle', 'costa', 'continental', 'valle', 'llanura', 'costa', 'continental', 'valle', 'costa', 'istmo', 'isla', 'llanura', 'archipielago']; /* automático: solo mundos de poca altura; 'montana' hay que elegirlo */ return k[hashSemilla(s) % k.length]; };
-  function make(seed, agua, mundo, estilo, gen) {
+  /* las rampas de la autopista nacen del lado por el que se circula allí; al acabar vuelve la mano de la ciudad abierta (la vista previa también pasa por aquí) */
+  function make(seed, agua, mundo, estilo, gen) { const m = V3.mano; V3.mano = V3.manoDe(estilo); try { return crea(seed, agua, mundo, estilo, gen); } finally { V3.mano = m; } }
+  function crea(seed, agua, mundo, estilo, gen) {
     const reg = { seed: seed | 0, agua: agua || 0, mundo: MUNDOS[mundo] ? mundo : 'continental', estilo: ESTILOS_REG[estilo] ? estilo : 'norte', gen: normGen(gen) };
     reg.rn = reg.gen.rn; reg.RS = PSZ * reg.rn;
     if (reg.gen.real) { reg.real = leeReal(reg.gen.real); reg.arterias = (reg.gen.real.art || []).map((a) => ({ tipo: a[0], pts: a[1] })); reg.pueblos = []; }
     else if (reg.gen.boceto) { reg.arterias = []; reg.pueblos = []; }
     else {
-      const k = [reg.seed, reg.agua, reg.mundo, JSON.stringify(reg.gen)].join('|'); let hd = hidCache.get(k);
+      const k = [V3.mano, reg.seed, reg.agua, reg.mundo, JSON.stringify(reg.gen)].join('|'); let hd = hidCache.get(k);
       if (!hd) { hd = V3.Hidro.construir(reg, (X, Z) => height1(reg, X, Z, true), reg.RS, WL); hidCache.set(k, hd); if (hidCache.size > 3) hidCache.delete(hidCache.keys().next().value); }
       reg.hid = hd; reg.pueblos = hd.pueblos; reg.arterias = hd.arterias.length ? hd.arterias : (hd.arterias = V3.Trazado.deLineas(arterias(reg), sample));
     }

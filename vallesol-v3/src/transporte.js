@@ -186,7 +186,7 @@
     /* punto del carril a la distancia s: las esquinas se unen en inglete para que el carril no dé saltos de un tramo a otro */
     _carril(l, s, lat) {
       const sp = l.sp, P = l.pts, n = P.length; let i = 1; if (s > 0) { let a = 1, b = n - 1; while (a < b) { const m = (a + b) >> 1; if (sp[m] < s) a = m + 1; else b = m; } i = a; } const A = P[i - 1], C = P[i], dir = (u, v) => { const x = v.x - u.x, z = v.z - u.z, L = Math.hypot(x, z); return L > 0.01 ? [x / L, z / L] : null; }, d = dir(A, C) || [0, 1];
-      const la = lat == null ? 0 : lat * (l.tipo === 'metro' ? 3 : (l.tipo === 'tren' || l.tipo === 'carga') ? 2.6 : C.ce || A.ce || 2.4), nor = (e) => { if (!e) return [-d[1], d[0]]; const c = d[0] * e[0] + d[1] * e[1]; return c < -0.2 ? [-d[1], d[0]] : [-(d[1] + e[1]) / (1 + c), (d[0] + e[0]) / (1 + c)]; };
+      const la = lat == null ? 0 : lat * (l.tipo === 'metro' ? 3 : (l.tipo === 'tren' || l.tipo === 'carga') ? 2.6 : (C.ce || A.ce || 2.4) * (V3.Elev.es(l.tipo) ? 1 : V3.mano)), nor = (e) => { if (!e) return [-d[1], d[0]]; const c = d[0] * e[0] + d[1] * e[1]; return c < -0.2 ? [-d[1], d[0]] : [-(d[1] + e[1]) / (1 + c), (d[0] + e[0]) / (1 + c)]; };
       const n0 = nor(i > 1 && dir(P[i - 2], A)), n1 = nor(i < n - 1 && dir(C, P[i + 1])), t = (s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]), tc = Math.max(0, Math.min(1, t)); /* fuera de la ruta sigue recto */
       return { x: A.x + (C.x - A.x) * t + (n0[0] + (n1[0] - n0[0]) * tc) * la, y: A.y + (C.y - A.y) * tc, z: A.z + (C.z - A.z) * t + (n0[1] + (n1[1] - n0[1]) * tc) * la, dx: d[0], dz: d[1], cr: C.cr };
     }
@@ -249,7 +249,7 @@
     _buses(l, dt) {
       const tf = this.j.trafico; if (!tf || !tf.listo()) return; const n = l.paradas.length;
       if (l._lg !== tf.gen || l._ln !== l.pts) {
-        l._lg = tf.gen; l._ln = l.pts; l.par = l.paradas.map((q) => { const p = tf.puntoVia(q.x, q.z, 1); if (p) { const a = p.ch.pts, i = Math.min(a.length - 2, Math.max(0, a.findIndex((u) => u.s >= p.s) - 1)), t = a[Math.max(0, i)]; p.dir = -t.tz * q.nx + t.tx * q.nz >= 0 ? 1 : -1; } return p; }); let mx = 0; for (let i = 1; i < n; i++) mx = Math.max(mx, Math.hypot(l.paradas[i].x - l.paradas[i - 1].x, l.paradas[i].z - l.paradas[i - 1].z));
+        l._lg = tf.gen; l._ln = l.pts; l.par = l.paradas.map((q) => { const p = tf.puntoVia(q.x, q.z, 1); if (p) { const a = p.ch.pts, i = Math.min(a.length - 2, Math.max(0, a.findIndex((u) => u.s >= p.s) - 1)), t = a[Math.max(0, i)]; p.dir = (-t.tz * q.nx + t.tx * q.nz) * V3.mano >= 0 ? 1 : -1; } return p; }); let mx = 0; for (let i = 1; i < n; i++) mx = Math.max(mx, Math.hypot(l.paradas[i].x - l.paradas[i - 1].x, l.paradas[i].z - l.paradas[i - 1].z));
         l.circ = n > 2 && Math.hypot(l.paradas[0].x - l.paradas[n - 1].x, l.paradas[0].z - l.paradas[n - 1].z) < mx * 1.25; const ok = l.par.every(Boolean), Z = ok ? tf.lazo(l.circ ? l.par : l.par.concat(l.par.slice(1, -1).reverse()), 1) : null; if (Z) this._cinta(l, Z); else if (ok && !l.sinVuelta) this.j.aviso('🚌 ' + (l.nombre || 'Línea ' + l.id) + ': los autobuses no tienen por dónde dar la vuelta. Pon una rotonda o cierra la calle con otra.'); l.sinVuelta = ok && !Z;
       }
       const sig = (b) => { if (l.circ) b.k = (b.k + 1) % n; else { if (b.k + b.sen < 0 || b.k + b.sen >= n) b.sen = -b.sen; b.k += b.sen; } };
@@ -357,7 +357,7 @@
       if (m.guia) { this._guiado(m, dt); return; } if (m.fase === 1 && m.wait <= 0) { m.guia = 1; m.ya = 1; m.dir = -1; m.sirena = 0; m.lle = 0; this._guiado(m, dt); return; } /* terminada la emergencia vuelve sin sirena, como los demás */
       if (m.wait > 0) m.wait -= dt; else if (V3.Pasos.frena(m.mesh.position.x, m.mesh.position.z, Math.sin(m.ry || 0), Math.cos(m.ry || 0))) { /* barrera abajo */ } else { m.s += m.dir * m.v * dt; if (m.dir > 0 && m.s >= m.len) { m.s = m.len; m.wait = m.espera || 3; m.fase = 1; if (m.llega) m.llega(m); } else if (m.dir < 0 && m.s <= 0) { m.dead = 1; } }
       const sp = m.sp; let i = 1; while (i < sp.length - 1 && sp[i] < m.s) i++; const a = m.pts[i - 1], c = m.pts[i], t = (m.s - sp[i - 1]) / Math.max(0.01, sp[i] - sp[i - 1]); const sg = m.wait > 0 && m.fase === 1 ? 1 : m.dir; let dx = c.x - a.x, dz = c.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; /* sentido de la ruta; sg = hacia dónde mira (no da la vuelta hasta que arranca) */
-      const la = sg * (m.sirena && sg > 0 ? c.ci == null ? 0.7 : c.ci : c.ce || a.ce || 2.4); m.lat = m.lat == null ? la : m.wait > 0 ? m.lat : m.lat + Math.max(-3 * dt, Math.min(3 * dt, la - m.lat)); /* con sirena va por el centro de la calle */
+      const la = sg * V3.mano * (m.sirena && sg > 0 ? c.ci == null ? 0.7 : c.ci : c.ce || a.ce || 2.4); m.lat = m.lat == null ? la : m.wait > 0 ? m.lat : m.lat + Math.max(-3 * dt, Math.min(3 * dt, la - m.lat)); /* con sirena va por el centro de la calle */
       m.mesh.position.set(a.x + (c.x - a.x) * t - dz * m.lat, a.y + (c.y - a.y) * t + 0.14, a.z + (c.z - a.z) * t + dx * m.lat); const ry = Math.atan2(dx * sg, dz * sg); let dg = ry - (m.ry == null ? ry : m.ry); dg = Math.atan2(Math.sin(dg), Math.cos(dg)); m.ry = (m.ry == null ? ry : m.ry) + dg * Math.min(1, dt * 6); m.mesh.rotation.y = m.ry; m.mesh.rotation.x = -Math.atan2((c.y - a.y) * sg, L);
     }
     _basura() {

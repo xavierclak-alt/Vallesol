@@ -9,19 +9,19 @@
   const U = V3.URB = {
     norte: { via: [3.3, 3, 2.3, 34], eje: 'doble', amar: 1, farola: 'brazo', gris: 0x8f979c, arbol: [0, 0, 0, 3], props: [['hidrante', 0xb8392e], ['buzon', 0x2b4f86], ['papelera', 0x3b4046], ['bici', 0x6a7278], ['puesto', 0x3f6a8a]], caja: 0xd9a92c },
     caribe: { via: [3.3, 3, 2.3, 34], eje: 'doble', amar: 1, farola: 'brazo', gris: 0x9aa3a0, arbol: [0, 0, 2, 0], props: [['papelera', 0x3f7a4a], ['banco', 0x7a5a3a]], caja: 0x23272b },
-    mexico: { via: [3.1, 2.5, 2.2, 30], eje: 'raya', amar: 1, acera: 0xbdb6aa, bordillo: 0xc2bcb0, farola: 'brazo', gris: 0x6f7678, arbol: [0, 0, 5, 0], props: [['papelera', 0x7a7f82], ['bolardo', 0xd0b040], ['puesto', 0xb8503c], ['bici', 0xa04a6a]], caja: 0x23272b },
+    mexico: { via: [3.1, 2.5, 2.2, 30], eje: 'raya', amar: 1, acera: 0xbdb6aa, bordillo: 0xc2bcb0, farola: 'brazo', gris: 0x6f7678, arbol: [0, 13, 0, 0], props: [['papelera', 0x7a7f82], ['bolardo', 0xd0b040], ['puesto', 0xb8503c], ['bici', 0xa04a6a]], caja: 0x23272b },
     andes: { via: [3.1, 2.8, 2.2, 32], eje: 'raya', amar: 1, acera: 0xb98a72, bordillo: 0xc4beb2, farola: 'led', gris: 0x7f878a, arbol: [0, 6, 0, 0], props: [['bolardo', 0x8f8f8a], ['papelera', 0x9aa0a2], ['banco', 0x8a8a84], ['bici', 0x4a7a5a]], caja: 0x23272b },
-    plata: { via: [3, 3.2, 2.1, 30], eje: 'raya', amar: 1, acera: 0xd2c49a, bordillo: 0xa8a49a, farola: 'clasica', gris: 0x2f4038, arbol: [0], sep: 9, props: [['papelera', 0x3a5a48], ['kiosco', 0x3f5a4a], ['buzon', 0xa83a30], ['bici', 0xc8a03a]], caja: 0xd9a92c },
+    plata: { via: [3, 3.2, 2.1, 30], eje: 'raya', amar: 1, acera: 0xd2c49a, bordillo: 0xa8a49a, farola: 'clasica', gris: 0x2f4038, arbol: [0, 0, 0, 13], sep: 9, props: [['papelera', 0x3a5a48], ['kiosco', 0x3f5a4a], ['buzon', 0xa83a30], ['bici', 0xc8a03a]], caja: 0xd9a92c },
     europa: { via: [3, 2.8, 2, 28], eje: 'raya', acera: 0xb4b0a8, bordillo: 0xcac5ba, farola: 'clasica', gris: 0x2b3430, arbol: [0], sep: 9, props: [['bolardo', 0x3a3f42], ['papelera', 0x4a6a52], ['bici', 0x59636a], ['banco', 0x4a5a44], ['buzon', 0xd9b02c]], caja: 0x23272b },
-    mediterraneo: { via: [2.9, 2.3, 2, 26], eje: 'raya', acera: 0xcdb89a, bordillo: 0xd6cdbb, farola: 'clasica', gris: 0x3a3a38, arbol: [0, 2, 0, 5], props: [['papelera', 0x5a6a5a], ['banco', 0x7a5236], ['buzon', 0xd9b02c], ['bolardo', 0x59554c]], caja: 0x23272b },
-    marruecos: { via: [3.1, 3.2, 2.1, 30], eje: 'raya', acera: 0xc7a58c, bordillo: 0xe0d6c6, farola: 'led', gris: 0x5f6a66, arbol: [2, 0, 0, 2], props: [['papelera', 0x4a7a5a], ['banco', 0xb8a890], ['buzon', 0xd9b02c]], caja: 0x23272b },
+    mediterraneo: { via: [2.9, 2.3, 2, 26], eje: 'raya', acera: 0xcdb89a, bordillo: 0xd6cdbb, farola: 'clasica', gris: 0x3a3a38, arbol: [0, 2, 0, 15], props: [['papelera', 0x5a6a5a], ['banco', 0x7a5236], ['buzon', 0xd9b02c], ['bolardo', 0x59554c]], caja: 0x23272b },
+    marruecos: { via: [3.1, 3.2, 2.1, 30], eje: 'raya', acera: 0xc7a58c, bordillo: 0xe0d6c6, farola: 'led', gris: 0x5f6a66, arbol: [2, 15, 0, 2], props: [['papelera', 0x4a7a5a], ['banco', 0xb8a890], ['buzon', 0xd9b02c]], caja: 0x23272b },
     ghana: { via: [3.4, 2.3, 2.3, 38], eje: 'raya', acera: 0xbfb09a, bordillo: 0xd8d2c6, farola: 'led', gris: 0x868c8c, arbol: [0, 4, 0, 2], props: [['marquesina', 0x7f98a4], ['bolardo', 0xc9c4b8], ['papelera', 0x4a5a6a], ['banco', 0x8a6a4a], ['puesto', 0x3f7a86]], caja: 0x23272b },
-    levante: { via: [3, 2.2, 2.1, 30], eje: 'raya', acera: 0xd6cbb4, bordillo: 0xe6dfcf, farola: 'brazo', gris: 0x5a6066, arbol: [6, 0, 5, 0], props: [['bolardo', 0x4a4f54], ['papelera', 0x3f6a4a], ['banco', 0x6a5a48], ['kiosco', 0x4a7a6a]], caja: 0x23272b },
-    golfo: { via: [3.6, 3.6, 2.5, 36], eje: 'raya', acera: 0xd0bfa4, bordillo: 0xe0dace, farola: 'led', gris: 0xb8b4aa, arbol: [2, 0], props: [['banco', 0xb8a88e], ['papelera', 0x8a8478], ['marquesina', 0x7f98a4], ['bolardo', 0xa8a294]], caja: 0x23272b },
-    india: { via: [3.1, 2.2, 2, 32], eje: 'raya', acera: 0xb8a898, bordillo: 0xccc6ba, farola: 'brazo', gris: 0x8a9092, arbol: [0, 4, 0, 0], props: [['marquesina', 0x7f98a4], ['bolardo', 0xd8d2c0], ['buzon', 0xb8392e], ['papelera', 0x3f7a5a], ['puesto', 0xc88a3a], ['bici', 0x4a8a5a]], caja: 0xd9a92c },
+    levante: { via: [3, 2.2, 2.1, 30], eje: 'raya', acera: 0xd6cbb4, bordillo: 0xe6dfcf, farola: 'brazo', gris: 0x5a6066, arbol: [15, 0, 10, 0], props: [['bolardo', 0x4a4f54], ['papelera', 0x3f6a4a], ['banco', 0x6a5a48], ['kiosco', 0x4a7a6a]], caja: 0x23272b },
+    golfo: { via: [3.6, 3.6, 2.5, 36], eje: 'raya', acera: 0xd0bfa4, bordillo: 0xe0dace, farola: 'led', gris: 0xb8b4aa, arbol: [2, 2, 11], props: [['banco', 0xb8a88e], ['papelera', 0x8a8478], ['marquesina', 0x7f98a4], ['bolardo', 0xa8a294]], caja: 0x23272b },
+    india: { via: [3.1, 2.2, 2, 32], eje: 'raya', acera: 0xb8a898, bordillo: 0xccc6ba, farola: 'brazo', gris: 0x8a9092, arbol: [0, 4, 0, 0], props: [['marquesina', 0x7f98a4], ['bolardo', 0xd8d2c0], ['buzon', 0xb8392e], ['papelera', 0x3f7a5a], ['puesto', 0xc88a3a], ['bici', 0x4a8a5a]], caja: 0xd9a92c, izq: 1 },
     china: { via: [3.5, 3.8, 2.3, 32], eje: 'raya', amar: 1, tactil: 0xd9b23c, acera: 0xb8aaa2, bordillo: 0xc9c5bc, farola: 'led', gris: 0xa8adb0, arbol: [0], sep: 8, props: [['bici', 0x3f8ab0], ['papelera', 0x5a7a8a], ['bici', 0xd9b02c], ['hidrante', 0xb8392e], ['bolardo', 0x9a9a96]], caja: 0x23272b },
-    japon: { via: [2.75, 1.9, 2, 30], eje: 'raya', tactil: 0xe0b52c, acera: 0xa9a9a6, bordillo: 0xc6c6c2, farola: 'poste', gris: 0xa8a69e, arbol: [0, 3, 0, 5], props: [['expendedora', 0xe6e6e2], ['bici', 0x7a8288], ['expendedora', 0xb8392e], ['buzon', 0xc03a30], ['bolardo', 0xe0e0dc]], alto: 'tri', caja: 0xdedfda, semH: 1 },
-    singapur: { via: [3.2, 2.6, 2.2, 30], eje: 'raya', tactil: 0xcfc8b4, acera: 0xb4b4aa, bordillo: 0xd6d4ca, farola: 'led', gris: 0x9aa2a0, arbol: [4, 0, 4, 2], sep: 13, props: [['papelera', 0x3f7a5a], ['banco', 0x7a6248], ['marquesina', 0x7aa090], ['buzon', 0xe6e4de], ['bici', 0xd98a3a]], caja: 0x23272b },
+    japon: { via: [2.75, 1.9, 2, 30], eje: 'raya', tactil: 0xe0b52c, acera: 0xa9a9a6, bordillo: 0xc6c6c2, farola: 'poste', gris: 0xa8a69e, arbol: [0, 12, 0, 3], props: [['expendedora', 0xe6e6e2], ['bici', 0x7a8288], ['expendedora', 0xb8392e], ['buzon', 0xc03a30], ['bolardo', 0xe0e0dc]], alto: 'tri', caja: 0xdedfda, semH: 1, izq: 1 },
+    singapur: { via: [3.2, 2.6, 2.2, 30], eje: 'raya', tactil: 0xcfc8b4, acera: 0xb4b4aa, bordillo: 0xd6d4ca, farola: 'led', gris: 0x9aa2a0, arbol: [4, 0, 4, 2], sep: 13, props: [['papelera', 0x3f7a5a], ['banco', 0x7a6248], ['marquesina', 0x7aa090], ['buzon', 0xe6e4de], ['bici', 0xd98a3a]], caja: 0x23272b, izq: 1 },
   };
 
   /* ---------- lotes: [frente, fondo, retiro, casa ancho mín–máx, casa fondo mín–máx, pisos mín–máx] ---------- */
@@ -54,12 +54,37 @@
   /* ---------- vías: los perfiles de calle toman el ancho del lugar ---------- */
   const VIAS = ['calle', 'calle-estac', 'calle-ciclo', 'avenida', 'bulevar', 'tranvia', 'unica'], CRUDO = {}, FLAG = {};
   for (const id of VIAS) { const t = V3.TIPOS_VIA[id]; CRUDO[id] = t.franjas.map(({ o1, o2, c, ...f }) => f); FLAG[id] = t.unico; }
+  const MARG = V3.TIPOS_VIA.marginal.franjas.map(({ o1, o2, c, ...f }) => f);
   V3.anchoLugar = (F) => { const v = (U[V3.medidaLugar] || U.norte).via, r = (x) => Math.round(x * 20) / 20; return F.map((f) => (f.t === 'carril' ? { ...f, w: r(f.w * v[0] / 3.3) } : f.t === 'acera' ? { ...f, w: r(f.w * v[1] / 3) } : f.t === 'estac' && !f.ang ? { ...f, w: r(f.w * v[2] / 2.3) } : f)); };
   /* en una ciudad real importada las calles ya vienen medidas: solo cambian los lotes */
+  V3.manoDe = (k) => (U[k] && U[k].izq ? -1 : 1);
   V3.setMedidas = (k, real) => {
+    V3.ponMano(V3.manoDe(k));
     V3.medidaLugar = U[k] && !real ? k : 'norte'; const TV = V3.TIPOS_VIA; for (const id in TV) if (/^mz-|-c\d$/.test(id)) { delete TV[id]; delete V3.PERFILES[id]; }
-    for (const id of VIAS) { const a = TV[id], t = V3.definirPerfil(id, a.nombre, V3.anchoLugar(CRUDO[id]), { lotes: a.lotes, desc: a.desc }); if (FLAG[id]) t.unico = FLAG[id]; } lotes(k);
+    for (const id of VIAS) { const a = TV[id], t = V3.definirPerfil(id, a.nombre, V3.anchoLugar(CRUDO[id]), { lotes: a.lotes, desc: a.desc }); if (FLAG[id]) t.unico = FLAG[id]; }
+    { const a = TV.marginal, F = MARG.slice(); if (V3.mano < 0) F.reverse(); const t = V3.definirPerfil('marginal', a.nombre, F, { lotes: a.lotes, desc: a.desc }); t.derivado = true; t.unico = true; } /* la acera queda siempre del lado de las casas */
+    lotes(k);
   };
+
+  /* ---------- vehículos: color del taxi y de los buses, nombre del microbús y cuántos hay de cada clase (lo que no se dice queda como en el modelo base) ---------- */
+  const FLOTA = {
+    norte: { taxi: 0xe8b41c, bus: [0xe6e8ea, 0xb5302a, 0x2a5a92], n: 'Microbús', w: { moto: 1, guagua: 0, pickup: 14 } },
+    mexico: { taxi: 0xc83a6e, bus: [0xb52a30, 0x2f7f52, 0xe8e8e4], n: 'Combi', w: { moto: 9, guagua: 9, taxi: 12, compacto: 30 } },
+    caribe: { taxi: 0xe8b41c, bus: [0xe0a020, 0x2a7ab0, 0xc23b2e, 0x2f8a5a], n: 'Guagua de ruta', w: { moto: 37, guagua: 13, taxi: 14 } },
+    andes: { taxi: 0xe8b81c, bus: [0xb8302c, 0x2a6ab0, 0x3a8a5a], n: 'Buseta', w: { moto: 16, guagua: 7, taxi: 16, compacto: 28, pickup: 5 } },
+    plata: { taxi: 0x23252a, bus: [0x2a5a9a, 0xb5302a, 0x2f7a4a, 0xe0a020, 0x5a4a7a], n: 'Combi', w: { moto: 9, guagua: 1, taxi: 14, compacto: 32, suv: 12 } },
+    europa: { taxi: 0xe9eae6, bus: [0xdfe8e4, 0x2f7fb0, 0x58a89a], n: 'Minibús', w: { moto: 5, guagua: 1, compacto: 38, sedan: 20, suv: 14, pickup: 1, furgon: 12 } },
+    mediterraneo: { taxi: 0xf0f0ec, bus: [0xb5302a, 0xe8e8e4, 0x2a6a9a], n: 'Minibús', w: { moto: 26, guagua: 1, compacto: 40, sedan: 16, suv: 10, pickup: 1 } },
+    marruecos: { taxi: 0xb8302a, bus: [0xe8e8e4, 0x2a7a8a, 0xb5302a], n: 'Minibús', w: { moto: 18, guagua: 3, taxi: 16, compacto: 32, pickup: 3 } },
+    ghana: { taxi: 0xd9862a, bus: [0xe8e8e4, 0xd9a52a, 0x2a7a4a], n: 'Trotro', w: { moto: 12, guagua: 20, taxi: 16, pickup: 11 } },
+    levante: { taxi: 0xe2b52a, bus: [0xe8e8e4, 0xb5302a, 0x3a7a5a], n: 'Servís', w: { moto: 10, guagua: 8, taxi: 14, pickup: 6 } },
+    golfo: { taxi: 0xe4d8bc, bus: [0xb5302a, 0xe8e8e4, 0x2f8a8a], n: 'Minibús', w: { moto: 5, guagua: 2, taxi: 10, suv: 38, pickup: 8, compacto: 8, deportivo: 6 } },
+    india: { taxi: 0x23252a, bus: [0xb8281f, 0xb8281f, 0xd9822a], n: 'Minibús', w: { moto: 58, guagua: 3, triciclo: 30, compacto: 30, sedan: 14, suv: 14, pickup: 2, deportivo: 0 }, tri: [0x1f2124, 0x1f2124, 0x2f7a46] },
+    china: { taxi: 0x2f8f9a, bus: [0x2a7ab0, 0xc23b2e, 0x3f9a6a, 0xe8e8e4], n: 'Minibús', w: { moto: 24, guagua: 1, taxi: 10, sedan: 34, pickup: 1 } },
+    japon: { taxi: 0x24262c, bus: [0x2f8a5a, 0xe6e2cc, 0x2a6aa0], n: 'Minibús', w: { moto: 5, guagua: 1, taxi: 8, compacto: 50, sedan: 14, suv: 8, pickup: 1, furgon: 14, deportivo: 1 } },
+    singapur: { taxi: 0x2a62b0, bus: [0x6aa83a, 0x6aa83a, 0xb5302a], n: 'Minibús', w: { moto: 14, guagua: 1, taxi: 12, sedan: 32, pickup: 1 } },
+  };
+  V3.flotaLugar = () => FLOTA[V3.estiloKey] || FLOTA.norte;
 
   /* ---------- colores del pavimento: se cambian junto con el estilo ---------- */
   const antes = V3.setEstilo;

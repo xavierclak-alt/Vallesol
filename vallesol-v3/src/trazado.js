@@ -210,9 +210,9 @@
   }
   const uneOtra = (q, p, car) => car.some((o) => o !== p && o.includes(q));
   function diamante(hw, p, x, agua, otras) {
-    const DD = 235, c0 = enS(hw, x.c.r), a0 = enS(hw, x.c.r - DD), b0 = enS(hw, x.c.r + DD); if (a0.tx * b0.tx + a0.tz * b0.tz < 0.9) return null; /* autopista en curva: no caben */
+    const DD = 235 * V3.mano, c0 = enS(hw, x.c.r), a0 = enS(hw, x.c.r - DD), b0 = enS(hw, x.c.r + DD); if (a0.tx * b0.tx + a0.tz * b0.tz < 0.9) return null; /* autopista en curva: no caben */
     const VA = p[vertice(p, x.a)], VB = p[vertice(p, x.b)]; let TP = VA, TM = VB; if ((VA.x - c0.x) * -c0.tz + (VA.z - c0.z) * c0.tx < 0) [TP, TM] = [VB, VA];
-    const A = hw[vertice(hw, x.c.r - DD)], B = hw[vertice(hw, x.c.r + DD)], c = Math.cos(0.384), s = Math.sin(0.384), v = (q, t, a, b) => P2(q.x + t.tx * a - t.tz * b, q.z + t.tz * a + t.tx * b), bz = (p0, c1, c2, p3) => { const o = [p0], n = 7; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; o.push(P2(a * p0.x + b * c1.x + d * c2.x + e * p3.x, a * p0.z + b * c1.z + d * c2.z + e * p3.z)); } o.push(p3); return o; };
+    const A = hw[vertice(hw, x.c.r - DD)], B = hw[vertice(hw, x.c.r + DD)], c = Math.cos(0.384), s = Math.sin(0.384), v = (q, t, a0, b) => { const a = a0 * V3.mano; return P2(q.x + t.tx * a - t.tz * b, q.z + t.tz * a + t.tx * b); }, bz = (p0, c1, c2, p3) => { const o = [p0], n = 7; for (let k = 1; k < n; k++) { const t = k / n, u = 1 - t, a = u * u * u, b = 3 * u * u * t, d = 3 * u * t * t, e = t * t * t; o.push(P2(a * p0.x + b * c1.x + d * c2.x + e * p3.x, a * p0.z + b * c1.z + d * c2.z + e * p3.z)); } o.push(p3); return o; };
     const R = [bz(A, v(A, a0, 80 * c, 80 * s), v(TP, c0, -95, 0), TP), bz(TP, v(TP, c0, 95, 0), v(B, b0, -90 * c, 90 * s), B), bz(B, v(B, b0, -80 * c, -80 * s), v(TM, c0, 95, 0), TM), bz(TM, v(TM, c0, -95, 0), v(A, a0, 90 * c, -90 * s), A)];
     for (const r of R) { if (r.some((q) => agua(q.x, q.z))) return null; if (otras.some((o) => cruces(r, o).length)) return null; if (cruces(r.slice(0, -1), p).some((k) => k.s > 8) || cruces(r.slice(1, -1), hw).length) return null; }
     return R;

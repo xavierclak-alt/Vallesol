@@ -10,7 +10,7 @@
     pasto: 0x62903f, pastoSeco: 0x93914f, tierra: 0x7b5d3f, tierraOscura: 0x5a4430, arena: 0xd8c590, roca: 0x7f7c76,
     concreto: 0x9c9c9a, adoquin: 0xa99c88, grava: 0x8f8b84,
     agua: 0x2fb0c0, aguaProfunda: 0x17708f, aguaOrilla: 0x93dcd2,
-    tronco: 0x6b4a2f, hoja: 0x4f8a38, hojaClara: 0x77a83f, conifera: 0x2f6a3e, otono: 0xc7792b, palma: 0x6fae45,
+    tronco: 0x6b4a2f, hoja: 0x4f8a38, hojaClara: 0x77a83f, conifera: 0x2f6a3e, otono: 0xc7792b, palma: 0x6fae45, cerezo: 0xf2bccb, jacaranda: 0x8f78cc, bambu: 0x86ab45, olivo: 0x7f9163,
     ladrillo: 0xab7460, piedra: 0xd8d1c0, tejaRoja: 0x9a4a38, tejaGris: 0x6c6f75, tejaOscura: 0x4a4540,
     vidrioVerde: 0xa6ddc0, vidrioAzul: 0xa9cdee, vidrioOscuro: 0x7d8794, blanco: 0xf2f2ee, metal: 0x9aa3ab,
     zonaR: 0x4fbf5a, zonaC: 0x4a8be0, zonaI: 0xe0b73a, zonaAgr: 0xa6c24a,

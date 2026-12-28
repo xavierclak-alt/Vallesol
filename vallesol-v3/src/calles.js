@@ -399,8 +399,8 @@
         if (nv.some((c) => c.pts.some((q) => q.bridge))) { for (const q of this.segs.values()) q.nuevo = false; return this.rebuild(true); } } /* con el terreno ya cortado, los puentes se recalculan: queda igual que al volver a abrir la partida */
       V3.Cruces.perfilar(this);
       for (const s of this.segs.values()) s.nuevo = false;
-      /* tramos del anillo de una rotonda: un solo sentido, rodeando el centro por la derecha */
-      for (const ch of this.chains) { ch.rot = 0; if (ch.cls !== 'via') continue; for (const q of this.rotondas) { const P = ch.pts; const M = P[P.length >> 1], M0 = P[Math.max(0, (P.length >> 1) - 1)], rl = Math.hypot(M.x - q.x, M.z - q.z) || 1, tl = Math.hypot(M.x - M0.x, M.z - M0.z) || 1; if (P.length > 2 && Math.abs((M.x - q.x) * (M.x - M0.x) + (M.z - q.z) * (M.z - M0.z)) / rl / tl < 0.45 && P.every((v) => { const d = Math.hypot(v.x - q.x, v.z - q.z); return d > q.r * 0.75 && d < q.r * 1.26; })) { const a = P[0], b = P[Math.min(P.length - 1, 2)]; ch.rot = (a.x - q.x) * (b.z - a.z) - (a.z - q.z) * (b.x - a.x) > 0 ? -1 : 1; break; } } }
+      /* tramos del anillo de una rotonda: un solo sentido, rodeando el centro por la mano del lugar */
+      for (const ch of this.chains) { ch.rot = 0; if (ch.cls !== 'via') continue; for (const q of this.rotondas) { const P = ch.pts; const M = P[P.length >> 1], M0 = P[Math.max(0, (P.length >> 1) - 1)], rl = Math.hypot(M.x - q.x, M.z - q.z) || 1, tl = Math.hypot(M.x - M0.x, M.z - M0.z) || 1; if (P.length > 2 && Math.abs((M.x - q.x) * (M.x - M0.x) + (M.z - q.z) * (M.z - M0.z)) / rl / tl < 0.45 && P.every((v) => { const d = Math.hypot(v.x - q.x, v.z - q.z); return d > q.r * 0.75 && d < q.r * 1.26; })) { const a = P[0], b = P[Math.min(P.length - 1, 2)]; ch.rot = (a.x - q.x) * (b.z - a.z) - (a.z - q.z) * (b.x - a.x) > 0 ? -V3.mano : V3.mano; break; } } }
       /* tangentes */
       for (const ch of this.chains) {
         const p = ch.pts, n = p.length;
@@ -504,7 +504,7 @@
     /* ¿se puede pasar por este cruce entrando con rumbo (hx,hz) y saliendo con (dx,dz)? Con la isleta cerrada: seguir recto por la avenida o doblar a la derecha */
     giroLibre(nid, hx, hz, dx, dz) {
       const m = this.isletas && this.isletas.get(nid); if (!m) return true; const a = Math.abs(hx * m.dx + hz * m.dz) > 0.8 * Math.hypot(hx, hz), b = Math.abs(dx * m.dx + dz * m.dz) > 0.8 * Math.hypot(dx, dz);
-      if (a && b) return true; if (!a && !b) return false; return hx * dz - hz * dx > 0;
+      if (a && b) return true; if (!a && !b) return false; return (hx * dz - hz * dx) * V3.mano > 0;
     }
     /* qué cambió desde la última vez: casillas de 32 m tocadas por vías nuevas, quitadas o modificadas y por cambios de relieve */
     /* parte de la firma de una cadena con lo que se cambia sin mover la geometría: semáforo de cada nodo, límite y carril bus de cada tramo, peajes sobre ella */
