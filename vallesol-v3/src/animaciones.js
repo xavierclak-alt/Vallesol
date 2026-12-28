@@ -108,7 +108,7 @@
     },
     update(J, dt) {
       dt = Math.min(dt, 0.1); A.t += dt; const t = A.t;
-      const el = Math.sin((J.hora - 6) / 12 * Math.PI), V = { J, viento: 1.1 + 0.6 * Math.sin(t * 0.13) + 0.3 * Math.sin(t * 0.37), dia: V3.clamp(el * 1.6, 0, 1), dirViento: 0 };
+      const el = V3.Cal.sol(J).el, V = { J, viento: 1.1 + 0.6 * Math.sin(t * 0.13) + 0.3 * Math.sin(t * 0.37), dia: V3.clamp(el * 1.6, 0, 1), dirViento: 0 };
       A.it = A.it.filter((r) => r.it.group.parent);
       const c = J.camTarget, lej = (J.camDist || 0) + 1200, lj2 = lej * lej; /* fuera de la vista no se anima */
       for (const r of A.it) { const dx = r.it.x - c.x, dz = r.it.z - c.z; if (dx * dx + dz * dz < lj2) for (const f of r.tareas) f(t, dt, V); }

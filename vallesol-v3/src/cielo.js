@@ -47,9 +47,9 @@
     /* j = Juego: usa hora, cámara y clima; llamar cada cuadro después de _luz() */
     update(j, dt) {
       if (this.g.parent !== j.scene) { j.scene.add(this.g); for (const n of this.nubes) j.scene.add(n.cl); } /* Juego._limpiar vacía la escena al cargar una ciudad */
-      const h = j.hora, ang = ((h - 6) / 24) * Math.PI * 2, el = Math.sin((h - 6) / 12 * Math.PI), day = V3.clamp(el * 1.4 + 0.15, 0, 1), night = 1 - V3.clamp(el * 3 + 0.4, 0, 1);
+      const h = j.hora, so = V3.Cal.sol(j), ang = so.ang, el = so.el, day = V3.clamp(el * 1.4 + 0.15, 0, 1), night = 1 - V3.clamp(el * 3 + 0.4, 0, 1);
       const cam = j.cam.position, R = 17000; this.g.position.copy(cam);
-      const dx = Math.cos(ang), dy = el * 0.95, dz = Math.sin(ang) * 0.5, l = Math.hypot(dx, dy, dz);
+      const dx = Math.cos(ang), dy = el * (0.35 + 0.65 * so.y), dz = Math.sin(ang) * 0.5 * so.lado, l = Math.hypot(dx, dy, dz);
       this.sol.position.set(dx / l * R, dy / l * R, dz / l * R); this.solMat.opacity = V3.clamp(dy / l * 6 + 0.9, 0, 1);
       /* la luna recorre el cielo opuesto al sol; su fase cambia cada día de juego */
       const dia = (j.sim && j.sim.fecha ? j.sim.fecha : 0) / 200 / 30, fase = (dia % 1) * Math.PI * 2;

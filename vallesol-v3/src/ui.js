@@ -225,7 +225,7 @@
     /* elegir una herramienta (desde una tarjeta o desde la caja de opciones) */
     _elegir(it) {
       document.querySelectorAll('#nivel3 .tile').forEach((e) => e.classList.toggle('act', e.dataset.id === it.id));
-      this.item = it.id; this._chip(it); if (!V3.NX || !V3.NX.lote(it)) this.j.setTool(it.tool); this.j.aviso(it.nombre + (it.desc ? ': ' + it.desc : ''));
+      this.item = it.id; this._chip(it); if (!V3.NX || !V3.NX.lote(it)) this.j.setTool(it.tool); this.j.aviso(it.nombre + (V3.Premios.tiene(this.j, it.id) ? ': es un regalo, no cuesta nada' : it.desc ? ': ' + it.desc : ''));
     },
     _montarPanel() {
       if ($('fly')) return; const f = document.createElement('div'); f.id = 'fly'; f.className = 'oculto';

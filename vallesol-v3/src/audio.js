@@ -186,7 +186,7 @@
     /* tareas de 0,4 s: agua, obras, pájaros, bocinas, volúmenes globales */
     _lento() {
       const c = this.ctx, j = window.vallesol; if (!c || c.state !== 'running' || !j || !j.mundo || j.cargando) return;
-      const t = c.currentTime; this._hora = j.hora; const cd = j.camDist, tx = j.camTarget.x, tz = j.camTarget.z, WL = V3.CFG.WL, dia = Math.max(0, Math.min(1, Math.sin((j.hora - 6) / 12 * Math.PI)));
+      const t = c.currentTime; this._hora = j.hora; const cd = j.camDist, tx = j.camTarget.x, tz = j.camTarget.z, WL = V3.CFG.WL, dia = Math.max(0, Math.min(1, V3.Cal.sol(j).el));
       /* agua: fracción y centroide de celdas bajo el nivel del mar alrededor de la mirada */
       const R = Math.max(80, Math.min(520, cd * 0.8)); let n = 0, sx = 0, sz = 0;
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const x = tx + a * R / 2, z = tz + b * R / 2; if (j.mundo.heightAt(x, z) < WL) { n++; sx += x; sz += z; } }

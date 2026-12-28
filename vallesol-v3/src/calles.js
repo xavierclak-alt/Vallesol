@@ -510,7 +510,7 @@
     /* parte de la firma de una cadena con lo que se cambia sin mover la geometría: semáforo de cada nodo, límite y carril bus de cada tramo, peajes sobre ella */
     _firmaAjustes(ch, pjs) {
       let f = '';
-      for (const id of ch.nodes) { const n = this.nodes.get(id); if (n && n.sem) f += 's' + id; }
+      for (const id of ch.nodes) { const n = this.nodes.get(id); if (n && n.sem) f += 's' + id + ':' + n.sem; }
       for (const id of ch.segs) { const q = this.segs.get(id); if (q && (q.vl || q.cb)) f += 'v' + id + ':' + (q.vl | 0) + (q.cb ? 'b' : ''); }
       for (const j of pjs) for (const q of ch.pts) if (Math.abs(q.x - j.x) < 12 && Math.abs(q.z - j.z) < 12) { f += 'p' + Math.round(j.x) + ',' + Math.round(j.z) + ':' + j.t; break; }
       return f ? '#' + f : '';
@@ -562,13 +562,13 @@
     }
     /* ---------- guardado ---------- */
     toSave() {
-      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, 1] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
+      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, n.sem] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
     }
     /* desgaste de cada tramo en centésimas, en el mismo orden que s; -1 = sin dato */
     _dsSave() { const L = [...this.segs.values()].map((s) => (s.ds == null ? -1 : Math.round(s.ds * 100))); return L.some((v) => v >= 0) ? L : undefined; }
     fromSave(d) {
       this.nodes.clear(); this.segs.clear();
-      for (const [id, x, z, isl, sem] of d.n) this.nodes.set(id, { id, x, z, segs: new Set(), isl: isl | 0, sem: sem | 0 }); /* sem 1 = semáforo puesto por el jugador */
+      for (const [id, x, z, isl, sem] of d.n) this.nodes.set(id, { id, x, z, segs: new Set(), isl: isl | 0, sem: sem | 0 }); /* sem: control elegido por el jugador (ver fichacruce.js) */
       this.rotondas = (d.rot || []).map((r) => ({ x: r[0], z: r[1], r: r[2], tipo: r[3], monu: r[4] || '' }));
       this.descartados = 0; /* tramos omitidos al cargar por apuntar a un nodo que no existe (partida dañada) */
       for (const [id, a, b, tipo, fijo, nivel, alt, plano, pu, nom] of d.s) { if (!this.nodes.has(a) || !this.nodes.has(b)) { this.descartados++; continue; } if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, fijo: !!fijo, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
