@@ -253,11 +253,13 @@
       const front = [A, B], rear = P.slice(2);
       return { p: { args: null, id: 0, front, rear, poly: P, area: ar, nA: nr, nB: nr, tA: t, tB: t, cx, cz, esq: false, d, nM: nr, tM: t, dalta: d * 0.62, cerrado: false, zona: 0, dens: 0, estilo: 0, reg: 0, estado: 'vacio', b: null, frente: L, bloque: 0, prev: null, next: null, manual: true, callejon } };
     }
+    /* ¿hay un edificio guardado sobre este contorno? ocupadas = centros de los lotes con edificio de la partida que se abre */
+    _ocupado(poly) { let x = 0, z = 0; for (const q of poly) { x += q[0]; z += q[1]; } x /= poly.length; z /= poly.length; return (this.ocupadas || []).some((q) => Math.abs(q[0] - x) < 0.03 && Math.abs(q[1] - z) < 0.03); }
     _insertarManuales(nuevas) {
       if (!this.manuales.length) return;
       const ok = [];
       for (const rec of this.manuales) {
-        const r = this._parcelaManual(rec.poly, true); if (!r.p) continue; /* la calle nueva lo invalida: se descarta */
+        let r = this._parcelaManual(rec.poly, true); if (!r.p && this._ocupado(rec.poly)) r = this._parcelaManual(rec.poly, true, true); /* se quedó sin calle pero tiene un edificio: se conserva, como durante la partida */ if (!r.p) continue; /* la calle nueva lo invalida: se descarta */
         let choca = false; for (const q of ok) if (insidePoly(q.p.poly, r.p.cx, r.p.cz) || insidePoly(r.p.poly, q.p.cx, q.p.cz)) { choca = true; break; } if (choca) continue; /* al guardar se redondea: un roce con el vecino no borra el lote */
         r.p.rec = rec; ok.push({ p: r.p, rec });
       }
@@ -514,7 +516,7 @@
     pintarParcelas(lista, zona, dens, estilo) { const cambiadas = []; for (const p of lista) this._pintarParcela(p, zona, dens, estilo, cambiadas); return cambiadas; }
     parcelaEn(x, z) { let best = null, bd = 1e9; for (const p of this._cerca(x, z, 40)) { const d = Math.hypot(p.cx - x, p.cz - z); if (d < bd && d < 40 && insidePoly(p.poly, x, z)) { bd = d; best = p; } } return best; }
     /* serialización de la trama (RLE) */
-    toSave() { const rle = (a) => { const o = []; let v = a[0], c = 0; for (const x of a) { if (x === v && c < 65000) c++; else { o.push(v, c); v = x; c = 1; } } o.push(v, c); return o; }; return { zon: rle(this.zon), est: rle(this.est), man: this.manuales.map((r) => r.poly), cla: this._clasicas() }; }
+    toSave() { const rle = (a) => { const o = []; let v = a[0], c = 0; for (const x of a) { if (x === v && c < 65000) c++; else { o.push(v, c); v = x; c = 1; } } o.push(v, c); return o; }; return { zon: rle(this.zon), est: rle(this.est), man: (() => { const oc = new Map(); for (const p of this.parcelas) if (p.rec && p.estado !== 'vacio') oc.set(p.rec, p); return this.manuales.map((r) => { const p = oc.get(r); return p ? p.poly.map((q) => [+q[0].toFixed(2), +q[1].toFixed(2)]) : r.poly; }); })(), /* con edificio, la fachada va primero: si se queda sin calle no gira al reabrir */ cla: this._clasicas() }; }
     /* parcelas clásicas de partidas viejas, tal como están: contornos en cm como diferencias entre puntos */
     _clasicas() {
       const vm = new Set(), L = this.parcelas.filter((p) => !p.manual && (p.zona || p.estado !== 'vacio')), ix = new Map(L.map((p, i) => [p, i])), cm = (P) => { const o = []; let a = 0, b = 0; for (const q of P) { const x = Math.round(q[0] * 100), z = Math.round(q[1] * 100); o.push(x - a, z - b); a = x; b = z; } return o; }, ang = (v) => Math.round(Math.atan2(v[1], v[0]) * 1000);
