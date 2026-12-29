@@ -10,11 +10,20 @@ js = '\n'.join((src / f'{n}.js').read_text(encoding='utf-8') for n in ORDEN if (
 # grabaciones y dibujo de humo, dentro del propio HTML
 import base64, json, re
 rec = raiz / 'recursos'; b64 = lambda p: base64.b64encode(p.read_bytes()).decode()
-REC = {'humo': 'data:image/webp;base64,' + b64(rec / 'humo.webp'), 'son': {p.stem: b64(p) for p in sorted((rec / 'sonidos').glob('*.mp3'))}, 'largo': json.loads((rec / 'sonidos' / 'largo.json').read_text()),
+# perfil: --perfil apk reduce los sonidos (mono, 48 kb/s); pc los deja como están
+import subprocess, tempfile
+perfil = sys.argv[sys.argv.index('--perfil') + 1] if '--perfil' in sys.argv else 'pc'
+def sonido(p):
+    if perfil != 'apk': return b64(p)
+    with tempfile.TemporaryDirectory() as d:
+        o = pathlib.Path(d) / 'x.mp3'; subprocess.run(['ffmpeg', '-v', 'error', '-i', str(p), '-ac', '1', '-b:a', '48k', str(o)], check=True)
+        return b64(o) if o.stat().st_size < p.stat().st_size else b64(p)
+REC = {'humo': 'data:image/webp;base64,' + b64(rec / 'humo.webp'), 'son': {p.stem: sonido(p) for p in sorted((rec / 'sonidos').glob('*.mp3'))}, 'largo': json.loads((rec / 'sonidos' / 'largo.json').read_text()),
        'cred': [re.findall(r'^\| ([^|]+) \| \[([^\]]+)\]\(([^)]+)\) \| ([^|]+) \|$', t, re.M) for t in (rec / 'CREDITOS.md').read_text(encoding='utf-8').split('\n## ')[1:3]]}
 js = js.replace("/*{{RECURSOS}}*/", 'V3.REC = ' + json.dumps(REC, separators=(',', ':')) + ';', 1); assert 'V3.REC = {' in js
 css = (src / 'estilo.css').read_text(encoding='utf-8') if (src / 'estilo.css').exists() else ''
 html = plantilla.replace('{{CSS}}', css).replace('{{THREE}}', three).replace('{{JS}}', js)
-out = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else raiz / 'vallesol-v3.html'
+args = [a for i, a in enumerate(sys.argv[1:], 1) if a != '--perfil' and sys.argv[i - 1] != '--perfil']
+out = pathlib.Path(args[0]) if args else raiz / 'vallesol-v3.html'
 out.write_text(html, encoding='utf-8')
 print('listo', out, round(len(html) / 1024), 'KB')
