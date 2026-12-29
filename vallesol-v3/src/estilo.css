@@ -1226,5 +1226,11 @@ body#nx[data-ui=lateral] :is(#tuto,#mini){left:118px}body.foto :is(#tuto,#mini,#
 @media (max-width:760px) and (orientation:portrait){.nx-tel :is(#tuto,#mini){top:calc(var(--arr) + 48px)}.nx-tel #tuto.arriba{top:calc(var(--arr) + 86px)}}
 @media (max-height:520px){.nx-tel :is(#tuto,#mini){right:auto;width:min(330px,42vw);max-height:calc(100vh - var(--arr) - 12px);overflow:auto}.nx-tel #tuto.arriba{top:calc(var(--arr) + 34px)}}
 #miL details{margin:0 0 6px}#miL .dib{max-width:260px}
+/* ---- táctil (29 dic): botones de cámara al centro del borde derecho (no los tapan las barras de abajo), dedos más grandes, oferta del tutorial abajo ---- */
+body#nx.nx-dedo #nxCam{top:50%!important;bottom:auto!important;right:8px!important;transform:translateY(-50%);grid-auto-flow:row}
+body#nx.nx-dedo #nxCam button.oculto{display:none}
+#nxCam button[data-y],#nxCam button[data-pk]{font-size:22px;line-height:1;cursor:pointer}
+body#nx.nx-dedo :is(#nxInfo #nxCara,#nxInfo #nxDin,#avisoGL button){min-width:44px;min-height:44px}
+body#nx.nx-tel #tutoOferta{top:auto;bottom:calc(var(--sob) + 12px)}
 
 .logoC{display:block;width:88px;height:88px;margin:2vh 0 0;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.4)}body#nx .caja .logoC+h1{margin-top:12px}@media (max-height:500px){.logoC{width:48px;height:48px;border-radius:11px;margin:0}body#nx .caja .logoC+h1{margin-top:4px}}
