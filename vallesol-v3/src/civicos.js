@@ -161,7 +161,7 @@
     if (razon) { J.aviso(razon); return false; }
     if (!forzar && !J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente'); return false; }
     Q.y0 = J.mundo.heightAt(x, z) + 0.2; if (Q.derriba) J._quitarZona(0, 0, 0, Q.derriba.parcelas); if (!forzar) J.sim.gasto(def.costo);
-    J.mundo.levelObb({ x, z, rot, w: Q.w + 2, d: Q.d + 2 }, Q.y0 - 0.05, 2.5);
+    V3.Sitio.nivelar(J, { x, z, rot, w: Q.w, d: Q.d }, Q.y0 - 0.05);
     const it = this._crear({ id, x, z, rot, y0: Q.y0 }); J.manz.recalc(); J.edificios.dirtyOverlay = true; return it;
   };
 
