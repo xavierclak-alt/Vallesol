@@ -2,6 +2,9 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Cruces solo desde la ficha
+Se quitó de la barra de calles la fila Rotonda, Mover, Isleta y Semáforo que había quedado. Esas opciones se usan tocando el cruce con 🔎 Inspeccionar. Los lotes ya se crean con una sola herramienta (Varios, Uno, Cuadra, Puntos).
+
 ## 28 de diciembre de 2026 · Música y sonidos reales, fuego y humo nuevos
 - **Música:** diez piezas grabadas, de autores que las regalan (licencia CC0). Cambian con la hora del día, con ratos de silencio entre una y otra.
 - **Sonidos:** los que se hacían por código son ahora grabaciones: tráfico, obras, agua, lluvia, truenos, pájaros, grillos, perros, sirenas, bocinas y botones.
