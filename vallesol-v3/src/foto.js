@@ -43,7 +43,7 @@
     },
     _di(t) { let e = $('foDi'); if (!e) { e = document.createElement('div'); e.id = 'foDi'; $('fotoUI').appendChild(e); } e.textContent = t; e.classList.remove('ido'); clearTimeout(this._dt); this._dt = setTimeout(() => e.classList.add('ido'), 2600); },
   };
-  addEventListener('keydown', (e) => { if (!Fo.on) return; const k = String(e.key || '').toLowerCase(); if (/^(w|a|s|d|q|e|arrow.*|shift)$/.test(k)) return; if (e.target && e.target.type === 'range') return; e.stopImmediatePropagation(); if (k === 'escape') { const v = $('foVer'); if (v) v.remove(); else Fo.cerrar(); } else if (k === 'enter' && !$('foVer')) { e.preventDefault(); Fo.disparar(); } else if (k === ' ') e.preventDefault(); }, true);
+  addEventListener('keydown', (e) => { if (!Fo.on) return; const k = String(e.key || '').toLowerCase(); if (/^(w|a|s|d|q|e|arrow.*|shift)$/.test(k)) return; if (e.target && e.target.type === 'range') return; e.stopImmediatePropagation(); if (k === 'enter' && !$('foVer')) { e.preventDefault(); Fo.disparar(); } else if (k === ' ') e.preventDefault(); }, true);
   addEventListener('resize', () => { if (Fo.on) Fo._marco(); });
-  V3.Foto = Fo;
+  V3.Foto = Fo; V3.Entrada.cierra('foto', () => Fo.on, () => { const v = $('foVer'); if (v) v.remove(); else Fo.cerrar(); }, 4);
 })();

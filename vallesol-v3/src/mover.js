@@ -65,10 +65,10 @@
     /* ---------- entrada ---------- */
     teclas(j) {
       if (this._tk) return; this._tk = true; this.j = j;
+      V3.Entrada.cierra('mover', () => { const t = this.j.tool; return !!(t && t.k === 'mover' && this.mv); }, () => this.cancelar(this.j), 0);
       addEventListener('keydown', (e) => {
         const t = this.j.tool; if (!t || t.k !== 'mover' || !this.mv) return;
-        if (e.key === 'Escape') { this.cancelar(this.j); e.preventDefault(); }
-        else if (e.key === 'r' || e.key === 'R') { this._accion(e.shiftKey ? 'izq' : 'der'); e.preventDefault(); }
+        if (e.key === 'r' || e.key === 'R') { this._accion(e.shiftKey ? 'izq' : 'der'); e.preventDefault(); }
         else if (e.key === 'Enter') { this._accion('ok'); e.preventDefault(); }
       });
     },
