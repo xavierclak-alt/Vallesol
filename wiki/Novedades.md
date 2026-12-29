@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Una sola regla de pilares
+Todas las vías elevadas (calles, autopistas, tren, tranvía, monorriel y torres del teleférico) usan la misma regla: un pilar solo se pone en un punto libre, sin lote, edificio, servicio ni calzada debajo. Si no cabe, se corre hasta 7 m a lo largo de la vía; si no hay sitio, se quita. El vano libre máximo es de 48 m en vigas, 72 m en cajón y 60 m en el resto: un lote que lo supere se rechaza con aviso («deja un hueco entre lotes para un pilar»).
+
+![Lotes con huecos para los pilares bajo un elevado](img/pilares-en-huecos.jpg)
+
 ## 29 de diciembre de 2026 · Lotes bajo vías elevadas
 Los edificios construidos bajo un puente o elevado ya no suben por encima de la losa: los pisos se limitan a la luz libre (también al reconstruir) y, donde cabe poco, solo se construyen edificios de una planta. Sobre un lote ya no se pone ningún pilar: la viga alarga el vano para que el diseño del edificio quede libre.
 

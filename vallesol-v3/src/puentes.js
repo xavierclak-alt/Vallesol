@@ -75,7 +75,7 @@
     /* zapata: base de concreto más ancha y baja en el pie de cada pilar alto (se ve asentado al suelo, no clavado) */
     const pilar0 = pilar;
     pilar = (q, off, wa, wl, y0, y1, col) => {
-      if (V3.loteBajo && V3.loteBajo(q.x - q.tz * off, q.z + q.tx * off)) return; /* sin pilares sobre un lote: la viga hace el vano más largo y el edificio de abajo queda libre */
+      { const Es = V3.Estructura; if (Es && Es.j) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, d = Es.desplazar(cx, cz, q.tx, q.tz, Math.max(wa, wl) / 2 + 0.3, ch, 7); if (d === null) return; if (d) { q = Object.assign({}, q, { x: q.x + q.tx * d, z: q.z + q.tz * d }); y0 += H(q.x - q.tz * off, q.z + q.tx * off) - H(cx, cz); } } } /* regla única de apoyos (estructura.js): sin lote, edificio, servicio ni calzada debajo; si no cabe se corre a lo largo de la vía y si no hay sitio se quita */
       pilar0(q, off, wa, wl, y0, y1, col);
       if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(0x8f8c84, 0)); }
     };
