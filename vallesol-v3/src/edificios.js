@@ -132,7 +132,7 @@
   /* fondo db de la fachada, siempre dentro del lote: si la figura paralela a la calle se cruza o se sale, se corta el propio lote. nf = vértices del frente, que van primero */
   /* puntas muy agudas: se cortan donde ya hay 4 m de ancho; nadie construye una cuña de medio metro */
   function despunta(poly) {
-    const n = poly.length, out = []; for (let i = 0; i < n; i++) { const q = poly[i], p = poly[(i + n - 1) % n], r = poly[(i + 1) % n], a = [p[0] - q[0], p[1] - q[1]], b = [r[0] - q[0], r[1] - q[1]], la = Math.hypot(a[0], a[1]) || 1, lb = Math.hypot(b[0], b[1]) || 1, c = (a[0] * b[0] + a[1] * b[1]) / la / lb; if (c < 0.82) { out.push(q); continue; }
+    const n = poly.length, out = []; for (let i = 0; i < n; i++) { const q = poly[i], p = poly[(i + n - 1) % n], r = poly[(i + 1) % n], a = [p[0] - q[0], p[1] - q[1]], b = [r[0] - q[0], r[1] - q[1]], la = Math.hypot(a[0], a[1]) || 1, lb = Math.hypot(b[0], b[1]) || 1, c = (a[0] * b[0] + a[1] * b[1]) / la / lb; if (c < 0.5) { out.push(q); continue; }
       const d = 4 / Math.max(0.05, Math.sqrt(Math.max(0, 2 - 2 * c))), da = Math.min(d, la * 0.45), db = Math.min(d, lb * 0.45); out.push([q[0] + a[0] / la * da, q[1] + a[1] / la * da], [q[0] + b[0] / lb * db, q[1] + b[1] / lb * db]); }
     return Math.abs(V3.polyArea(out)) > 40 ? out : poly;
   }
