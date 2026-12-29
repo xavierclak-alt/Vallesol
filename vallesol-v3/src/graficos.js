@@ -54,7 +54,7 @@
   const C = V3.Calidad = {
     NIV, nivel: 2,
     aplicar(j, n, temp) {
-      if (n == null) n = guardado(); if (n == null) { const dg = V3.diagGL && V3.diagGL(); n = dg && dg.soft ? 0 : 2; }
+      if (n == null) n = guardado(); if (n == null) { const dg = V3.diagGL && V3.diagGL(); n = dg && dg.soft ? 0 : V3.Perfil.ligero ? 1 : 2; }
       n = Math.max(0, Math.min(3, n | 0)); this.nivel = n; const N = NIV[n]; if (!temp) V3.Pref.pon('vs3_calidad', n);
       const R = j.renderer; this._ratio(j);
       j.sun.shadow.mapSize.set(N.sombra, N.sombra); if (j.sun.shadow.map) { j.sun.shadow.map.dispose(); j.sun.shadow.map = null; }
