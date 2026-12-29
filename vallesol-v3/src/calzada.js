@@ -193,7 +193,7 @@
     },
   };
   const gHumo = new T.SphereGeometry(0.8, 8, 6), mBus = new T.MeshLambertMaterial({ color: 0xa8402f, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); let mTex = null;
-  V3.Calzada = Cal;
+  V3.Guardado.registrar('cz', V3.Calzada = Cal);
 
   /* ---------- modelo del taller: nave con tres portones, domo de áridos, planta de asfalto y patio ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), C = (h) => new T.Color(h);

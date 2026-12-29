@@ -78,7 +78,7 @@
     /* el mejor punto del mapa propio para un recurso, junto a una calle si la hay */
     mejor(j, r) { const N = this._malla(j).N; let b0 = null; for (let b = 2; b < N - 2; b++) for (let a = 2; a < N - 2; a++) { const x = (a + 0.5) * CEL, z = (b + 0.5) * CEL; if (this.valor(j, r, a, b) < 0.15 || !j.mundo.propia(x, z)) continue; const k = this.rinde(j, r, x, z).k, c = j.calles.cercano(x, z, 90, (q) => q.cls === 'via' && !q.nivel), l = j._loteEn ? j._loteEn(x, z) : null, v = k + (c ? 0.35 : 0) - (l ? 0.3 : 0); if (!b0 || v > b0.v) b0 = { v, k, x, z }; } return b0; },
   };
-  V3.Ind = Ind;
+  V3.Guardado.registrar('ig', V3.Ind = Ind);
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), tier = (k) => V3.tint('tierra', k);

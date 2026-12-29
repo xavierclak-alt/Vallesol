@@ -164,7 +164,7 @@
     clic(j, t, x, z) { if (this.lanzar(j, t, x, z)) setTimeout(() => { if (j.tool && j.tool.k === 'desastre') j.setTool(null); }, 0); /* al terminar el toque, que aún usa la herramienta */ },
     menu() { return [{ icon: '🌪️', nombre: 'Desastres', items: Object.keys(TIPOS).map((t) => ({ id: 'x_' + t, icon: TIPOS[t].ic, nombre: TIPOS[t].n, desc: TIPOS[t].d + ' No se puede deshacer.', tool: { k: 'desastre', t } })) }]; },
   };
-  V3.Des = Des;
+  V3.Guardado.registrar('de', V3.Des = Des);
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), HO = () => V3.tint('concreto', 0.05), AM = C(0xf2b71e), NE = C(0x23272b);
