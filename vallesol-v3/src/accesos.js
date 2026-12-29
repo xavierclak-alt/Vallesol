@@ -168,8 +168,7 @@
     const P = c.ch.pts; for (const d of [-1, 1]) { let i = c.i, r = B.w / 2; while (r > 0 && P[i + d]) { r -= Math.hypot(P[i + d].x - P[i].x, P[i + d].z - P[i].z); i += d; } if (r > 1) return false; const a = P[i]; if (Math.abs(a.y - c.p.y) > 0.7 || Math.abs((a.x - c.p.x) * -c.p.tz + (a.z - c.p.z) * c.p.tx) > 0.5) return false; } /* tramo recto y llano */
     const C = Math.cos(B.rot), S = Math.sin(B.rot);
     for (let a = -1; a <= 1.01; a += 0.25) for (let b = -1; b <= 1.01; b += 0.25) { const u = a * B.w / 2, v = b * B.d / 2, x = B.x + C * u - S * v, z = B.z + S * u + C * v; if (!m.inside(x, z, 6) || !m.propia(x, z)) return false; const h = m.heightAt(x, z); if (h < V3.CFG.WL + 0.5 || Math.abs(h - y) > 4) return false; const o = j.calles.cercano(x, z, 30, (ch) => ch !== c.ch); if (o && o.borde < 0.5) return false; if (j.servicios.en(x, z, 1)) return false; const pa = j.manz.parcelaEn(x, z); if (pa && pa.zona) return false; }
-    for (const o of j.manz.obstaculos) if (V3.obbOverlap ? V3.obbOverlap(o, B, 0.5) : Math.hypot(o.x - B.x, o.z - B.z) < (Math.hypot(o.w, o.d) + Math.hypot(B.w, B.d)) / 2) return false;
-    for (const l of j.edificios.lotes.values()) { if (!l.poly || Math.abs(l.cx - B.x) > 80 || Math.abs(l.cz - B.z) > 80) continue; if (V3.insidePoly(l.poly, B.x, B.z) || l.poly.some((p) => V3.inObb(B, p[0], p[1], 0.5)) || V3.obbCorners(B, 0).some((p) => V3.insidePoly(l.poly, p[0], p[1]))) return false; }
+    if (V3.Sitio.choca(j, B, 0.5)) return false;
     return true;
   }
   /* busca dónde cabe: devuelve { t, o: metros a lo largo de la calle, s: lado } o null */
@@ -204,7 +203,7 @@
   function construir(j, q, c, col, est) {
     let A = q.acc; if (!A || !TIPOS[A.t]) A = { t: (Math.abs(Math.round(q.x * 3 + q.z * 7)) % 4) === 0 ? 'ascensor' : 'escalera', o: 0, s: lados(c.p, q) };
     const D = TIPOS[A.t], c1 = (A.o && punto(j, q, A.o)) || c, lista = [];
-    if (D.w) { const B = est.ob = caja(c1, A.s, A.t), y = (c1.p.y != null ? c1.p.y : 0); j.mundo.levelObb(B, y + 0.05, 5); j.manz.obstaculos.push(B); if (j.arboles) { j.arboles.removeIf((x, z) => V3.inObb(B, x, z, 1.5)); j.arboles.dirty = true; } }
+    if (D.w) { const B = est.ob = caja(c1, A.s, A.t), y = (c1.p.y != null ? c1.p.y : 0); V3.Sitio.nivelar(j, B, y + 0.05, { mas: 0, margen: 5 }); V3.Sitio.ocupar(j, B); V3.Sitio.talar(j, B, 1.5, 0); }
     lista.push(una(j, q, col, q.dis || 'clasico', c1, A.s, A.t, D.w ? 0 : hueco(c1, A.s, A.t), 1));
     /* del otro lado de la calle, un acceso menor: así nadie tiene que cruzar; si el principal es una escalera sola, ahí va el ascensor */
     const tp = c.ch.tp, otra = (tp.franjas || []).some((f) => (f.t === 'acera' || f.t === 'paseo') && Math.sign(f.c) === -A.s); if (otra) { const t2 = A.t === 'escalera' ? 'ascensor' : 'escalera'; lista.push(una(j, q, col, q.dis || 'clasico', c, -A.s, t2, hueco(c, -A.s, t2), -1)); }
