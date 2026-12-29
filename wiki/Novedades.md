@@ -2,6 +2,12 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Peatones más realistas
+Los peatones ya no son cajas: tienen cuerpo redondeado con cabeza, cuello, hombros, rodillas, codos, manos, cara, pelo (corto, largo), gorra, casco de obra y abrigo. Cerca de la cámara se dibujan con el modelo detallado; más lejos el propio juego los convierte en figuras planas que él mismo dibuja al empezar (8 direcciones y 5 pasos), teñidas con la ropa y la piel de cada persona, así que se ven igual desde lejos sin pesar. No se cargan imágenes de fuera. En el teléfono (pantalla táctil) o con la calidad Baja las figuras son más chicas, hay menos modelos detallados a la vez (28 m en vez de 45 m) y menos peatones dibujados (700 en vez de 1800). Los perros, cochecitos y ciclistas siguen con su modelo hasta 120 m.
+
+![Multitud de peatones: modelos cerca y figuras planas lejos](img/peatones-multitud.jpg)
+![Peatones en un cruce](img/peatones-calle.jpg)
+
 ## 29 de diciembre de 2026 · Conexión con el exterior
 Solo las calles unidas, por otras calles o autopistas, a una salida del mapa, a una vía de la región o a un aeropuerto de la ciudad tienen vida: ahí hay autos y peatones, se puede crecer y llegan policía, bomberos y ambulancias. Una calle suelta queda vacía. Si cortas o demueles la única conexión, la parte aislada baja la demanda y la felicidad por fases (más grave cuanto más dura: avisos a los 0, 3 y 10 días de juego) y vuelve a recuperarse al reconectar.
 
