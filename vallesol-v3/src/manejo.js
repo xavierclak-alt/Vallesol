@@ -135,7 +135,7 @@
   };
   /* mientras se maneja, el teclado es del auto y no del mapa */
   const TE = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1, ' ': 1 };
-  addEventListener('keydown', (e) => { if (!M.on) return; const k = String(e.key || '').toLowerCase(); if (k === 'f5' || k === 'f12' || e.ctrlKey || e.metaKey) { if (k === 'z') e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); if (TE[k]) { M.keys[k] = 1; e.preventDefault(); return; } if (e.repeat) return; if (k === 'escape') M.salir(); else if (k === 'h') M._claxon(); else if (k === 'c') M._bot('cam'); else if (k === 'e') M._bot('enc'); else if (k === 'r') M._bot('aut'); else if (k === 'f' && M.D.sir) M._bot('sir'); else if (k === 'p' && M.D.col == null) M._bot('col'); }, true);
+  addEventListener('keydown', (e) => { if (!M.on) return; const k = String(e.key || '').toLowerCase(); if (k === 'f5' || k === 'f12' || e.ctrlKey || e.metaKey) { if (k === 'z') e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); if (TE[k]) { M.keys[k] = 1; e.preventDefault(); return; } if (e.repeat) return; if (k === 'h') M._claxon(); else if (k === 'c') M._bot('cam'); else if (k === 'e') M._bot('enc'); else if (k === 'r') M._bot('aut'); else if (k === 'f' && M.D.sir) M._bot('sir'); else if (k === 'p' && M.D.col == null) M._bot('col'); }, true);
   addEventListener('keyup', (e) => { delete M.keys[String(e.key || '').toLowerCase()]; }, true); addEventListener('blur', () => { M.keys = {}; M.t = {}; });
-  V3.Manejo = M;
+  V3.Manejo = M; V3.Entrada.cierra('manejo', () => M.on, () => M.salir(), 3);
 })();

@@ -60,6 +60,6 @@
     _bot() { const e = $('auBo'); if (!e) return; const b = (k) => e.querySelector(`[data-u=${k}]`); b('que').textContent = QUE.find((q) => q[0] === this.que)[1]; b('dur').textContent = this.dur + ' s'; b('qui').textContent = this.quieto ? 'Soltar' : 'Quedarse'; b('qui').classList.toggle('on', this.quieto); },
     _txt() { const e = $('auTx'); if (!e) return; const q = this.e, h = q ? `<span>${q.ic}</span><div><b>${esc(q.n)}</b><small>${esc(q.sub())}</small></div>` : '<div><b>Buscando a quién seguir</b><small>Hace falta gente o tráfico en la ciudad</small></div>'; if (h !== this.ult || !e.firstChild) { this.ult = h; e.innerHTML = h; } },
   };
-  addEventListener('keydown', (e) => { if (!A.on || e.ctrlKey || e.metaKey || e.repeat || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return; const k = String(e.key || '').toLowerCase(); if (k === 'escape') { e.stopImmediatePropagation(); A.salir(); } else if (k === 'n') { e.stopImmediatePropagation(); A._hace('sig'); } }, true);
-  V3.Auto = A;
+  addEventListener('keydown', (e) => { if (!A.on || e.ctrlKey || e.metaKey || e.repeat || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return; const k = String(e.key || '').toLowerCase(); if (k === 'n') { e.stopImmediatePropagation(); A._hace('sig'); } }, true);
+  V3.Auto = A; V3.Entrada.cierra('automatico', () => A.on, () => A.salir(), 2);
 })();
