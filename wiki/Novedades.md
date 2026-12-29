@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Lotes bajo vías elevadas
+Los edificios construidos bajo un puente o elevado ya no suben por encima de la losa: los pisos se limitan a la luz libre (también al reconstruir) y, donde cabe poco, solo se construyen edificios de una planta. Sobre un lote ya no se pone ningún pilar: la viga alarga el vano para que el diseño del edificio quede libre.
+
+![Lotes bajo un elevado sin pilares encima](img/lotes-bajo-elevado.jpg)
+
 ## 29 de diciembre de 2026 · Cruces solo desde la ficha
 Se quitó de la barra de calles la fila Rotonda, Mover, Isleta y Semáforo que había quedado. Esas opciones se usan tocando el cruce con 🔎 Inspeccionar. Los lotes ya se crean con una sola herramienta (Varios, Uno, Cuadra, Puntos).
 

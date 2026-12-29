@@ -954,6 +954,11 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.arboles = new V3.Arboles(this.scene); this.arboles.terrain = this.mundo;
       this.calles = new V3.Calles(this.scene, this.mundo, this.arboles);
       this.manz = new V3.Manzanas(this.mundo, this.calles);
+      /* lotes bajo vías elevadas: sin pilares sobre el lote y el edificio no sube más que la losa */
+      { const J = this; V3.loteBajo = (x, z) => !!(J.manz && J.manz.parcelaEn(x, z));
+        V3.luzBajoLote = (poly) => { const C = J.calles, M = J.mundo; if (!C || !M) return Infinity; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+          let luz = Infinity; for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) { if (!V3.insidePoly(poly, x, z)) continue; const c = C.cercano(x, z, 30); if (c && c.p.bridge && c.borde <= 1.2) luz = Math.min(luz, c.p.y - 1.2 - M.heightAt(x, z)); } return luz; }; /* luz libre bajo la losa (1,2 m de canto) */
+        let firma = -1; this.manz.onChange.push(() => { const f = this.manz.parcelas.reduce((n, p) => n + (V3.luzBajoLote(p.poly) < 1e8 ? 1 : 0), 0); if (firma >= 0 && f !== firma) setTimeout(() => { try { this.calles.rebuild(true); } catch (e) { console.warn('[Vallesol] pilares', e); } }, 0); firma = f; }); }
       this.edificios = new V3.Edificios(this.scene, this.mundo, this.calles, this.manz, this.arboles);
       this.calles.bloqueado = (x, z, hw) => { for (const o of this.manz.obstaculos) if (V3.inObb(o, x, z, hw)) return true; return false; };
       this.red = !!(d.red || d.credito || (d.reg && d.reg.credito) || (!d.nueva && Array.isArray(d.edificios) && d.edificios.length > 500 && Array.isArray(d.servicios) && !d.servicios.some((q) => q && /^(eolica|solar|gas|petroleo|carbon|nuclear)$/.test(q.i)))); /* sin ninguna central y con una ciudad ya hecha: es un mapa importado */ /* ciudad importada: la red regional abastece luz, agua y drenaje mientras no tengas centrales */
