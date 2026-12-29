@@ -340,7 +340,7 @@
   /* ---------- vida urbana: camiones de basura que recorren las calles e incendios que apagan los bomberos ---------- */
   const MODELO = { bus: 'escolar', pol: 'patrulla', amb: 'ambulancia', bom: 'bomberos', fun: 'funebre', obra: 'camion', cor: 'furgon', qn: 'camion' };
   class Vida {
-    constructor(j) { this.j = j; this.g = new T.Group(); j.scene.add(this.g); this.movs = []; this.fuegos = []; this.t = 0; this.te = 0; this.fgeo = new T.ConeGeometry(2.2, 6, 6); this.fm = [new T.MeshBasicMaterial({ color: 0xff7a1a, transparent: true, opacity: 0.85 }), new T.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.85 })]; this.quemados = 0; }
+    constructor(j) { this.j = j; this.g = new T.Group(); j.scene.add(this.g); this.movs = []; this.fuegos = []; this.t = 0; this.te = 0; this.quemados = 0; }
     _pts(a, b) { const S = this.j.servicios, G = S._grafo(), TR = this.j.transporte, cam = TR._camino(G, a, b, null, false, null, true) || TR._camino(G, a, b); if (!cam || cam.length < 2) return null; /* por el sentido de cada calle */ return cam.map((n, i) => { const q = G.pt[n]; return { x: q.x, z: q.z, y: q.y == null ? this.j.mundo.heightAt(q.x, q.z) : q.y, ...carril(G, cam[i - 1], n) }; }); }
     _mov(id, pts, op) { let len = 0; const sp = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); sp.push(len); } if (len < 8) return null; const me = V3.Veh.suelto(id, null, true); this.g.add(me); const m = Object.assign({ pts, sp, len, s: 0, dir: 1, wait: 0, mesh: me, v: 9, fase: 0, ph: Math.random(), edad: 0 }, op || {}); m.e = { id, L: V3.Veh.X[id].L, m: me, car: null }; m.des = pts[pts.length - 1]; m.ori = pts[0]; if (!m.sirena) { m.guia = 1; me.visible = false; } this.movs.push(m); return m; }
     /* servicio sin sirena: un auto más del tráfico; va a su destino, trabaja y vuelve a su base por donde la ley le deja */
@@ -374,8 +374,8 @@
       }
     }
     incendio(l) {
-      if (!l || l.fuego) return false; const J = this.j; l.fuego = { t: 0, apagado: false }; const gr = new T.Group(), h = (l.info && l.info.h) || 8;
-      for (let i = 0; i < 3; i++) { const c = new T.Mesh(this.fgeo, this.fm[i % 2]); c.position.set((i - 1) * 3, 0, (i % 2) * 2); gr.add(c); } gr.position.set(l.cx, (l.y0 || J.mundo.heightAt(l.cx, l.cz)) + h + 2, l.cz); this.g.add(gr); l.fuego.mesh = gr; this.fuegos.push(l); J.aviso('🔥 Incendio en un edificio');
+      if (!l || l.fuego) return false; const J = this.j; l.fuego = { t: 0 }; const gr = new T.Group(), h = (l.info && l.info.h) || 8; /* el punto que arde: las llamas y el humo los pinta sentir.js */
+      gr.position.set(l.cx, (l.y0 || J.mundo.heightAt(l.cx, l.cz)) + h + 2, l.cz); this.g.add(gr); l.fuego.mesh = gr; this.fuegos.push(l); J.aviso('🔥 Incendio en un edificio');
       this._despachar(l);
       return true;
     }
@@ -392,7 +392,7 @@
       this.t += dt; this.te += dt; const J = this.j;
       for (const m of this.movs) this._mueve(m, dt); for (const m of this.movs) if (m.dead) { this.g.remove(m.mesh); if (m.cono) this.g.remove(m.cono); } this.movs = this.movs.filter((m) => !m.dead);
       if (this.t > 6) { this.t = 0; this._basura(); } this.tr = (this.tr || 0) + dt; if (this.tr > 2) { this.tr = 0; this._rondas(); for (const l of this.fuegos) if (l.fuego && !l.fuego.des && !l.fuego.llego) this._despachar(l); }
-      for (const l of [...this.fuegos]) { const f = l.fuego; if (!f) continue; if (!J.edificios.lotes.has(l.id)) { this._apagar(l); continue; } /* demolido mientras ardía */ f.t += dt; f.mesh.children.forEach((c, i) => { c.scale.setScalar(0.8 + 0.35 * Math.sin(f.t * 9 + i * 2)); });
+      for (const l of [...this.fuegos]) { const f = l.fuego; if (!f) continue; if (!J.edificios.lotes.has(l.id)) { this._apagar(l); continue; } /* demolido mientras ardía */ f.t += dt;
         if (f.llego) { f.ap = (f.ap || 0) + dt; if (f.ap > V3.Seg.apaga(J, l, f.por)) { J.aviso('Incendio apagado'); this._apagar(l); } } else if (f.t > (f.des ? 240 : 80)) { /* con un camión de camino el edificio aguanta */ J.aviso('🔥 Un edificio se quemó por completo'); this._apagar(l); if (J.edificios.lotes.has(l.id)) { for (const p of l.parcelas) p.espera = J.sim.fecha + 120; J.edificios.demoler(l); } this.quemados++; } }
       if (this.te > 60) { this.te = 0; if (J.sim.pop > 300 && Math.random() < 0.24 + 0.3 * ((V3.Crimen.res && V3.Crimen.res.indice) || 0)) { const S = J.servicios, ls = [...J.edificios.lotes.values()].filter((l) => l.estado === 'listo' && l.info && !l.fuego); if (ls.length) { let l = ls[(Math.random() * ls.length) | 0]; for (let q = 0; q < 2; q++) { const o = ls[(Math.random() * ls.length) | 0]; if ((o.cri || 0) > 0.4 && o.cri > (l.cri || 0)) l = o; } /* donde hay crimen arde más */ const cb = l.srv ? l.srv.bom || 0 : 0; if (Math.random() < (0.7 - 0.5 * cb) * (V3.Seg.enLote(J, V3.Seg.zonas(J, 'forestal'), l) ? 0.55 : 1)) this.incendio(l); } } }
     }

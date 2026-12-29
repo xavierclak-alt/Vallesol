@@ -8,26 +8,25 @@
   const S = (V3.Sentir = { J: null, t: 0, P: [], reb: [], ghosts: [], rings: [], mej: [], lv: new Map(), sv: new Map(), apr: [], reg: [], near: [], tor: [], camiones: [], heli: null, walkers: [], aves: [], pk: [], nShown: 0, nNext: 0, dinero: null, sonT: 0, on: true });
   const col = (h) => new T.Color(h);
 
-  /* ---------- partículas: una malla instanciada normal (humo, polvo, hojas) y otra aditiva (fuego, chispas, luces) ---------- */
-  function pool(J, add) {
-    const k = add ? 'pa' : 'pn'; let m = S[k]; if (m && m.parent === J.scene) return m;
-    m = new T.InstancedMesh(new T.SphereGeometry(1, 5, 4), add ? new T.MeshBasicMaterial({ color: 0xffffff, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false }) : new T.MeshLambertMaterial({ color: 0xffffff }), add ? 500 : 900);
-    m.frustumCulled = false; m.count = 0; m.renderOrder = add ? 5 : 0; J.scene.add(m); S[k] = m; return m;
-  }
-  function emit(o) { if (S.P.length > 1300) return; o.L = o.l; o.c = o.c instanceof T.Color ? o.c : col(o.c || 0xffffff); S.P.push(o); }
-  const m4 = new T.Matrix4(), qI = new T.Quaternion(), vP = new T.Vector3(), vS = new T.Vector3(), cC = new T.Color();
+  const m4 = new T.Matrix4(), vP = new T.Vector3(), vS = new T.Vector3();
+
+  /* ---------- partículas (particulas.js): humo, polvo, fuego, chispas y hojas ---------- */
+  function emit(o) { if (S.P.length > 1500) return; o.L = o.l; o.c = o.c instanceof T.Color ? o.c : col(o.c || 0xffffff); o.gi = R() * 6.283; o.w = (R() - 0.5) * 0.7; o.k = (R() * 8) | 0; o.m = o.fuego ? 1 : o.add ? 2 : o.r0 === o.r1 ? 3 : 0; S.P.push(o); }
   function particulas(J, dt) {
-    const a = pool(J, true), n = pool(J, false); let na = 0, nn = 0;
+    if (!S.pt || S.pt.m.parent !== J.scene) S.pt = new V3.Particulas(J.scene, 1500); const q = S.pt; q.empieza();
     for (let i = S.P.length - 1; i >= 0; i--) {
       const p = S.P[i]; p.l -= dt; if (p.l <= 0) { S.P[i] = S.P[S.P.length - 1]; S.P.pop(); continue; }
       p.vy -= (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.drag) { const d = Math.max(0, 1 - p.drag * dt); p.vx *= d; p.vz *= d; if (p.g === 0) p.vy *= d; }
-      const k = 1 - p.l / p.L, r = (p.r0 + (p.r1 - p.r0) * k) * (p.add ? 1 : 1 - ss(0.65, 1, k)); vP.set(p.x, p.y, p.z); vS.set(r, r, r); m4.compose(vP, qI, vS);
-      if (p.add) { if (na >= 500) continue; a.setMatrixAt(na, m4); cC.copy(p.c).multiplyScalar(1 - k * k); a.setColorAt(na++, cC); } else { if (nn >= 900) continue; n.setMatrixAt(nn, m4); n.setColorAt(nn++, p.c); }
+      const k = 1 - p.l / p.L, r = p.r0 + (p.r1 - p.r0) * k, c = p.c; p.gi += p.w * dt * (p.m === 3 ? 6 : 1);
+      if (p.m === 0) q.pon(p.x, p.y, p.z, r * 3, c.r, c.g, c.b, (p.op || 0.5) * Math.min(1, k * 7) * (1 - k), 0, p.gi, p.k);
+      else if (p.m === 1) q.pon(p.x, p.y, p.z, r * 3, 1.15 - 0.75 * k, 0, 0, 0.95 * Math.min(1, k * 8) * (1 - k * k), 1, p.gi, p.k);
+      else if (p.m === 2) q.pon(p.x, p.y, p.z, r * 4, c.r, c.g, c.b, 1 - k * k, 2);
+      else q.pon(p.x, p.y, p.z, r * 3, c.r, c.g, c.b, Math.min(1, p.l * 2), 3, p.gi);
     }
-    a.count = na; n.count = nn; a.instanceMatrix.needsUpdate = n.instanceMatrix.needsUpdate = true; if (a.instanceColor) a.instanceColor.needsUpdate = true; if (n.instanceColor) n.instanceColor.needsUpdate = true;
+    q.acaba(J.cam.position);
   }
-  const humo = (x, y, z, c, r, v) => emit({ x, y, z, vx: 1.2 + R() * 0.8, vy: (v || 1.6) + R() * 0.6, vz: 0.5 * (R() - 0.5), l: 3.5 + R() * 2, r0: r || 0.5, r1: (r || 0.5) * 3.2, c: c || 0xdadada, drag: 0.1, g: 0 });
-  const polvo = (x, y, z, n, f) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, v = (f || 1) * (1.5 + R() * 3); emit({ x, y, z, vx: Math.cos(a) * v, vy: 0.6 + R() * 1.6, vz: Math.sin(a) * v, l: 0.9 + R() * 0.8, r0: 0.7, r1: 2.6 + R() * 1.5, c: 0xcdbfa8, drag: 1.6, g: 0 }); } };
+  const humo = (x, y, z, c, r, v, op) => emit({ x, y, z, vx: 1.2 + R() * 0.8, vy: (v || 1.6) + R() * 0.6, vz: 0.5 * (R() - 0.5), l: 4.5 + R() * 3, r0: r || 0.5, r1: (r || 0.5) * 4.5, c: c || 0xdadada, drag: 0.1, g: 0, op });
+  const polvo = (x, y, z, n, f) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, v = (f || 1) * (1.5 + R() * 3); emit({ x, y, z, vx: Math.cos(a) * v, vy: 0.6 + R() * 1.6, vz: Math.sin(a) * v, l: 1.2 + R() * 1.4, r0: 0.8, r1: 3.4 + R() * 2, c: 0xcdbfa8, drag: 1.6, g: 0, op: 0.55 }); } };
   const chispa = (x, y, z, n, c) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, v = 2 + R() * 4; emit({ x, y, z, vx: Math.cos(a) * v, vy: 2 + R() * 4, vz: Math.sin(a) * v, l: 0.35 + R() * 0.3, r0: 0.18, r1: 0.05, c: c || 0xffd060, g: 14, add: true }); } };
 
   /* ---------- iconos flotantes (sprites con textura de canvas) ---------- */
@@ -147,16 +146,19 @@
     /* humo de chimeneas de casas (frío o mañana/tarde) y vapor en azoteas */
     for (const l of S.near) {
       if (l.estado !== 'listo' || !l.info) continue; const z = zonaDe(l), d = densDe(l), c = centro(l);
-      if (z === 1 && d === 1 && l.id % 3 === 1 && (frio || hora < 9 || hora > 18) && R() < dt * 0.9) humo(c[0] + 1.2, techo(l) + 0.5, c[1] - 1, 0xe2e2e2, 0.35, 1.4);
-      else if ((z === 3 && l.id % 2 === 0 || z === 2 && l.info.h > 14 && l.id % 4 === 0) && R() < dt * 0.7) humo(c[0] - 1, techo(l) + 1, c[1] + 1, 0xf4f4f4, 0.5, 2.2);
+      if (z === 1 && d === 1 && l.id % 3 === 1 && (frio || hora < 9 || hora > 18) && R() < dt * 1.7) humo(c[0] + 1.2, techo(l) + 0.5, c[1] - 1, 0xe2e2e2, 0.35, 1.4, 0.4);
+      else if ((z === 3 && l.id % 2 === 0 || z === 2 && l.info.h > 14 && l.id % 4 === 0) && R() < dt * 1.4) humo(c[0] - 1, techo(l) + 1, c[1] + 1, 0xf4f4f4, 0.5, 2.2, 0.4);
       else if (z === 3 && l.id % 5 === 0 && abierto && R() < dt * 0.15) { chispa(c[0], (l.y0 || 0) + 3, c[1], 3, 0xffa040); }
     }
     /* obras: chispas de soldadura y polvo */
     for (const l of S.near) if (l.estado === 'obra' && l.info) { const ph = V3.Obras ? V3.Obras.fase(l) : ''; const c = centro(l); if (R() < dt * 2) { if (/Estruct|Muros/.test(ph)) chispa(c[0] + (R() - 0.5) * 8, (l.y0 || 0) + 2 + R() * l.info.h * (l.progreso || 0.5), c[1] + (R() - 0.5) * 8, 4, 0xffe080); else polvo(c[0] + (R() - 0.5) * 10, (l.y0 || 0) + 0.4, c[1] + (R() - 0.5) * 10, 1, 0.5); } }
     /* incendios: llamas, humo negro */
-    if (J.vida && J.vida.fuegos) for (const l of J.vida.fuegos) { if (!l.fuego || dist2(J, l.cx, l.cz) > 700 * 700) continue; const c = centro(l), h = (l.info && l.info.h) || 8; if (l.fuego.apagado) { if (R() < dt * 2) humo(c[0], techo(l), c[1], 0xaaaaaa, 1, 2); continue; }
-      for (let i = 0; i < 2; i++) if (R() < dt * 22) emit({ x: c[0] + (R() - 0.5) * 10, y: (l.y0 || 0) + R() * h, z: c[1] + (R() - 0.5) * 10, vx: 0, vy: 3 + R() * 3, vz: 0, l: 0.7, r0: 1.8, r1: 0.3, c: i ? 0xff6a10 : 0xffb030, add: true, g: -2 });
-      if (R() < dt * 8) humo(c[0] + (R() - 0.5) * 6, techo(l), c[1], 0x2a2a2a, 1.2, 3); }
+    if (J.vida && J.vida.fuegos) for (const l of J.vida.fuegos) { if (!l.fuego || dist2(J, l.cx, l.cz) > 1500 * 1500) continue; const c = centro(l), h = (l.info && l.info.h) || 8;
+      for (let i = 0; i < 2; i++) if (R() < dt * 26) { const te = R() < 0.6; emit({ x: c[0] + (R() - 0.5) * 11, y: te ? techo(l) + R() : (l.y0 || 0) + R() * h, z: c[1] + (R() - 0.5) * 11, vx: 0.5, vy: 2.5 + R() * 3.5, vz: 0, l: 0.7 + R() * 0.6, r0: 0.9 + R() * 0.8, r1: 1.8 + R() * 1.2, c: 0xffffff, fuego: true, g: -2 }); }
+      if (R() < dt * 5) emit({ x: c[0] + (R() - 0.5) * 8, y: techo(l), z: c[1] + (R() - 0.5) * 8, vx: 1 + R() * 2, vy: 5 + R() * 5, vz: R() - 0.5, l: 1.6 + R(), r0: 0.12, r1: 0.05, c: 0xffa040, add: true, g: 1 }); /* pavesas */
+      if (R() < dt * 11) humo(c[0] + (R() - 0.5) * 7, techo(l) + 1.5, c[1] + (R() - 0.5) * 7, 0x35302d, 1.6, 4, 0.62);
+      if (R() < dt * 3) emit({ x: c[0] + (R() - 0.5) * 6, y: techo(l) + 1, z: c[1] + (R() - 0.5) * 6, vx: 0, vy: 0.5, vz: 0, l: 0.9 + R() * 0.5, r0: 6, r1: 9, c: noche ? 0x7a2c08 : 0x3a1604, add: true, g: 0 }); /* resplandor */
+      if (l.fuego.llego && R() < dt * 5) humo(c[0] + (R() - 0.5) * 7, techo(l), c[1] + (R() - 0.5) * 7, 0xd8d8d8, 1.4, 2.6, 0.5); /* vapor del agua */ }
     /* estaciones: hojas en otoño, pétalos en primavera donde hay árboles en flor; luces de fiesta en los aleros y fuegos artificiales */
     const ct = J.camTarget, cae = ve.otono > 0.35 && ve.desnudo < 0.9 ? 14 * ve.otono : ve.flor > 0.4 && J.reg && J.reg.estilo === 'japon' ? 12 * ve.flor : 0;
     if (cae && J.camDist < 500 && V3.Inv.nieve < 0.05 && R() < dt * cae) { const a = R() * 6.283, r = R() * Math.min(180, J.camDist * 0.5), y0 = J.mundo ? J.mundo.heightAt(ct.x, ct.z) : 0; emit({ x: ct.x + Math.cos(a) * r, y: y0 + 9 + R() * 12, z: ct.z + Math.sin(a) * r, vx: 2, vy: -1.2, vz: R() - 0.5, l: 9, r0: 0.18, r1: 0.18, c: (ve.otono > 0.35 ? [0xd2842a, 0xb8501e, 0xe0b030] : [0xf6c9d6, 0xf2bccb, 0xffe3ea])[(R() * 3) | 0], g: 0.15, drag: 0.1 }); }
@@ -249,12 +251,11 @@
   /* sonidos de barrio, solo con la cámara baja */
   function sonidos(J, dt) {
     S.sonT -= dt; if (S.sonT > 0 || !V3.Audio || !V3.Audio.ctx || J.camDist > 260 || !S.near.length) return; S.sonT = 2 + R() * 3.5;
-    const l = S.near[(R() * S.near.length) | 0]; if (!l || l.estado !== 'listo' || !l.info) return; const c = centro(l), y = techo(l) * 0.4, z = zonaDe(l), A = V3.Audio; if (!A._env) return;
-    if (z === 1 && R() < 0.5) A.en3d(c[0], y, c[1], (p, t0) => { A._env(p, t0, 0.005, 0.12, 0.12, 420, 'square', 300); A._env(p, t0 + 0.2, 0.005, 0.14, 0.12, 400, 'square', 260); }); /* perro */
-    else if (z === 1) A.en3d(c[0], y, c[1], (p, t0) => { for (let i = 0; i < 3; i++) A._env(p, t0 + i * 0.09, 0.004, 0.08, 0.05, 1500 + R() * 400, 'sine', 1900); }); /* niños */
-    else if (z === 2) A.en3d(c[0], y, c[1], (p, t0) => { A._env(p, t0, 0.003, 0.5, 0.1, 1320, 'sine', 1300); A._env(p, t0 + 0.02, 0.003, 0.35, 0.05, 1980, 'sine', 1960); }); /* campanilla de tienda */
-    else if (z === 3 && l.info.h < 25) A.en3d(c[0], y, c[1], (p, t0) => { A._env(p, t0, 0.003, 0.09, 0.14, 160, 'square', 120); A._env(p, t0 + 0.14, 0.003, 0.09, 0.14, 150, 'square', 110); }); /* golpe de taller */
-    else if (l.especial || l.info.h > 40) A.en3d(c[0], y, c[1], (p, t0) => { A._env(p, t0, 0.01, 1.4, 0.08, 523, 'sine', 520); }); /* campana / sirena lejana */
+    const l = S.near[(R() * S.near.length) | 0]; if (!l || l.estado !== 'listo' || !l.info) return; const c = centro(l), y = techo(l) * 0.4, z = zonaDe(l), A = V3.Audio; const suena = (n, v, r) => A.en(c[0], y, c[1], n, v, r);
+    if (z === 1) { if (R() < 0.45) suena('perro', 0.45, 0.85 + R() * 0.45); else suena('puerta', 0.4, 0.9 + R() * 0.2); }
+    else if (z === 2) suena('campana', 0.22, 1);
+    else if (z === 3 && l.info.h < 25) suena('herr', 0.4, 0.9 + R() * 0.2);
+    else if (l.especial) suena('campana', 0.3, 0.45);
   }
 
   /* ---------- parques: gente que camina, aves, mariposas, luciérnagas y fuentes ---------- */

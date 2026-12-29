@@ -33,7 +33,7 @@
       if (this.nom) { const x = cv.getContext('2d'), s = Math.round(26 * k); x.font = `600 ${s}px system-ui, sans-serif`; x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = s * 0.4; x.textBaseline = 'bottom'; x.fillText(j.nombre || 'Valletrópolis', 22 * k, cv.height - 18 * k); } return cv;
     },
     async disparar() {
-      const j = this.j; let cv; try { cv = this.lienzo(); } catch (e) { console.error('[Vallesol] foto', e); this._di('No se pudo hacer la foto'); return; } const d = document.createElement('div'); d.className = 'foFl'; $('fotoUI').appendChild(d); setTimeout(() => d.remove(), 500); if (V3.Audio && V3.Audio.ctx && !V3.Audio.cfg.mute) { const t = V3.Audio.ctx.currentTime; V3.Audio._rafaga(V3.Audio.bSfx, t, 0.05, 'highpass', 2500, 0, 0.3); V3.Audio._rafaga(V3.Audio.bSfx, t + 0.09, 0.06, 'highpass', 1800, 0, 0.25); }
+      const j = this.j; let cv; try { cv = this.lienzo(); } catch (e) { console.error('[Vallesol] foto', e); this._di('No se pudo hacer la foto'); return; } const d = document.createElement('div'); d.className = 'foFl'; $('fotoUI').appendChild(d); setTimeout(() => d.remove(), 500); if (V3.Audio) V3.Audio.sfx('foto');
       const u = cv.toDataURL('image/jpeg', 0.93), nom = (j.nombre || 'valletropolis').normalize('NFD').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '') + '-' + (this._n = (this._n || 0) + 1) + '.jpg'; this._ver(u, nom);
     },
     _ver(u, nom) {
