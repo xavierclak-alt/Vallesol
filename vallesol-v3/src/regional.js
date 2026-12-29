@@ -32,7 +32,7 @@
   };
   const TEJADO = { teja: 1, pizarra: 1, zinc: 1 }, SUST = { ladrillo: 1, piedra: 1, estuco: 1, concreto: 1, madera: 1 };
   const CON_PLANTA = (def) => def.m === 'ayuntamiento' || (def.c && def.c.tipo === 'escuela');
-  const vale = (def) => !!def && !def.neg && !def.ind && !def.imp && !def.libre && !['uasd', 'plazaCultura', 'puerto', 'aeropuerto', 'estadio', 'torreV', 'monumento'].includes(def.id) && (['civico', 'ayuntamiento', 'correo', 'crematorio'].includes(def.m) || def.m === 'cultural');
+  const vale = (def) => !!def && !def.neg && !def.ind && !def.imp && !def.libre && !['uasd', 'plazaCultura', 'puerto', 'aeropuerto', 'aerodromo', 'embarcadero', 'estadio', 'torreV', 'monumento'].includes(def.id) && (['civico', 'ayuntamiento', 'correo', 'crematorio'].includes(def.m) || def.m === 'cultural');
   /* versiones que admite un servicio en una región */
   const lista = (def, r) => { const L = []; (REG[r] || REG.norte).forEach((v) => (CON_PLANTA(def) ? v.plantas : ['']).forEach((p) => L.push({ v, p, n: v.n + (p ? ', ' + PLANTA[p] : '') }))); return L; };
   const hash = (x, z) => { let h = Math.imul(Math.round(x * 2), 374761393) ^ Math.imul(Math.round(z * 2), 668265263); h = Math.imul(h ^ (h >>> 13), 1103515245); return (h ^ (h >>> 16)) >>> 0; };
