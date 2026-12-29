@@ -1229,6 +1229,13 @@ body#nx[data-ui=lateral] :is(#tuto,#mini){left:118px}body.foto :is(#tuto,#mini,#
 @media (max-width:760px) and (orientation:portrait){.nx-tel :is(#tuto,#mini){top:calc(var(--arr) + 48px)}.nx-tel #tuto.arriba{top:calc(var(--arr) + 86px)}}
 @media (max-height:520px){.nx-tel :is(#tuto,#mini){right:auto;width:min(330px,42vw);max-height:calc(100vh - var(--arr) - 12px);overflow:auto}.nx-tel #tuto.arriba{top:calc(var(--arr) + 34px)}}
 #miL details{margin:0 0 6px}#miL .dib{max-width:260px}
+/* actualizar la app */
+#actuD{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:#0009}
+#actuD>div{box-sizing:border-box;width:min(400px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:18px;background:var(--p,#1f2a35);color:var(--tx,#f4f1ea);font:500 16px/1.4 Figtree,sans-serif;box-shadow:0 14px 40px #0008}
+#actuD h3{margin:0 0 6px;font-size:20px}#actuD p{margin:0 0 10px}#actuD small{color:var(--mu,#a9b4bf);font-size:13.5px}
+#actuD footer{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}#actuD footer:empty{display:none}
+#actuD button{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--p2,#2b3844);color:inherit;font:600 16px Figtree,sans-serif;cursor:pointer}#actuD button.si{background:var(--ac,#ffc83d);color:var(--osc,#1b1b1b)}
+@media (max-height:520px){body#nx .inPar:has(#bActu){display:grid;grid-template-columns:1fr 1fr;gap:8px}body#nx .inPar:has(#bActu) .btn{min-width:0;padding:6px 12px;gap:9px}body#nx .inPar:has(#bActu) small{display:none}}
 </style></head>
 <body id="nx"><script>(function(){if(!window.Android)return;const _f=window.fetch;window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('ciudades/')===0)u='https://xavierclak-alt.github.io/Vallesol/'+u;return _f.call(this,u,o)};const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -5690,7 +5697,7 @@ function corteLote(o, sel, W = 304, H = 104) {
     marco += `<rect class="pz" data-p="${k}" x="${x + 1.5}" y="1.5" width="${w - 3}" height="${H - 3}" rx="6" fill="#fff" fill-opacity="0" stroke="${sel === k || (sel === 'terreno' && (k === 'jardin' || k === 'patio')) ? '#ffc83d' : 'none'}" stroke-width="3" style="cursor:pointer;pointer-events:all"/>`; x += w; }
   return `<svg class="corte" viewBox="0 0 ${W} ${H}" role="group" aria-label="Corte del lote: toca una parte para cambiarla">${s}${marco}</svg>`;
 }
-Object.assign(LI, KK, K, { giro: 'M20 12a8 8 0 11-2.500-5.800M20 3v5h-5', cand: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', dado: 'M4 4h16v16H4zM8.500 8.500v.1M15.500 15.500v.1M12 12v.1M15.500 8.500v.1M8.500 15.500v.1', baja: 'M12 4v11M7 10l5 5 5-5M4 20h16', sube: 'M12 16V4M7 9l5-5 5 5M4 20h16', mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', edif: 'M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18', nube: 'M7 18a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 18z', lluvia: 'M7 14a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 14zM8 18l-1 3M13 18l-1 3M18 18l-1 3', nieve: 'M12 3v18M4.500 7.500l15 9M19.500 7.500l-15 9', bocina: 'M4 10v4h4l7 5V5l-7 5zM18.500 9a4 4 0 010 6', lista: 'M5 4h14v17H5zM9 9h6M9 13h6M9 17h3', robot: 'M5 9h14v10H5zM12 9V5M9 13.500v.1M15 13.500v.1',  gira: 'M20 12a8 8 0 11-3-6M20 3v5h-5', foto: 'M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z', mira: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', brujula: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z', ayuda: 'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18v.1', sal: 'M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10', sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19', gotero: 'M14 6l4 4M12 8l4 4-8 8H4v-4zM16 4a2.500 2.500 0 014 4l-2 2-4-4z', pausa: K.pa, play: K.pl, rapido: K.ff, max: 'M3 6l5 6-5 6zM9 6l5 6-5 6zM15 6l5 6-5 6z', arriba: 'M6 15l6-6 6 6', abajo: 'M6 9l6 6 6-6' });
+Object.assign(LI, KK, K, { giro: 'M20 12a8 8 0 11-2.500-5.800M20 3v5h-5', cand: 'M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 017 0v3', dado: 'M4 4h16v16H4zM8.500 8.500v.1M15.500 15.500v.1M12 12v.1M15.500 8.500v.1M8.500 15.500v.1', baja: 'M12 4v11M7 10l5 5 5-5M4 20h16', sube: 'M12 16V4M7 9l5-5 5 5M4 20h16', recarga: 'M20 11a8 8 0 0 0-14.3-4.2L4 9M4 4v5h5M4 13a8 8 0 0 0 14.3 4.2L20 15M20 20v-5h-5', mapa: 'M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14', edif: 'M5 21V4h9v17M14 9h5v12M8 8h3M8 12h3M8 16h3M3 21h18', nube: 'M7 18a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 18z', lluvia: 'M7 14a4 4 0 010-8 5 5 0 019.500-1A4.500 4.500 0 0117 14zM8 18l-1 3M13 18l-1 3M18 18l-1 3', nieve: 'M12 3v18M4.500 7.500l15 9M19.500 7.500l-15 9', bocina: 'M4 10v4h4l7 5V5l-7 5zM18.500 9a4 4 0 010 6', lista: 'M5 4h14v17H5zM9 9h6M9 13h6M9 17h3', robot: 'M5 9h14v10H5zM12 9V5M9 13.500v.1M15 13.500v.1',  gira: 'M20 12a8 8 0 11-3-6M20 3v5h-5', foto: 'M4 7h4l2-3h4l2 3h4v12H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z', mira: 'M11 4a7 7 0 100 14 7 7 0 000-14zM16 16l5 5', brujula: 'M12 3a9 9 0 100 18 9 9 0 000-18zM15.5 8.5l-2 5-5 2 2-5z', ayuda: 'M9 9a3 3 0 115 2c-1 1-2 1.500-2 3M12 18v.1', sal: 'M14 4h6v16h-6M10 8l-4 4 4 4M6 12h10', sol: 'M12 8a4 4 0 100 8 4 4 0 000-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.500 1.500M17.500 17.500L19 19M19 5l-1.500 1.500M6.500 17.500L5 19', gotero: 'M14 6l4 4M12 8l4 4-8 8H4v-4zM16 4a2.500 2.500 0 014 4l-2 2-4-4z', pausa: K.pa, play: K.pl, rapido: K.ff, max: 'M3 6l5 6-5 6zM9 6l5 6-5 6zM15 6l5 6-5 6z', arriba: 'M6 15l6-6 6 6', abajo: 'M6 9l6 6 6-6' });
 /* miniatura de un tipo de barrio a partir de sus reglas: uso, pisos, si va en hilera y cuánto verde tiene */
 const TEC = ['#d2603f', '#8a5a44', '#5d6f86', '#a9543a', '#6f8a5c', '#b98a4a'], MUR = ['#f3e6cf', '#e9d3a8', '#eef2f4', '#d99a7c', '#d9e2ea', '#c98468'], VID = ['#8fb6d6', '#7fb0dd', '#a9c3d4', '#6f9fc4'];
 const barrio = (o) => {
@@ -22926,7 +22933,8 @@ window.V3.PORTADAS = [
         <button class="btn p" id="bNueva">${li('mas')}<span>Nueva ciudad</span></button>
         <button class="btn" id="bCargar"${parts.length ? '' : ' disabled'}>${li('guarda')}<span>Cargar partida<small>${parts.length ? (parts.length === 1 ? '1 ciudad guardada' : parts.length + ' ciudades guardadas') : 'Aún no hay ninguna'}</small></span></button>
         <button class="btn" id="bRegion">${li('mapa')}<span>Cargar región<small>${regs.length ? (regs.length === 1 ? '1 región guardada' : regs.length + ' regiones guardadas') : 'Aún no hay ninguna'}</small></span></button>
-        <button class="btn" id="importar">${li('sube')}<span>Importar<small>Una ciudad o región en .json</small></span></button>`);
+        <div class="inPar"><button class="btn" id="importar">${li('sube')}<span>Importar<small>Una ciudad o región en .json</small></span></button>${V3.Actu.hay() ? `<button class="btn" id="bActu">${li('recarga')}<span>Actualizar la app<small>${V3.Actu.texto()}</small></span></button>` : ''}</div>`);
+      if ($('bActu')) $('bActu').onclick = () => V3.Actu.abrir();
       $('bNueva').onclick = () => this.nuevaRegion();
       $('importar').onclick = () => this.importar();
       $('bCargar').onclick = () => this.cargarPartida();
@@ -25082,11 +25090,11 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
     menu() {
       const j = this.j, M = $('nxMenu') || mk('nxMenu', 'oculto'), dios = V3.UI.modo === 'dios', b = (k, ic, n, d) => `<button data-m="${k}">${li(ic, 20)}<span>${n}${d ? `<small>${d}</small>` : ''}</span></button>`;
       M.innerHTML = '<h3>Menú</h3><div class="nxL">' + b('partida', 'guarda', 'Partida', 'Guardar, exportar, abrir y salir') + b('foto', 'foto', 'Modo foto') + b('auto', 'ojo', 'Paseo automático') + b('manejar', 'auto', 'Manejar') + b('seguir', 'gente', 'Seguir a un ciudadano') + b('gota', 'gotero', 'Copiar del mapa', 'Una calle, un lote o un servicio')
-        + '</div><h4>Ciudad</h4><div class="nxL">' + b('calen', 'lista', 'Calendario', V3.Cal.corto(j)) + b('vecinos', 'brujula', 'Ciudades vecinas') + b('hitos', 'copa', 'Premios y desastres') + b('dios', 'sol', dios ? 'Volver a ser alcalde' : 'Modo dios', dios ? '' : 'Paisaje, desastres y hora del día') + '</div><h4>Ajustes</h4><div class="nxL">' + b('diseno', 'lapiz', 'Diseño de pantalla', V3.Diseno.nombre) + b('audio', 'onda', 'Sonido y música') + b('calidad', 'graf', 'Calidad gráfica') + b('lineas', 'gri', 'Líneas del terreno') + (document.documentElement.requestFullscreen ? b('pantalla', 'max', 'Pantalla completa') : '') + b('tuto', 'libro', 'Tutorial', V3.Tutorial.activo ? 'En marcha: toca para cerrarlo' : V3.Tutorial.pendiente() ? 'Seguir donde lo dejaste' : 'Tu primer barrio, paso a paso') + b('ayuda', 'ayuda', 'Ayuda', V3.dedo() ? 'Cómo se juega y mini guías' : 'Teclas y mini guías') + '</div>';
+        + '</div><h4>Ciudad</h4><div class="nxL">' + b('calen', 'lista', 'Calendario', V3.Cal.corto(j)) + b('vecinos', 'brujula', 'Ciudades vecinas') + b('hitos', 'copa', 'Premios y desastres') + b('dios', 'sol', dios ? 'Volver a ser alcalde' : 'Modo dios', dios ? '' : 'Paisaje, desastres y hora del día') + '</div><h4>Ajustes</h4><div class="nxL">' + b('diseno', 'lapiz', 'Diseño de pantalla', V3.Diseno.nombre) + b('audio', 'onda', 'Sonido y música') + b('calidad', 'graf', 'Calidad gráfica') + b('lineas', 'gri', 'Líneas del terreno') + (document.documentElement.requestFullscreen ? b('pantalla', 'max', 'Pantalla completa') : '') + (V3.Actu.hay() ? b('actu', 'recarga', 'Actualizar la app', V3.Actu.texto()) : '') + b('tuto', 'libro', 'Tutorial', V3.Tutorial.activo ? 'En marcha: toca para cerrarlo' : V3.Tutorial.pendiente() ? 'Seguir donde lo dejaste' : 'Tu primer barrio, paso a paso') + b('ayuda', 'ayuda', 'Ayuda', V3.dedo() ? 'Cómo se juega y mini guías' : 'Teclas y mini guías') + '</div>';
       M.classList.remove('oculto'); M.onclick = (e) => { const q = e.target.closest('[data-m]'); if (!q) return; const k = q.dataset.m, U = V3.UI, abre = (id, s) => { const c = U.menu.find((x) => x.id === id || x.id === 'd_' + id); U.clicCat(c); if (s) U.clicSub(c.subs.find((x) => x.nombre === s), $('nivel2').children[c.subs.findIndex((x) => x.nombre === s)]); }, bot = (id) => { const x = $(id); if (x) x.click(); };
         if (k === 'diseno') { V3.Diseno.lista(M); return; }
         oculta('nxMenu');
-        if (k === 'partida') $('menuBtn').click(); else if (k === 'foto') V3.Foto.abrir(j); else if (k === 'auto') V3.Auto.abrir(j); else if (k === 'manejar') abre('explorar', 'Manejar'); else if (k === 'seguir') abre('explorar', 'Vecinos');
+        if (k === 'actu') V3.Actu.abrir(); else if (k === 'partida') $('menuBtn').click(); else if (k === 'foto') V3.Foto.abrir(j); else if (k === 'auto') V3.Auto.abrir(j); else if (k === 'manejar') abre('explorar', 'Manejar'); else if (k === 'seguir') abre('explorar', 'Vecinos');
         else if (k === 'inspeccionar') j.setTool({ k: 'inspeccionar' }); else if (k === 'gota') this.gota(); else if (k === 'calen') this.calendario(); else if (k === 'vecinos') bot('vecBtn'); else if (k === 'hitos') bot('hitBtn'); else if (k === 'dios') U.modoDios(!dios);
         else if (k === 'audio') bot('audioBtn'); else if (k === 'calidad') bot('calBtn'); else if (k === 'lineas') bot('lineasBtn'); else if (k === 'tuto') V3.Tutorial.alternar(); else if (k === 'ayuda') bot('ayudaBtn'); else if (k === 'pantalla') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {}); } };
     },
@@ -25223,6 +25231,37 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
     },
   });
   V3.NX.PANELES = PANELES; V3.NX._limpia();
+})();
+
+/* Vallesol v3 — actualizar la app de Android. La app nunca busca ni cambia de versión por su cuenta: solo cuando el jugador toca «Actualizar la app».
+   La parte de Android (Main.java) da version(), buscar() y actualizar(), y contesta por window.vallesolActu(qué, dato). En el navegador no hace falta y no se muestra. */
+(function () {
+  'use strict';
+  const V3 = window.V3, $ = (id) => document.getElementById(id), app = () => (window.Android && window.Android.buscar ? window.Android : null);
+  /* la versión son los minutos desde 1970: se enseña como fecha */
+  const fecha = (v) => (v > 0 ? new Date(v * 60000).toLocaleString('es', { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' }) : 'desconocida');
+  const Actu = {
+    hay: () => !!app(), texto: () => (app() ? 'Tienes la del ' + fecha(app().version()) : ''),
+    abrir() {
+      if (!app()) return; let e = $('actuD'); if (!e) { e = document.createElement('div'); e.id = 'actuD'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'Actualizar la app'); document.body.appendChild(e); }
+      e.onclick = (q) => { const k = q.target.closest('[data-a]'); if (!k) return; if (k.dataset.a === 'x') this.cerrar(); else if (k.dataset.a === 'b') this.buscar(); else this.instalar(); }; this.buscar();
+    },
+    cerrar() { if (this.ocupado) return; const e = $('actuD'); if (e) e.remove(); },
+    pinta(t, x, bot) { const e = $('actuD'); if (e) e.innerHTML = `<div><h3>${t}</h3><p>${x}</p><small>Tu versión: ${fecha(app().version())}</small><footer>${bot}</footer></div>`; },
+    buscar() { this.pinta('Buscando…', 'Miro si hay una versión nueva. No se cambia nada todavía.', '<button data-a="x">Cancelar</button>'); app().buscar(); },
+    async instalar() {
+      if (this.ocupado) return; this.ocupado = true; this.pinta('Guardando tu ciudad…', 'Después descargo la versión nueva.', '');
+      try { if (!$('hud').classList.contains('oculto')) await V3.Inicio.guardar(); } catch (e) { this.ocupado = false; this.pinta('No actualicé', 'No se pudo guardar tu ciudad, así que dejé todo como estaba.', '<button data-a="x">Cerrar</button>'); return; }
+      this.pinta('Descargando…', 'No cierres la app. <b id="actuMb"></b>', ''); app().actualizar();
+    },
+    llega(que, v) {
+      if (que === 'baja') { const m = $('actuMb'); if (m) m.textContent = (v / 1048576).toFixed(1).replace('.', ',') + ' MB'; return; } if (que === 'fallo') this.ocupado = false; if (!$('actuD')) return;
+      if (que === 'hay') this.pinta('Hay una versión nueva', 'Es del ' + fecha(v) + '. Al actualizar se guarda tu ciudad y el juego se vuelve a abrir.', '<button data-a="x">Ahora no</button><button class="si" data-a="i">Actualizar</button>');
+      else if (que === 'igual') this.pinta('Ya tienes la última', 'No hay nada que actualizar.', '<button class="si" data-a="x">Cerrar</button>');
+      else if (que === 'fallo') this.pinta('No se pudo', 'Revisa el internet e inténtalo de nuevo. Tu versión sigue igual.', '<button data-a="x">Cerrar</button><button class="si" data-a="b">Reintentar</button>');
+    },
+  };
+  window.vallesolActu = (q, v) => Actu.llega(q, +v || 0); V3.Actu = Actu;
 })();
 
 /* Vallesol v3 — controlador: escena, cámara, entrada, herramientas, bucle. */

@@ -35,15 +35,11 @@ public class Main extends Activity {
         return true;
       }
     });
-    if (urlActualizacion().length() == 0) { web.loadUrl(paginaActual()); return; }
-    /* con internet: primero se mira si hay versión nueva (máx. ~20 s) y luego se abre el juego ya actualizado */
-    web.loadDataWithBaseURL(null, "<body style='margin:0;background:#101418;color:#cfe3e8;font-family:sans-serif;display:flex;align-items:center;justify-content:center;height:100vh'>Valletrópolis · buscando actualización…</body>", "text/html", "UTF-8", null);
-    buscarActualizacion();
+    web.loadUrl(paginaActual());
   }
 
-  /* Actualización automática: assets/update-url.txt trae la dirección (vacía = sin actualización).
-     En esa dirección debe haber version.json ({"v":123}) e index.html. Se descarga en segundo plano
-     y se usa en el siguiente arranque, para no cortar la partida en curso. */
+  /* Actualización solo a petición del jugador (botón «Actualizar la app» del juego, src/actualizar.js).
+     assets/update-url.txt trae la dirección, con version.json ({"v":123}) e index.html. Al abrir la app no se busca nada. */
   int versionBase() { try { return Integer.parseInt(leer(getAssets().open("version.txt")).trim()); } catch (Exception e) { return 0; } }
   String urlActualizacion() { try { String u = leer(getAssets().open("update-url.txt")).trim(); return u.endsWith("/") ? u : (u.length() > 0 ? u + "/" : ""); } catch (Exception e) { return ""; } }
   String leer(InputStream in) throws IOException { ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[8192]; int n; while ((n = in.read(b)) > 0) o.write(b, 0, n); in.close(); return o.toString("UTF-8"); }
@@ -53,25 +49,29 @@ public class Main extends Activity {
     if (f.exists() && sp.getInt("v", 0) > versionBase()) return "file://" + f.getAbsolutePath();
     return "file:///android_asset/www/index.html";
   }
-  void buscarActualizacion() {
-    final String base = urlActualizacion();
+  volatile boolean ocupado = false;
+  int actual() { return Math.max(getSharedPreferences("upd", MODE_PRIVATE).getInt("v", 0), versionBase()); }
+  int publicada() throws IOException { return Integer.parseInt(leer(abrir(urlActualizacion() + "version.json?t=" + System.currentTimeMillis())).replaceAll("[^0-9]", "")); }
+  void avisa(final String que, final long dato) { runOnUiThread(new Runnable() { public void run() { js("window.vallesolActu&&window.vallesolActu('" + que + "'," + dato + ")"); } }); }
+  @JavascriptInterface public int version() { return paginaActual().startsWith("file:///android_asset") ? versionBase() : actual(); }
+  @JavascriptInterface public void buscar() {
+    new Thread(new Runnable() { public void run() { try { int v = publicada(); avisa(v > actual() ? "hay" : "igual", v); } catch (Exception e) { avisa("fallo", 0); } } }).start();
+  }
+  @JavascriptInterface public void actualizar() {
+    if (ocupado) return; ocupado = true;
     new Thread(new Runnable() { public void run() {
-      boolean nueva = false;
       try {
-        SharedPreferences sp = getSharedPreferences("upd", MODE_PRIVATE);
-        int actual = Math.max(sp.getInt("v", 0), versionBase());
-        String j = leer(abrir(base + "version.json?t=" + System.currentTimeMillis())); int v = Integer.parseInt(j.replaceAll("[^0-9]", "").trim());
-        if (v > actual) {
-          File dir = new File(getFilesDir(), "www"); dir.mkdirs(); File tmp = new File(dir, "index.tmp");
-          InputStream in = abrir(base + "index.html?t=" + System.currentTimeMillis()); FileOutputStream o = new FileOutputStream(tmp); byte[] b = new byte[16384]; int n; long tot = 0;
-          while ((n = in.read(b)) > 0) { o.write(b, 0, n); tot += n; } o.close(); in.close();
-          if (tot > 100000) { File f = new File(dir, "index.html"); f.delete(); tmp.renameTo(f); sp.edit().putInt("v", v).commit(); nueva = true; } else tmp.delete();
-        }
-      } catch (Exception e) { /* sin conexión: se abre la versión que hay */ }
-      final boolean n2 = nueva;
-      runOnUiThread(new Runnable() { public void run() { web.loadUrl(paginaActual()); if (n2) Toast.makeText(Main.this, "Valletrópolis actualizado", Toast.LENGTH_SHORT).show(); } });
+        int v = publicada(); File dir = new File(getFilesDir(), "www"); dir.mkdirs(); File tmp = new File(dir, "index.tmp");
+        InputStream in = abrir(urlActualizacion() + "index.html?t=" + System.currentTimeMillis()); FileOutputStream o = new FileOutputStream(tmp); byte[] b = new byte[16384]; int n; long tot = 0, av = 0;
+        while ((n = in.read(b)) > 0) { o.write(b, 0, n); tot += n; if (tot - av > 200000) { av = tot; avisa("baja", tot); } } o.close(); in.close();
+        if (!entera(tmp)) { tmp.delete(); throw new IOException("descarga incompleta"); }
+        if (!tmp.renameTo(new File(dir, "index.html"))) throw new IOException("no se pudo guardar"); getSharedPreferences("upd", MODE_PRIVATE).edit().putInt("v", v).commit();
+        runOnUiThread(new Runnable() { public void run() { web.loadUrl(paginaActual()); Toast.makeText(Main.this, "Valletrópolis actualizado", Toast.LENGTH_SHORT).show(); } });
+      } catch (Exception e) { avisa("fallo", 0); } finally { ocupado = false; }
     } }).start();
   }
+  /* el archivo está entero si termina en </html> */
+  boolean entera(File f) throws IOException { if (f.length() < 100000) return false; RandomAccessFile r = new RandomAccessFile(f, "r"); byte[] b = new byte[64]; r.seek(f.length() - 64); r.readFully(b); r.close(); return new String(b, "UTF-8").contains("</html>"); }
   InputStream abrir(String u) throws IOException { HttpURLConnection c = (HttpURLConnection) new URL(u).openConnection(); c.setConnectTimeout(5000); c.setReadTimeout(20000); c.setUseCaches(false); return c.getInputStream(); }
 
   @JavascriptInterface public void guardar(String nombre, String b64) {
