@@ -2,6 +2,14 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Música y sonidos reales, fuego y humo nuevos
+- **Música:** diez piezas grabadas, de autores que las regalan (licencia CC0). Cambian con la hora del día, con ratos de silencio entre una y otra.
+- **Sonidos:** los que se hacían por código son ahora grabaciones: tráfico, obras, agua, lluvia, truenos, pájaros, grillos, perros, sirenas, bocinas y botones.
+- **Créditos:** los autores aparecen en la pantalla de inicio y en Menú → Ajustes → Créditos. [Lista completa](../vallesol-v3/recursos/CREDITOS.md).
+- **Efectos:** el humo, el polvo y el fuego ya no son bolitas: usan dibujos de humo y llamas. La lluvia cae inclinada y en rayas finas.
+
+![Incendio con humo y llamas](img/incendio.jpg)
+
 ## 28 de diciembre de 2026 · Actualizar solo cuando tú quieras
 
 La app de Android ya no se actualiza sola. Hay un botón **Actualizar la app** en la pantalla de inicio y en el menú. Ver [Android](Android.md).

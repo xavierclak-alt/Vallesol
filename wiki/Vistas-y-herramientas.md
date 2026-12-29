@@ -28,6 +28,6 @@ Alcalde: juegas con dinero y reglas. Dios: construyes sin límites.
 ## Desastres, hitos y más
 - **Desastres** y estaciones del año (invierno incluido).
 - **Hitos** 🏆 que se desbloquean con la ciudad.
-- **Música generativa** y sonido 3D por zonas.
+- **Música** grabada que cambia con la hora (mañana, día, tarde y noche) y **sonido 3D** con grabaciones reales: tráfico, obras, agua, pájaros, lluvia, sirenas. Botón 🔊: volúmenes, canción que suena y «Cambiar de canción».
 - **Cámara:** seguir a un ciudadano, manejar un vehículo y modo foto.
 - **Ayuda:** ? o F1.

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   const V3 = (window.V3 = window.V3 || {});
+  /*{{RECURSOS}}*/
   V3.rng = function (seed) {
     let a = seed >>> 0;
     return function () {
