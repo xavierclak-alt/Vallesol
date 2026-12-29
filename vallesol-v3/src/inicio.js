@@ -34,7 +34,9 @@
         <button class="btn p" id="bNueva">${li('mas')}<span>Nueva ciudad</span></button>
         <button class="btn" id="bCargar"${parts.length ? '' : ' disabled'}>${li('guarda')}<span>Cargar partida<small>${parts.length ? (parts.length === 1 ? '1 ciudad guardada' : parts.length + ' ciudades guardadas') : 'Aún no hay ninguna'}</small></span></button>
         <button class="btn" id="bRegion">${li('mapa')}<span>Cargar región<small>${regs.length ? (regs.length === 1 ? '1 región guardada' : regs.length + ' regiones guardadas') : 'Aún no hay ninguna'}</small></span></button>
-        <div class="inPar"><button class="btn" id="importar">${li('sube')}<span>Importar<small>Una ciudad o región en .json</small></span></button>${V3.Actu.hay() ? `<button class="btn" id="bActu">${li('recarga')}<span>Actualizar la app<small>${V3.Actu.texto()}</small></span></button>` : ''}</div>`);
+        <div class="inPar"><button class="btn" id="importar">${li('sube')}<span>Importar<small>Una ciudad o región en .json</small></span></button>${V3.Actu.hay() ? `<button class="btn" id="bActu">${li('recarga')}<span>Actualizar la app<small>${V3.Actu.texto()}</small></span></button>` : ''}</div>
+        <button id="bCred">Créditos</button>`);
+      $('bCred').onclick = () => V3.Creditos.abrir();
       if ($('bActu')) $('bActu').onclick = () => V3.Actu.abrir();
       $('bNueva').onclick = () => this.nuevaRegion();
       $('importar').onclick = () => this.importar();

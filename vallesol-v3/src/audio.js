@@ -1,154 +1,93 @@
-/* Vallesol v3 — audio 3D por código (Web Audio, sin archivos): música generativa que cambia con la hora y el tamaño de la ciudad,
-   efectos de interfaz y de construcción, y ambiente posicional (autos, obras, agua, pájaros, grillos, lluvia, viento) anclado a la
-   cámara: lo que está a tu izquierda suena a la izquierda y todo se apaga al alejar el zoom. Controles en el botón 🔊 de la barra. */
+/* Valletrópolis — sonido con grabaciones reales: música (carpeta musica/), efectos y ambiente 3D (recursos/sonidos, dentro del HTML como V3.REC.son).
+   Los autos, las obras, el agua y las sirenas suenan desde su sitio y se apagan al alejar la cámara. Autores y licencias: recursos/CREDITOS.md. */
 (function () {
   'use strict';
   const V3 = window.V3, Ev = V3.Ev, $ = (id) => document.getElementById(id);
   const AC = window.AudioContext || window.webkitAudioContext;
   const LS = 'vs3_audio';
-  const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
   const rnd = Math.random, pick = (a) => a[(rnd() * a.length) | 0];
   const cfg = Object.assign({ master: 0.8, musica: 0.55, sfx: 0.8, amb: 0.8, mute: false }, (() => { try { return JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { return {}; } })());
+  /* piezas por momento del día: archivo, título y autor */
+  const PIEZAS = {
+    menu: [['taza', 'A Cup of Tea', 'TAD']],
+    alba: [['lupino', 'Bluebonnet', 'Kistol'], ['pradera', 'Meadow Thoughts', 'Écrivain']],
+    dia: [['tranquilo', 'Chill Lofi Inspired', 'omfgdude'], ['campo', 'Countryside', 'TAD'], ['florista', 'Florist', 'TAD']],
+    tarde: [['lofi', 'Lofi Again', 'omfgdude'], ['margarita', 'Daisy', 'Kistol']],
+    noche: [['agosto', 'Another August', 'cynicmusic'], ['nomeolvides', 'Forget Me Not', 'Kistol']],
+  };
+  /* en la web, junto al juego; en la app, dentro del APK y, si falta, la de la web */
+  const WEB = 'https://xavierclak-alt.github.io/Vallesol/musica/', BASES = /^http/.test(location.protocol) ? ['musica/'] : [window.Android ? 'file:///android_asset/www/musica/' : 'musica/', WEB];
+  const VOL = { clic: 0.35, abrir: 0.3, herramienta: 0.3, via: 0.6, zona: 0.45, servicio: 0.6, demoler: 0.9, terreno: 0.5, flora: 0.5, listo: 0.35, error: 0.45, paso: 0.4, fin: 0.5, alerta: 0.45, moneda: 0.4, pausa: 0.3, play: 0.3, foto: 0.6 };
+  const VARIA = { via: 1, zona: 1, demoler: 1, terreno: 1, flora: 1, clic: 1, moneda: 1 }; /* cambian un poco de tono para no sonar repetidos */
 
   const A = (V3.Audio = {
-    ctx: null, cfg, ok: !!AC, voz: [], _hora: 14, nivel: 0,
+    ctx: null, cfg, ok: !!AC, voz: [], buf: {}, _hora: 14,
     guardar() { try { localStorage.setItem(LS, JSON.stringify(cfg)); } catch (e) {} },
     /* el navegador solo permite audio tras un gesto: se crea todo en el primer clic o tecla */
     iniciar() {
-      if (!this.ok || this.ctx) { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); return; }
+      if (!this.ok || this.ctx) { if (this.ctx && this.ctx.state === 'suspended' && !document.hidden) this.ctx.resume(); return; }
       let c; try { c = this.ctx = new AC({ latencyHint: 'interactive' }); } catch (e) { this.ok = false; return; }
-      const mk = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
-      this.out = mk(1); const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
-      this.an = c.createAnalyser(); this.an.fftSize = 512;
-      this.out.connect(comp); comp.connect(this.an); this.an.connect(c.destination);
-      this.bMus = mk(1); this.bSfx = mk(1); this.bAmb = mk(1);
-      this.mFilt = c.createBiquadFilter(); this.mFilt.type = 'lowpass'; this.mFilt.frequency.value = 18000; this.bMus.connect(this.mFilt);
-      this.rev = c.createConvolver(); this.rev.buffer = this._impulso(2.6, 2.4); this.revG = mk(0.5); this.mFilt.connect(this.revG); this.revG.connect(this.rev); this.rev.connect(this.out); this.mFilt.connect(this.out);
-      this.bSfx.connect(this.out); this.bAmb.connect(this.out); const sr = c.createGain(); sr.gain.value = 0.18; this.bSfx.connect(sr); sr.connect(this.rev);
-      /* ruido blanco y marrón en bucle */
-      const n = c.sampleRate * 3, bw = c.createBuffer(1, n, c.sampleRate), bb = c.createBuffer(1, n, c.sampleRate), w = bw.getChannelData(0), b = bb.getChannelData(0); let l = 0;
-      for (let i = 0; i < n; i++) { const r = rnd() * 2 - 1; w[i] = r; l = (l + 0.02 * r) / 1.02; b[i] = l * 3.5; }
-      this.bufB = bw; this.bufM = bb;
-      this.aplicar(); this._ambiente(); this._musicaIni();
-      document.addEventListener('visibilitychange', () => { if (!this.ctx) return; if (document.hidden) this.ctx.suspend(); else this.ctx.resume(); });
+      this.out = this._g(1); const comp = c.createDynamicsCompressor(); comp.threshold.value = -12; comp.ratio.value = 4; comp.attack.value = 0.01; comp.release.value = 0.25;
+      this.an = c.createAnalyser(); this.an.fftSize = 512; this.out.connect(comp); comp.connect(this.an); this.an.connect(c.destination);
+      this.bSfx = this._g(1, this.out); this.bAmb = this._g(1, this.out);
+      this.aplicar(); this._musicaIni();
+      const son = V3.REC.son; this.listo = Promise.all(Object.keys(son).map((k) => { const t = atob(son[k]), u = new Uint8Array(t.length); for (let i = 0; i < t.length; i++) u[i] = t.charCodeAt(i); return c.decodeAudioData(u.buffer).then((b) => { this.buf[k] = b; }).catch((e) => console.warn('sonido', k, e)); })).then(() => this._ambiente());
+      document.addEventListener('visibilitychange', () => { if (document.hidden) { this.ctx.suspend(); if (this.mus) this.mus.pause(); } else { this.ctx.resume(); if (this.mus && this.pieza && !this._calladaMus()) this.mus.play().catch(() => {}); } });
     },
-    aplicar() {
-      if (!this.ctx) return; const t = this.ctx.currentTime, m = cfg.mute ? 0 : cfg.master;
-      this.out.gain.setTargetAtTime(m, t, 0.05); this.bMus.gain.setTargetAtTime(cfg.musica * 0.55, t, 0.1); this.bSfx.gain.setTargetAtTime(cfg.sfx, t, 0.05); this.bAmb.gain.setTargetAtTime(cfg.amb, t, 0.1);
-    },
-    _impulso(seg, caida) {
-      const c = this.ctx, n = (c.sampleRate * seg) | 0, buf = c.createBuffer(2, n, c.sampleRate);
-      for (let ch = 0; ch < 2; ch++) { const d = buf.getChannelData(ch); for (let i = 0; i < n; i++) d[i] = (rnd() * 2 - 1) * Math.pow(1 - i / n, caida); }
-      return buf;
-    },
-    _ruido(marron, dest) { const s = this.ctx.createBufferSource(); s.buffer = marron ? this.bufM : this.bufB; s.loop = true; s.loopStart = rnd() * 1.5; s.start(0, rnd() * 2); s.connect(dest); return s; },
+    _g(v, d) { const g = this.ctx.createGain(); g.gain.value = v; if (d) g.connect(d); return g; },
+    aplicar() { if (!this.ctx) return; const t = this.ctx.currentTime; this.out.gain.setTargetAtTime(cfg.mute ? 0 : cfg.master, t, 0.05); this.bSfx.gain.setTargetAtTime(cfg.sfx, t, 0.05); this.bAmb.gain.setTargetAtTime(cfg.amb, t, 0.1); },
 
-    /* ---------- efectos de interfaz y construcción (no posicionales) ---------- */
-    _env(dest, t, a, d, pico, f0, tipo, f1) {
-      const c = this.ctx, o = c.createOscillator(), g = c.createGain(); o.type = tipo || 'sine'; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + a + d);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); o.connect(g); g.connect(dest); o.start(t); o.stop(t + a + d + 0.05); return o;
+    /* ---------- tocar una grabación ---------- */
+    toca(n, vol, tono, dest, t) {
+      const c = this.ctx, b = this.buf[n]; if (!c || !b || cfg.mute || c.state !== 'running') return null;
+      const s = c.createBufferSource(), g = this._g(vol == null ? 1 : vol, dest || this.bSfx); s.buffer = b; s.playbackRate.value = tono || 1; s.connect(g); s.start(t || 0); s.onended = () => g.disconnect(); return s;
     },
-    _rafaga(dest, t, dur, tipoF, f0, f1, pico, q) {
-      const c = this.ctx, s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = this.bufB; f.type = tipoF; f.Q.value = q || 0.8; f.frequency.setValueAtTime(f0, t); if (f1) f.frequency.exponentialRampToValueAtTime(f1, t + dur);
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(pico, t + Math.min(0.02, dur / 3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(dest); s.start(t, rnd() * 2); s.stop(t + dur + 0.05);
+    sfx(n, dest) { this.toca(n, VOL[n] || 0.5, VARIA[n] ? 0.92 + rnd() * 0.16 : 1, dest); },
+    /* grabación que se repite sin corte: el archivo trae 0,15 s de más en cada punta */
+    _cinta(n, dest, tono) {
+      const b = this.buf[n]; if (!b) return null; const s = this.ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = 0.1; s.loopEnd = 0.1 + V3.REC.largo[n]; s.playbackRate.value = tono || 1; s.connect(dest); s.start(0, 0.1 + rnd() * V3.REC.largo[n]); return s;
     },
-    sfx(n, dest) {
-      if (!this.ctx || cfg.mute) return; const c = this.ctx, t = c.currentTime + 0.005, d = dest || this.bSfx;
-      switch (n) {
-        case 'clic': this._env(d, t, 0.002, 0.07, 0.18, 880, 'triangle', 620); break;
-        case 'abrir': this._env(d, t, 0.004, 0.12, 0.15, 520, 'triangle', 780); break;
-        case 'herramienta': this._env(d, t, 0.003, 0.09, 0.16, 660, 'square', 990); this._env(d, t + 0.05, 0.003, 0.1, 0.1, 990, 'sine'); break;
-        case 'via': this._rafaga(d, t, 0.18, 'lowpass', 900, 200, 0.5); this._env(d, t, 0.002, 0.14, 0.35, 120, 'sine', 55); break;
-        case 'zona': this._rafaga(d, t, 0.12, 'bandpass', 2200, 1200, 0.12, 2); break;
-        case 'servicio': this._env(d, t, 0.002, 0.25, 0.4, 90, 'sine', 45); [523, 659, 784].forEach((f, i) => this._env(d, t + 0.06 + i * 0.07, 0.004, 0.5, 0.14, f, 'triangle')); break;
-        case 'demoler': this._rafaga(d, t, 0.7, 'lowpass', 1800, 140, 0.9); this._env(d, t, 0.003, 0.5, 0.5, 70, 'sine', 32); for (let i = 0; i < 4; i++) this._rafaga(d, t + 0.1 + i * 0.09 + rnd() * 0.05, 0.08, 'highpass', 1400, 0, 0.18); break;
-        case 'terreno': this._rafaga(d, t, 0.25, 'lowpass', 600, 250, 0.35); break;
-        case 'flora': this._rafaga(d, t, 0.22, 'bandpass', 3000, 5200, 0.14, 1.2); break;
-        case 'listo': [659, 784, 988].forEach((f, i) => this._env(d, t + i * 0.08, 0.004, 0.45, 0.12, f, 'sine')); break;
-        case 'error': this._env(d, t, 0.005, 0.2, 0.16, 150, 'sawtooth', 110); break;
-        case 'paso': [523, 659, 784, 1047].forEach((f, i) => this._env(d, t + i * 0.07, 0.004, 0.55, 0.13, f, 'triangle')); break;
-        case 'fin': [523, 659, 784, 1047, 1319].forEach((f, i) => this._env(d, t + i * 0.12, 0.005, 1.1, 0.14, f, 'triangle')); break;
-        case 'alerta': this._env(d, t, 0.004, 0.14, 0.14, 740, 'square'); this._env(d, t + 0.18, 0.004, 0.16, 0.14, 560, 'square'); break;
-        case 'moneda': this._env(d, t, 0.002, 0.12, 0.12, 1318, 'square'); this._env(d, t + 0.07, 0.002, 0.3, 0.12, 1760, 'square'); break;
-        case 'pausa': this._env(d, t, 0.003, 0.18, 0.14, 440, 'triangle', 220); break;
-        case 'play': this._env(d, t, 0.003, 0.18, 0.14, 330, 'triangle', 660); break;
-      }
-    },
-    /* efecto puntual en una posición del mundo (panner 3D propio) */
     _pan3(x, y, z) {
-      const c = this.ctx, p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = this.ref || 80; p.rolloffFactor = 1.4; p.maxDistance = 20000;
+      const c = this.ctx, p = c.createPanner(); p.panningModel = 'equalpower'; p.distanceModel = 'inverse'; p.refDistance = this.ref || 80; p.rolloffFactor = 1.4; p.maxDistance = 20000;
       if (p.positionX) { p.positionX.value = x; p.positionY.value = y; p.positionZ.value = z; } else p.setPosition(x, y, z); p.connect(this.bAmb); return p;
     },
-    en3d(x, y, z, fn) { if (!this.ctx || cfg.mute) return; const p = this._pan3(x, y, z); fn(p, this.ctx.currentTime + 0.005); setTimeout(() => { try { p.disconnect(); } catch (e) {} }, 3500); },
+    /* grabación en un punto del mundo */
+    en(x, y, z, n, vol, tono) { if (!this.ctx || cfg.mute || !this.buf[n]) return; const p = this._pan3(x, y, z), s = this.toca(n, vol, tono, p); if (s) s.addEventListener('ended', () => p.disconnect()); else p.disconnect(); },
+    /* sirena de aviso de toda la ciudad (desastres) */
+    sirenaCiudad(seg) { const c = this.ctx; if (!c || c.state !== 'running' || !this.buf.sir_lenta) return; const t = c.currentTime, g = this._g(0, this.bSfx), f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1500; f.connect(g); const s = this._cinta('sir_lenta', f, 0.55); g.gain.linearRampToValueAtTime(0.5, t + 1.2); g.gain.setValueAtTime(0.5, t + Math.max(1.3, seg - 0.8)); g.gain.linearRampToValueAtTime(0, t + Math.max(1.4, seg) + 0.5); s.stop(t + seg + 0.7); s.onended = () => g.disconnect(); },
 
-    /* ---------- música generativa ---------- */
-    _musicaIni() {
-      this.compas = 0; this.tProx = this.ctx.currentTime + 0.4; this.prog = 0; this.pasoM = 0;
-      setInterval(() => this._musica(), 240);
-    },
+    /* ---------- música: piezas grabadas que cambian con la hora, con silencios entre una y otra ---------- */
     _modo() {
       const j = window.vallesol, h = this._hora; if (!j || !j.mundo) return 'menu';
       return h >= 6 && h < 10 ? 'alba' : h >= 10 && h < 17 ? 'dia' : h >= 17 && h < 21 ? 'tarde' : 'noche';
     },
+    _calladaMus() { return cfg.mute || cfg.master * cfg.musica < 0.005; },
+    _musicaIni() {
+      const m = (this.mus = new Audio()); m.preload = 'auto'; m.volume = 0; this._vm = 0; this._base = 0; this._pausaM = performance.now() + 600;
+      m.addEventListener('ended', () => { this.pieza = null; this._pausaM = performance.now() + 4000 + rnd() * 9000; this._titulo(); });
+      m.addEventListener('error', () => { if (!this.pieza) return; if (this._base < BASES.length - 1) { this._base++; this._pon(this.pieza); } else { this.pieza = null; this._base = 0; this._pausaM = performance.now() + 60000; this._titulo(); } }); /* sin conexión: se reintenta al minuto */
+      setInterval(() => this._musica(), 200);
+    },
+    _pon(q) { const m = this.mus; this.pieza = q; m.src = BASES[this._base] + q[0] + '.mp3'; m.play().catch(() => {}); this._titulo(); },
+    siguiente() { this.pieza = null; this._vm = 0; this._pausaM = 0; this._musica(); },
     _musica() {
-      const c = this.ctx; if (!c || c.state !== 'running') return;
-      const m = this._modo(), j = window.vallesol, pop = j && j.sim ? j.sim.pop : 0, vel = j && j.vel === 0 ? 0 : 1;
-      const progs = { menu: [[0, 4, 7, 11], [5, 9, 12, 16], [2, 5, 9, 12], [7, 11, 14, 17]], dia: [[0, 4, 7, 12], [9, 12, 16, 19], [5, 9, 12, 16], [7, 11, 14, 19]], alba: [[0, 4, 7, 11], [7, 11, 14, 18], [9, 12, 16, 19], [4, 7, 11, 14]], tarde: [[9, 12, 16, 19], [5, 9, 12, 16], [0, 4, 7, 11], [7, 11, 14, 17]], noche: [[9, 12, 16], [5, 9, 12], [2, 5, 9], [4, 7, 11]] };
-      const raiz = { menu: 48, dia: 48, alba: 50, tarde: 46, noche: 45 }[m], bpm = { menu: 62, dia: 78, alba: 66, tarde: 70, noche: 54 }[m] + Math.min(14, pop / 3000), beat = 60 / bpm, compas = beat * 4;
-      /* filtro: en pausa o con el menú abierto la música se vuelve sorda */
-      this.mFilt.frequency.setTargetAtTime(vel ? 16000 : 900, c.currentTime, 0.4);
-      if (this.tProx < c.currentTime) this.tProx = c.currentTime + 0.2;
-      while (this.tProx < c.currentTime + 1.2) {
-        const t = this.tProx, ac = progs[m][this.prog % 4]; this.prog++;
-        /* colchón: 3-4 notas con ataque lento */
-        ac.forEach((n, i) => this._pad(hz(raiz + n - (i === 0 ? 12 : 0)), t + i * 0.05, compas * 1.15, m === 'noche' ? 0.07 : 0.09));
-        /* arpegio / melodía en escala pentatónica, más densa según la población */
-        const esc = [0, 2, 4, 7, 9], dens = m === 'noche' ? 0.35 : 0.5 + Math.min(0.3, pop / 20000);
-        let nota = 12 + pick(esc);
-        for (let k = 0; k < 8; k++) if (rnd() < dens) { nota = Math.max(0, Math.min(24, nota + pick([-5, -2, -2, 0, 2, 2, 4, 5]))); const n = ac[(rnd() * ac.length) | 0] % 12; const q = rnd() < 0.5 ? esc[(rnd() * 5) | 0] : n; this._pluck(hz(raiz + 12 + q + (rnd() < 0.35 ? 12 : 0)), t + k * beat * 0.5 + (rnd() * 0.03), m === 'noche' ? 0.07 : 0.1); }
-        if (m !== 'noche' && rnd() < 0.3) this._campana(hz(raiz + 24 + pick(esc)), t + beat * 2 + rnd() * beat);
-        this.tProx += compas;
-      }
+      if (document.hidden) return; const m = this.mus, modo = this._modo(), j = window.vallesol, n = performance.now();
+      if (this._calladaMus()) { if (!m.paused) m.pause(); return; }
+      const cambia = this.pieza && (this._modoM === 'menu') !== (modo === 'menu'); /* al entrar o salir de una ciudad se funde; dentro, cada pieza termina */
+      const obj = cambia ? 0 : cfg.master * cfg.musica * (j && j.mundo && j.vel === 0 ? 0.5 : 1); this._vm += Math.max(-0.05, Math.min(0.02, obj - this._vm)); m.volume = Math.max(0, Math.min(1, this._vm));
+      if (cambia && this._vm < 0.01) { m.pause(); this.pieza = null; this._pausaM = n + 800; }
+      if (this.pieza) { if (m.paused && !m.ended && m.readyState > 2) m.play().catch(() => {}); return; }
+      if (n < this._pausaM) return; const L = PIEZAS[modo], P = L.length > 1 ? L.filter((q) => q[0] !== this._ult) : L, q = pick(P); this._ult = q[0]; this._modoM = modo; this._vm = 0; this._pon(q);
     },
-    _pad(f, t, dur, vol) {
-      const c = this.ctx, g = c.createGain(), fl = c.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = 1400; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + dur * 0.35); g.gain.linearRampToValueAtTime(0.0001, t + dur);
-      for (const det of [-6, 6]) { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.detune.value = det; o.connect(fl); o.start(t); o.stop(t + dur + 0.1); }
-      const o2 = c.createOscillator(); o2.type = 'sine'; o2.frequency.value = f / 2; o2.connect(fl); o2.start(t); o2.stop(t + dur + 0.1); fl.connect(g); g.connect(this.bMus);
-    },
-    _pluck(f, t, vol) {
-      const c = this.ctx, o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain(), pn = c.createStereoPanner ? c.createStereoPanner() : null;
-      o.type = 'triangle'; o.frequency.value = f; o2.type = 'sine'; o2.frequency.value = f * 2; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
-      o.connect(g); const g2 = c.createGain(); g2.gain.value = 0.25; o2.connect(g2); g2.connect(g); if (pn) { pn.pan.value = rnd() * 1.2 - 0.6; g.connect(pn); pn.connect(this.bMus); } else g.connect(this.bMus); o.start(t); o2.start(t); o.stop(t + 1.7); o2.stop(t + 1.7);
-    },
-    _campana(f, t) {
-      const c = this.ctx, g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.045, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2); g.connect(this.bMus);
-      for (const [r, v] of [[1, 1], [2.76, 0.4], [5.4, 0.2]]) { const o = c.createOscillator(), gg = c.createGain(); o.frequency.value = f * r; gg.gain.value = v; o.connect(gg); gg.connect(g); o.start(t); o.stop(t + 3.3); }
-    },
+    _titulo() { const e = $('audioPieza'); if (e) e.textContent = this.pieza ? '♪ ' + this.pieza[1] + ' · ' + this.pieza[2] : '♪ …'; },
 
-    /* ---------- ambiente posicional ---------- */
+    /* ---------- ambiente ---------- */
     _ambiente() {
-      const c = this.ctx, mk = (v) => { const g = c.createGain(); g.gain.value = v; return g; };
-      /* viento y rumor de ciudad: globales */
-      this.vtoG = mk(0); const vf = c.createBiquadFilter(); vf.type = 'bandpass'; vf.frequency.value = 420; vf.Q.value = 0.5; this._ruido(true, vf); vf.connect(this.vtoG); this.vtoG.connect(this.bAmb);
-      const lf = c.createOscillator(), lg = mk(160); lf.frequency.value = 0.11; lf.connect(lg); lg.connect(vf.frequency); lf.start();
-      this.ciudG = mk(0); const cf = c.createBiquadFilter(); cf.type = 'lowpass'; cf.frequency.value = 380; this._ruido(true, cf); cf.connect(this.ciudG); this.ciudG.connect(this.bAmb);
-      /* lluvia */
-      this.llG = mk(0); const lh = c.createBiquadFilter(); lh.type = 'highpass'; lh.frequency.value = 1500; this._ruido(false, lh); lh.connect(this.llG); this.llG.connect(this.bAmb);
-      /* grillos de noche */
-      this.grG = mk(0); const go = c.createOscillator(); go.frequency.value = 4300; const gm = mk(0), mo = c.createOscillator(), mg = mk(0.5); mo.type = 'square'; mo.frequency.value = 13; mo.connect(mg); mg.connect(gm.gain); go.connect(gm); gm.connect(this.grG); this.grG.connect(this.bAmb); go.start(); mo.start();
-      const go2 = c.createOscillator(); go2.frequency.value = 5100; const gm2 = mk(0), mo2 = c.createOscillator(), mg2 = mk(0.5); mo2.type = 'square'; mo2.frequency.value = 9; mo2.connect(mg2); mg2.connect(gm2.gain); go2.connect(gm2); gm2.connect(this.grG); go2.start(); mo2.start();
-      /* agua posicional */
-      this.agP = this._pan3(0, 0, 0); this.agG = mk(0); const af = c.createBiquadFilter(); af.type = 'lowpass'; af.frequency.value = 700; this._ruido(true, af); af.connect(this.agG); this.agG.connect(this.agP);
-      const al = c.createOscillator(), alg = mk(0.35); al.frequency.value = 0.13; al.connect(alg); alg.connect(this.agG.gain); al.start();
-      /* autos: 8 voces posicionales (motor grave + rodadura) */
-      for (let i = 0; i < 8; i++) {
-        const p = this._pan3(0, 0, 0), g = mk(0), o = c.createOscillator(), of = c.createBiquadFilter(), og = mk(0.5), nf = c.createBiquadFilter(), ng = mk(0.5);
-        o.type = 'sawtooth'; o.frequency.value = 60; of.type = 'lowpass'; of.frequency.value = 260; o.connect(of); of.connect(og); og.connect(g);
-        nf.type = 'bandpass'; nf.frequency.value = 500; nf.Q.value = 0.6; this._ruido(false, nf); nf.connect(ng); ng.connect(g); g.connect(p); o.start();
-        this.voz.push({ p, g, o, ng, id: null, car: null });
-      }
-      /* sirenas: 3 voces posicionales; cada servicio tiene su tono */
-      this.sir = []; for (let i = 0; i < 3; i++) { const p = this._pan3(0, 0, 0), g = mk(0), o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g2 = mk(0.35); o.type = 'triangle'; o2.type = 'square'; f.type = 'bandpass'; f.frequency.value = 1100; f.Q.value = 0.8; o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(p); o.start(); o2.start(); this.sir.push({ p, g, o, o2, m: null }); }
+      const fijo = (n, tono) => { const g = this._g(0, this.bAmb); this._cinta(n, g, tono); return g; }, en = (n) => { const p = this._pan3(0, 0, 0), g = this._g(0, p); this._cinta(n, g); return { p, g }; };
+      this.F = { viento: fijo('viento'), ciudad: fijo('ciudad'), lluvia: fijo('lluvia'), grillos: fijo('grillos'), pajaros: fijo('pajaros') };
+      this.E = { agua: en('agua'), obra: en('obra'), fuego: en('fuego') };
+      for (let i = 0; i < 8; i++) { const p = this._pan3(0, 0, 0), g = this._g(0, p), mg = this._g(0.3, g), rg = this._g(0.5, g); this.voz.push({ p, g, mg, rg, m: this._cinta('motor', mg, 0.9 + rnd() * 0.25), r: this._cinta('rodar', rg, 0.9 + rnd() * 0.2), car: null }); }
+      this.sir = []; for (let i = 0; i < 3; i++) { const p = this._pan3(0, 0, 0); this.sir.push({ p, g: this._g(0, p), s: null, m: null }); }
       this._bucle(); setInterval(() => this._lento(), 400);
     },
     _setPos(p, x, y, z) { const t = this.ctx.currentTime; if (p.positionX) { p.positionX.setTargetAtTime(x, t, 0.05); p.positionY.setTargetAtTime(y, t, 0.05); p.positionZ.setTargetAtTime(z, t, 0.05); } else p.setPosition(x, y, z); },
@@ -173,52 +112,36 @@
       for (const v of this.voz) {
         const k = v.car; if (!k || k.dead) { v.g.gain.setTargetAtTime(0, t, 0.15); v.car = null; continue; }
         this._setPos(v.p, k.x, (k.y || 0) + 1, k.z); const sp = Math.min(1, (k.v || 0) / 14);
-        v.o.frequency.setTargetAtTime(48 + sp * 55, t, 0.1); v.g.gain.setTargetAtTime(0.1 + sp * 0.5, t, 0.15); v.ng.gain.setTargetAtTime(0.1 + sp * 0.9, t, 0.15);
+        v.m.playbackRate.setTargetAtTime(0.75 + sp * 0.7, t, 0.15); v.r.playbackRate.setTargetAtTime(0.8 + sp * 0.4, t, 0.15); v.g.gain.setTargetAtTime(0.35 + sp * 0.75, t, 0.15); v.rg.gain.setTargetAtTime(sp * 0.9, t, 0.15);
       }
     },
     _sirenas(j, tx, tz, t) {
       const ms = j.vida && j.vel !== 0 ? j.vida.movs.filter((m) => m.sirena && m.dir > 0 && m.wait <= 0).map((m) => [Math.hypot(m.mesh.position.x - tx, m.mesh.position.z - tz), m]).filter((q) => q[0] < 700).sort((a, b) => a[0] - b[0]).slice(0, 3).map((q) => q[1]) : [];
-      for (const v of this.sir) if (v.m && !ms.includes(v.m)) v.m = null; for (const m of ms) if (!this.sir.some((v) => v.m === m)) { const v = this.sir.find((q) => !q.m); if (v) v.m = m; }
-      for (const v of this.sir) { const m = v.m; if (!m) { v.g.gain.setTargetAtTime(0, t, 0.12); continue; } const q = m.mesh.position, id = m.mesh.userData.veh.id, s = t + (m.ph || 0) * 5; this._setPos(v.p, q.x, q.y + 2, q.z);
-        const f = id === 'ambulancia' ? (s % 1.1 < 0.55 ? 960 : 720) : id === 'bomberos' ? 430 + 330 * (0.5 - 0.5 * Math.cos(s * 1.35)) : 620 + 760 * (0.5 - 0.5 * Math.cos(s * 2.1)); v.o.frequency.setTargetAtTime(f, t, 0.02); v.o2.frequency.setTargetAtTime(f * 1.005, t, 0.02); v.g.gain.setTargetAtTime(0.22, t, 0.15); }
+      for (const v of this.sir) if (v.m && !ms.includes(v.m)) { v.m = null; v.g.gain.setTargetAtTime(0, t, 0.12); if (v.s) { v.s.stop(t + 0.8); v.s = null; } }
+      for (const m of ms) if (!this.sir.some((v) => v.m === m)) { const v = this.sir.find((q) => !q.m); if (v) { const [n, r] = this.tonoSirena(m.mesh.userData.veh.id); v.m = m; v.s = this._cinta(n, v.g, r * (0.98 + rnd() * 0.04)); } }
+      for (const v of this.sir) if (v.m) { const q = v.m.mesh.position; this._setPos(v.p, q.x, q.y + 2, q.z); v.g.gain.setTargetAtTime(0.7, t, 0.15); }
     },
-    _nada() { if (!this.ctx) return; const t = this.ctx.currentTime; for (const v of this.sir || []) { v.g.gain.setTargetAtTime(0, t, 0.1); v.m = null; } for (const v of this.voz) { v.g.gain.setTargetAtTime(0, t, 0.1); v.car = null; } if (this.agG) this.agG.gain.setTargetAtTime(0, t, 0.2); if (this.ciudG) { this.ciudG.gain.setTargetAtTime(0, t, 0.3); this.vtoG.gain.setTargetAtTime(0.05, t, 0.3); this.llG.gain.setTargetAtTime(0, t, 0.3); this.grG.gain.setTargetAtTime(0, t, 0.3); } },
-    /* tareas de 0,4 s: agua, obras, pájaros, bocinas, volúmenes globales */
+    tonoSirena(id) { return id === 'ambulancia' ? ['sir_media', 1.12] : id === 'bomberos' ? ['sir_lenta', 0.72] : ['sir_rapida', 0.8]; },
+    _nada() { if (!this.F) return; const t = this.ctx.currentTime; for (const v of this.sir) { v.g.gain.setTargetAtTime(0, t, 0.1); if (v.s) { v.s.stop(t + 0.8); v.s = null; } v.m = null; } for (const v of this.voz) { v.g.gain.setTargetAtTime(0, t, 0.1); v.car = null; } for (const k in this.F) this.F[k].gain.setTargetAtTime(0, t, 0.3); for (const k in this.E) this.E[k].g.gain.setTargetAtTime(0, t, 0.2); },
+    /* tareas de 0,4 s: agua, obras, incendios, pájaros, truenos, bocinas y volúmenes */
     _lento() {
       const c = this.ctx, j = window.vallesol; if (!c || c.state !== 'running' || !j || !j.mundo || j.cargando) return;
-      const t = c.currentTime; this._hora = j.hora; const cd = j.camDist, tx = j.camTarget.x, tz = j.camTarget.z, WL = V3.CFG.WL, dia = Math.max(0, Math.min(1, V3.Cal.sol(j).el));
-      /* agua: fracción y centroide de celdas bajo el nivel del mar alrededor de la mirada */
+      const t = c.currentTime; this._hora = j.hora; const cd = j.camDist, tx = j.camTarget.x, tz = j.camTarget.z, WL = V3.CFG.WL, dia = Math.max(0, Math.min(1, V3.Cal.sol(j).el)), F = this.F, E = this.E, va = (g, v, s) => g.gain.setTargetAtTime(v, t, s || 0.8);
+      const llueve = !!(j.ambiente && j.ambiente.clima === 2), cerca = Math.max(0, Math.min(1, 1.25 - cd / 700)), lejos = Math.max(0, Math.min(1, cd / 1400)), pop = j.sim ? j.sim.pop : 0;
+      /* agua: fracción y centro de los puntos bajo el nivel del mar alrededor de la mirada */
       const R = Math.max(80, Math.min(520, cd * 0.8)); let n = 0, sx = 0, sz = 0;
       for (let a = -2; a <= 2; a++) for (let b = -2; b <= 2; b++) { const x = tx + a * R / 2, z = tz + b * R / 2; if (j.mundo.heightAt(x, z) < WL) { n++; sx += x; sz += z; } }
-      if (n) { this._setPos(this.agP, sx / n, WL, sz / n); this.agP.refDistance = Math.max(80, R * 0.6); }
-      const alt = Math.max(0.25, Math.min(1, 700 / (cd + 200)));
-      this.agG.gain.setTargetAtTime(n ? Math.min(0.9, 0.15 + n / 25) * alt : 0, t, 0.5);
-      const pop = j.sim ? j.sim.pop : 0, lejos = Math.max(0, Math.min(1, cd / 1400));
-      this.ciudG.gain.setTargetAtTime(Math.min(0.55, pop / 20000 + 0.04) * (0.25 + lejos * 0.9), t, 0.8);
-      this.vtoG.gain.setTargetAtTime(0.04 + lejos * 0.22 + (j.ambiente && j.ambiente.clima === 2 ? 0.1 : 0), t, 0.8);
-      this.llG.gain.setTargetAtTime(j.ambiente && j.ambiente.clima === 2 ? 0.2 : 0, t, 1.2);
-      this.grG.gain.setTargetAtTime(dia < 0.1 && cd < 900 ? 0.014 : 0, t, 1.5);
-      /* obras: golpes de martillo y sierra en las obras más cercanas */
-      const obras = j.edificios && j.edificios.obras ? [...j.edificios.obras.keys()] : [];
-      if (obras.length && cd < 1100) {
-        const cer = obras.map((l) => [Math.hypot(l.cx - tx, l.cz - tz), l]).sort((a, b) => a[0] - b[0]).slice(0, 4);
-        for (const [d, l] of cer) if (d < Math.max(200, cd * 1.1) && rnd() < 0.55 && !(j.vel === 0)) this._obra(l.cx, (l.y0 || 0) + 4, l.cz);
-      }
-      /* pájaros de día, cerca del suelo */
-      if (dia > 0.2 && cd < 700 && rnd() < 0.3 && !(j.ambiente && j.ambiente.clima === 2)) { const a = rnd() * 6.28, r = 20 + rnd() * cd * 0.5; this._pajaro(tx + Math.cos(a) * r, (j.mundo.heightAt(tx, tz) || 0) + 14, tz + Math.sin(a) * r); }
-      /* bocinas en atascos */
-      if (j.trafico && j.trafico.cars && rnd() < 0.12 && cd < 600) { const lent = j.trafico.cars.filter((k) => k.v < 0.4 && Math.hypot(k.x - tx, k.z - tz) < 300); if (lent.length > 3) { const k = pick(lent); this.en3d(k.x, k.y + 1, k.z, (p, t0) => this._env(p, t0, 0.01, 0.35, 0.16, rnd() < 0.5 ? 420 : 350, 'square')); } }
-    },
-    _obra(x, y, z) {
-      const r = rnd();
-      this.en3d(x, y, z, (p, t) => {
-        if (r < 0.55) { this._env(p, t, 0.001, 0.09, 0.4, 900, 'square', 500); this._rafaga(p, t, 0.05, 'highpass', 2500, 0, 0.2); this._env(p, t + 0.28, 0.001, 0.09, 0.32, 880, 'square', 480); }
-        else if (r < 0.85) { this._rafaga(p, t, 0.5 + rnd() * 0.3, 'bandpass', 2600, 3400, 0.25, 4); }
-        else { this._env(p, t, 0.002, 0.2, 0.45, 140, 'sine', 60); this._rafaga(p, t, 0.18, 'lowpass', 500, 150, 0.35); }
-      });
-    },
-    _pajaro(x, y, z) {
-      this.en3d(x, y, z, (p, t) => { const f = 2400 + rnd() * 1800, n = 2 + ((rnd() * 3) | 0); for (let i = 0; i < n; i++) this._env(p, t + i * 0.13, 0.005, 0.09, 0.06, f * (1 + rnd() * 0.2), 'sine', f * (0.7 + rnd() * 0.8)); });
+      if (n) { this._setPos(E.agua.p, sx / n, WL, sz / n); E.agua.p.refDistance = Math.max(80, R * 0.6); }
+      va(E.agua.g, n ? Math.min(1.3, 0.3 + n / 16) * Math.max(0.25, Math.min(1, 700 / (cd + 200))) : 0, 0.5);
+      va(F.ciudad, Math.min(0.75, pop / 16000 + 0.03) * (0.35 + lejos * 0.8)); va(F.viento, 0.06 + lejos * 0.4 + (llueve ? 0.15 : 0)); va(F.lluvia, llueve ? 0.75 : 0, 1.2);
+      va(F.grillos, dia < 0.1 && !llueve ? 0.4 * cerca : 0, 1.5); va(F.pajaros, dia > 0.12 && !llueve && !(j.ambiente && j.ambiente.clima === 5) ? 0.6 * cerca : 0, 1.5);
+      if (llueve && rnd() < 0.012) this.toca('trueno', 0.35 + rnd() * 0.4, 0.75 + rnd() * 0.4, this.bAmb);
+      /* obra más cercana: el rumor del sitio y golpes sueltos en las de alrededor */
+      const mas = (it, x, z) => { let m = null, dm = Math.max(220, cd * 1.1); for (const l of it) { const d = Math.hypot(l.cx - x, l.cz - z); if (d < dm) { dm = d; m = l; } } return m; };
+      const ob = j.edificios && j.edificios.obras && cd < 1100 && j.vel !== 0 ? [...j.edificios.obras.keys()] : [], o1 = mas(ob, tx, tz); if (o1) this._setPos(E.obra.p, o1.cx, (o1.y0 || 0) + 4, o1.cz); va(E.obra.g, o1 ? 0.9 : 0, 0.6);
+      if (o1 && rnd() < 0.3) { const l = pick(ob); if (Math.hypot(l.cx - tx, l.cz - tz) < Math.max(200, cd * 1.1)) { const r = rnd(); this.en(l.cx, (l.y0 || 0) + 4, l.cz, r < 0.4 ? 'martillo1' : r < 0.75 ? 'martillo2' : r < 0.92 ? 'herr' : 'caida', 0.5, 0.9 + rnd() * 0.2); } }
+      const fu = j.vida && j.vida.fuegos ? mas([...j.vida.fuegos].filter((l) => l.fuego), tx, tz) : null; if (fu) this._setPos(E.fuego.p, fu.cx, (fu.y0 || 0) + 5, fu.cz); va(E.fuego.g, fu ? 1.6 : 0, 0.5);
+      if (j.trafico && j.trafico.cars && rnd() < 0.1 && cd < 600) { const lent = j.trafico.cars.filter((k) => k.v < 0.4 && Math.hypot(k.x - tx, k.z - tz) < 300); if (lent.length > 3) { const k = pick(lent); this.en(k.x, k.y + 1, k.z, 'bocina', 0.3, 0.85 + rnd() * 0.3); } }
     },
     /* nivel RMS del master (para pruebas) */
     rms() { if (!this.an) return 0; const d = new Float32Array(this.an.fftSize); this.an.getFloatTimeDomainData(d); let s = 0; for (const v of d) s += v * v; return Math.sqrt(s / d.length); },
@@ -230,12 +153,12 @@
       const ref = $('ayudaBtn'); bar.insertBefore(b, ref || null);
       const pan = document.createElement('div'); pan.id = 'audioPanel'; pan.className = 'oculto'; document.body.appendChild(pan);
       const fil = (k, t) => `<label>${t}<input type="range" min="0" max="1" step="0.01" data-k="${k}" value="${cfg[k]}"></label>`;
-      pan.innerHTML = `<h4>Sonido</h4>${fil('master', 'General')}${fil('musica', 'Música')}${fil('sfx', 'Efectos')}${fil('amb', 'Ambiente 3D')}<button id="audioMute"></button><small>Los autos, las obras, el agua y los pájaros suenan más fuerte cuando acercas la cámara.</small>`;
+      pan.innerHTML = `<h4>Sonido</h4>${fil('master', 'General')}${fil('musica', 'Música')}${fil('sfx', 'Efectos')}${fil('amb', 'Ambiente 3D')}<p id="audioPieza"></p><button id="audioSig">Cambiar de canción</button><button id="audioMute"></button><small>Los autos, las obras, el agua y los pájaros suenan más fuerte cuando acercas la cámara.</small>`;
       const ic = () => { b.textContent = cfg.mute || cfg.master === 0 ? '🔇' : '🔊'; $('audioMute').textContent = cfg.mute ? 'Activar sonido' : 'Silenciar todo'; };
       b.onclick = () => { this.iniciar(); pan.classList.toggle('oculto'); };
       pan.addEventListener('input', (e) => { const k = e.target.dataset.k; if (k) { cfg[k] = +e.target.value; this.guardar(); this.aplicar(); ic(); } });
       $('audioMute').onclick = () => { cfg.mute = !cfg.mute; this.guardar(); this.aplicar(); ic(); };
-      this.icono = ic; ic();
+      $('audioSig').onclick = () => { this.iniciar(); this.siguiente(); }; this.icono = ic; ic(); this._titulo();
       addEventListener('keydown', (e) => { if (e.key.toLowerCase() === 'm' && !e.ctrlKey && !e.metaKey && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) { cfg.mute = !cfg.mute; this.guardar(); this.aplicar(); ic(); const j = window.vallesol; if (j && j.aviso) j.aviso(cfg.mute ? 'Sonido silenciado' : 'Sonido activado'); } });
       document.addEventListener('pointerdown', (e) => { if (!pan.classList.contains('oculto') && !e.target.closest('#audioPanel,#audioBtn')) pan.classList.add('oculto'); }, true);
     },
