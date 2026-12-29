@@ -2,6 +2,10 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Actualizar solo cuando tú quieras
+
+La app de Android ya no se actualiza sola. Hay un botón **Actualizar la app** en la pantalla de inicio y en el menú. Ver [Android](Android.md).
+
 ## 28 de diciembre de 2026 · Policía, bomberos, tráfico y tutorial
 
 ### Servicios que llegan de verdad
