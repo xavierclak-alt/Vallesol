@@ -3,6 +3,10 @@
   'use strict';
   const V3 = (window.V3 = window.V3 || {});
   /*{{RECURSOS}}*/
+  /* Perfil del equipo: 'apk' (app de Android, modelos y recursos ligeros) o 'pc' (todo el detalle). Se detecta solo; en Opciones se puede cambiar (vs3_perfil) y se aplica al reiniciar. */
+  const _pf = (() => { try { return localStorage.getItem('vs3_perfil'); } catch (e) { return null; } })();
+  V3.Perfil = { id: _pf === 'apk' || _pf === 'pc' ? _pf : (window.Android ? 'apk' : 'pc') };
+  V3.Perfil.ligero = V3.Perfil.id === 'apk'; V3.Perfil.tex = V3.Perfil.ligero ? 1 : 2; /* factor de detalle de texturas */
   V3.rng = function (seed) {
     let a = seed >>> 0;
     return function () {
