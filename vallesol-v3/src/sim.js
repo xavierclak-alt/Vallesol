@@ -5,6 +5,9 @@
   class Sim {
     constructor(j) { this.j = j; this.regalos = { ayuntamiento: 1 }; this.dinero = 150000; this.fecha = 0; this.pop = 0; this.empleos = 0; this.cola = []; this.t = 0; this.eco = 0; this.impuestos = { 1: [9, 9, 9], 2: [9, 9, 9], 3: [9, 9, 9] }; this.deudas = []; this.hist = []; this._ht = 0; this.demanda = { 1: [0.3, 0.3, 0.3], 2: [0.3, 0.3, 0.3], 3: [0.3, 0.3, 0.3] }; this.stock = { 1: [0, 0, 0], 2: [0, 0, 0], 3: [0, 0, 0] }; }
     gasto(n) { if (!this.ilimitado) this.dinero -= n; }
+    /* única puerta del dinero: gasto() paga, devuelve() reembolsa lo ya pagado, cobra() es un ingreso (premio, hito, encargo). En juego libre (ilimitado) ni se resta ni se suma. */
+    devuelve(n) { if (!this.ilimitado) this.dinero += n; }
+    cobra(n) { if (!this.ilimitado) this.dinero += n; }
     puede(n) { return this.ilimitado || this.dinero >= n; }
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
