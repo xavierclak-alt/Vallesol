@@ -3,7 +3,7 @@
 Todas las imágenes son capturas del propio juego.
 
 ## 29 de diciembre de 2026 · Perfil de la app y del PC
-El juego detecta si corre en la app de Android o en un ordenador. En la app usa una versión más ligera: texturas de fachada más pequeñas, menos gente a la vez, azoteas sin equipos, calidad Media por defecto y sonidos más livianos. En el ordenador queda todo el detalle. Las partidas son las mismas en los dos. Por ahora la gente, los autos y los árboles de la app no tienen modelos más simples: eso viene después.
+El juego detecta si corre en la app de Android o en un ordenador. En la app usa una versión más ligera: texturas de fachada más pequeñas, menos gente a la vez, azoteas sin equipos, calidad Media por defecto y sonidos más livianos. En el ordenador queda todo el detalle. Las partidas son las mismas en los dos. Los árboles y los autos lejanos también usan modelos más simples. En Calidad hay un selector de perfil para cambiarlo.
 
 ## 29 de diciembre de 2026 · Conexión con el exterior
 Solo las calles unidas, por otras calles o autopistas, a una salida del mapa, a una vía de la región o a un aeropuerto de la ciudad tienen vida: ahí hay autos y peatones, se puede crecer y llegan policía, bomberos y ambulancias. Una calle suelta queda vacía. Si cortas o demueles la única conexión, la parte aislada baja la demanda y la felicidad por fases (más grave cuanto más dura: avisos a los 0, 3 y 10 días de juego) y vuelve a recuperarse al reconectar.
