@@ -955,7 +955,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.calles = new V3.Calles(this.scene, this.mundo, this.arboles);
       this.manz = new V3.Manzanas(this.mundo, this.calles);
       /* lotes bajo vías elevadas: sin pilares sobre el lote y el edificio no sube más que la losa */
-      { const J = this; V3.loteBajo = (x, z) => !!(J.manz && J.manz.parcelaEn(x, z));
+      { const J = this; V3.Estructura.j = J; V3.loteBajo = (x, z) => !!(J.manz && J.manz.parcelaEn(x, z));
         V3.luzBajoLote = (poly) => { const C = J.calles, M = J.mundo; if (!C || !M) return Infinity; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
           let luz = Infinity; for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) { if (!V3.insidePoly(poly, x, z)) continue; const c = C.cercano(x, z, 30); if (c && c.p.bridge && c.borde <= 1.2) luz = Math.min(luz, c.p.y - 1.2 - M.heightAt(x, z)); } return luz; }; /* luz libre bajo la losa (1,2 m de canto) */
         let firma = -1; this.manz.onChange.push(() => { const f = this.manz.parcelas.reduce((n, p) => n + (V3.luzBajoLote(p.poly) < 1e8 ? 1 : 0), 0); if (firma >= 0 && f !== firma) setTimeout(() => { try { this.calles.rebuild(true); } catch (e) { console.warn('[Vallesol] pilares', e); } }, 0); firma = f; }); }
