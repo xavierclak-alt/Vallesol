@@ -9,7 +9,7 @@
     { id: 2, n: 'Alta', d: 'Sombras nítidas, reflejos, fachadas con relieve y sombra suave en rincones y al pie de los edificios.', ratio: 2, sombra: 4096, q: 2 },
     { id: 3, n: 'Ultra', d: 'Como Alta, con más resolución de pantalla y sombras finas. Pide una buena tarjeta de vídeo.', ratio: 2.5, sombra: 4096, q: 3 },
   ];
-  const guardado = () => { try { const v = localStorage.getItem('vs3_calidad'); return v == null ? null : Math.max(0, Math.min(3, +v | 0)); } catch (e) { return null; } };
+  const guardado = () => { const v = V3.Pref.lee('vs3_calidad', null); return v == null ? null : Math.max(0, Math.min(3, +v | 0)); };
   function crearPost() {
     const op = { type: T.HalfFloatType, samples: 4 }, escena = new T.WebGLRenderTarget(4, 4, Object.assign({ stencilBuffer: true }, op)); escena.depthTexture = new T.DepthTexture(4, 4, 1020, undefined, undefined, undefined, undefined, undefined, undefined, 1027); /* 24 bits de profundidad + 8 de plantilla (accesos.js) */
     const ao = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), ao2 = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), V = (x) => ({ value: x });
@@ -55,7 +55,7 @@
     NIV, nivel: 2,
     aplicar(j, n, temp) {
       if (n == null) n = guardado(); if (n == null) { const dg = V3.diagGL && V3.diagGL(); n = dg && dg.soft ? 0 : 2; }
-      n = Math.max(0, Math.min(3, n | 0)); this.nivel = n; const N = NIV[n]; try { if (!temp) localStorage.setItem('vs3_calidad', String(n)); } catch (e) { /* sin almacenamiento */ }
+      n = Math.max(0, Math.min(3, n | 0)); this.nivel = n; const N = NIV[n]; if (!temp) V3.Pref.pon('vs3_calidad', n);
       const R = j.renderer; this._ratio(j);
       j.sun.shadow.mapSize.set(N.sombra, N.sombra); if (j.sun.shadow.map) { j.sun.shadow.map.dispose(); j.sun.shadow.map = null; }
       R.shadowMap.enabled = true; R.shadowMap.needsUpdate = true; R.toneMappingExposure = n >= 2 ? 1.1 : 1.05;
@@ -67,7 +67,7 @@
     /* las sombras se rehacen cuando hace falta: de cerca cada 2 cuadros; de lejos, donde un auto apenas se mueve en pantalla, cada 4 u 8. Al mover la cámara, al instante */
     /* resolución automática: si el juego va por debajo de unos 28 cuadros por segundo baja un poco la nitidez, y la recupera cuando sobra tiempo.
        Si bajar no ayuda (el límite es el procesador, no la tarjeta de vídeo), vuelve a la nitidez de antes y no insiste en un minuto */
-    esc: 1, autoRes: (() => { try { return localStorage.getItem('vs3_autores') !== '0'; } catch (e) { return true; } })(),
+    esc: 1, autoRes: V3.Pref.lee('vs3_autores', '1') !== '0',
     _ratio(j) { const R = j.renderer; R.setPixelRatio(Math.min(NIV[this.nivel].ratio, window.devicePixelRatio || 1) * this.esc); R.setSize(innerWidth, innerHeight); },
     auto(j, real) {
       const a = this._au || (this._au = { t: 0, n: 0, reloj: 0, no: 5, sube: 0, prev: 0, antes: 1 }); if (!this.autoRes || (V3.Foto && V3.Foto.on)) { a.t = a.n = 0; return; }
@@ -108,7 +108,7 @@
     },
     panel(j) {
       let el = $('calidad'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'calidad';
-const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad gráfica</h3><div class="nxL">' + NIV.map((q) => `<label class="caF${q.id === C.nivel ? ' on' : ''}"><input type="radio" name="cal" value="${q.id}" ${q.id === C.nivel ? 'checked' : ''}><b>${q.n}</b><small>${q.d}</small></label>`).join('') + `</div><label class="caA"><span><b>Resolución automática</b><small>Si el juego va lento, baja un poco la nitidez y la recupera cuando puede.</small></span><input type="checkbox" class="ar" ${C.autoRes ? 'checked' : ''}></label><label class="caA"><span><b>Medidor de FPS</b><small>Cuadros por segundo, arriba a la derecha. Tócalo para ver el detalle.</small></span><input type="checkbox" class="fp" ${V3.Fps.on ? 'checked' : ''}></label><p class="nxDes">Si el juego va a saltos, baja un nivel. Se recuerda en este navegador.</p>`; el.querySelector('.x').onclick = () => el.remove(); el.querySelector('.fp').onchange = (e) => V3.Fps.poner(e.target.checked); el.querySelector('.ar').onchange = (e) => { C.autoRes = e.target.checked; try { localStorage.setItem('vs3_autores', C.autoRes ? '1' : '0'); } catch (x) { /* sin almacenamiento */ } if (!C.autoRes && C.esc !== 1) { C.esc = 1; C._ratio(j); } }; el.querySelectorAll('input[name=cal]').forEach((r) => r.onchange = () => { C.aplicar(j, +r.value); j.aviso('Calidad gráfica: ' + NIV[C.nivel].n); pinta(); }); };
+const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad gráfica</h3><div class="nxL">' + NIV.map((q) => `<label class="caF${q.id === C.nivel ? ' on' : ''}"><input type="radio" name="cal" value="${q.id}" ${q.id === C.nivel ? 'checked' : ''}><b>${q.n}</b><small>${q.d}</small></label>`).join('') + `</div><label class="caA"><span><b>Resolución automática</b><small>Si el juego va lento, baja un poco la nitidez y la recupera cuando puede.</small></span><input type="checkbox" class="ar" ${C.autoRes ? 'checked' : ''}></label><label class="caA"><span><b>Medidor de FPS</b><small>Cuadros por segundo, arriba a la derecha. Tócalo para ver el detalle.</small></span><input type="checkbox" class="fp" ${V3.Fps.on ? 'checked' : ''}></label><p class="nxDes">Si el juego va a saltos, baja un nivel. Se recuerda en este navegador.</p>`; el.querySelector('.x').onclick = () => el.remove(); el.querySelector('.fp').onchange = (e) => V3.Fps.poner(e.target.checked); el.querySelector('.ar').onchange = (e) => { C.autoRes = e.target.checked; V3.Pref.pon('vs3_autores', C.autoRes ? '1' : '0'); if (!C.autoRes && C.esc !== 1) { C.esc = 1; C._ratio(j); } }; el.querySelectorAll('input[name=cal]').forEach((r) => r.onchange = () => { C.aplicar(j, +r.value); j.aviso('Calidad gráfica: ' + NIV[C.nivel].n); pinta(); }); };
       pinta(); document.body.appendChild(el);
     },
   };

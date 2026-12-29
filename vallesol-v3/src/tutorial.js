@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V3 = window.V3, Ev = V3.Ev, $ = (id) => document.getElementById(id), LS = 'vs3_tuto', LP = 'vs3_tutoPaso', J = () => window.vallesol, cnt = (n) => Ev.cnt[n] || 0;
-  const lee = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, pon = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+  const lee = (k) => V3.Pref.lee(k, '') || '', pon = (k, v) => V3.Pref.pon(k, v);
   /* con qué se está jugando ahora mismo: manda el último toque o clic */
   let ult = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse'; addEventListener('pointerdown', (e) => { if (e.pointerType && (e.pointerType === 'touch') !== (ult === 'touch')) { ult = e.pointerType; setTimeout(() => { if (V3.Tutorial.activo) V3.Tutorial.pintar(); }, 700); /* después del clic: si no, se cambiaría el botón que se está pulsando */ } }, true);
   V3.dedo = () => ult === 'touch';

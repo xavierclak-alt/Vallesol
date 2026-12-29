@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V3 = window.V3, $ = (id) => document.getElementById(id), J = () => window.vallesol, LS = 'vs3_minis';
-  const lee = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }, guarda = (o) => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ } };
+  const lee = () => V3.Pref.leeJ(LS, {}) || {}, guarda = (o) => V3.Pref.ponJ(LS, o);
   const T = (d) => (d ? 'Toca' : 'Haz clic'), fin = (d) => (d ? ' y confirma con <b>✓</b>' : '');
   /* t título, dib dibujo, x(dedo) pasos */
   const G = {
