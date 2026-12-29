@@ -89,7 +89,7 @@
     coche: cajas([[-0.3, 0.35, 0.3, 0.42, -0.2, 0.2], [-0.3, -0.26, 0.42, 0.82, -0.2, 0.2], [-0.3, 0.2, 0.7, 0.82, -0.2, 0.2], [-0.35, -0.3, 0.42, 0.95, -0.17, 0.17, [0.2, 0.2, 0.2]], [-0.28, -0.2, 0.08, 0.32, -0.23, -0.2, [0.15, 0.15, 0.15]], [-0.28, -0.2, 0.08, 0.32, 0.2, 0.23, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, -0.23, -0.2, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, 0.2, 0.23, [0.15, 0.15, 0.15]]]),
   };
   const CAP = { cab: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4, pcuerpo: 1, ppata: 4, corr: 1, coche: 1 };
-  const MAXF = 800;
+  const MAXF = V3.Perfil.ligero ? 300 : 800; /* APK: menos gente a la vez */
 
   /* ---------- tipos de persona ----------
      s = escala, vel = factor de velocidad, cad = pasos por metro (cadencia), w = frecuencia al aparecer */
@@ -267,7 +267,7 @@
      o piel; así cada peatón se tiñe con su propia ropa y piel. No se cargan imágenes de fuera. */
   const FORMAS = ['adulto', 'ofi', 'estu', 'nino', 'anc', 'dep', 'obr', 'tur'], NF = FORMAS.length * 4, CEL = 40, SW = 1.15, SH = 2.3, SY0 = -0.15;
   let SPR = null;
-  const ligero = () => !!((window.matchMedia && window.matchMedia('(pointer: coarse)').matches) || (V3.Calidad && V3.Calidad.nivel === 0));
+  const ligero = () => !!(V3.Perfil && V3.Perfil.ligero);
   /* en el APK (táctil) o con calidad Baja: figuras más chicas, menos modelos detallados y menos figuras a la vez */
   function cfg() { const l = ligero(); return l ? { lig: 1, cw: 24, cerca2: 28 * 28, maxCerca: 45, cap: 700 } : { lig: 0, cw: 32, cerca2: 45 * 45, maxCerca: 150, cap: 1800 }; }
   function sprInit() {
