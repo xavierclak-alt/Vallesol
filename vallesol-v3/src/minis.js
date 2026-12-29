@@ -54,5 +54,7 @@
     ayuda() { return `<div id="miL">${Object.keys(G).map((k) => `<details><summary>${G[k].t}</summary>${this.cuerpo(k)}</details>`).join('')}</div><p><button id="miR">Volver a mostrarlas al jugar</button></p>`; },
     enlaza(el) { const b = el.querySelector('#miR'); if (b) b.onclick = () => { guarda({}); J().aviso('Las mini guías volverán a salir'); }; },
   });
+  /* con el dedo la tarjeta tapa el mapa: al tocar el mapa con la herramienta en mano se da por vista */
+  addEventListener('pointerdown', (e) => { if (M.k && V3.dedo() && e.target && e.target.tagName === 'CANVAS') M.visto(M.k); }, true);
   setInterval(() => M.tick(), 250);
 })();

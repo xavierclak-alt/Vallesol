@@ -1229,6 +1229,12 @@ body#nx[data-ui=lateral] :is(#tuto,#mini){left:118px}body.foto :is(#tuto,#mini,#
 @media (max-width:760px) and (orientation:portrait){.nx-tel :is(#tuto,#mini){top:calc(var(--arr) + 48px)}.nx-tel #tuto.arriba{top:calc(var(--arr) + 86px)}}
 @media (max-height:520px){.nx-tel :is(#tuto,#mini){right:auto;width:min(330px,42vw);max-height:calc(100vh - var(--arr) - 12px);overflow:auto}.nx-tel #tuto.arriba{top:calc(var(--arr) + 34px)}}
 #miL details{margin:0 0 6px}#miL .dib{max-width:260px}
+/* ---- táctil (29 dic): botones de cámara al centro del borde derecho (no los tapan las barras de abajo), dedos más grandes, oferta del tutorial abajo ---- */
+body#nx.nx-dedo #nxCam{top:50%!important;bottom:auto!important;right:8px!important;transform:translateY(-50%);grid-auto-flow:row}
+body#nx.nx-dedo #nxCam button.oculto{display:none}
+#nxCam button[data-y],#nxCam button[data-pk]{font-size:22px;line-height:1;cursor:pointer}
+body#nx.nx-dedo :is(#nxInfo #nxCara,#nxInfo #nxDin,#avisoGL button){min-width:44px;min-height:44px}
+body#nx.nx-tel #tutoOferta{top:auto;bottom:calc(var(--sob) + 12px)}
 </style></head>
 <body id="nx"><script>(function(){if(!window.Android)return;const _f=window.fetch;window.fetch=function(u,o){if(typeof u==='string'&&u.indexOf('ciudades/')===0)u='https://xavierclak-alt.github.io/Vallesol/'+u;return _f.call(this,u,o)};const o=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){if(this.download&&this.href.indexOf('blob:')===0){const n=this.download;fetch(this.href).then(r=>r.blob()).then(b=>{const f=new FileReader();f.onload=()=>Android.guardar(n,String(f.result).split(',')[1]||'');f.readAsDataURL(b);});return;}return o.call(this);};})();</script>
 <canvas id="lienzo"></canvas>
@@ -23599,6 +23605,8 @@ window.V3.PORTADAS = [
     ayuda() { return `<div id="miL">${Object.keys(G).map((k) => `<details><summary>${G[k].t}</summary>${this.cuerpo(k)}</details>`).join('')}</div><p><button id="miR">Volver a mostrarlas al jugar</button></p>`; },
     enlaza(el) { const b = el.querySelector('#miR'); if (b) b.onclick = () => { guarda({}); J().aviso('Las mini guías volverán a salir'); }; },
   });
+  /* con el dedo la tarjeta tapa el mapa: al tocar el mapa con la herramienta en mano se da por vista */
+  addEventListener('pointerdown', (e) => { if (M.k && V3.dedo() && e.target && e.target.tagName === 'CANVAS') M.visto(M.k); }, true);
   setInterval(() => M.tick(), 250);
 })();
 
@@ -24987,11 +24995,12 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
       const rueda = (e) => { const q = e.currentTarget; if (q.scrollWidth > q.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) { q.scrollLeft += e.deltaY; e.preventDefault(); } }; this.rueda = (e) => e.addEventListener('wheel', rueda, { passive: false }); this.rueda($('nivel3')); this.rueda($('nxOp'));
       /* elegir una tarjeta o empezar a construir en el mapa recoge la tira */
       fly.addEventListener('click', (e) => { if (e.target.closest('.tile.card:not(.bloq)')) setTimeout(() => this.recoge(), 0); }, true); j.renderer.domElement.addEventListener('pointerdown', () => this.recoge());
-      const u = document.createElement('button'); u.id = 'nxUndo'; u.title = 'Deshacer (Ctrl+Z)'; u.innerHTML = li('un', 22); u.onclick = () => j._atrasToque(); $('hud').appendChild(u);
+      const u = document.createElement('button'); u.id = 'nxUndo'; u.title = V3.dedo() ? 'Deshacer' : 'Deshacer (Ctrl+Z)'; u.innerHTML = li('un', 22); u.onclick = () => j._atrasToque(); $('hud').appendChild(u);
       mk('nxDemC', '', '<div class="nxDem" title="Qué pide la ciudad"></div>').onclick = () => this.ciudad('res');
       mk('nxSi', 'oculto', `<button data-s="no" aria-label="Cancelar">${li('x', 26)}</button><button data-s="si" aria-label="Construir">${li('ok', 26)}</button>`).onclick = (e) => { const b = e.target.closest('[data-s]'); if (b) this.sino(b.dataset.s === 'si'); };
       mk('nxFin', 'oculto', '').onclick = () => { j._finToque(); };
-      mk('nxCam', '', `<button data-c="1" title="Ver más desde arriba">${li('arriba', 20)}</button><button data-c="-1" title="Ver más de lado">${li('abajo', 20)}</button>`).onclick = (e) => { const b = e.target.closest('[data-c]'); if (b) j.camPitch = V3.clamp(j.camPitch + 0.15 * +b.dataset.c, 0.25, 1.45); };
+      mk('nxCam', '', `<button data-c="1" title="Ver más desde arriba">${li('arriba', 20)}</button><button data-c="-1" title="Ver más de lado">${li('abajo', 20)}</button><button data-y="1" title="Girar el mapa a la izquierda" aria-label="Girar el mapa a la izquierda">⟲</button><button data-y="-1" title="Girar el mapa a la derecha" aria-label="Girar el mapa a la derecha">⟳</button><button data-pk="1" class="oculto" title="Girar el elemento del parque" aria-label="Girar el elemento del parque">↻</button>`).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) j.camPitch = V3.clamp(j.camPitch + 0.15 * +b.dataset.c, 0.25, 1.45); else if (b.dataset.y) j.camYaw += (Math.PI / 8) * +b.dataset.y; else if (b.dataset.pk && j.servicios) { j.servicios._pkRot = (j.servicios._pkRot || 0) + Math.PI / 4; j.servicios.parqueFantasma(j.hoverPt); } };
+      setInterval(() => { const b = document.querySelector('#nxCam [data-pk]'); if (b) b.classList.toggle('oculto', !(j.tool && j.tool.k === 'parque' && j.tool.m === 'elem')); }, 300);
       document.body.insertAdjacentHTML('beforeend', '<svg id="nxGiros" aria-hidden="true"></svg>');
       const st = j.setTool; j.setTool = function (t) { const r = st.apply(this, arguments); NX.alHerramienta(); return r; };
       for (const m of ['setCarriles', 'setNivel', 'setModoVia']) { const f = j[m]; j[m] = function () { const r = f.apply(this, arguments); NX.pintaOp(); return r; }; }
@@ -25029,7 +25038,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
       return `<div class="vN">${im ? `<span class="im">${im}</span>` : ''}<p><b>${esc(this._nombre(t))}</b>${d ? `<small>${d}</small>` : ''}</p></div>`
         + (V3.UI.cat ? `<button data-q="op" class="vM" title="Carriles, aceras, árboles y ajustes">${li('lapiz', 18)}<span>Carriles y aceras</span></button>` + `<button data-q="cat" class="cam">${li('lapiz', 18)}Cambiar</button>` : '') + `<button data-q="x" class="q" title="Dejar" aria-label="Dejar">${li('x', 20)}</button>`
         + '<div class="vO"><div>' + bt('recta', 'rec', 'Recta', 'Un clic donde empieza y otro donde acaba') + bt('curva', 'cur', 'Curva', 'Tres clics: inicio, hacia dónde dobla y final') + bt('continua', 'con', 'Continua', 'Cada clic añade un tramo. Esc termina') + bt('grid', 'gri', 'Cuadrícula', 'Tres clics para una cuadrícula de manzanas')
-        + `</div><div class="vA">${niv(nv - 1, 'men', 'Bajar (Av Pág)')}<p><b>${nv < 0 ? 'Túnel' : nv ? '+' + nv : 'A nivel'}</b><small>Altura</small></p>${niv(nv + 1, 'mas', 'Subir (Re Pág)')}</div><div><button data-snp="${j.snapPaso ? 0 : (j._snapUlt || 15)}" class="vB${j.snapPaso ? ' on' : ''}" aria-pressed="${!!j.snapPaso}" title="Imán de ángulo (tecla G)"><b>${j.snapPaso ? j.snapPaso + '°' : 'No'}</b><span>Imán</span></button></div>`
+        + `</div><div class="vA">${niv(nv - 1, 'men', V3.dedo() ? 'Bajar' : 'Bajar (Av Pág)')}<p><b>${nv < 0 ? 'Túnel' : nv ? '+' + nv : 'A nivel'}</b><small>Altura</small></p>${niv(nv + 1, 'mas', V3.dedo() ? 'Subir' : 'Subir (Re Pág)')}</div><div><button data-snp="${j.snapPaso ? 0 : (j._snapUlt || 15)}" class="vB${j.snapPaso ? ' on' : ''}" aria-pressed="${!!j.snapPaso}" title="Imán de ángulo (tecla G)"><b>${j.snapPaso ? j.snapPaso + '°' : 'No'}</b><span>Imán</span></button></div>`
         + (tp.cls === 'via' ? '<div>' + bt('rotonda', 'rot', 'Rotonda', 'Toca un cruce para convertirlo en rotonda') + bt('mover', 'mv', 'Mover', 'Mover un cruce') + bt('isleta', 'dem', 'Isleta', 'Abrir o cerrar la isleta de una avenida en un cruce') + bt('semaforo', 'sem', 'Semáforo', 'Poner o quitar el semáforo de un cruce') + '</div>' : '') + '</div>';
     },
     /* qué se está construyendo, cuánto cuesta y dos botones: cambiarlo o dejarlo */
