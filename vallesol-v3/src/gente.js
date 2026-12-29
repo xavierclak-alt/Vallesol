@@ -155,10 +155,10 @@
   /* f = { x, y, z, hx, hz, ph, mv, tipo, look, pose } ; pose: undefined | 'martillar' | 'cargar' | 'pintar' | 'mirar' */
   /* sistema de ejes: giro del cuerpo alrededor de la vertical (torsión de cadera y hombros, cabeza que mira) */
   let f0x = 1, f0z = 0; const yaw = (a) => { const c = Math.cos(a), s2 = Math.sin(a); fx = f0x * c - f0z * s2; fz = f0x * s2 + f0z * c; };
-  const MUSLO = 0.42, LPANT = 0.36, ZPIE = 0.07, BRA = 0.3, ANTE = 0.27;
+  const MUSLO = 0.46, LPANT = 0.4, ZPIE = 0.07, BRA = 0.3, ANTE = 0.27;
   function fig(f, lejos) {
     const P = PERF[f.tipo] || PERF.adulto, L = f.look, hl = Math.hypot(f.hx, f.hz) || 1; f0x = f.hx / hl; f0z = f.hz / hl; fx = f0x; fz = f0z; bx = f.x; by = f.y; bz = f.z; bk = f.bake ? 1 : P.s * L.k;
-    const mv = f.mv, run = f.tipo === 'dep', nino = f.tipo === 'nino', anc = f.tipo === 'anc', ph = f.ph, hs = nino ? 1.3 : 1, ancho = L.gen ? 0.9 : 1.04, ps = f.pose;
+    const mv = f.mv, run = f.tipo === 'dep', nino = f.tipo === 'nino', anc = f.tipo === 'anc', ph = f.ph, hs = nino ? 1.3 : 0.92, ancho = L.gen ? 0.82 : 0.94, ps = f.pose;
     if (f.tipo === 'bici') return bici(f, L, ph, mv, ancho);
     if (lejos && !f.bake && sprite(f, P)) return; /* de media distancia a lejos: figura plana horneada desde este mismo modelo */
     if (lejos) { /* sin figura plana (perro, cochecito, ciclista…) bastan cinco piezas: dos piernas que andan, torso, cabeza y pelo */
