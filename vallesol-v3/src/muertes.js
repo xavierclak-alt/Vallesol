@@ -62,7 +62,7 @@
     },
     filas(it, fila) { const F = (n) => V3.fmtNum(Math.round(n)); if (it.def.tumbas) { const n = this.tumbas(it), o = Math.round(100 * (it.tum || 0) / n); return fila('Tumbas ocupadas', `<span class="barra"><i style="width:${o}%;background:${o > 95 ? '#e0553a' : o > 75 ? '#e0c13a' : '#4ad06a'}"></i></span> ${F(it.tum || 0)} de ${F(n)}`) + fila('Entierros', F(it.dia || 0) + ' al día'); } return fila('Cremaciones', F(it.dia || 0) + ' de ' + it.def.crem + ' al día'); },
   };
-  V3.Muertes = Muertes;
+  V3.Guardado.registrar('mu', V3.Muertes = Muertes);
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {});

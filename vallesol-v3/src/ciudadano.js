@@ -95,5 +95,5 @@
     },
     _nom(j, l, k) { const c = this._nc || (this._nc = new Map()), q = Math.round(l.cx) + ',' + Math.round(l.cz) + ',' + k; if (!c.has(q)) { const p = this.persona(j, l, k); c.set(q, p.nom); } return c.get(q); },
   };
-  V3.Ciud = Ciud;
+  V3.Guardado.registrar('ci', V3.Ciud = Ciud);
 })();

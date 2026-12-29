@@ -76,5 +76,5 @@
     },
     enlazar(j, G, el) { el.querySelectorAll('[data-pro]').forEach((b) => { b.onclick = () => { this.prometer(j, b.dataset.pro); G.pintar(); }; }); el.querySelectorAll('[data-gas]').forEach((b) => { b.onclick = () => { this.pagar(j, +b.dataset.gas); G.pintar(); }; }); const c = el.querySelector('#elOn'); if (c) c.onchange = () => { this.on = c.checked ? 1 : 0; this.cam = false; this.sig = this.on ? j.sim.fecha + MANDATO * 200 : 0; G.pintar(); }; },
   };
-  Elec.reset(); V3.Elec = Elec;
+  Elec.reset(); V3.Guardado.registrar('el', V3.Elec = Elec);
 })();
