@@ -103,7 +103,7 @@
       else if (en) alternar(false);
     };
   }
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto) { alternar(false); e.stopImmediatePropagation(); } }, true);
+  V3.Entrada.cierra('tablero', () => abierto, () => alternar(false), 1);
   setInterval(() => { enlazar(); if (!jugando()) { const b = $('salud'); if (b) b.style.display = 'none'; return; } const b = $('salud'); if (b) b.style.display = ''; muestrear(); boton(); pintar(); }, 700);
   V3.Tablero = { alternar, abierto: () => abierto };
 })();
