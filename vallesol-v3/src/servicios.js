@@ -35,6 +35,7 @@
     { id: 'campusLibre', cat: 'ed', n: 'Campus libre', ic: '🎓', w: 60, d: 60, costo: 0, mant: 0, cob: 'edu', r: 300, m: 'parqueLibre', libre: true, campus: true }, /* campus dibujado a mano (parques.js + campus.js) */
     { id: 'uasd', cat: 'un', n: 'UASD — Ciudad Universitaria', ic: '🎓', w: 200, d: 150, costo: 160000, mant: 1400, cob: 'edu', r: 650, m: 'uasd', unico: true },
     { id: 'ayuntamiento', cat: 'un', n: 'Ayuntamiento', ic: '🏛️', w: 44, d: 32, costo: 40000, mant: 40, cob: 'gob', r: 260, m: 'ayuntamiento', unico: true },
+    { id: 'polideportivo', cat: 'un', n: 'Polideportivo', ic: '🏀', w: 72, d: 52, costo: 26000, mant: 150, m: 'estadio', desc: 'Estadio de barrio: gradas en anillo y campo. Atrae algunos visitantes; el estadio grande atrae muchos más.' },
     { id: 'estadio', cat: 'un', n: 'Estadio', ic: '🏟️', w: 90, d: 70, costo: 90000, mant: 600, m: 'estadio', unico: true },
     { id: 'torreV', cat: 'un', n: 'Torre Valletrópolis', ic: '🗼', w: 36, d: 36, costo: 120000, mant: 400, m: 'torreV', unico: true },
   ];
@@ -173,6 +174,22 @@
         const p = P(0, 0); E.cyl(p[0], y0 + 14, p[1], 6, 4, C(0xe6dccb)); E.dome(p[0], y0 + 18, p[1], 6, C(0x4a8f8a)); cil(0, 0, 0.15, 8, C(0x8a9097), 0.15, y0 + 23); break;
       }
       case 'estadio': {
+        if (def.id === 'polideportivo') { /* pabellón cubierto (bóveda de chapa, lucernario y portada de vidrio) con cancha exterior cercada, medidas de un polideportivo municipal */
+          const bx = (a0, a1, v0, v1, y1, y2, k) => E.box(R(a0, a1, v0, v1), y0 + y1, y0 + y2, k), cc = (k) => C(k);
+          E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.tint('concreto', 0.05));
+          const h0 = -hw + 3, h1 = hw - 27, v0 = -hd + 9, v1 = hd - 4, cuerpo = R(h0, h1, v0, v1); E.block(cuerpo, y0, y0 + 9, { fac: 'concreto', tint: cc(0xe4e2dc), floorH: 4.5, parapeto: false });
+          bx(h0 - 0.4, h1 + 0.4, v0 - 0.4, v1 + 0.4, 9, 10.4, cc(0xb7c0c8)); bx(h0 + 3, h1 - 3, v0 - 0.2, v1 + 0.2, 10.4, 11.8, cc(0xa8b2ba)); bx(h0 + 8, h1 - 8, v0, v1, 11.8, 12.6, cc(0x9aa4ac)); bx(h0 + 6, h1 - 6, v0 + 5, v1 - 5, 12.6, 13.1, cc(0x4a7a9a));
+          bx(h0 + 2, h1 - 2, v0 - 0.15, v0 + 0.05, 4.5, 8.2, cc(0x2a3a4a)); /* franja de ventanas altas */
+          const ent = R(-hw + 12, -hw + 32, -hd + 3.5, v0 + 0.4); E.block(ent, y0, y0 + 4.6, { fac: 'vidrio', tint: cc(0xbfd8e8), floorH: 4.6, roof: cc(0xd8dce0) }); try { E.door(ent, 0, 0.5, { porche: true }); } catch (e) { /* sin puerta */ } bx(-hw + 10, -hw + 34, -hd + 1, -hd + 6, 4.7, 5.0, cc(0xf2f2ee)); for (const u of [-hw + 10.5, -hw + 33.5]) bx(u, u + 0.4, -hd + 1, -hd + 1.4, 0, 4.7, cc(0x6a727a));
+          bx(-hw + 14, -hw + 30, v0 - 0.3, v0 + 0.1, 6.5, 8.4, cc(0x2a5aa0));
+          /* cancha exterior: piso de color, líneas, aros, cerca y reflectores */
+          const c0 = hw - 24, c1 = hw - 3, w0 = -hd + 10, w1 = hd - 5; E.flat(R(c0, c1, w0, w1), y0 + 0.12, cc(0xb5543a)); E.flat(R(c0 + 1.5, c1 - 1.5, w0 + 2, w1 - 2), y0 + 0.14, cc(0x3a6a9a));
+          const ln = (a0, a1, v00, v11) => E.flat(R(a0, a1, v00, v11), y0 + 0.16, blanco), mu = (c0 + c1) / 2, mv = (w0 + w1) / 2; ln(c0 + 1.5, c1 - 1.5, mv - 0.08, mv + 0.08); ln(c0 + 1.5, c0 + 1.65, w0 + 2, w1 - 2); ln(c1 - 1.65, c1 - 1.5, w0 + 2, w1 - 2); ln(c0 + 1.5, c1 - 1.5, w0 + 2, w0 + 2.15); ln(c0 + 1.5, c1 - 1.5, w1 - 2.15, w1 - 2);
+          for (const sg of [-1, 1]) { const vv = sg < 0 ? w0 + 3 : w1 - 3; bx(mu - 0.06, mu + 0.06, vv - 0.06, vv + 0.06, 0, 3.0, cc(0x6a727a)); bx(mu - 0.9, mu + 0.9, vv + sg * 0.1 - 0.05, vv + sg * 0.1 + 0.05, 2.9, 3.9, cc(0xf2f2ee)); bx(mu - 0.25, mu + 0.25, vv + sg * 0.15, vv + sg * 0.55, 2.95, 3.0, cc(0xd8661c)); }
+          for (const [a0, a1, b0, b1] of [[c0, c1, w0, w0 + 0.1], [c0, c1, w1 - 0.1, w1], [c0, c0 + 0.1, w0, w1], [c1 - 0.1, c1, w0, w1]]) bx(a0, a1, b0, b1, 0, 3.2, cc(0x7a828a));
+          for (const [u, v] of [[c0 - 0.5, w0 + 3], [c0 - 0.5, w1 - 3], [c1 + 0.2, mv]]) { cil(u, v, 0.18, 10, C(0x8a9097), 0.14); bx(u - 1.2, u + 1.2, v - 0.6, v + 0.6, 10, 10.5, cc(0x3a4048)); bx(u - 1.0, u + 1.0, v - 0.5, v + 0.5, 9.9, 10, cc(0xfff1c8)); }
+          for (const [u, v] of [[-hw + 4, -hd + 6], [hw - 2.5, -hd + 6], [-hw + 36, -hd + 5]]) { const q = P(u, v); E.tree(q[0], q[1], 0.9); }
+          break; }
         if (w > 150) { /* campo reglamentario de 105 × 68 m con gradas en anillo y cubierta */
           const n = 48, an = (rx, rz) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return P(Math.sign(c) * Math.sqrt(Math.abs(c)) * rx, Math.sign(s) * Math.sqrt(Math.abs(s)) * rz); }), H = 24;
           const aro = (a, b, h0, h1, c) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad3([a[i][0], y0 + h0, a[i][1]], [a[j][0], y0 + h0, a[j][1]], [b[j][0], y0 + h1, b[j][1]], [b[i][0], y0 + h1, b[i][1]], c); } };

@@ -41,7 +41,7 @@
 
   /* ---------- turismo ---------- */
   /* visitantes al día que atrae cada lugar; el segundo ejemplar del mismo tipo atrae la mitad, el tercero un tercio… */
-  const ATR = { museo: 260, galeria: 110, teatro: 170, auditorio: 200, centroCultural: 150, bibliotecaP: 20, monumento: 130, plazaCultura: 480, palacio: 260, congreso: 180, centroPolitico: 60, ayuntamiento: 50, estadio: 420, torreV: 520, uasd: 90, universidad: 70, jardin: 60, parque: 18, plaza: 10, n_mall: 160, n_cine: 25, n_rest: 14, n_bar: 12, n_cafe: 6 };
+  const ATR = { museo: 260, galeria: 110, teatro: 170, auditorio: 200, centroCultural: 150, bibliotecaP: 20, monumento: 130, plazaCultura: 480, palacio: 260, congreso: 180, centroPolitico: 60, ayuntamiento: 50, polideportivo: 110, estadio: 420, torreV: 520, uasd: 90, universidad: 70, jardin: 60, parque: 18, plaza: 10, n_mall: 160, n_cine: 25, n_rest: 14, n_bar: 12, n_cafe: 6 };
   const CAMAS = 140, DIA = 2.6, NOCHE = 9; /* camas por hotel · Ⓥ que deja a la ciudad un visitante de día y uno que duerme */
   const Turismo = {
     ATR, res: null, DIA, NOCHE,
