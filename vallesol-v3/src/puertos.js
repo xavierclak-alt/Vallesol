@@ -11,6 +11,16 @@
     { id: 'embarcadero', cat: 'tp', n: 'Embarcadero pesquero', ic: '🎣', w: 76, d: 54, costo: 22000, mant: 190, ing: 300, costero: true, r: 0, m: 'cultural', c: { tipo: 'puerto', sub: 'peq' } },
     { id: 'aeropuerto', cat: 'tp', n: 'Aeropuerto internacional', ic: '✈️', w: 280, d: 150, costo: 160000, mant: 1100, ing: 2100, r: 0, m: 'cultural', c: { tipo: 'aeropuerto' } },
   ];
+  /* bóveda de medio punto: arco elíptico de 'alto' m sobre el plano (u0..u1 a lo largo, v0..v1 de lado) con franjas de chapa y tapas en los extremos */
+  V3.Boveda = function (E, P, u0, u1, v0, v1, y, alto, col, N, sw) { /* sw: el arco cruza u (el largo va en v) */
+    if (sw) return V3.Boveda(E, (a, b) => P(b, a), v0, v1, u0, u1, y, alto, col, N);
+    const mb = E.mb('plain'), n = N || 12, K = col.clone ? col : new T.Color(col), osc = K.clone().multiplyScalar(0.86), V = (u, v, yy) => { const p = P(u, v); return [p[0], yy, p[1]]; };
+    for (let i = 0; i < n; i++) {
+      const t0 = i / n, t1 = (i + 1) / n, va = v0 + (v1 - v0) * t0, vb = v0 + (v1 - v0) * t1, ya = y + alto * Math.sqrt(Math.max(0, 1 - Math.pow(2 * t0 - 1, 2))), yb = y + alto * Math.sqrt(Math.max(0, 1 - Math.pow(2 * t1 - 1, 2))), k = i % 2 ? osc : K;
+      const a = V(u0, va, ya), b = V(u1, va, ya), c = V(u1, vb, yb), d = V(u0, vb, yb); mb.quad(a, b, c, d, k, 1, 1); mb.quad(d, c, b, a, k, 1, 1);
+      for (const u of [u0, u1]) { const e = V(u, va, y), f = V(u, vb, y), g = V(u, vb, yb), h = V(u, va, ya); mb.quad(e, f, g, h, osc, 1, 1); mb.quad(h, g, f, e, osc, 1, 1); }
+    }
+  };
   const DESC = {
     puerto: 'Muelle con grúas pórtico, un buque de carga, patio de contenedores y almacén. Va en la costa: el frente en tierra junto a una calle y el muelle sobre el agua. Genera ingresos por comercio exterior.',
     aerodromo: 'Aeropuerto pequeño: pista de 130 m, terminal, torre, hangar y dos avionetas. Es el que se regala al empezar. Admite un helipuerto como ampliación (Inspeccionar > Ampliar). Genera pocos ingresos y poco ruido.',
@@ -57,7 +67,7 @@
       fl(-hw + 1, hw - 1, -hd + 1, -hd + 9, 0.06, 0x3a3e42); for (let u = -hw + 4; u < hw - 4; u += 3) fl(u, u + 0.12, -hd + 2, -hd + 6, 0.08, 0xf4f4f0);
       bx(-hw + 4, -hw + 8.4, -hd + 9, -hd + 12, 0, 2.6, 0xe8e4da); bx(-hw + 3.6, -hw + 8.8, -hd + 8.6, -hd + 12.4, 2.6, 2.9, 0xc8372d); bx(-hw + 8.6, hw - 1, -hd + 10.4, -hd + 10.7, 0, 1.3, 0x7a828a); /* garita y reja */
       /* nave frigorífica a dos aguas con puertas y rótulo */
-      { const n0 = -hw + 12, n1 = -hw + 40, v0 = -hd + 14, v1 = -hd + 32; bx(n0, n1, v0, v1, 0, 5.4, 0xd8dde2); for (let k = 0; k < 6; k++) bx(n0 + k * (n1 - n0) / 12, n1 - k * (n1 - n0) / 12, v0 - 0.4 + k * 0.1, v1 + 0.4 - k * 0.1, 5.4 + k * 0.5, 5.9 + k * 0.5, k % 2 ? 0xb8c0c8 : 0xc8d0d6);
+      { const n0 = -hw + 12, n1 = -hw + 40, v0 = -hd + 14, v1 = -hd + 32; bx(n0, n1, v0, v1, 0, 4.2, 0xd8dde2); V3.Boveda(E, P, n0 - 0.3, n1 + 0.3, v0 - 0.3, v1 + 0.3, y0 + 4.3, 5.2, C(0xc8d0d6), 12);
         for (let u = n0 + 3; u < n1 - 3; u += 7) bx(u, u + 4, v1, v1 + 0.25, 0, 3.8, 0x2a5aa0); bx(n0 + 3, n1 - 3, v1, v1 + 0.2, 4.2, 5, 0xf4f4f0); bx(n0 + 5, n1 - 5, v1, v1 + 0.25, 4.3, 4.9, 0x2a5aa0); }
       /* lonja: mostrador abierto con toldo a rayas, cajas de pescado y hielo */
       { const l0 = -hw + 46, l1 = -hw + 66, v0 = -hd + 16, v1 = -hd + 26; bx(l0, l1, v0, v1, 0, 3.2, 0xe9dfc8); bx(l0 - 0.6, l1 + 0.6, v1 - 0.2, v1 + 4.4, 3.4, 3.7, 0xf4f4f0); for (let u = l0 - 0.6; u < l1 + 0.6; u += 1.6) bx(u, u + 0.8, v1 - 0.2, v1 + 4.4, 3.45, 3.75, 0xc8372d); for (const u of [l0, l1]) bx(u - 0.1, u + 0.1, v1 + 4, v1 + 4.2, 0, 3.4, 0x6a727a);
@@ -71,7 +81,7 @@
       bx(-hw + 2, hw - 2, vq, vq + 4, -0.1, 0.5, 0x8a9097); for (let u = -hw + 6; u < hw - 4; u += 8) { bx(u, u + 0.7, vq + 0.4, vq + 1.1, 0.5, 1.2, 0x2a2e32); bx(u, u + 1.2, vq + 4, vq + 4.4, -0.6, 0, 0x1c1c1e); }
       bx(-hw + 18, -hw + 21, vq + 4, hd + 6, -0.1, 0.4, 0x7a5a3a); bx(-hw + 12, -hw + 38, hd - 5, hd - 2, -0.1, 0.4, 0x7a5a3a); for (let v = vq + 5; v < hd + 5; v += 2) bx(-hw + 17.7, -hw + 18, v, v + 0.3, 0, 1.1, 0x5a4028), bx(-hw + 21, -hw + 21.3, v, v + 0.3, 0, 1.1, 0x5a4028);
       /* lanchas de pesca: casco con proa, cabina, mástil y franja de color */
-      [[-hw + 26, 0, 0xc8372d], [-hw + 44, 1, 0x2a5aa0], [-hw + 58, 0, 0x2e8a5a], [hw - 8, 1, 0xe0a030]].forEach(([u, k, c], i) => { const v = vq + 7 + (i % 2) * 2; bx(u - 2.2, u + 2.2, v, v + 9, -0.3, 0.9, c); bx(u - 1.5, u + 1.5, v + 9, v + 10.4, -0.3, 0.8, c); bx(u - 1.5, u + 1.5, v + 1.5, v + 4.2, 0.9, 3.0, 0xf4f4f0); bx(u - 1.55, u + 1.55, v + 2.0, v + 3.2, 1.8, 2.4, 0x1c2630); bx(u - 0.1, u + 0.1, v + 3, v + 3.2, 3, 6, 0x6a727a); bx(u - 2.25, u + 2.25, v + 0.2, v + 8.8, 0.5, 0.65, 0xf4f4f0); });
+      [[-hw + 26, 0, 0xc8372d], [-hw + 44, 1, 0x2a5aa0], [-hw + 58, 0, 0x2e8a5a], [hw - 8, 1, 0xe0a030]].forEach(([u, k, c], i) => { const v = vq + 7 + (i % 2) * 2; E.box([P(u - 2.2, v), P(u + 2.2, v), P(u + 2.2, v + 7.2), P(u + 0.5, v + 10.6), P(u - 0.5, v + 10.6), P(u - 2.2, v + 7.2)], yb - 0.3, yb + 0.9, C(c)); E.box([P(u - 1.9, v + 0.2), P(u + 1.9, v + 0.2), P(u + 1.9, v + 6.8), P(u + 0.3, v + 9.8), P(u - 0.3, v + 9.8), P(u - 1.9, v + 6.8)], yb + 0.9, yb + 1.05, C(0xb9824a)); bx(u - 1.5, u + 1.5, v + 1.5, v + 4.2, 0.9, 3.0, 0xf4f4f0); bx(u - 1.55, u + 1.55, v + 2.0, v + 3.2, 1.8, 2.4, 0x1c2630); bx(u - 0.1, u + 0.1, v + 3, v + 3.2, 3, 6, 0x6a727a); bx(u - 2.25, u + 2.25, v + 0.2, v + 8.8, 0.5, 0.65, 0xf4f4f0); });
       /* faro de 14 m al final del muelle y bandera */
       { const fu = hw - 2.5, fv = vq + 2; E.cyl(P(fu, fv)[0], y0, P(fu, fv)[1], 1.7, 9, C(0xf4f4f0), 1.1); E.cyl(P(fu, fv)[0], y0 + 3, P(fu, fv)[1], 1.5, 1.6, C(0xc8372d), 1.4); E.cyl(P(fu, fv)[0], y0 + 6, P(fu, fv)[1], 1.25, 1.6, C(0xc8372d), 1.2); E.cyl(P(fu, fv)[0], y0 + 9, P(fu, fv)[1], 1.5, 0.4, C(0x3a4048), 1.5); bx(fu - 0.9, fu + 0.9, fv - 0.9, fv + 0.9, 9.4, 11.4, 0xfff1c8); bx(fu - 1.3, fu + 1.3, fv - 1.3, fv + 1.3, 11.4, 11.9, 0xc8372d); }
       /* cabaña-bar con techo de palma, mesas con sombrilla, barriles, cajas de pescado, secadero de redes, boyas y gaviotas */
@@ -191,13 +201,13 @@
       /* terminal de dos pisos con fachada acristalada, marquesina, cubierta con lucernario y rótulo */
       const tm = R(-hw + 24, -hw + 68, -hd + 3, vf - 2); E.block(tm, y0, y0 + 8.4, { fac: 'vidrio', tint: C(0xbfd8e8), floorH: 4.2, roof: C(0xd8dce0) }); try { E.door(tm, 0, 0.5, { porche: true }); } catch (e) { /* sin puerta */ }
       bx(-hw + 22, -hw + 70, vf - 2, vf + 3.5, 4.3, 4.7, 0xf2f2ee); for (const u of [-hw + 23, -hw + 36, -hw + 50, -hw + 63, -hw + 69]) bx(u, u + 0.4, vf + 3, vf + 3.4, 0, 4.3, 0x6a727a);
+      { const rq = P(-hw + 22, vf + 1); E.cyl(rq[0], ya, rq[1], 6.2, 6.0, C(0xbfd8e8), 6.2); E.cyl(rq[0], ya + 6, rq[1], 6.9, 0.5, C(0xf2f2ee), 6.9); E.cone(rq[0], ya + 6.5, rq[1], 6.5, 2.4, C(0xd8dce0)); }
       bx(-hw + 26, -hw + 66, -hd + 7, -hd + 13, 8.3, 9.9, 0xbcc4cc); bx(-hw + 26, -hw + 66, -hd + 7.2, -hd + 12.8, 9.9, 10.1, 0x3a5a6a); bx(-hw + 30, -hw + 56, vf - 2.3, vf - 2.0, 7.0, 8.0, 0x2a5aa0); bx(-hw + 30, -hw + 56, vf - 2.35, vf - 2.1, 7.7, 7.9, 0xf4f4f0);
       for (const u of [-hw + 30, -hw + 44, -hw + 58]) bx(u, u + 2.4, -hd + 14, -hd + 16, 8.4, 9.2, 0x8a9097); /* climatizadores */
       /* torre de control de 25 m con cabina inclinada, baliza y antena */
-      const tu = hw - 40, tv = -hd + 14; bx(tu - 1.7, tu + 1.7, tv - 1.7, tv + 1.7, 0, 20, 0xe8e4da); bx(tu - 1.8, tu + 1.8, tv - 1.8, tv + 1.8, 9, 9.4, 0xd8342a); bx(tu - 1.8, tu + 1.8, tv - 1.8, tv + 1.8, 13, 13.4, 0xf4f4f0); bx(tu - 1.8, tu + 1.8, tv - 1.8, tv + 1.8, 17, 17.4, 0xd8342a);
-      bx(tu - 3.0, tu + 3.0, tv - 3.0, tv + 3.0, 20, 21.2, 0x9aa2a8); bx(tu - 3.6, tu + 3.6, tv - 3.6, tv + 3.6, 21.2, 24.4, 0x3a5a6a); bx(tu - 4.2, tu + 4.2, tv - 4.2, tv + 4.2, 24.4, 25.0, 0xc4cad0); bx(tu - 0.1, tu + 0.1, tv - 0.1, tv + 0.1, 25, 28, 0x8a9097); bx(tu - 0.3, tu + 0.3, tv - 0.3, tv + 0.3, 28, 28.5, 0xd8342a);
+      const tu = hw - 40, tv = -hd + 14; { const tq = P(tu, tv); E.cyl(tq[0], ya, tq[1], 2.4, 20, C(0xe8e4da), 1.7); E.cyl(tq[0], ya + 8, tq[1], 2.0, 0.5, C(0xd8342a), 2.0); E.cyl(tq[0], ya + 14, tq[1], 1.85, 0.5, C(0xf4f4f0), 1.85); E.cyl(tq[0], ya + 19.5, tq[1], 3.4, 1.2, C(0x9aa2a8), 3.0); E.cyl(tq[0], ya + 20.7, tq[1], 4.0, 3.3, C(0x3a5a6a), 3.5); E.cyl(tq[0], ya + 24, tq[1], 4.7, 0.6, C(0xc4cad0), 4.7); E.cone(tq[0], ya + 24.6, tq[1], 4.1, 1.4, C(0x8a949c)); } bx(tu - 0.1, tu + 0.1, tv - 0.1, tv + 0.1, 25.5, 29, 0x8a9097); bx(tu - 0.3, tu + 0.3, tv - 0.3, tv + 0.3, 28, 28.5, 0xd8342a);
       /* hangar abovedado de chapa: cuatro capas que forman el arco, portón y rótulo */
-      { const h0 = hw - 33, h1 = hw - 7, v0 = -hd + 6, v1 = -hd + 28, c = 0xb7c0c8; bx(h0, h1, v0, v1, 0, 3.6, c); bx(h0 + 2, h1 - 2, v0, v1, 3.6, 5.6, c); bx(h0 + 5, h1 - 5, v0, v1, 5.6, 7.0, c); bx(h0 + 9, h1 - 9, v0, v1, 7.0, 7.8, 0xa8b2ba);
+      { const h0 = hw - 33, h1 = hw - 7, v0 = -hd + 6, v1 = -hd + 28, c = 0xb7c0c8; bx(h0, h1, v0, v1, 0, 0.4, c); V3.Boveda(E, P, h0, h1, v0, v1, y0 + 0.5, 8.4, C(c), 14, true);
         bx(h0 + 2, h1 - 2, v1, v1 + 0.2, 0, 4.4, 0x4a525a); bx(h0 + 12.8, h0 + 13.2, v1, v1 + 0.25, 0, 4.4, 0x2a2e32); bx(h0 + 3, h1 - 3, v1, v1 + 0.2, 4.4, 5.2, 0x2a5aa0); fl(h0 + 2, h1 - 2, v1 + 0.2, v1 + 9, 0.02, 0x8a8e92); }
       /* depósito de combustible, camión cisterna, carrito de equipaje y vehículo de apoyo */
       { const q = P(hw - 8, vt - 20); E.cyl(q[0], y0, q[1], 2.6, 4.2, C(0xe8e4da), 2.6); E.cyl(q[0], y0 + 4.2, q[1], 2.7, 0.3, C(0xc0392b)); }

@@ -178,7 +178,7 @@
           const bx = (a0, a1, v0, v1, y1, y2, k) => E.box(R(a0, a1, v0, v1), y0 + y1, y0 + y2, k), cc = (k) => C(k);
           E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.tint('concreto', 0.05));
           const h0 = -hw + 3, h1 = hw - 27, v0 = -hd + 9, v1 = hd - 4, cuerpo = R(h0, h1, v0, v1); E.plainWalls(cuerpo, y0, y0 + 9, cc(0xe4e0d6)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 0, 1.5, cc(0x8a9097)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 7.2, 8.0, cc(0x2a5aa0)); for (let u = h0 + 4; u < h1 - 3; u += 7) bx(u, u + 0.35, v0 - 0.1, v1 + 0.1, 1.5, 7.2, cc(0xcfcac0));
-          bx(h0 - 0.4, h1 + 0.4, v0 - 0.4, v1 + 0.4, 9, 10.4, cc(0xb7c0c8)); bx(h0 + 3, h1 - 3, v0 - 0.2, v1 + 0.2, 10.4, 11.8, cc(0xa8b2ba)); bx(h0 + 8, h1 - 8, v0, v1, 11.8, 12.6, cc(0x9aa4ac)); bx(h0 + 6, h1 - 6, v0 + 5, v1 - 5, 12.6, 13.1, cc(0x4a7a9a));
+          V3.Boveda(E, P, h0 - 0.4, h1 + 0.4, v0 - 0.4, v1 + 0.4, y0 + 9, 7.5, cc(0xb7c0c8), 14); bx(h0 + 4, h1 - 4, (v0 + v1) / 2 - 1.4, (v0 + v1) / 2 + 1.4, 16.2, 16.9, cc(0x4a7a9a)); for (const u of [h0 + 8, (h0 + h1) / 2, h1 - 8]) bx(u, u + 0.3, v0 - 0.3, v1 + 0.3, 9, 9.3, cc(0x8a949c));
           bx(h0 + 2, h1 - 2, v0 - 0.15, v0 + 0.05, 4.5, 8.2, cc(0x2a3a4a)); /* franja de ventanas altas */
           const ent = R(-hw + 12, -hw + 32, -hd + 3.5, v0 + 0.4); E.block(ent, y0, y0 + 4.6, { fac: 'vidrio', tint: cc(0xbfd8e8), floorH: 4.6, roof: cc(0xd8dce0) }); try { E.door(ent, 0, 0.5, { porche: true }); } catch (e) { /* sin puerta */ } bx(-hw + 10, -hw + 34, -hd + 1, -hd + 6, 4.7, 5.0, cc(0xf2f2ee)); for (const u of [-hw + 10.5, -hw + 33.5]) bx(u, u + 0.4, -hd + 1, -hd + 1.4, 0, 4.7, cc(0x6a727a));
           bx(-hw + 14, -hw + 30, v0 - 0.3, v0 + 0.1, 6.5, 8.4, cc(0x2a5aa0));
@@ -189,9 +189,7 @@
           for (const [a0, a1, b0, b1] of [[c0, c1, w0, w0 + 0.1], [c0, c1, w1 - 0.1, w1], [c0, c0 + 0.1, w0, w1], [c1 - 0.1, c1, w0, w1]]) bx(a0, a1, b0, b1, 0, 3.2, cc(0x7a828a));
           for (const [u, v] of [[c0 - 0.5, w0 + 3], [c0 - 0.5, w1 - 3], [c1 + 0.2, mv]]) { cil(u, v, 0.18, 10, C(0x8a9097), 0.14); bx(u - 1.2, u + 1.2, v - 0.6, v + 0.6, 10, 10.5, cc(0x3a4048)); bx(u - 1.0, u + 1.0, v - 0.5, v + 0.5, 9.9, 10, cc(0xfff1c8)); }
           /* costillas de la bóveda, paneles solares, equipos, marcador, banderas, gradas, estacionamiento con coches y bicicletero */
-          for (let u = h0 + 6; u < h1 - 5; u += 4.5) bx(u, u + 0.3, v0 - 0.3, v1 + 0.3, 10.4, 12.0, cc(0x8a949c));
-          for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) bx(h0 + 10 + k * 5.2, h0 + 14.6 + k * 5.2, v0 + 1.5 + j * 5.2, v0 + 5.4 + j * 5.2, 13.1, 13.35, cc(0x1f3b5c));
-          for (const u of [h1 - 10, h1 - 5]) bx(u, u + 2.4, v1 - 4, v1 - 1.6, 13.1, 14.4, cc(0x9aa2a8));
+          
           bx(h1 - 14, h1 - 3, v0 - 0.4, v0 - 0.1, 5.6, 8.0, cc(0x15181c)); for (let i = 0; i < 8; i++) bx(h1 - 13 + i * 1.3, h1 - 12.2 + i * 1.3, v0 - 0.5, v0 - 0.4, 6.2 + (i % 3) * 0.3, 7.4, cc(0xe04a2a));
           for (let i = 0; i < 3; i++) { const u = -hw + 10 + i * 8; cil(u, -hd + 8.2, 0.1, 8.2, C(0x8a9097), 0.08); bx(u + 0.1, u + 1.9, -hd + 8.1, -hd + 8.25, 5.6 + i * 0.1, 8.0, cc([0xc8372d, 0x2a5aa0, 0xe0b030][i])); }
           bx(c0 + 2, c1 - 2, w1 - 1.6, w1 - 0.3, 0, 0.5, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.9, w1 - 0.3, 0.5, 1.0, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.6, w1 - 0.3, 1.0, 1.5, cc(0xb8bec4));
