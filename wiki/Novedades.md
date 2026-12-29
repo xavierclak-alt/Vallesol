@@ -2,6 +2,9 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Red de seguridad de la velocidad
+En Menú → Calidad gráfica hay tres casillas para apagar los trucos de velocidad si algo se ve raro: «Dibujar solo lo que se ve», «Sombras a ritmo propio» y «Ocultar detalles lejanos». Si un truco falla tres veces seguidas, el juego lo apaga solo y avisa. Al tocar el medidor de FPS salen también los milisegundos de simulación, edificios y dibujo (con ⚠ si se pasan). Si el navegador se queda sin memoria o se pierde el vídeo, el juego guarda la partida y baja un nivel la calidad gráfica.
+
 ## 29 de diciembre de 2026 · Conexión con el exterior
 Solo las calles unidas, por otras calles o autopistas, a una salida del mapa, a una vía de la región o a un aeropuerto de la ciudad tienen vida: ahí hay autos y peatones, se puede crecer y llegan policía, bomberos y ambulancias. Una calle suelta queda vacía. Si cortas o demueles la única conexión, la parte aislada baja la demanda y la felicidad por fases (más grave cuanto más dura: avisos a los 0, 3 y 10 días de juego) y vuelve a recuperarse al reconectar.
 

@@ -14,7 +14,7 @@
     pinta() {
       let e = this.el; if (!e) { e = this.el = document.createElement('button'); e.id = 'fps'; e.title = 'Cuadros por segundo'; e.innerHTML = '<b></b><span>FPS</span><small></small>'; e.onclick = () => { this.mas = !this.mas; pon('vs3_fps_mas', this.mas); e.classList.toggle('mas', this.mas); }; e.classList.toggle('mas', this.mas); document.body.appendChild(e); }
       const f = Math.round(1000 * this.n / this.s), ms = (v) => v.toFixed(v < 10 ? 1 : 0).replace('.', ',') + ' ms'; e.className = (f >= 45 ? 'b' : f >= 25 ? 'm' : 'x') + (this.mas ? ' mas' : ''); e.children[0].textContent = f;
-      e.children[2].innerHTML = `Cuadro ${ms(this.s / this.n)}<br>Tirón ${ms(this.p)}<br>Juego ${ms(this.c / this.n)}<br>Nitidez ${Math.round(V3.Calidad.esc * 100)} %`;
+      e.children[2].innerHTML = `Cuadro ${ms(this.s / this.n)}<br>Tirón ${ms(this.p)}<br>Juego ${ms(this.c / this.n)}<br>Nitidez ${Math.round(V3.Calidad.esc * 100)} %<br>${V3.Seguro.texto()}`;
     },
   };
   document.addEventListener('visibilitychange', () => { V3.Fps.t = 0; }); /* el rato en segundo plano no es un cuadro lento */
