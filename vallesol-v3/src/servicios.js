@@ -406,6 +406,7 @@
       { /* movilidad social: escuelas, salud y empleo. Mueve la demanda residencial por nivel (sim._demanda) y las mejoras de cada barrio (sim._evolucion) */
         const er = Math.min(1, emp / Math.max(1, pop)); let sm = 0, sp = 0; for (const l of L) { if (l.info.zona !== 1) { l.mov = null; continue; } l.mov = V3.movilidad(l, er); const w = l.info.pop || 0; sm += l.mov * w; sp += w; } this.movilidad = sp ? sm / sp : null; }
       if (V3.Etapas) V3.Etapas.calcular(this, L, r, pop, emp);
+      for (const l of L) if (l.srv && !V3.Conexion.lote(this.j, l)) { l.srv.pol *= 0.25; l.srv.bom *= 0.25; l.srv.sal *= 0.25; } /* sin calle conectada no llegan patrullas, bomberos ni ambulancias */
       this._felicidad(L, r, pop); V3.Elec.ingresos(r); V3.Elec.calcular(this.j, pop);
       this.problemas = this._problemas(L, pop);
       const kv = this.G.v + ':' + this.items.length + (this.vista ? ':' + this.j.edificios.lotes.size + ':' + (this.j.sim.fecha | 0) : ''); if (this.vista && this._vt !== kv) { this._vt = kv; this._vistaMalla(); }
@@ -426,7 +427,7 @@
       { const am = this.j.ambiente; if (am) { add('Contaminación', -am.mp * 15); add('Ruido', -am.mr * 8); if (am.acuK != null && am.acuK < 0.2) add('Agua subterránea agotada', -8); } }
       if (pop > 300 && r.cobCom != null) add('Comercios cerca', (r.cobCom - 0.3) * 10);
       add('Autobuses', 8 * bu); add('Riqueza de los barrios', (va - 0.45) * 20);
-      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add); V3.Cal.felicidad(add);
+      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Conexion.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add); V3.Cal.felicidad(add);
       if (V3.Etapas) V3.Etapas.felicidad(add);
       let f = 50; for (const x of c) f += x[1]; this.felicidad = Math.max(0, Math.min(100, Math.round(f))); this.felCausas = c.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     }
