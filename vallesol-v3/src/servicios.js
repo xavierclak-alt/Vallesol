@@ -188,7 +188,16 @@
           for (const sg of [-1, 1]) { const vv = sg < 0 ? w0 + 3 : w1 - 3; bx(mu - 0.06, mu + 0.06, vv - 0.06, vv + 0.06, 0, 3.0, cc(0x6a727a)); bx(mu - 0.9, mu + 0.9, vv + sg * 0.1 - 0.05, vv + sg * 0.1 + 0.05, 2.9, 3.9, cc(0xf2f2ee)); bx(mu - 0.25, mu + 0.25, vv + sg * 0.15, vv + sg * 0.55, 2.95, 3.0, cc(0xd8661c)); }
           for (const [a0, a1, b0, b1] of [[c0, c1, w0, w0 + 0.1], [c0, c1, w1 - 0.1, w1], [c0, c0 + 0.1, w0, w1], [c1 - 0.1, c1, w0, w1]]) bx(a0, a1, b0, b1, 0, 3.2, cc(0x7a828a));
           for (const [u, v] of [[c0 - 0.5, w0 + 3], [c0 - 0.5, w1 - 3], [c1 + 0.2, mv]]) { cil(u, v, 0.18, 10, C(0x8a9097), 0.14); bx(u - 1.2, u + 1.2, v - 0.6, v + 0.6, 10, 10.5, cc(0x3a4048)); bx(u - 1.0, u + 1.0, v - 0.5, v + 0.5, 9.9, 10, cc(0xfff1c8)); }
-          for (const [u, v] of [[-hw + 4, -hd + 6], [hw - 2.5, -hd + 6], [-hw + 36, -hd + 5]]) { const q = P(u, v); E.tree(q[0], q[1], 0.9); }
+          /* costillas de la bóveda, paneles solares, equipos, marcador, banderas, gradas, estacionamiento con coches y bicicletero */
+          for (let u = h0 + 6; u < h1 - 5; u += 4.5) bx(u, u + 0.3, v0 - 0.3, v1 + 0.3, 10.4, 12.0, cc(0x8a949c));
+          for (let k = 0; k < 4; k++) for (let j = 0; j < 3; j++) bx(h0 + 10 + k * 5.2, h0 + 14.6 + k * 5.2, v0 + 1.5 + j * 5.2, v0 + 5.4 + j * 5.2, 13.1, 13.35, cc(0x1f3b5c));
+          for (const u of [h1 - 10, h1 - 5]) bx(u, u + 2.4, v1 - 4, v1 - 1.6, 13.1, 14.4, cc(0x9aa2a8));
+          bx(h1 - 14, h1 - 3, v0 - 0.4, v0 - 0.1, 5.6, 8.0, cc(0x15181c)); for (let i = 0; i < 8; i++) bx(h1 - 13 + i * 1.3, h1 - 12.2 + i * 1.3, v0 - 0.5, v0 - 0.4, 6.2 + (i % 3) * 0.3, 7.4, cc(0xe04a2a));
+          for (let i = 0; i < 3; i++) { const u = -hw + 10 + i * 8; cil(u, -hd + 8.2, 0.1, 8.2, C(0x8a9097), 0.08); bx(u + 0.1, u + 1.9, -hd + 8.1, -hd + 8.25, 5.6 + i * 0.1, 8.0, cc([0xc8372d, 0x2a5aa0, 0xe0b030][i])); }
+          bx(c0 + 2, c1 - 2, w1 - 1.6, w1 - 0.3, 0, 0.5, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.9, w1 - 0.3, 0.5, 1.0, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.6, w1 - 0.3, 1.0, 1.5, cc(0xb8bec4));
+          parqueo(-hw + 36, c0 - 1, -hd + 1.5, -hd + 8); for (let i = 0; i < 6; i++) { const u = -hw + 38.4 + i * 4.2; if (i === 2) continue; bx(u - 1.0, u + 1.0, -hd + 2.6, -hd + 7, 0.2, 0.9, cc([0xc0392b, 0x2a5aa0, 0xe8e4da, 0x2a2e32, 0x7a828a, 0xe0b030][i])); bx(u - 0.9, u + 0.9, -hd + 3.4, -hd + 6, 0.9, 1.4, cc(0x1c2630)); }
+          for (let i = 0; i < 5; i++) bx(-hw + 2 + i * 1.0, -hw + 2.1 + i * 1.0, -hd + 2, -hd + 4.2, 0, 0.9, cc(0x6a727a)); bx(-hw + 2, -hw + 6.1, -hd + 2, -hd + 2.1, 0.8, 0.9, cc(0x6a727a));
+          for (const [u, v] of [[-hw + 4, -hd + 6], [hw - 2.5, -hd + 6], [-hw + 36, -hd + 9.5]]) { const q = P(u, v); E.tree(q[0], q[1], 0.9); }
           break; }
         if (w > 150) { /* campo reglamentario de 105 × 68 m con gradas en anillo y cubierta */
           const n = 48, an = (rx, rz) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return P(Math.sign(c) * Math.sqrt(Math.abs(c)) * rx, Math.sign(s) * Math.sqrt(Math.abs(s)) * rz); }), H = 24;

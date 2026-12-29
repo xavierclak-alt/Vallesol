@@ -74,7 +74,14 @@
       [[-hw + 26, 0, 0xc8372d], [-hw + 44, 1, 0x2a5aa0], [-hw + 58, 0, 0x2e8a5a], [hw - 8, 1, 0xe0a030]].forEach(([u, k, c], i) => { const v = vq + 7 + (i % 2) * 2; bx(u - 2.2, u + 2.2, v, v + 9, -0.3, 0.9, c); bx(u - 1.5, u + 1.5, v + 9, v + 10.4, -0.3, 0.8, c); bx(u - 1.5, u + 1.5, v + 1.5, v + 4.2, 0.9, 3.0, 0xf4f4f0); bx(u - 1.55, u + 1.55, v + 2.0, v + 3.2, 1.8, 2.4, 0x1c2630); bx(u - 0.1, u + 0.1, v + 3, v + 3.2, 3, 6, 0x6a727a); bx(u - 2.25, u + 2.25, v + 0.2, v + 8.8, 0.5, 0.65, 0xf4f4f0); });
       /* faro de 14 m al final del muelle y bandera */
       { const fu = hw - 2.5, fv = vq + 2; E.cyl(P(fu, fv)[0], y0, P(fu, fv)[1], 1.7, 9, C(0xf4f4f0), 1.1); E.cyl(P(fu, fv)[0], y0 + 3, P(fu, fv)[1], 1.5, 1.6, C(0xc8372d), 1.4); E.cyl(P(fu, fv)[0], y0 + 6, P(fu, fv)[1], 1.25, 1.6, C(0xc8372d), 1.2); E.cyl(P(fu, fv)[0], y0 + 9, P(fu, fv)[1], 1.5, 0.4, C(0x3a4048), 1.5); bx(fu - 0.9, fu + 0.9, fv - 0.9, fv + 0.9, 9.4, 11.4, 0xfff1c8); bx(fu - 1.3, fu + 1.3, fv - 1.3, fv + 1.3, 11.4, 11.9, 0xc8372d); }
-      for (const [u, v] of [[-hw + 3, -hd + 16], [hw - 4, -hd + 6]]) E.tree(P(u, v)[0], P(u, v)[1], 1);
+      /* cabaña-bar con techo de palma, mesas con sombrilla, barriles, cajas de pescado, secadero de redes, boyas y gaviotas */
+      { const bu = hw - 30, bv = -hd + 24; bx(bu - 4, bu + 4, bv - 3, bv + 3, 0, 3.0, 0xe9dfc8); const q = P(bu, bv); E.cone(q[0], y0 + 3.0, q[1], 6.2, 3.0, C(0xb59a5a)); bx(bu - 1, bu + 1, bv - 3.05, bv - 2.9, 0, 2.2, 0x6a4a2a); bx(bu - 3, bu - 1.6, bv - 3.05, bv - 2.9, 1.0, 2.0, 0x2a7a8a);
+        for (const [mu, mv, k] of [[bu - 7, bv + 6, 0xc8372d], [bu, bv + 8, 0x2a5aa0], [bu + 7, bv + 6, 0xe0b030]]) { bx(mu - 0.9, mu + 0.9, mv - 0.9, mv + 0.9, 0.7, 0.85, 0x7a5a3a); bx(mu - 0.08, mu + 0.08, mv - 0.08, mv + 0.08, 0, 2.4, 0x6a727a); const s = P(mu, mv); E.cone(s[0], yb + 2.4, s[1], 1.9, 0.5, C(k)); for (const du of [-1.4, 1.4]) bx(mu + du - 0.35, mu + du + 0.35, mv - 0.35, mv + 0.35, 0, 0.5, 0x2a2e32); } }
+      for (let i = 0; i < 5; i++) { const q = P(-hw + 6 + (i % 3) * 1.3, -hd + 33 + (i >> 1) * 1.3); E.cyl(q[0], y0, q[1], 0.5, 1.1, C(i % 2 ? 0x2a5aa0 : 0xc8372d), 0.5); }
+      for (let i = 0; i < 6; i++) bx(-hw + 14 + (i % 3) * 1.4, -hw + 15.2 + (i % 3) * 1.4, vq - 4.5 + (i >> 1) * 1.1, vq - 3.5 + (i >> 1) * 1.1, 0, 0.55, i % 2 ? 0xf4f4f0 : 0x6aa0c8);
+      for (const u of [-hw + 46, -hw + 54]) bx(u, u + 0.2, vq - 11, vq - 10.8, 0, 3.2, 0x7a5a3a); bx(-hw + 46, -hw + 54.2, vq - 11, vq - 10.8, 3.0, 3.2, 0x7a5a3a); for (let k = 0; k < 7; k++) bx(-hw + 46.3 + k * 1.1, -hw + 46.9 + k * 1.1, vq - 10.95, vq - 10.85, 0.8, 3.0, 0x2a7a8a);
+      for (let i = 0; i < 7; i++) { const u = -hw + 6 + i * 9.5; bx(u, u + 0.5, vq + 0.3, vq + 0.8, 1.2, 1.6, 0xf4f4f0); if (i % 2) { const q = P(u + 3, vq + 5.2); E.cyl(q[0], y0 - 0.1, q[1], 0.4, 0.7, C(i % 4 === 1 ? 0xe05a20 : 0xf4f4f0), 0.4); } }
+      for (const [u, v] of [[-hw + 3, -hd + 16], [hw - 4, -hd + 6], [hw - 4, -hd + 36]]) E.tree(P(u, v)[0], P(u, v)[1], 1);
       return;
     }
     if (tipo === 'puerto') {
@@ -200,6 +207,11 @@
       fl(-hw + 3, -hw + 22, -hd + 3, -hd + 31, 0.0, 0x4a4e52); for (let v = -hd + 5; v < -hd + 30; v += 2.7) fl(-hw + 4, -hw + 11, v, v + 0.12, 0.04, 0xf4f4f0), fl(-hw + 14, -hw + 21, v, v + 0.12, 0.04, 0xf4f4f0);
       const cc = [0xc0392b, 0x2a5aa0, 0xe8e4da, 0x2a2e32, 0x7a828a, 0xe0b030]; for (let i = 0; i < 7; i++) { auto(-hw + 7.5, -hd + 6.4 + i * 2.7, cc[i % 6]); if (i % 3 !== 1) auto(-hw + 17.5, -hd + 6.4 + i * 2.7, cc[(i + 2) % 6]); }
       for (const [u, v] of [[-hw + 3.5, vf + 4], [-hw + 3.5, vf + 14], [hw - 4, -hd + 33], [hw - 4, vt + 2]]) E.tree(P(u, v)[0], P(u, v)[1], 1);
+      for (let i = 0; i < 3; i++) { const u = -hw + 25.5 + i * 2.2; E.cyl(P(u, vf - 0.2)[0], y0, P(u, vf - 0.2)[1], 0.07, 7.5, C(0xc4cad0), 0.06); bx(u + 0.1, u + 1.5, vf - 0.3, vf - 0.2, 5.2 + (i % 2) * 0.1, 7.2, [0xc8372d, 0xf4f4f0, 0x2a5aa0][i]); } /* mástiles con banderas */
+      for (let i = 0; i < 3; i++) bx(-hw + 40 + i * 6, -hw + 42.4 + i * 6, vf + 3.6, vf + 4.2, 0, 0.9, 0x7a5a3a); /* bancos */
+      bx(hw - 66, hw - 60, vt - 9, vt - 6.6, 0.4, 2.3, 0xc8372d); bx(hw - 65.5, hw - 61.5, vt - 9.05, vt - 8.9, 1.2, 2.0, 0x9ad0e8); bx(hw - 66, hw - 60, vt - 9, vt - 6.6, 0, 0.4, 0x2a2e32); bx(hw - 58.8, hw - 56.8, vt - 8.6, vt - 7, 0.5, 1.4, 0xe0b030); /* camión de bomberos de aeródromo y su bomba */
+      for (let i = 0; i < 4; i++) { bx(-hw + 10 + i * 0.2, -hw + 10.4 + i * 0.2, vr - 11.9 + i * 6.4, vr - 11.5 + i * 6.4, 0, 0.5, 0x2e8a5a); bx(hw - 10.4 - i * 0.2, hw - 10, vr - 11.9 + i * 6.4, vr - 11.5 + i * 6.4, 0, 0.5, 0xd8342a); } /* luces verdes y rojas de los umbrales */
+      for (let k = 0; k < 6; k++) bx(-hw + 80 + k * 1.8, -hw + 81.2 + k * 1.8, vt + 7, vt + 8.4, 0, 0.5, [0x2a5aa0, 0xf4f4f0][k % 2]);
       mastil(-hw + 12, vr + 15, 6); const mv = P(-hw + 12, vr + 15); E.box(R(-hw + 12.2, -hw + 16, vr + 14.8, vr + 15.2), y0 + 5, y0 + 5.8, C(0xe05a20));
       return;
     }
