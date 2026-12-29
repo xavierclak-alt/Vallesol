@@ -25017,7 +25017,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
         + (V3.UI.cat ? `<button data-q="op" class="vM" title="Carriles, aceras, árboles y ajustes">${li('lapiz', 18)}<span>Carriles y aceras</span></button>` + `<button data-q="cat" class="cam">${li('lapiz', 18)}Cambiar</button>` : '') + `<button data-q="x" class="q" title="Dejar" aria-label="Dejar">${li('x', 20)}</button>`
         + '<div class="vO"><div>' + bt('recta', 'rec', 'Recta', 'Un clic donde empieza y otro donde acaba') + bt('curva', 'cur', 'Curva', 'Tres clics: inicio, hacia dónde dobla y final') + bt('continua', 'con', 'Continua', 'Cada clic añade un tramo. Esc termina') + bt('grid', 'gri', 'Cuadrícula', 'Tres clics para una cuadrícula de manzanas')
         + `</div><div class="vA">${niv(nv - 1, 'men', V3.dedo() ? 'Bajar' : 'Bajar (Av Pág)')}<p><b>${nv < 0 ? 'Túnel' : nv ? '+' + nv : 'A nivel'}</b><small>Altura</small></p>${niv(nv + 1, 'mas', V3.dedo() ? 'Subir' : 'Subir (Re Pág)')}</div><div><button data-snp="${j.snapPaso ? 0 : (j._snapUlt || 15)}" class="vB${j.snapPaso ? ' on' : ''}" aria-pressed="${!!j.snapPaso}" title="Imán de ángulo (tecla G)"><b>${j.snapPaso ? j.snapPaso + '°' : 'No'}</b><span>Imán</span></button></div>`
-        + (tp.cls === 'via' ? '<div>' + bt('rotonda', 'rot', 'Rotonda', 'Toca un cruce para convertirlo en rotonda') + bt('mover', 'mv', 'Mover', 'Mover un cruce') + bt('isleta', 'dem', 'Isleta', 'Abrir o cerrar la isleta de una avenida en un cruce') + bt('semaforo', 'sem', 'Semáforo', 'Poner o quitar el semáforo de un cruce') + '</div>' : '') + '</div>';
+        + '</div>';
     },
     /* qué se está construyendo, cuánto cuesta y dos botones: cambiarlo o dejarlo */
     pastilla() {
