@@ -29,7 +29,7 @@
       const anclas = new Set(); let n = 0;
       const sal = (j.vecinos && j.vecinos.con) || [];
       for (const e of sal) { if (e.cls === 'rail') continue; for (const c of cs) { const a = c.pts[0], b = c.pts[c.pts.length - 1]; if (Math.hypot(a.x - e.x, a.z - e.z) < 30 || Math.hypot(b.x - e.x, b.z - e.z) < 30) { anclas.add(raiz(c.na)); n++; break; } } }
-      for (const it of j.servicios.items) if (it.id === 'aeropuerto') { const c = K.cercano(it.x, it.z, 90, esVia); if (c) { anclas.add(raiz(c.ch.na)); n++; } }
+      for (const it of j.servicios.items) if ((it.id === 'aeropuerto' || it.id === 'aerodromo')) { const c = K.cercano(it.x, it.z, 90, esVia); if (c) { anclas.add(raiz(c.ch.na)); n++; } }
       this.ok = new Set(cs.filter((c) => anclas.has(raiz(c.na))).map((c) => c.id)); this.nAnclas = n; this.v = K.version + '/' + j.servicios.items.length + '/' + sal.length;
     },
     /* cada pocos segundos: recalcula la red, mide qué parte de la ciudad queda aislada y avisa */
@@ -46,8 +46,8 @@
     },
     _regalo(j) {
       if (this.dado || this.nAnclas || j.red) return; this.dado = 1; let mar = false; { const S = V3.CFG.SZ, W = V3.CFG.WL; for (let a = 1; a < 6 && !mar; a++) for (let b = 1; b < 6; b++) if (j.mundo.heightAt(S * a / 6, S * b / 6) < W) { mar = true; break; } }
-      this.abre = ['autopista', 'ic_diamante', 'rail', 'tren'].concat(mar ? ['ferry'] : []); V3.Premios.suma(j, 'aeropuerto', 1);
-      j.aviso('Sin conexión al exterior: te regalamos un aeropuerto regional pequeño (en Premios) y abrimos autopistas, tren' + (mar ? ' y ferri' : '') + '. Conecta tus calles para que la ciudad crezca.');
+      this.abre = ['autopista', 'ic_diamante', 'rail', 'tren'].concat(mar ? ['ferry'] : []); V3.Premios.suma(j, 'aerodromo', 1);
+      j.aviso('Sin conexión al exterior: te regalamos un aeródromo pequeño (en Premios) y abrimos autopistas, tren' + (mar ? ' y ferri' : '') + '. Conecta tus calles para que la ciudad crezca.');
     },
   });
   V3.Guardado.registrar('cn', C);

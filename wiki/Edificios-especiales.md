@@ -6,6 +6,10 @@ Con buques que atracan y aviones, conectados al tren de carga y a las calles. Mu
 ![Puerto](img/puerto.jpg)
 ![Aeropuerto](img/aeropuerto.jpg)
 
+Cada uno viene en varios tamaños: **aeródromo** (pequeño, se regala al empezar) y **aeropuerto internacional**; **embarcadero pesquero** y **puerto de carga**. Los aeropuertos admiten helipuerto, hangar de avionetas y terminal de carga como ampliaciones.
+
+![Aeródromo](img/aerodromo-pequeno.jpg)
+
 ## Campus de universidad
 La universidad es un **campus** con rectoría, cuadrángulo, seis facultades, biblioteca, residencias y estadio. También hay un campus libre que dibujas tú.
 
