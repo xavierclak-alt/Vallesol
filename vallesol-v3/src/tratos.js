@@ -58,5 +58,5 @@
     },
     problemas(j) { const P = []; for (const t of this.L) if (t.f > 0.05 && (t.v || t.sin) && t.sirve < t.q * 0.95) { const s = this.salida(j, t.l); P.push({ ic: '🤝', t: 'No cumples el trato con ' + this.nombre(t.l) + ': ' + (t.sin ? 'falta la carretera' : 'falta ' + TIPO[t.k].n), g: t.f > 1.5 ? 2 : 1, x: s ? s.x : undefined, z: s ? s.z : undefined }); } return P; },
   };
-  Tratos.reset(); V3.Tratos = Tratos;
+  Tratos.reset(); V3.Guardado.registrar('tr', V3.Tratos = Tratos);
 })();

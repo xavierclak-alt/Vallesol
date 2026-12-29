@@ -138,4 +138,5 @@
       el.querySelectorAll('[data-fie]').forEach((b) => { b.onclick = () => { this.organizar(j, b.dataset.fie); G.pintar(); }; }); const a = el.querySelector('[data-aut]'); if (a) a.onchange = () => { this.auto = a.checked; };
     },
   });
+  V3.Guardado.registrar('ca', Cal);
 })();

@@ -61,7 +61,7 @@
     },
     enlazar(j, G, el) { el.querySelectorAll('[data-nie]').forEach((b) => { b.onclick = () => { this.modo = b.dataset.nie; if (j.ambiente) { if (this.modo === 'si') { j.ambiente.clima = 5; j.ambiente.climaT = 0; } else if (j.ambiente.clima === 5 && !this.puede(j)) j.ambiente.clima = 1; } G.pintar(); }; }); },
   };
-  V3.Inv = Inv;
+  V3.Guardado.registrar('nv', V3.Inv = Inv);
   { const m = S.MODULOS, P = S.PLAN_MOD, V = S.VEHICULOS; P.v_calor = [{ ...m.caldera, prod: 0, cap: 12000, n: 'Más calderas', ic: '♨️', costo: 9000, mant: 70 }]; P.v_nieve = [m.cochera]; V.v_nieve = { n: 'Quitanieves', uno: 'quitanieves', ic: '🚜', base: 3, costo: 2400, mant: 16, r: 25, col: 0xf09a1e, t: 'qn' }; }
 
   /* ---------- modelos ---------- */

@@ -48,7 +48,7 @@
       return [...M.values()].filter((o) => o.l && o.g > 20).map((o) => ({ nom: o.nom, v: o.v / o.g, g: o.g, x: o.l.cx, z: o.l.cz })).filter((o) => o.v < 0.7).sort((a, b) => b.g * (1 - b.v) - a.g * (1 - a.v)).slice(0, 4);
     },
   };
-  Com.reset(); V3.Com = Com;
+  Com.reset(); V3.Guardado.registrar('co', V3.Com = Com);
   { const m = S.MODULOS, P = S.PLAN_MOD, V = S.VEHICULOS; P.c_correo = [m.cochera]; P.c_centro = [{ ...m.linea, n: 'Más clasificadoras', ic: '📦', prod: 0, cap: 15000, costo: 9000, mant: 70 }, m.cochera]; P.c_fibra = [{ ...m.racks, n: 'Más servidores', ic: '🖥️', prod: 0, cap: 20000, costo: 12000, mant: 90 }];
     V.c_correo = { n: 'Furgonetas', uno: 'furgoneta de correos', ic: '🚐', base: 2, costo: 1400, mant: 10, r: 15, col: 0xf0bd1e, t: 'cor' }; V.c_centro = { ...V.c_correo, base: 3, r: 20 }; }
 

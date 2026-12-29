@@ -52,5 +52,5 @@
     /* toneladas al día por tren, para que pasen más trenes de carga */
     tren() { let t = 0; if (this.res) for (const l in this.res.L) { const o = this.res.L[l]; if (o.u.tr) t += (o.sale + o.entra) * o.u.tr / o.u.t; } return t; },
   };
-  Vec.reset(); V3.Vecindad = Vec;
+  Vec.reset(); V3.Guardado.registrar('vd', V3.Vecindad = Vec);
 })();
