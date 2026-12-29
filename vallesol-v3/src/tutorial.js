@@ -11,7 +11,7 @@
   /* paso: t título, x(dedo) texto, dib dibujo (con dedo se busca antes el que acaba en D), ruta botón que se señala, junto = marca un sitio al lado de la calle, ok = ya está hecho */
   const PASOS = [
     { t: 'Mira tu terreno', dib: 'camara', x: (d) => (d ? 'Mueve el mapa con <b>un dedo</b>. Con <b>dos dedos</b> acercas (separándolos), alejas (juntándolos) y giras (como una rueda). Las flechas <b>▲ ▼</b> de la derecha inclinan la vista.' : 'Mueve el mapa con <b>W A S D</b> o arrastrando con la rueda pulsada. Acerca con la <b>rueda</b> y gira con el botón derecho.'), ok: (c) => c.cam() },
-    { t: 'Traza tu primera calle', dib: 'via', ruta: ['calles', 'Calles', 'via-calle'], x: (d) => 'Abre <b>Calles</b> y elige <b>Calle</b>. ' + (d ? 'Toca donde empieza y toca donde termina: verás un <b>✓</b> verde, tócalo para confirmar. Si te equivocas, toca <b>↩</b> (deshacer).' : 'Haz clic donde empieza y otro clic donde termina.') + ' Que sea larga: a los lados irá todo lo demás.', ok: () => J().calles.chains.some((c) => c.cls === 'via' && !c.fijo) },
+    { t: 'Traza tu primera calle', dib: 'via', ruta: ['calles', 'Calles', 'via-calle'], x: (d) => 'Abre <b>Calles</b> y elige <b>Calle</b>. ' + (d ? 'Toca donde empieza y toca donde termina: verás un <b>✓</b> verde, tócalo para confirmar. Si te equivocas, toca <b>↩</b> (deshacer).' : 'Haz clic donde empieza y otro clic donde termina.') + ' Que sea larga: a los lados irá todo lo demás.', ok: () => J().calles.chains.some((c) => c.cls === 'via' && !c.reg) },
     { t: 'Coloca el ayuntamiento', dib: 'servicio', ruta: '#nxPre', junto: 1, x: (d) => 'La ciudad te lo regala. Toca el botón del <b>regalo 🎁</b>, arriba a la izquierda, y luego ' + (d ? 'un sitio junto a la calle. Confirma con el <b>✓</b> verde.' : 'un sitio junto a la calle.'), ok: () => J().servicios.items.some((i) => i.id === 'ayuntamiento') },
     { t: 'Un sitio para vivir', dib: 'lotes', ruta: ['zonas', 'Vivienda', 'zn1_1'], junto: 1, x: (d) => 'Abre <b>Zonas → Vivienda</b> y elige <b>Casas</b>. ' + (d ? 'Toca al borde de la calle donde empieza la fila, toca donde termina y confirma con <b>✓</b>.' : 'Haz clic al borde de la calle donde empieza la fila y otro donde termina.') + ' Las casas se construyen solas.', ok: (c) => c.zona(1) },
     { t: 'Dales luz', dib: 'red', ruta: ['servicios', 'Energía', 'eolica'], junto: 1, x: () => 'Sin luz nadie se muda. Abre <b>Servicios → Energía</b> y pon una central junto a la calle. La corriente viaja por las calles.', ok: () => srv((q) => q.en) },
@@ -44,7 +44,7 @@
     },
     /* señala en el mapa un sitio libre junto a la calle del jugador */
     _marcaCalle(p) {
-      const j = J(), cs = j.calles.chains.filter((c) => c.cls === 'via' && !c.fijo && c.pts.length > 2).reverse();
+      const j = J(), cs = j.calles.chains.filter((c) => c.cls === 'via' && !c.reg && c.pts.length > 2).reverse();
       for (const c of cs) for (const f of [0.35, 0.65, 0.2, 0.8, 0.5]) for (const s of [1, -1]) { const q = c.pts[(c.pts.length * f) | 0], d = (c.hw + 14) * s, x = q.x - q.tz * d, z = q.z + q.tx * d; if (!j.mundo.propia(x, z) || j.mundo.heightAt(x, z) < V3.CFG.WL + 0.5 || j.manz.parcelas.some((l) => l.zona && Math.hypot(l.cx - x, l.cz - z) < 18) || j.servicios.en(x, z, 14)) continue; V3.Guia.marca(x, z, 'Por aquí', 40); return; }
     },
     _quitarHi() { V3.Guia.soltar(); if (V3.Guia.mk) V3.Guia.mk.h = 0; },
