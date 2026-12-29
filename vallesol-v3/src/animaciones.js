@@ -68,7 +68,7 @@
       } else if (m === 'torre') {
         const l = ancla(0, 0, y0 + 27.4), lz = mesh(new T.SphereGeometry(0.45, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = (tt % 1.6) < 0.5; });
       }
-      if (m === 'cultural' && def.c && def.c.tipo === 'puerto') { /* un buque llega, atraca, descarga y zarpa (ciclo de 2 min); las grúas mueven el carro sobre el buque */
+      if (m === 'cultural' && def.c && def.c.tipo === 'puerto' && !def.c.sub) { /* un buque llega, atraca, descarga y zarpa (ciclo de 2 min); las grúas mueven el carro sobre el buque */
         const vc = hd - 7.8, cu = -hw * 0.12, g = ancla(0, vc, y0), nave = new T.Group(); g.add(nave); const cols = [0xc0392b, 0x2a6fb0, 0xe0a030, 0x2e8a5a, 0xe8e4da, 0x7a3a8a, 0x3a4a5a];
         const bx = (w, h, d, x, y, z, c) => { const o = mesh(new T.BoxGeometry(w, h, d), mat(c), true); o.position.set(x, y, z); nave.add(o); return o; };
         { const sh = new T.Shape(); sh.moveTo(-62, 0); sh.bezierCurveTo(-58, 3.4, -46, 6.8, -30, 6.8); sh.lineTo(54, 6.8); sh.bezierCurveTo(60, 6.8, 62, 5.2, 62, 3.4); sh.lineTo(62, -3.4); sh.bezierCurveTo(62, -5.2, 60, -6.8, 54, -6.8); sh.lineTo(-30, -6.8); sh.bezierCurveTo(-46, -6.8, -58, -3.4, -62, 0);
@@ -96,7 +96,7 @@
           add(new T.BoxGeometry(3.4, 0.3, 0.4), azul, -9.5, 4.4, 17.5 * s); add(new T.BoxGeometry(6.5, 2.1, 2.3), gris, 0.7, 2.2, 6 * s); add(new T.BoxGeometry(0.4, 1.7, 2.0), osc, 4.1, 2.2, 6 * s);
           const sh2 = new T.Shape(); sh2.moveTo(-19, 1.3 * s); sh2.lineTo(-22, 1.3 * s); sh2.lineTo(-26, 6.5 * s); sh2.lineTo(-24, 6.5 * s); sh2.closePath(); const g2 = new T.ExtrudeGeometry(sh2, { depth: 0.3, bevelEnabled: false }); g2.rotateX(Math.PI / 2); const e = mesh(g2, gris, true); e.position.set(0, 5.1, 0); av.add(e); }
         add(new T.BoxGeometry(7, 3.6, 0.5), azul, -19.5, 7.4, 0); add(new T.BoxGeometry(4, 3, 0.5), azul, -22.5, 9.2, 0);
-        const luz = mesh(new T.SphereGeometry(0.5, 6, 4), M.rojoLuz); luz.position.set(0, 5.6, 0); av.add(luz); av.scale.setScalar(0.92);
+        const luz = mesh(new T.SphereGeometry(0.5, 6, 4), M.rojoLuz); luz.position.set(0, 5.6, 0); av.add(luz); av.scale.setScalar(def.c.sub === 'peq' ? 0.5 : 0.92);
         rec.tareas.push((tt) => { const c = (tt % 60) / 60; let u, y, vis = true; if (c < 0.42) { const k = c / 0.42; u = u0 + (u1 - u0) * k * k * 1.05; y = k > 0.62 ? (k - 0.62) * (k - 0.62) * 260 : 0; av.rotation.z = k > 0.62 ? 0.18 : 0; } else if (c > 0.55 && c < 0.97) { const k = (c - 0.55) / 0.42; u = u1 - (u1 - u0) * (1 - (1 - k) * (1 - k)) * 0.95 + 60 * (1 - k); y = Math.max(0, (1 - k * 1.6)) * 38; av.rotation.z = y > 0 ? -0.08 : 0; av.rotation.y = Math.PI; } else vis = false; if (c <= 0.42) av.rotation.y = 0; av.visible = vis; if (vis) av.position.set(u, y + 1.6, 0); luz.visible = (tt % 1.4) < 0.4; });
       }
       if (m === 'civico' || m === 'ayuntamiento' || (m === 'cultural' && def.c && def.c.flag != null)) { /* bandera al viento */
