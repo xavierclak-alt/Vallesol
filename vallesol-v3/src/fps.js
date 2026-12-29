@@ -2,7 +2,7 @@
    Cuenta los cuadros reales: ms = lo que tarda en llegar cada uno, tirón = el más lento del último medio segundo, juego = lo que ocupa el procesador en cada cuadro. */
 (function () {
   'use strict';
-  const V3 = window.V3, lee = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v === '1'; } catch (e) { return d; } }, pon = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* sin almacenamiento */ } };
+  const V3 = window.V3, lee = (k, d) => { const v = V3.Pref.lee(k, null); return v == null ? d : v === '1'; }, pon = (k, v) => V3.Pref.pon(k, v ? '1' : '0');
   V3.Fps = {
     on: lee('vs3_fps', true), mas: lee('vs3_fps_mas', false), t: 0, n: 0, s: 0, p: 0, c: 0,
     poner(v) { this.on = v; pon('vs3_fps', v); if (!v && this.el) { this.el.remove(); this.el = null; } },
