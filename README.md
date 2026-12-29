@@ -36,13 +36,24 @@ Son capturas del propio juego.
 ## Cómo se usa
 
 - **En el navegador:** abre el enlace de arriba. No necesita instalación.
-- **En Android:** instala el APK. Se actualiza solo al abrirlo con internet.
+- **En Android:** instala el APK. Se actualiza cuando tocas «Actualizar la app».
 
-El juego es un solo archivo HTML (`index.html`); `version.json` solo lo usa la app de Android para saber si hay una versión nueva.
+El juego es un solo archivo HTML (`index.html`); las canciones están en `musica/`. `version.json` solo lo usa la app de Android para saber si hay una versión nueva.
 
 ## Documentación
 
 Más detalles en [wiki/Home.md](wiki/Home.md): primeros pasos, controles, Android y ciudades de ejemplo.
+
+## Créditos
+
+Gracias a quienes regalan su trabajo en [OpenGameArt](https://opengameart.org) (licencia CC0):
+
+- **Música:** TAD, Kistol, Écrivain, omfgdude y cynicmusic.
+- **Sonidos:** Kenney, rubberduck, GGBotNet, IgnasD, Ylmir, isaiah658, Wolfgang_, Thimras, jasinski, AntumDeluge, aquinn y HaelDB.
+- **Dibujos de humo y llamas:** Kenney.
+- **3D:** [three.js](https://threejs.org) (licencia MIT).
+
+Lista completa, con enlaces a cada obra: [CREDITOS.md](vallesol-v3/recursos/CREDITOS.md). En el juego: **Menú → Ajustes → Créditos**.
 
 ## Aviso
 

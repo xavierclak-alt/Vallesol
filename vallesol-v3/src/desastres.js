@@ -20,21 +20,14 @@
   };
   /* ---------- polvo, humo, agua y escombros: un solo dibujo para todos ---------- */
   class Polvo {
-    constructor(esc) {
-      /* el paquete de three no trae puntos: cada partícula es un cuadro que mira a la cámara (cuatro vértices con los mismos datos) */
-      const n = (this.n = 1400), cor = new Float32Array(n * 8), idx = []; this.L = []; this.P = new Float32Array(n * 12); this.K = new Float32Array(n * 16); this.Z = new Float32Array(n * 4);
-      for (let i = 0; i < n; i++) { cor.set([-0.5, -0.5, 0.5, -0.5, 0.5, 0.5, -0.5, 0.5], i * 8); const v = i * 4; idx.push(v, v + 1, v + 2, v, v + 2, v + 3); }
-      const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(this.P, 3)); g.setAttribute('kol', new T.BufferAttribute(this.K, 4)); g.setAttribute('tam', new T.BufferAttribute(this.Z, 1)); g.setAttribute('cor', new T.BufferAttribute(cor, 2)); g.setIndex(idx); g.setDrawRange(0, 0);
-      this.m = new T.Mesh(g, new T.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uL: { value: 1 } }, vertexShader: 'attribute vec4 kol; attribute float tam; attribute vec2 cor; varying vec4 vK; varying vec2 vC; void main(){ vK = kol; vC = cor; vec4 p = modelViewMatrix * vec4(position, 1.0); p.xy += cor * tam; gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec4 vK; varying vec2 vC; uniform float uL; void main(){ float d = length(vC); float a = vK.a * smoothstep(0.5, 0.12, d); if (a < 0.01) discard; gl_FragColor = vec4(vK.rgb * uL * (0.8 + 0.4 * (0.5 + vC.y)), a); }' }));
-      this.m.frustumCulled = false; this.m.renderOrder = 9; esc.add(this.m);
-    }
+    constructor(esc) { this.n = 1400; this.L = []; this.pt = new V3.Particulas(esc, this.n); this.m = this.pt.m; }
     /* vida (s), tamaño inicial y final (m), color, opacidad, gravedad */
-    echa(x, y, z, vx, vy, vz, o) { if (this.L.length >= this.n) this.L.shift(); this.L.push({ x, y, z, vx, vy, vz, t: 0, v: o.v || 2, a: o.a || 3, b: o.b || 8, c: o.c, op: o.op == null ? 0.5 : o.op, g: o.g || 0, piso: o.g ? y - 200 : -1e9 }); }
+    echa(x, y, z, vx, vy, vz, o) { if (this.L.length >= this.n) this.L.shift(); this.L.push({ x, y, z, vx, vy, vz, t: 0, v: o.v || 2, a: o.a || 3, b: o.b || 8, c: o.c, op: o.op == null ? 0.5 : o.op, g: o.g || 0, gi: Math.random() * 6.283, k: (Math.random() * 8) | 0 }); }
     nube(x, y, z, r, n, c, o) { o = o || {}; for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, q = Math.sqrt(Math.random()) * r, k = 2 + Math.random() * (o.k || 5); this.echa(x + Math.cos(a) * q, y + Math.random() * (o.h || 3), z + Math.sin(a) * q, Math.cos(a) * k, 1 + Math.random() * (o.s || 3), Math.sin(a) * k, { v: 2 + Math.random() * 3, a: 4 + Math.random() * 4, b: 12 + Math.random() * 12, c, op: 0.45, ...o }); } }
-    paso(dt, luz) {
+    paso(dt, cam) {
       const L = this.L; let k = 0; for (let i = 0; i < L.length; i++) { const p = L[i]; p.t += dt; if (p.t >= p.v) continue; p.vy -= p.g * dt; const f = Math.exp(-dt * (p.g ? 0.1 : 0.7)); p.vx *= f; p.vz *= f; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; L[k++] = p; } L.length = k;
-      for (let i = 0; i < k; i++) { const p = L[i], u = p.t / p.v, a = p.op * Math.min(1, u * 8) * (1 - u); const z = p.a + (p.b - p.a) * u; for (let q = i * 4; q < i * 4 + 4; q++) { this.P[q * 3] = p.x; this.P[q * 3 + 1] = p.y; this.P[q * 3 + 2] = p.z; this.K[q * 4] = p.c.r; this.K[q * 4 + 1] = p.c.g; this.K[q * 4 + 2] = p.c.b; this.K[q * 4 + 3] = a; this.Z[q] = z; } }
-      const g = this.m.geometry; g.setDrawRange(0, k * 6); this.m.visible = k > 0; if (k) { g.attributes.position.needsUpdate = g.attributes.kol.needsUpdate = g.attributes.tam.needsUpdate = true; } this.m.material.uniforms.uL.value = luz;
+      this.pt.empieza(); for (let i = 0; i < k; i++) { const p = L[i], u = p.t / p.v, z = (p.a + (p.b - p.a) * u) * 1.35, e = Math.min(1, u * 8) * (1 - u), c = p.c, f = c.r > 0.8 && c.b < 0.15; if (f) this.pt.pon(p.x, p.y, p.z, z * 0.8, 1.15 - 0.75 * u, 0, 0, e, 1, p.gi + u, p.k); else this.pt.pon(p.x, p.y, p.z, z, c.r, c.g, c.b, Math.min(1, p.op * 1.3) * e, 0, p.gi + u * 0.6, p.k); }
+      this.pt.acaba(cam);
     }
   }
   /* embudo del tornado: tubo que se tuerce y gira en el sombreador */
@@ -98,9 +91,9 @@
     /* ---------- cada paso de simulación ---------- */
     update(j, dt) {
       this.j = j; if (this.alarmaT > 0) { this.alarmaT = Math.max(0, this.alarmaT - dt); if (!this.alarmaT) j.aviso('Fin de la alarma: la gente vuelve a casa'); }
-      if (!this.act.length) { if (this.po && (this.po.L.length || this.po.m.visible)) this.po.paso(dt, this._luz()); if (this._ban && !this.alarmaT) this._banner(); return; }
+      if (!this.act.length) { if (this.po && (this.po.L.length || this.po.m.visible)) this.po.paso(dt, j.cam.position); if (this._ban && !this.alarmaT) this._banner(); return; }
       for (const a of [...this.act]) { if (a.e < a.espera) { a.e += dt; if (a.e >= a.espera) this._empieza(j, a); } else { a.f += dt; this['_' + a.t](j, a, dt); if (a.f >= TIPOS[a.t].dur) this._acaba(j, a); } }
-      this.po.paso(dt, this._luz()); if ((this._bT = (this._bT || 0) + dt) > 0.4) { this._bT = 0; this._banner(); }
+      this.po.paso(dt, j.cam.position); if ((this._bT = (this._bT || 0) + dt) > 0.4) { this._bT = 0; this._banner(); }
     },
     _luz() { return 1 - 0.72 * (V3.nightK || 0); },
     _empieza(j, a) {
@@ -114,7 +107,7 @@
       const M = this._mx || (this._mx = new T.Matrix4()), Eu = this._eu || (this._eu = new T.Euler()), q = this._q || (this._q = new T.Quaternion()), p = this._p || (this._p = new T.Vector3()), e = this._e || (this._e = new T.Vector3()); for (let i = 0; i < 46; i++) { const h = ((i * 0.137 + a.f * (0.10 + (i % 7) * 0.012)) % 1), an = i * 2.4 + a.f * (4.6 - h * 2.4), r = 9 + Math.pow(h, 1.6) * 52 + (i % 5) * 2.4; p.set(Math.cos(an) * r, 2 + h * 120, Math.sin(an) * r); q.setFromEuler(Eu.set(a.f * 3 + i, a.f * 2.2 + i * 2, i)); const z = (0.7 + (i % 4) * 0.55) * fz * (1 - h * 0.6); e.set(z * (1 + (i % 3)), z * 0.4, z * 1.3); a.fun.trozos.setMatrixAt(i, M.compose(p, q, e)); } a.fun.trozos.instanceMatrix.needsUpdate = true;
       a.pv = (a.pv || 0) + dt * 60 * fz; while (a.pv > 1) { a.pv--; const an = Math.random() * 6.283, r = 6 + Math.random() * 16, k = 16 + Math.random() * 12; this.po.echa(a.px + Math.cos(an) * r, y + Math.random() * 4, a.pz + Math.sin(an) * r, -Math.sin(an) * k, 2 + Math.random() * 7, Math.cos(an) * k, { v: 1.4 + Math.random() * 1.6, a: 6, b: 16 + Math.random() * 10, c: C(0x9a8a74), op: 0.42 }); }
       if (fz > 0.5) { for (const l of j.edificios.lotes.values()) { if (Math.abs(l.cx - a.px) > 30 || Math.abs(l.cz - a.pz) > 30 || a.hechos.has(l.id) || !l.info || l.especial) continue; const pi = l.info.pisos || 3; this._cae(j, l, a, pi <= 4 ? 0.8 : pi <= 10 ? 0.5 : 0.22); } a.ar = (a.ar || 0) + dt; if (a.ar > 2.2) { a.ar = 0; if (j.arboles.removeInCircle(a.px, a.pz, 24, false)) j.arboles.dirty = true; } }
-      const cd = Math.hypot(j.camTarget.x - a.px, j.camTarget.z - a.pz); if (cd < 260) this._tiembla(0.35 * fz * (1 - cd / 260)); a.vi = (a.vi || 0) - dt; if (a.vi < 0 && V3.Audio && V3.Audio.en3d) { a.vi = 0.9; V3.Audio.en3d(a.px, y + 20, a.pz, (d, t) => V3.Audio._rafaga(d, t, 1.4, 'lowpass', 420, 260, 1.1 * fz + 0.01, 0.6)); }
+      const cd = Math.hypot(j.camTarget.x - a.px, j.camTarget.z - a.pz); if (cd < 260) this._tiembla(0.35 * fz * (1 - cd / 260)); a.vi = (a.vi || 0) - dt; if (a.vi < 0 && V3.Audio) { a.vi = 9; V3.Audio.en(a.px, y + 20, a.pz, 'viento', 2.2 * fz, 0.45 + Math.random() * 0.1); }
     },
     _inundacion(j, a, dt) {
       const D = TIPOS.inundacion.dur, WL = V3.CFG.WL, u = a.f < 26 ? V3.smoothstep(0, 26, a.f) : a.f < 54 ? 1 : 1 - V3.smoothstep(54, D, a.f); a.niv = u * a.al; a.agua.position.y = WL - 0.4 + (a.al + 0.4) * u + Math.sin(a.f * 0.9) * 0.05 * u;
@@ -124,7 +117,7 @@
     _terremoto(j, a, dt) {
       const u = a.f / TIPOS.terremoto.dur, on = a.f * 60, k = V3.Ord.k(j.sim, 'sismo'); this._tiembla(3.2 * Math.sin(Math.min(1, u * 1.3) * Math.PI)); a.i = a.i || 0;
       while (a.i < a.L.length && a.L[a.i].d < on) { const q = a.L[a.i++], pi = (q.l.info && q.l.info.pisos) || 3, p = (1 - q.d / a.r) * 0.42 * (1 + Math.min(0.8, pi / 30)) * k; this._cae(j, q.l, a, p); if (Math.random() < 0.3) this.po.nube(q.l.cx, q.l.y0 || 0, q.l.cz, 8, 3, C(0xa89c8c)); }
-      a.so = (a.so || 0) - dt; if (a.so < 0 && V3.Audio && V3.Audio.ctx) { a.so = 0.7; try { V3.Audio._rafaga(V3.Audio.bSfx, V3.Audio.ctx.currentTime + 0.01, 1.1, 'lowpass', 160, 60, 1.2, 0.7); } catch (e) { /* sin sonido */ } }
+      a.so = (a.so || 0) - dt; if (a.so < 0 && V3.Audio) { a.so = 1.6; V3.Audio.toca('trueno', 1, 0.4); }
     },
     _incendio() {},
     _apagon() {},
@@ -172,7 +165,6 @@
     menu() { return [{ icon: '🌪️', nombre: 'Desastres', items: Object.keys(TIPOS).map((t) => ({ id: 'x_' + t, icon: TIPOS[t].ic, nombre: TIPOS[t].n, desc: TIPOS[t].d + ' No se puede deshacer.', tool: { k: 'desastre', t } })) }]; },
   };
   V3.Des = Des;
-  if (V3.Audio) V3.Audio.sirenaCiudad = function (s) { const c = this.ctx; if (!c || c.state !== 'running') return; const t = c.currentTime + 0.02, g = c.createGain(), f = c.createBiquadFilter(), o = c.createOscillator(), p = c.createOscillator(); o.type = 'sawtooth'; p.type = 'triangle'; f.type = 'lowpass'; f.frequency.value = 1300; for (const q of [o, p]) { const k = q === p ? 1.5 : 1; q.frequency.setValueAtTime(150 * k, t); for (let i = 0; i * 5 < s; i++) { q.frequency.linearRampToValueAtTime(470 * k, t + i * 5 + 2.2); q.frequency.linearRampToValueAtTime(230 * k, t + i * 5 + 5); } q.connect(f); q.start(t); q.stop(t + s + 0.6); } g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.1, t + 1.2); g.gain.setValueAtTime(0.1, t + s - 0.8); g.gain.linearRampToValueAtTime(0.0001, t + s + 0.5); f.connect(g); g.connect(this.bSfx); };
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), HO = () => V3.tint('concreto', 0.05), AM = C(0xf2b71e), NE = C(0x23272b);
