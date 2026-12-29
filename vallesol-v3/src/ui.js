@@ -141,7 +141,7 @@
     init(juego) {
       this.j = juego; this.modo = 'alcalde'; this.cat = null; this.sub = null; this.item = null;
       $('menuBtn').onclick = () => V3.Inicio.menuJuego();
-      this._montarPanel(); this._fichaHerramienta();
+      this._montarPanel();
       V3.NX.init(juego);
       this.construir();
     },
@@ -240,12 +240,8 @@
       };
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.cat && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) this.cerrar(); if (e.key === 'Tab' && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') && $('hud') && !$('hud').classList.contains('oculto')) { e.preventDefault(); if (!this.cat && this.menu[0]) this.clicCat(this.menu.find((c) => c.subs) || this.menu[0]); $('flyBus').focus(); } });
     },
-    /* ficha de la herramienta activa (abajo al centro) */
-    _fichaHerramienta() {
-      if ($('toolChip')) return; const c = document.createElement('div'); c.id = 'toolChip'; c.className = 'oculto'; $('hud').appendChild(c); this._chipEl = c;
-      const J = this.j, orig = J.setTool.bind(J), self = this;
-      J.setTool = function (t) { const r = orig.apply(this, arguments); if (!t) { c.classList.add('oculto'); { const o = $('opcGen'); if (o) o.classList.add('oculto'); } self.item = null; document.querySelectorAll('#nivel3 .tile.act').forEach((e) => e.classList.remove('act')); } return r; };
-    },
+    /* al soltar la herramienta: se apaga la ficha marcada (lo llama interfaz.js desde su setTool) */
+    soltar() { this.item = null; document.querySelectorAll('#nivel3 .tile.act').forEach((e) => e.classList.remove('act')); },
     _chip(it) { if (V3.NX) V3.NX.elegido(it); },
     accion(it) {
       if (it.accion === 'lineas') { const J = this.j; (J.lineasUI || (J.lineasUI = new V3.LineasUI(J))).abrir(); }
