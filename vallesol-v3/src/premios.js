@@ -13,7 +13,7 @@
     costo(j, d) { return this.tiene(j, d.id) ? 0 : d.costo; },
     suma(j, id, n) { const R = j.sim.regalos; R[id] = Math.max(0, (R[id] || 0) + n); if (!R[id]) delete R[id]; },
     /* un edificio del que solo cabe uno y ya está hecho (o ya regalado) se paga en dinero */
-    dar(j, id) { const d = def(id); if (d.unico && (this._sobra(j, id) || j.sim.regalos[id])) { if (!j.sim.ilimitado) j.sim.dinero += d.costo; return d.costo; } this.suma(j, id, 1); return 0; },
+    dar(j, id) { const d = def(id); if (d.unico && (this._sobra(j, id) || j.sim.regalos[id])) { j.sim.cobra(d.costo); return d.costo; } this.suma(j, id, 1); return 0; },
     /* ---------- tarjeta ---------- */
     funda(j) { this.cola = []; this._quita(); this.anuncia({ t: 'Nace ' + j.nombre, x: 'Tu primer premio es el ayuntamiento, gratis. Ponlo junto a una calle: desde ahí se atiende a los vecinos.', id: 'ayuntamiento' }); },
     hito(j, h) {

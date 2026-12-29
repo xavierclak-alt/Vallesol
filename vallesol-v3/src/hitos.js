@@ -30,7 +30,7 @@
     update(S, dt) {
       const j = S.j; this._t = (this._t || 0) + dt; if (this._t < 4) return; const dt4 = this._t; this._t = 0;
       S.hitos = S.hitos || []; let nuevo = 0;
-      for (const h of HITOS) if (!S.hitos.includes(h.id) && this.va(h, S, j) >= 1) { S.hitos.push(h.id); if (!S.ilimitado) S.dinero += h.premio; V3.Premios.hito(j, h); nuevo = 1; }
+      for (const h of HITOS) if (!S.hitos.includes(h.id) && this.va(h, S, j) >= 1) { S.hitos.push(h.id); S.cobra(h.premio); V3.Premios.hito(j, h); nuevo = 1; }
       if (nuevo) this._refrescar(); if (!S.pop) return;
       if (j.servicios.apagon > 0) j.servicios.apagon = Math.max(0, j.servicios.apagon - dt4); /* un apagón en curso termina aunque se apaguen los desastres */
       if (S.desastres !== 0 && S.pop > 3000) this._desastres(S, dt4); /* dt ya viene multiplicado por la velocidad */
