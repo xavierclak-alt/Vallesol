@@ -76,16 +76,16 @@
     /* ---------- planificar un trazo recto de p0 a p1 ---------- */
     plan(x0, z0, x1, z1, tipo, opts) {
       opts = opts || {}; const tp = TIPOS[tipo], cls = tp.cls, res = { ok: false, razon: '', piezas: [], costo: 0, largo: 0, puente: false, tipo };
-      const m = opts.libre ? -5 : 3, nv = opts.nivel | 0; res.nivel = nv; res.alt = nv ? Math.max(1, Math.min(40, +opts.alt || (nv > 0 ? NIVEL_H : NIVEL_D))) : 0; res.plano = null;
+      const m = opts.region ? -5 : 3, nv = opts.nivel | 0; res.nivel = nv; res.alt = nv ? Math.max(1, Math.min(40, +opts.alt || (nv > 0 ? NIVEL_H : NIVEL_D))) : 0; res.plano = null;
       if (!this.mundo.inside(x0, z0, m) || !this.mundo.inside(x1, z1, m)) { res.razon = 'Fuera del mapa'; return res; }
-      if (!opts.libre && this.mundo.propia) { const nn = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 30)); for (let q = 0; q <= nn; q++) if (!this.mundo.propia(x0 + (x1 - x0) * q / nn, z0 + (z1 - z0) * q / nn)) { res.razon = 'Terreno sin comprar'; return res; } }
+      if (!opts.region && this.mundo.propia) { const nn = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 30)); for (let q = 0; q <= nn; q++) if (!this.mundo.propia(x0 + (x1 - x0) * q / nn, z0 + (z1 - z0) * q / nn)) { res.razon = 'Terreno sin comprar'; return res; } }
       const snap = (x, z, ox, oz) => {
         const n = this.nodeAt(x, z, cls, 9); if (n) return { nodo: n.id, x: n.x, z: n.z, t: 0 };
         let s = this.segNear(x, z, cls, 1.5, nv);
         /* un trazo que termina a pocos metros de la orilla de otra calle y llega de frente a ella se une a su eje (antes quedaba un cabo redondo pisando la acera de la otra) */
-        if (!s && cls === 'via' && !opts.libre && ox != null) { const s2 = this.segNear(x, z, cls, 7, nv); if (s2 && s2.q.t > 0.02 && s2.q.t < 0.98) { const a = this.nodes.get(s2.seg.a), b = this.nodes.get(s2.seg.b), sl = Math.hypot(b.x - a.x, b.z - a.z) || 1, vl = Math.hypot(x - ox, z - oz) || 1, cs = Math.abs(((b.x - a.x) * (x - ox) + (b.z - a.z) * (z - oz)) / (sl * vl)); const lado = ((x - s2.q.x) * (s2.q.x - ox) + (z - s2.q.z) * (s2.q.z - oz)) > 0; if (cs < 0.8 && !lado) s = s2; } }
+        if (!s && cls === 'via' && ox != null) { const s2 = this.segNear(x, z, cls, 7, nv); if (s2 && s2.q.t > 0.02 && s2.q.t < 0.98) { const a = this.nodes.get(s2.seg.a), b = this.nodes.get(s2.seg.b), sl = Math.hypot(b.x - a.x, b.z - a.z) || 1, vl = Math.hypot(x - ox, z - oz) || 1, cs = Math.abs(((b.x - a.x) * (x - ox) + (b.z - a.z) * (z - oz)) / (sl * vl)); const lado = ((x - s2.q.x) * (s2.q.x - ox) + (z - s2.q.z) * (s2.q.z - oz)) > 0; if (cs < 0.8 && !lado) s = s2; } }
         if (s && s.q.t > 0.02 && s.q.t < 0.98) { const a = this.nodes.get(s.seg.a), b = this.nodes.get(s.seg.b); if (Math.min(Math.hypot(s.q.x - a.x, s.q.z - a.z), Math.hypot(s.q.x - b.x, s.q.z - b.z)) > 4) return { corta: s.seg.id, x: s.q.x, z: s.q.z, t: 0 }; }
-        if (cls === 'via' && nv === 0 && !opts.libre) { /* una calle puede terminar en la autopista: queda un enlace de entrada y salida */
+        if (cls === 'via' && nv === 0) { /* una calle puede terminar en la autopista: queda un enlace de entrada y salida */
           const na = this.nodeAt(x, z, 'auto', 16); if (na && na.segs.size > 1 && [...na.segs].every((q) => !(this.segs.get(q).nivel | 0))) return { nodo: na.id, x: na.x, z: na.z, t: 0, enl: true };
           const h = this.segNear(x, z, 'auto', 3, 0); if (h) { const a = this.nodes.get(h.seg.a), b = this.nodes.get(h.seg.b); if (Math.min(Math.hypot(h.q.x - a.x, h.q.z - a.z), Math.hypot(h.q.x - b.x, h.q.z - b.z)) > 4) return { corta: h.seg.id, x: h.q.x, z: h.q.z, t: 0, enl: true }; }
         }
@@ -94,7 +94,7 @@
       let A = snap(x0, z0, x1, z1), B = snap(x1, z1, x0, z0); B.t = 1;
       /* cruce con un pequeño desvío: si el trazo termina en una calle a pocos metros de otra calle que sale de enfrente (casi en línea), se alinea con ella
          y se hace un cruce de cuatro brazos en vez de dos «T» desfasadas. Solo se mueve el extremo del trazo nuevo: la calle de enfrente y el resto no se tocan. */
-      if (cls === 'via' && nv === 0 && !opts.libre) {
+      if (cls === 'via' && nv === 0) {
         const alinea = (e, o) => {
           if (!e.corta || e.enl || o.corta === e.corta) return e; const s = this.segs.get(e.corta); if (!s || TIPOS[s.tipo].cls !== 'via' || (s.nivel | 0) !== 0) return e;
           let vx = e.x - o.x, vz = e.z - o.z; const vl = Math.hypot(vx, vz); if (vl < 8) return e; vx /= vl; vz /= vl; let mej = null;
@@ -122,7 +122,7 @@
         const hit = V3.segInter(A.x, A.z, B.x, B.z, a.x, a.z, b.x, b.z);
         if (!hit) continue;
         if ((s.nivel | 0) !== nv) continue; /* paso a desnivel: no se cruzan */
-        if (sc !== cls) { if ((A.enl && (hit.t < 0.03 || A.corta === s.id || s.a === A.nodo || s.b === A.nodo)) || (B.enl && (hit.t > 0.97 || B.corta === s.id || s.a === B.nodo || s.b === B.nodo))) continue; if (!opts.libre && ((cls === 'via' && sc === 'auto') || (cls === 'auto' && sc === 'via') || (cls === 'rail' && sc === 'auto') || (cls === 'auto' && sc === 'rail'))) { res.razon = sc === 'auto' || cls === 'auto' ? 'Cruza una autopista: pásala con un puente (nivel +1) o termina la calle en ella para hacer un enlace' : ''; if (res.razon) return res; } continue; }
+        if (sc !== cls) { if ((A.enl && (hit.t < 0.03 || A.corta === s.id || s.a === A.nodo || s.b === A.nodo)) || (B.enl && (hit.t > 0.97 || B.corta === s.id || s.a === B.nodo || s.b === B.nodo))) continue; if (((cls === 'via' && sc === 'auto') || (cls === 'auto' && sc === 'via') || (cls === 'rail' && sc === 'auto') || (cls === 'auto' && sc === 'rail'))) { res.razon = sc === 'auto' || cls === 'auto' ? 'Cruza una autopista: pásala con un puente (nivel +1) o termina la calle en ella para hacer un enlace' : ''; if (res.razon) return res; } continue; }
         if (hit.t < 0.015 || hit.t > 0.985) continue;
         if (A.nodo && (s.a === A.nodo || s.b === A.nodo)) continue;
         if (B.nodo && (s.a === B.nodo || s.b === B.nodo)) continue;
@@ -145,10 +145,10 @@
         for (let k = 0; k <= n; k++) {
           const x = V3.lerp(p.x, q.x, k / n), z = V3.lerp(p.z, q.z, k / n);
           if (this.mundo.heightAt(x, z) < WL + 0.3) wet++;
-          if (!opts.libre && this.bloqueado && this.bloqueado(x, z, tp.hw)) { res.razon = 'Hay un edificio en el camino'; return res; }
+          if (this.bloqueado && this.bloqueado(x, z, tp.hw)) { res.razon = 'Hay un edificio en el camino'; return res; }
         }
         if (wet && nv < 0) { res.razon = 'Un túnel no puede ir bajo el agua'; return res; }
-        if (wet && nv === 0) { res.puente = true; res.largoAgua = (res.largoAgua || 0) + wet * len / (n + 1); const PU = V3.PUENTES[opts.pu] || V3.PUENTES.viga; res.costo += len * tp.costo * 2.2 * (wet / (n + 1)) * PU.f; if (!opts.libre && !this.puentes) { res.razon = 'Necesitas desbloquear los puentes'; return res; } if (wet * len / (n + 1) > PU.max && !opts.libre) { res.razon = 'Puente demasiado largo para ese tipo (máx. ' + PU.max + ' m)'; return res; } }
+        if (wet && nv === 0) { res.puente = true; res.largoAgua = (res.largoAgua || 0) + wet * len / (n + 1); const PU = V3.PUENTES[opts.pu] || V3.PUENTES.viga; res.costo += len * tp.costo * 2.2 * (wet / (n + 1)) * PU.f; if (!opts.region && !this.puentes) { res.razon = 'Necesitas desbloquear los puentes'; return res; } if (wet * len / (n + 1) > PU.max && !opts.region) { res.razon = 'Puente demasiado largo para ese tipo (máx. ' + PU.max + ' m)'; return res; } }
         res.costo += len * tp.costo * (NIVEL_COSTO[nv] - 1) * (nv > 0 ? (V3.PUENTES[opts.pu] || V3.PUENTES.viga).f : 1);
         res.costo += len * tp.costo;
       }
@@ -158,8 +158,8 @@
         if (tot > 0 && igual >= tot - 1.5) { res.piezas = []; } else if (igual > 0) res.costo *= 1 - igual / tot;
       }
       if (!res.piezas.length) { res.razon = 'Ya existe'; return res; }
-      if (nv === 0 && !res.puente && L > 14 && opts.plano == null) { res.pend = Math.abs(this.mundo.heightAt(B.x, B.z) - this.mundo.heightAt(A.x, A.z)) / L; if (!opts.libre && res.pend > V3.pendienteTope(tipo)) { res.razon = 'Demasiado empinado (' + Math.round(res.pend * 100) + ' %, máx. ' + Math.round(V3.pendienteTope(tipo) * 100) + ' %): rodea la ladera'; return res; } }
-      res.pu = (res.puente || nv > 0) ? (opts.pu && V3.PUENTES[opts.pu] ? opts.pu : (opts.libre && res.puente ? V3.puenteAuto(res.largoAgua || 0, A.x, A.z) : 'viga')) : 'viga';
+      if (nv === 0 && !res.puente && L > 14 && opts.plano == null) { res.pend = Math.abs(this.mundo.heightAt(B.x, B.z) - this.mundo.heightAt(A.x, A.z)) / L; if (!opts.region && res.pend > V3.pendienteTope(tipo)) { res.razon = 'Demasiado empinado (' + Math.round(res.pend * 100) + ' %, máx. ' + Math.round(V3.pendienteTope(tipo) * 100) + ' %): rodea la ladera'; return res; } }
+      res.pu = (res.puente || nv > 0) ? (opts.pu && V3.PUENTES[opts.pu] ? opts.pu : (opts.region && res.puente ? V3.puenteAuto(res.largoAgua || 0, A.x, A.z) : 'viga')) : 'viga';
       if (opts.plano && nv === 0) res.plano = opts.planoY != null ? opts.planoY : Math.round(this.mundo.heightAt(A.x, A.z) * 10) / 10;
       res.ok = true; return res;
     }
@@ -180,7 +180,7 @@
     }
     _partir(s, n) { /* parte un segmento por un nodo existente; devuelve [s1, s2] */
       this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id);
-      return [this._newSeg(s.a, n.id, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), this._newSeg(n.id, s.b, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s)];
+      return [this._newSeg(s.a, n.id, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), this._newSeg(n.id, s.b, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s)];
     }
     /* una vía vieja que va casi pegada a la nueva pero un poco torcida (p. ej. un callejón con quiebres) se endereza sobre la recta nueva:
        así se reemplaza entera en vez de quedar debajo, con las dos calzadas dibujadas una sobre otra en medio de los carriles */
@@ -218,7 +218,7 @@
         inner.push(s);
       }
       const fin = inner.filter((s) => this.segs.has(s.id)).map((s) => { const ta = tOf(this.nodes.get(s.a)), tb = tOf(this.nodes.get(s.b)); return { s, lo: Math.min(ta, tb), n0: ta < tb ? s.a : s.b, n1: ta < tb ? s.b : s.a }; }).sort((p, q) => p.lo - q.lo);
-      const nuevo = (n1, n2) => { if (n1 === n2) return; for (const sid of this.nodes.get(n1).segs) { const s = this.segs.get(sid); if (s.a === n2 || s.b === n2) return; } this._newSeg(n1, n2, plan.tipo, !!(opts && opts.fijo), true, plan.nivel, plan.alt, plan.plano, plan.pu); made++; };
+      const nuevo = (n1, n2) => { if (n1 === n2) return; for (const sid of this.nodes.get(n1).segs) { const s = this.segs.get(sid); if (s.a === n2 || s.b === n2) return; } this._newSeg(n1, n2, plan.tipo, !!(opts && opts.region), true, plan.nivel, plan.alt, plan.plano, plan.pu); made++; };
       let cur = na.id;
       for (const f of fin) {
         if (f.n0 !== cur) nuevo(cur, f.n0);
@@ -234,7 +234,7 @@
       if (c.corta && this.segs.has(c.corta)) {
         const s = this.segs.get(c.corta), n = this._newNode(c.x, c.z);
         this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id);
-        const s1 = this._newSeg(s.a, n.id, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), s2 = this._newSeg(n.id, s.b, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s);
+        const s1 = this._newSeg(s.a, n.id, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), s2 = this._newSeg(n.id, s.b, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s);
         c.nodo = n.id; return n;
       }
       /* un nodo que ya está en ese punto (mismo tipo de vía y nivel) se reutiliza: antes se creaba otro encima y quedaban tramos de largo cero y cruces falsos */
@@ -242,7 +242,7 @@
       const n = this._newNode(c.x, c.z); c.nodo = n.id; return n;
     }
     _newNode(x, z) { const n = { id: this.nid++, x, z, segs: new Set() }; this.nodes.set(n.id, n); return n; }
-    _newSeg(a, b, tipo, fijo, nuevo, nivel, alt, plano, pu, nom, de) { /* de = tramo del que sale: hereda límite, carril bus y desgaste */ const s = { id: this.sid++, a, b, tipo, fijo: !!fijo, nuevo: !!nuevo, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu && pu !== 'viga' ? pu : '', nom: nom || '', vl: de ? de.vl | 0 : 0, cb: de ? de.cb | 0 : 0, ds: de ? de.ds : nuevo ? 0 : undefined }; this.segs.set(s.id, s); this.nodes.get(a).segs.add(s.id); this.nodes.get(b).segs.add(s.id); return s; }
+    _newSeg(a, b, tipo, reg, nuevo, nivel, alt, plano, pu, nom, de) { /* de = tramo del que sale: hereda límite, carril bus y desgaste */ const s = { id: this.sid++, a, b, tipo, reg: !!reg, nuevo: !!nuevo, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu && pu !== 'viga' ? pu : '', nom: nom || '', vl: de ? de.vl | 0 : 0, cb: de ? de.cb | 0 : 0, ds: de ? de.ds : nuevo ? 0 : undefined }; this.segs.set(s.id, s); this.nodes.get(a).segs.add(s.id); this.nodes.get(b).segs.add(s.id); return s; }
     aplicar(plan, opts) {
       opts = opts || {};
       { /* trazo recto que reemplaza una vía vieja algo torcida: primero se endereza la vieja sobre la recta */
@@ -286,8 +286,8 @@
       const PU = [], moja = (i) => { const n = Math.max(2, Math.ceil(Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) / 8)); let w = 0; for (let k = 0; k <= n; k++) if (this.mundo.heightAt(V3.lerp(pts[i][0], pts[i + 1][0], k / n), V3.lerp(pts[i][1], pts[i + 1][1], k / n)) < WL + 0.3) w++; return w * 8; };
       for (let i = 0; i < pts.length - 1; i++) { let w = moja(i); if (!w) continue; let k = i; while (k < pts.length - 2) { const q = moja(k + 1); if (!q) break; w += q; k++; } const e = V3.puenteAuto(w, pts[i][0], pts[i][1]); for (; i <= k; i++) PU[i] = e; }
       for (let i = 0; i < pts.length - 1; i++) {
-        const p = this.plan(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], tipo, { libre: true, nivel: a.nivel | 0, alt: a.alt, pu: PU[i] });
-        if (p.ok) this.aplicar(p, { fijo: true, diferir: true }); /* quien llama rehace la red una sola vez al final: rehacerla por tramo iba hundiendo el terreno */
+        const p = this.plan(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], tipo, { region: true, nivel: a.nivel | 0, alt: a.alt, pu: PU[i] });
+        if (p.ok) this.aplicar(p, { region: true, diferir: true }); /* quien llama rehace la red una sola vez al final: rehacerla por tramo iba hundiendo el terreno */
       }
     }
     /* ---------- demoler ---------- */
@@ -373,7 +373,7 @@
         /* el tablero va de orilla a orilla a la altura de la calle, nunca por debajo del gálibo sobre el agua */
         for (let i = 0; i < n; i++) if (wet[i]) { let b = i; while (b < n - 1 && wet[b + 1]) b++; const ya = i > 0 ? ys[i - 1] : null, yb = b < n - 1 ? ys[b + 1] : null, A = ya == null ? (yb == null ? WL + 2.2 : yb) : ya, B = yb == null ? A : yb; for (let q = i; q <= b; q++) deck[q] = Math.max(WL + 2.2, A + (B - A) * (q - i + 1) / (b - i + 2)); i = b; }
         if (wet.some(Boolean)) for (let it = 0; it < 12; it++) for (let i = 1; i < n - 1; i++) { if (wet[i] || [wet[i - 1], wet[i + 1]].some(Boolean) || [wet[i - 2], wet[i + 2]].some((q) => q)) deck[i] = (deck[i - 1] + deck[i] * 2 + deck[i + 1]) / 4; }
-        const ch = { id: id++, tipo: c.tipo, pu: c.pu || 'viga', tp, cls: tp.cls, hw: tp.hw, na: c.nodes[0], nb: c.nodes[c.nodes.length - 1], nodes: c.nodes, segs: c.segs, pts, len: pts[n - 1].s }; { const L = c.segs.map((q) => this.segs.get(q)), d = L.filter((s) => s.ds != null); ch.vl = L[0].vl | 0; ch.cb = L[0].cb | 0; ch.ds = d.length ? d.reduce((a, s) => a + s.ds, 0) / d.length : undefined; }
+        const ch = { id: id++, tipo: c.tipo, pu: c.pu || 'viga', tp, cls: tp.cls, hw: tp.hw, na: c.nodes[0], nb: c.nodes[c.nodes.length - 1], nodes: c.nodes, segs: c.segs, pts, len: pts[n - 1].s }; { const L = c.segs.map((q) => this.segs.get(q)), d = L.filter((s) => s.ds != null); ch.reg = L.every((s) => s.reg); ch.vl = L[0].vl | 0; ch.cb = L[0].cb | 0; ch.ds = d.length ? d.reduce((a, s) => a + s.ds, 0) / d.length : undefined; }
         for (let i = 0; i < n; i++) { pts[i].y = wet[i] ? deck[i] : (dirty ? ys[i] : y[i]); pts[i].bridge = wet[i] ? 1 : 0; }
         ch.nivel = nvl;
         if (nvl) { /* elevada o túnel: perfil de altura con rampas hacia los nodos de otro nivel */
@@ -461,7 +461,7 @@
     uneCabos() {
       let n = 0;
       for (const nd of [...this.nodes.values()]) {
-        if (nd.segs.size !== 1 || !this.nodes.has(nd.id)) continue; const s0 = this.segs.get([...nd.segs][0]), t0 = TIPOS[s0.tipo]; if (!s0 || t0.cls !== 'via' || (s0.nivel | 0) || s0.fijo) continue;
+        if (nd.segs.size !== 1 || !this.nodes.has(nd.id)) continue; const s0 = this.segs.get([...nd.segs][0]), t0 = TIPOS[s0.tipo]; if (!s0 || t0.cls !== 'via' || (s0.nivel | 0)) continue;
         let best = null;
         for (const s of this.segs.values()) {
           if (s === s0 || s.a === nd.id || s.b === nd.id || TIPOS[s.tipo].cls !== 'via' || (s.nivel | 0)) continue;
@@ -562,7 +562,7 @@
     }
     /* ---------- guardado ---------- */
     toSave() {
-      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, n.sem] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
+      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, n.sem] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.reg ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
     }
     /* desgaste de cada tramo en centésimas, en el mismo orden que s; -1 = sin dato */
     _dsSave() { const L = [...this.segs.values()].map((s) => (s.ds == null ? -1 : Math.round(s.ds * 100))); return L.some((v) => v >= 0) ? L : undefined; }
@@ -571,7 +571,7 @@
       for (const [id, x, z, isl, sem] of d.n) this.nodes.set(id, { id, x, z, segs: new Set(), isl: isl | 0, sem: sem | 0 }); /* sem: control elegido por el jugador (ver fichacruce.js) */
       this.rotondas = (d.rot || []).map((r) => ({ x: r[0], z: r[1], r: r[2], tipo: r[3], monu: r[4] || '' }));
       this.descartados = 0; /* tramos omitidos al cargar por apuntar a un nodo que no existe (partida dañada) */
-      for (const [id, a, b, tipo, fijo, nivel, alt, plano, pu, nom] of d.s) { if (!this.nodes.has(a) || !this.nodes.has(b)) { this.descartados++; continue; } if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, fijo: !!fijo, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
+      for (const [id, a, b, tipo, reg, nivel, alt, plano, pu, nom] of d.s) { if (!this.nodes.has(a) || !this.nodes.has(b)) { this.descartados++; continue; } if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, reg: !!reg, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
       if (Array.isArray(d.ds)) d.s.forEach((q, i) => { const v = d.ds[i], sg = this.segs.get(q[0]); if (v >= 0 && sg) sg.ds = Math.min(1, v / 100); });
       for (const [id, vl, cb] of Array.isArray(d.nr) ? d.nr : []) { const s = this.segs.get(id); if (s) { s.vl = vl | 0; s.cb = cb ? 1 : 0; } }
       this.peajes = (Array.isArray(d.pj) ? d.pj : []).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])).map((p) => ({ x: p[0], z: p[1], t: Math.max(1, Math.min(3, p[2] | 0)) }));
