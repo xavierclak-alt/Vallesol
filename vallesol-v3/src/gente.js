@@ -59,10 +59,17 @@
   const OJO = [0.06, 0.05, 0.045];
   const ZAP = [0.22, 0.22, 0.24];
   const GEO = {
-    cab: unir([esf(0.095, 0.118, 0.088, 0, 0.115, 0), esf(0.018, 0.025, 0.018, 0.092, 0.09, 0), esf(0.012, 0.016, 0.012, 0.082, 0.125, -0.036, OJO), esf(0.012, 0.016, 0.012, 0.082, 0.125, 0.036, OJO), esf(0.02, 0.03, 0.04, -0.005, 0.012, 0)]),
+    cab: unir([esf(0.094, 0.115, 0.087, 0, 0.118, 0), esf(0.075, 0.07, 0.074, 0.012, 0.05, 0), esf(0.017, 0.026, 0.018, 0.09, 0.092, 0), esf(0.014, 0.02, 0.02, 0.083, 0.07, 0), esf(0.019, 0.032, 0.014, -0.004, 0.115, -0.088), esf(0.019, 0.032, 0.014, -0.004, 0.115, 0.088),
+      esf(0.011, 0.006, 0.03, 0.084, 0.153, -0.037, [0.14, 0.1, 0.08]), esf(0.011, 0.006, 0.03, 0.084, 0.153, 0.037, [0.14, 0.1, 0.08]), esf(0.009, 0.005, 0.03, 0.082, 0.047, 0, [0.5, 0.2, 0.2])]),
+    ojos: unir([esf(0.009, 0.0105, 0.0125, 0.084, 0.123, -0.037), esf(0.009, 0.0105, 0.0125, 0.084, 0.123, 0.037), esf(0.0085, 0.0085, 0.0085, 0.0905, 0.123, -0.037, [0.12, 0.08, 0.05]), esf(0.0085, 0.0085, 0.0085, 0.0905, 0.123, 0.037, [0.12, 0.08, 0.05])]),
+    barba: unir([esf(0.078, 0.07, 0.08, 0.008, 0.045, 0), esf(0.014, 0.018, 0.04, 0.083, 0.07, 0)]),
+    rizo: unir([esf(0.125, 0.12, 0.12, -0.02, 0.15, 0)]),
+    mono: unir([esf(0.045, 0.045, 0.045, -0.1, 0.19, 0)]),
+    col: unir([[(() => { const g = CIL(0.058, 0.066, 0.035, 10); g.translate(0, 0.0, 0); return g; })(), 1, 1, 1, 0, 0, 0]]),
+    cint: unir([[(() => { const g = CIL(1, 1, 0.035, 14); return g; })(), 0.098, 1, 0.168, 0, 0, 0]]),
     pel: unir([[CAPA, 0.1, 0.11, 0.094, -0.012, 0.148, 0], esf(0.075, 0.095, 0.088, -0.04, 0.105, 0)]),
     pelL: unir([esf(0.06, 0.21, 0.1, -0.08, -0.04, 0)]),
-    tor: unir([[(() => { const g = CIL(1, 0.82, 0.56, 12); g.translate(0, 0.28, 0); return g; })(), 0.11, 1, 0.185, 0, 0, 0], esf(0.105, 0.065, 0.2, 0, 0.54, 0), esf(0.1, 0.07, 0.17, 0, 0.02, 0)]),
+    tor: unir([[(() => { const g = CIL(1, 0.86, 0.54, 16); g.translate(0, 0.27, 0); return g; })(), 0.104, 1, 0.178, 0, 0, 0], esf(0.098, 0.05, 0.195, 0, 0.535, 0), esf(0.1, 0.075, 0.158, 0, 0.03, 0)]),
     pie: cajas([[-0.09, 0.09, -0.74, 0, -0.085, 0.085], [-0.09, 0.17, -0.85, -0.74, -0.085, 0.085, ZAP]]),
     bra: cajas([[-0.06, 0.06, -0.58, 0.03, -0.06, 0.06]]),
     muslo: unir([cuelga(0.1, 0.075, 0.42), esf(0.1, 0.1, 0.1, 0, 0, 0), esf(0.076, 0.076, 0.076, 0, -0.42, 0)]),
@@ -88,7 +95,7 @@
     corr: cajas([[0, 1, -0.006, 0.006, -0.006, 0.006]]),
     coche: cajas([[-0.3, 0.35, 0.3, 0.42, -0.2, 0.2], [-0.3, -0.26, 0.42, 0.82, -0.2, 0.2], [-0.3, 0.2, 0.7, 0.82, -0.2, 0.2], [-0.35, -0.3, 0.42, 0.95, -0.17, 0.17, [0.2, 0.2, 0.2]], [-0.28, -0.2, 0.08, 0.32, -0.23, -0.2, [0.15, 0.15, 0.15]], [-0.28, -0.2, 0.08, 0.32, 0.2, 0.23, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, -0.23, -0.2, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, 0.2, 0.23, [0.15, 0.15, 0.15]]]),
   };
-  const CAP = { cab: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4, pcuerpo: 1, ppata: 4, corr: 1, coche: 1 };
+  const CAP = { cab: 1, ojos: 1, barba: 1, rizo: 1, mono: 1, col: 1, cint: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4, pcuerpo: 1, ppata: 4, corr: 1, coche: 1 };
   const MAXF = V3.Perfil.ligero ? 300 : 800; /* APK: menos gente a la vez */
 
   /* ---------- tipos de persona ----------
@@ -105,6 +112,8 @@
     let t = 'adulto'; if (forz) t = forz; else if (esBici) t = 'bici'; else { const W = LISTA.map((k) => PERF[k].w * (V3.Etapas ? V3.Etapas.peso(k) : 1)); let r = rnd() * W.reduce((a, b) => a + b, 0); for (let q = 0; q < LISTA.length; q++) { const k = LISTA[q]; r -= W[q]; if (r <= 0) { t = k; break; } } }
     const P = PERF[t], gen = rnd() < 0.5 ? 1 : 0, an = t === 'anc';
     const look = { gen, piel: pick(PIEL), pelo: an ? (rnd() < 0.7 ? PELO[6 + (rnd() * 2 | 0)] : pick(PELO)) : pick(PELO), cam: pick(CAMISA), pan: pick(PANT), fal: gen && rnd() < 0.4 && t !== 'dep', mang: rnd() < 0.55, largo: gen && rnd() < 0.55, tel: rnd() < 0.32, zap: pick(ZAPATO), corto: rnd() < 0.18, sd: rnd() * 100, paso: 0.9 + rnd() * 0.2, k: 0.94 + rnd() * 0.12, acc: pick(CAMISA), bici: pick(BICI), perro: pick(PERRO), coche: pick(CARRO) };
+    look.pein = gen ? pick(['l', 'l', 'c', 'm', 'r']) : pick(['c', 'c', 'c', 'k', 'r']); if (t === 'anc' && !gen && rnd() < 0.4) look.pein = 'k'; look.largo = look.pein === 'l' || look.pein === 'm';
+    look.barba = !gen && look.pein !== 'k' && (t === 'adulto' || t === 'tur' || t === 'anc' || t === 'obr') && rnd() < 0.28; look.amb = 0.7 + rnd() * 0.6; look.inc = (rnd() - 0.4) * 0.07; look.cb = (rnd() - 0.5) * 0.16;
     look.gorra = (t === 'adulto' || t === 'estu' || t === 'dep' || t === 'tur') && rnd() < 0.13 ? pick(CAMISA) : null;
     look.abr = (t === 'anc' && rnd() < 0.4) || (t === 'ofi' && rnd() < 0.28) || (t === 'adulto' && rnd() < 0.07) ? pick(ABRIGO) : null;
     if (t === 'ofi') { look.cam = pick(TRAJE); look.pan = look.cam; look.mang = true; }
@@ -159,6 +168,7 @@
     const pierna = (q) => { const a1 = Math.sin(q) * amp + quieto * (q > ph + 1 ? 1 : -1), a2 = -((0.1 * mv) + flx * Math.max(0, Math.cos(q))) ; return [a1, a2, MUSLO * Math.cos(a1) + LPANT * Math.cos(a1 + a2) + ZPIE]; };
     const LI = pierna(ph), LD = pierna(ph + Math.PI), y = Math.max(LI[2], LD[2]);
     let lean = anc ? -0.14 : run ? -0.2 * mv : -0.03 * mv, tw = Math.sin(ph) * (run ? 0.22 : 0.12) * mv; /* torsión del torso opuesta a la cadera */
+    lean += L.inc || 0; const hl4 = lean * 0.4 + (L.cb || 0), amb = L.amb || 1;
     const tc = f.tipo === 'obr' && !f.bake ? NARANJA : L.cam, corto = L.corto && f.tipo !== 'obr' && f.tipo !== 'ofi', pc = L.pan;
     /* piernas con la cadera girada al contrario del torso */
     yaw(-tw * 0.6);
@@ -169,7 +179,7 @@
     if (L.fal && f.tipo !== 'obr') put('fal', 0, y + 0.03, 0, 0, L.cam);
     yaw(tw);
     /* brazos: oscilan al contrario de la pierna del mismo lado; el codo se dobla al ir hacia adelante */
-    let bD = -LD[0] * 1.15, bI = -LI[0] * 1.15, eD = 0.12 * mv + Math.max(0, bD) * 0.9, eI = 0.12 * mv + Math.max(0, bI) * 0.9;
+    let bD = -LD[0] * 1.15 * amb, bI = -LI[0] * 1.15 * amb, eD = 0.12 * mv + Math.max(0, bD) * 0.9, eI = 0.12 * mv + Math.max(0, bI) * 0.9;
     if (ps === 'martillar') { const g = Math.sin(ph * 1.6); bD = -1.0 + g * 0.8; eD = 1.1 - g * 0.5 + 0.2; bI = 0.5; eI = 0.7; lean = -0.14 + g * 0.05; }
     else if (ps === 'cargar') { bD = bI = 0.55; eD = eI = 1.1; lean = 0.06; }
     else if (ps === 'pintar') { const g = Math.sin(ph * 0.9); bD = 1.3 + g * 0.35; eD = 0.4; bI = 0.1; eI = 0.3; lean = -0.06; }
@@ -183,11 +193,12 @@
       const a1 = b + lean, a2 = a1 + e, ex = cx + rx(0, -BRA, a1), ey = cy + ry(0, -BRA, a1), wx = ex + rx(0, -ANTE, a2), wy = ey + ry(0, -ANTE, a2);
       put('brazoA', cx, cy, z, a1, f.tipo === 'obr' || L.mang || true ? tc : L.piel); put('ante', ex, ey, z, a2, mang); put('mano', wx, wy, z, a2, L.piel); hand.push([wx, wy - 0.05, z]);
     }
-    const hx2 = rx(0, 0.6, lean), hy2 = y + ry(0, 0.6, lean); put('cuello', hx2 - 0.01, hy2, 0, lean * 0.5, L.piel);
+    const hx2 = rx(0, 0.6, lean), hy2 = y + ry(0, 0.6, lean); put('cuello', hx2 - 0.01, hy2, 0, lean * 0.5, L.piel); if (!L.abr) put('col', hx2 - 0.008, hy2 + 0.005, 0, lean * 0.5, tc); if (!L.fal && !L.abr && !corto) put('cint', 0, y + 0.02, 0, lean, NEGRO, 1, 1, ancho);
     /* cabeza: acompaña el giro del torso y mira alrededor cuando está quieto */
     const mira = Math.sin(ph * 0.17 + L.sd) * 0.6 * (1 - mv) + Math.sin(ph * 0.4 + L.sd) * 0.08; yaw(tw + mira);
-    const hy = hy2 + 0.07, hxx = hx2 + 0.01; put('cab', hxx, hy, 0, lean * 0.4, L.piel, hs, hs, hs); put('pel', hxx, hy, 0, lean * 0.4, L.pelo, hs, hs, hs); if (L.largo) put('pelL', hxx, hy, 0, lean * 0.4, L.pelo, hs, hs, hs);
-    if (f.tipo === 'obr') put('casco', hxx, hy, 0, lean * 0.4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, lean * 0.4, L.gorra);
+    const hy = hy2 + 0.07, hxx = hx2 + 0.01; put('cab', hxx, hy, 0, hl4, L.piel, hs, hs, hs); put('ojos', hxx, hy, 0, hl4, f.bake ? BLANCO : BLANCO, hs, hs, hs);
+    if (L.pein === 'r') put('rizo', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); else if (L.pein !== 'k') put('pel', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.pein === 'm') put('mono', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.largo) put('pelL', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.barba) put('barba', hxx, hy, 0, hl4, L.pelo, hs, hs, hs);
+    if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
     yaw(tw);
     if (f.tipo === 'estu' || f.tipo === 'tur' || (nino && L.tel)) put(f.tipo === 'tur' ? 'mochG' : 'moch', 0, y + 0.04, 0, lean, L.acc);
     const hD = hand[1], hI = hand[0];
@@ -296,7 +307,7 @@
   /* una pasada del horneado: pase 1 = pesos de camisa/pantalón/piel (sin luz), pase 2 = luz y colores propios */
   function formaLook(t, gen, largo, ps) {
     const neutro = t === 'anc' ? new T.Color(0.45, 0.45, 0.45) : new T.Color(0.07, 0.05, 0.04), zb = new T.Color(0.5, 0.5, 0.5);
-    return { gen, piel: MS, pelo: neutro, cam: MT, pan: MP, fal: false, mang: t === 'ofi' || t === 'obr' || t === 'anc' || t === 'tur', largo: !!largo, tel: false, zap: zb, corto: t === 'dep', sd: 0, paso: 1, k: 1, acc: new T.Color(0.5, 0.4, 0.3), abr: null, gorra: null };
+    return { gen, piel: MS, pelo: neutro, cam: MT, pan: MP, fal: false, mang: t === 'ofi' || t === 'obr' || t === 'anc' || t === 'tur', largo: !!largo, tel: false, zap: zb, corto: t === 'dep', sd: 0, paso: 1, k: 1, acc: new T.Color(0.5, 0.4, 0.3), abr: null, gorra: null, pein: largo ? 'l' : 'c', barba: false, amb: 1, inc: 0, cb: 0 };
   }
   function hornea(n) {
     const sp = SPR, J = window.vallesol, R = J && J.renderer; if (!R || lam.depthTest === false) return; if (!sp.rtA) {
