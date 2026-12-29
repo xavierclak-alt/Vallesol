@@ -6,6 +6,18 @@ Todas las imágenes son capturas del propio juego.
 
 La app de Android ya no se actualiza sola. Hay un botón **Actualizar la app** en la pantalla de inicio y en el menú. Ver [Android](Android.md).
 
+## 29 de diciembre de 2026 · Trazado más simple
+- Al trazar una calle, el texto del cursor dice qué imán actúa (cruce, calle, autopista o paralela) además del ángulo.
+- Un toque suelto a menos de 4 m del último punto ya no borra el trazo: avisa. Para terminar: Intro, ✓ o doble clic rápido.
+- Rotonda, isleta, semáforo y mover cruce salen del panel de Trazar: se hacen tocando el cruce con 🔎 Inspeccionar.
+- Los lotes con esquinas agudas (menos de 60°) se retiran más para que los edificios no se pisen.
+
+## 29 de diciembre de 2026 · Tutoriales para pantallas táctiles
+En el teléfono y la tablet, el tutorial y las mini guías explican los gestos (un dedo, dos dedos, ✓, ✕, ↩) y señalan los botones por su dibujo: regalo 🎁, capas, campana 🔔, dinero Ⓥ.
+Además, en táctil: botones para girar el mapa (⟲ ⟳) y el elemento de un parque (↻), flechas de inclinar siempre visibles al centro del borde derecho, botones más grandes, la mini guía se cierra al tocar el mapa y los textos ya no hablan de teclas.
+## 28 de diciembre de 2026 · Logo nuevo
+El juego estrena su logo (el rombo de señal con edificios y una calle): aparece en la portada, en la pestaña del navegador y en el icono de la app.
+
 ## 28 de diciembre de 2026 · Policía, bomberos, tráfico y tutorial
 
 ### Servicios que llegan de verdad
