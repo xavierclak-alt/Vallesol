@@ -100,8 +100,8 @@
   }
   function drawFacade(kind) { const lit = false;
     const f = FAC[kind], S = 256, C = 64;
-    const cv = document.createElement('canvas'); cv.width = cv.height = S * 2; /* se dibuja al doble de detalle */
-    const g = cv.getContext('2d'); g.scale(2, 2);
+    const cv = document.createElement('canvas'); cv.width = cv.height = S * V3.Perfil.tex; /* PC: doble de detalle; APK: normal */
+    const g = cv.getContext('2d'); g.scale(V3.Perfil.tex, V3.Perfil.tex);
     let seed = 7; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
     if (lit) { g.fillStyle = '#000'; g.fillRect(0, 0, S, S); } else {
       g.fillStyle = f.base; g.fillRect(0, 0, S, S);
@@ -208,7 +208,7 @@
   function mkTex(cv, srgb) {
     const t = new T.CanvasTexture(cv);
     t.wrapS = t.wrapT = 1000; /* RepeatWrapping */
-    t.anisotropy = 8;
+    t.anisotropy = V3.Perfil.ligero ? 2 : 8;
     if (srgb) t.colorSpace = T.SRGBColorSpace;
     return t;
   }

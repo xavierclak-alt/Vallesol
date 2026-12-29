@@ -324,7 +324,7 @@
       if (o.roof !== false) {
         E.flat(poly, y1, V3.estiloKey && lote.parcelas ? E.techoC : o.roof || V3.tint('concreto', -0.12));
         if (o.parapeto !== false) { const c = o.parC || V3.tint('concreto', 0.1), n = poly.length, fl = flip(poly); for (let i = 0; i < n; i++) { if (o.edgeOK && !o.edgeOK(i)) continue; const a = poly[fl ? (i + 1) % n : i], b = poly[fl ? i : (i + 1) % n]; E.mb('plain').quad([a[0], y1, a[1]], [b[0], y1, b[1]], [b[0], y1 + 0.9, b[1]], [a[0], y1 + 0.9, a[1]], c, 1, 1); } }
-        if (o.azotea !== false && V3.estiloKey) E.azotea(poly, y1, o);
+        if (o.azotea !== false && V3.estiloKey && !V3.Perfil.ligero) E.azotea(poly, y1, o);
       }
     };
     /* azotea con vida: remate del parapeto y equipos de aire, ventilaciones, claraboyas y caseta de escalera (como en las referencias) */

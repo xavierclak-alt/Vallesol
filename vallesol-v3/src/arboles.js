@@ -107,7 +107,7 @@
       this.cap = cap || 14000;
       this.x = []; this.z = []; this.y = []; this.k = []; this.s = []; this.o = []; this.r = [];
       const malla = (lejos) => SPECIES.map((_, k) => {
-        const m = new T.InstancedMesh(build(k, lejos), V3.mat.tree, this.cap);
+        const m = new T.InstancedMesh(build(k, lejos || V3.Perfil.ligero), V3.mat.tree, this.cap);
         m.count = 0; m.castShadow = true; m.receiveShadow = false; m.frustumCulled = false; m.instanceMatrix.setUsage(T.DynamicDrawUsage);
         scene.add(m); return m;
       });
