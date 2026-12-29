@@ -2,6 +2,9 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Tutoriales para pantallas táctiles
+En el teléfono y la tablet, el tutorial y las mini guías explican los gestos (un dedo, dos dedos, ✓, ✕, ↩) y señalan los botones por su dibujo: regalo 🎁, capas, campana 🔔, dinero Ⓥ.
+
 ## 28 de diciembre de 2026 · Policía, bomberos, tráfico y tutorial
 
 ### Servicios que llegan de verdad

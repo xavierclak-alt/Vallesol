@@ -7,7 +7,7 @@
   const T = (d) => (d ? 'Toca' : 'Haz clic'), fin = (d) => (d ? ' y confirma con <b>✓</b>' : '');
   /* t título, dib dibujo, x(dedo) pasos */
   const G = {
-    calle: { t: 'Trazar una calle', dib: 'via', x: (d) => [`${T(d)} donde empieza.`, `${T(d)} donde termina${fin(d)}.`, 'Empieza sobre otra calle para unirlas. Cambia el trazo en la barra de abajo.'] },
+    calle: { t: 'Trazar una calle', dib: 'via', x: (d) => [`${T(d)} donde empieza.`, `${T(d)} donde termina${fin(d)}.`, 'Empieza sobre otra calle para unirlas. Cambia el trazo en la barra de abajo.'].concat(d ? ['Cancelar: toca <b>✕</b>. Quitar el último punto o deshacer: toca <b>↩</b>.'] : []) },
     curva: { t: 'Calle en curva', dib: 'curva', x: (d) => [`${T(d)} donde empieza.`, `${T(d)} hacia dónde se dobla.`, `${T(d)} donde termina${fin(d)}.`] },
     cruces: { t: 'Cambiar un cruce', dib: 'cruce', x: (d) => [`${T(d)} un cruce para usar esta herramienta.`, 'También puedes tocar un cruce sin herramienta: salen juntos semáforo, altos, rotonda y mover.'] },
     autopista: { t: 'Autopista', dib: 'via', x: (d) => ['Se traza como una calle, pero no lleva cruces ni edificios a los lados.', 'Para unirla con tus calles usa un <b>intercambio</b>, en este mismo menú.'] },
@@ -19,8 +19,8 @@
     editarL: { t: 'Cambiar o quitar lotes', dib: 'lote1', x: (d) => [`${T(d)} un lote que ya esté marcado.`, 'Al cambiarlo, su edificio se reconstruye con los ajustes nuevos.'] },
     servicio: { t: 'Colocar un servicio', dib: 'servicio', x: (d) => ['Ponlo junto a una calle: por ella llega a los vecinos.', `${T(d)} el sitio${fin(d)}.`, 'El mapa se pinta: <b>verde</b> ya tiene servicio, <b>rojo</b> lo necesita.'] },
     negocio: { t: 'Abrir un negocio', dib: 'negocio', x: (d) => ['Mira la <b>demanda</b> en su ficha antes de construir.', `${T(d)} un sitio cerca de sus clientes${fin(d)}.`] },
-    parque: { t: 'Diseñar un parque', dib: 'parque', x: (d) => ['Dibuja el terreno punto a punto y ciérralo en el primero.', 'Luego añade caminos, árboles, juegos y bancos.'] },
-    linea: { t: 'Crear una línea', dib: 'linea', x: (d) => [`${T(d)} cada parada en orden.`, 'Con dos o más, pulsa <b>Terminar línea</b>.', 'Ponlas cerca de casas y de trabajos.'] },
+    parque: { t: 'Diseñar un parque', dib: 'parque', x: (d) => [d ? 'Toca cada punto del terreno y vuelve a tocar el primero para cerrarlo.' : 'Dibuja el terreno punto a punto y ciérralo en el primero.', 'Luego añade caminos, árboles, juegos y bancos.'] },
+    linea: { t: 'Crear una línea', dib: 'linea', x: (d) => [`${T(d)} cada parada en orden.`, d ? 'Con dos o más, toca <b>Terminar línea</b>.' : 'Con dos o más, pulsa <b>Terminar línea</b> (o <b>Enter</b>).', 'Ponlas cerca de casas y de trabajos.'] },
     terreno: { t: 'Cambiar el terreno', dib: 'terreno', x: (d) => [`Arrastra ${d ? 'el dedo' : 'el ratón'} sobre el mapa.`, 'Se puede deshacer de una vez todo el trazo.'] },
     flora: { t: 'Plantar', dib: 'terreno', x: (d) => [`${T(d)} o arrastra sobre el terreno libre.`, 'Los árboles limpian el aire y bajan el ruido.'] },
     demoler: { t: 'Demoler', dib: 'demoler', x: (d) => [`${T(d)} lo que quieres quitar, o arrastra para quitar varios.`, 'Lo que está en rojo es lo que se va. Se puede deshacer.'] },
