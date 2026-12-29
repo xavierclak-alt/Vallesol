@@ -21,6 +21,8 @@ const {chromium}=require('playwright');
   },[d,pit]);
   const mal=r.difPct>1.5;if(mal)fallo++;console.log(n,JSON.stringify(r),mal?'FALLA':'ok');
  }
+ const eco=await p.evaluate(()=>{const j=window.vallesol,S=V3.Seguro,sim=j.sim,h=document.getElementById('hud');h&&h.classList.remove('oculto');const corre=(rep,lento)=>{S.f.repartido=rep;S.lento=lento;const d0=sim.dinero;sim.eco=0;for(let i=0;i<400;i++){S.lento=lento&&i%2===0;sim.update(.05,.05);}return sim.dinero-d0;};corre(false,false);/* la primera tanda arrastra cuentas pendientes de la carga: no cuenta */const a=corre(false,false),b=corre(true,true);S.f.repartido=true;S.lento=false;return {sinTruco:Math.round(a),conTruco:Math.round(b)};});
+ const okE=Math.abs(eco.sinTruco-eco.conTruco)<=Math.max(50,Math.abs(eco.sinTruco)*0.15);if(!okE)fallo++;console.log('economia',JSON.stringify(eco),okE?'ok':'FALLA');
  console.log('ERRORES',er.length,er.slice(0,3));if(er.length)fallo++;
  console.log(fallo?'FALLO':'TODO BIEN');await b.close();process.exit(fallo?1:0);
 })();

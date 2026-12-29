@@ -8,9 +8,10 @@
   const TRUCOS = [
     { id: 'recorte', n: 'Dibujar solo lo que se ve', d: 'Autos, gente y árboles fuera de la pantalla no se dibujan ni se mueven al detalle.' },
     { id: 'sombras', n: 'Sombras a ritmo propio', d: 'El mapa de sombras no se rehace en cada cuadro.' },
+    { id: 'repartido', n: 'Cuentas sin tirones', d: 'Si un cuadro va lento, las cuentas de servicios y dinero esperan al siguiente en vez de sumarse a él.' },
     { id: 'menudo', n: 'Ocultar detalles lejanos', d: 'Piezas pequeñas de servicios lejanos se esconden.' },
   ];
-  const PRESUPUESTO = { sim: 6, edificios: 4, dibujo: 14 }; /* ms por cuadro que no conviene pasar */
+  const PRESUPUESTO = { servicios: 25, sim: 6, edificios: 4, dibujo: 14 }; /* ms por cuadro que no conviene pasar */
   const S = V3.Seguro = {
     TRUCOS, f: {}, _err: {}, _t: {}, _mem: 0, _bajo: 0,
     on(id) { return this.f[id] !== false; },
@@ -31,7 +32,8 @@
       return L.join('<br>');
     },
     /* cada cuadro: vigila la memoria. Pasa del 85 % del tope de JavaScript → baja un nivel de calidad y guarda */
-    cuadro(j, dt) {
+    cuadro(j, dt, real) {
+      this.lento = (real || dt) > 0.045; /* el cuadro anterior tardó más de 45 ms */
       if ((this._mem += dt) < 5) return; this._mem = 0; const m = performance.memory; if (!m || !m.jsHeapSizeLimit) return;
       if (m.usedJSHeapSize > m.jsHeapSizeLimit * 0.85) this.recupera(j, 'Poca memoria');
     },
