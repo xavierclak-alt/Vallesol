@@ -43,10 +43,10 @@
     }
     terminar() {
       const l = this.cur; this.cur = null; if (!l) return;
-      if (l.paradas.length < 2) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += TIPOS[l.tipo || 'bus'].costoP; } if (l.paradas.length) this.j.aviso('Una línea necesita al menos 2 paradas: cancelada y reembolsada'); return; }
+      if (l.paradas.length < 2) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(TIPOS[l.tipo || 'bus'].costoP); } if (l.paradas.length) this.j.aviso('Una línea necesita al menos 2 paradas: cancelada y reembolsada'); return; }
       if (!l.nombre) l.nombre = TIPOS[l.tipo || 'bus'].n + ' ' + (this.lineas.filter((q) => (q.tipo || 'bus') === (l.tipo || 'bus')).length + 1); l.paradas.forEach((q, i) => { if (/^(Parada|Estación|Muelle) \d+$/.test(q.nombre || '')) q.nombre = (l.tipo === 'bus' || l.tipo === 'tranvia' ? 'Parada ' : l.tipo === 'ferry' ? 'Muelle ' : 'Estación ') + (i + 1); V3.Estaciones.marcador(this.j, l, q); });
-      if (l.tipo === 'tranvia') { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += TIPOS.tranvia.costoP; } this.j.aviso('Las paradas de tranvía deben estar unidas por calles con carril de tranvía: línea cancelada y reembolsada'); return; } this.lineas.push(l); }
-      else if (V3.Elev.es(l.tipo)) { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += q.pago || TIPOS[l.tipo].costoP; } this._quitaVeh(l); this.j.aviso(V3.Elev.porque[l.tipo] + ': línea cancelada y reembolsada'); return; } this.lineas.push(l); if (l.tipo === 'tele') this.j.manz.recalc(); }
+      if (l.tipo === 'tranvia') { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(TIPOS.tranvia.costoP); } this.j.aviso('Las paradas de tranvía deben estar unidas por calles con carril de tranvía: línea cancelada y reembolsada'); return; } this.lineas.push(l); }
+      else if (V3.Elev.es(l.tipo)) { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(q.pago || TIPOS[l.tipo].costoP); } this._quitaVeh(l); this.j.aviso(V3.Elev.porque[l.tipo] + ': línea cancelada y reembolsada'); return; } this.lineas.push(l); if (l.tipo === 'tele') this.j.manz.recalc(); }
       else { this.lineas.push(l); this._ruta(l); } this.j.aviso(TIPOS[l.tipo || 'bus'].n + ': línea ' + this.lineas.length + ' creada con ' + l.paradas.length + ' paradas'); this._cambio();
     }
     _cambio() { this.n++; const S = this.j.servicios; if (S) { S.calcular(this.j.sim.pop, this.j.sim.empleos); } }
@@ -62,7 +62,7 @@
     }
     quitarLinea(l) {
       const TP = TIPOS[l.tipo || 'bus']; if (l === this.cur) this.cur = null; else { const i = this.lineas.indexOf(l); if (i < 0) return; this.lineas.splice(i, 1); }
-      for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += Math.round(TP.costoP * 0.5); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); this.j.aviso('Línea eliminada (se devolvió la mitad del costo de las paradas)'); this._cambio();
+      for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(Math.round(TP.costoP * 0.5)); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); this.j.aviso('Línea eliminada (se devolvió la mitad del costo de las paradas)'); this._cambio();
     }
     /* cambia una estación de metro entre subterránea y de superficie: se reconstruye la estación y se recalcula la ruta */
     cambiarDis(l, q, d) { if ((l.tipo || 'bus') !== 'metro' || !V3.Estaciones.DIS[d]) return; this._quitaVeh(l); V3.Estaciones.quitar(this.j, q); q.dis = d === 'clasico' ? undefined : d; this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); }

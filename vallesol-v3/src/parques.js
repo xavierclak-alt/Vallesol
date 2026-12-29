@@ -277,7 +277,7 @@
       const cm = CAMINOS[pp.mat], L = largo(suavizar(pp.pts)), costo = Math.round(L * cm.c);
       if (pp.it.pk.paths.length >= 40) { J.aviso('Ya tiene demasiados caminos'); return; } if (!J.sim.puede(costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(costo) + ')'); return; }
       J.sim.gasto(costo); const it = pp.it, tr = { m: pp.mat, pts: pp.pts.map((q) => [+q[0].toFixed(2), +q[1].toFixed(2)]) }; it.pk.paths.push(tr); this._pintarParque(it);
-      J.aviso(cm.n + ': ' + Math.round(L) + ' m por ' + V3.fmtMoney(costo)); J._undoPush && J._undoPush('Camino', () => { const i = it.pk.paths.indexOf(tr); if (i >= 0 && this.items.includes(it)) { it.pk.paths.splice(i, 1); this._pintarParque(it); J.sim.dinero += costo; } });
+      J.aviso(cm.n + ': ' + Math.round(L) + ' m por ' + V3.fmtMoney(costo)); J._undoPush && J._undoPush('Camino', () => { const i = it.pk.paths.indexOf(tr); if (i >= 0 && this.items.includes(it)) { it.pk.paths.splice(i, 1); this._pintarParque(it); J.sim.devuelve(costo); } });
     },
     /* dónde cae un elemento: pegado al borde de un camino si es pequeño y está cerca; dentro del parque y sin chocar */
     _pkPose(it, e, h) {
@@ -295,14 +295,14 @@
       const q = this._pkPose(it, e, h); if (!q.ok) { J.aviso(q.mal); return; } if (!J.sim.puede(c.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(c.costo) + ')'); return; }
       J.sim.gasto(c.costo); const p = { e, u: q.u, v: q.v, a: +q.a.toFixed(4) }, n0 = it.st ? it.st.nivel : 1; it.pk.props.push(p); this._pintarParque(it);
       if (it.st.nivel > n0) J.aviso('¡El parque subió a «' + NIVELES[it.st.nivel - 1] + '»! Ahora vienen de hasta ' + V3.Alcance.texto(it.def, this.minDe(it))); else J.aviso(c.n + ' colocado · ' + NIVELES[it.st.nivel - 1] + ' (' + it.st.sc.toFixed(1) + ' puntos' + (it.st.sig ? ', faltan ' + it.st.sig.toFixed(1) + ' para subir' : '') + ')');
-      J._undoPush && J._undoPush(c.n, () => { const i = it.pk.props.indexOf(p); if (i >= 0 && this.items.includes(it)) { it.pk.props.splice(i, 1); this._pintarParque(it); J.sim.dinero += c.costo; } });
+      J._undoPush && J._undoPush(c.n, () => { const i = it.pk.props.indexOf(p); if (i >= 0 && this.items.includes(it)) { it.pk.props.splice(i, 1); this._pintarParque(it); J.sim.devuelve(c.costo); } });
     },
     _pkQuitar(h) {
       const J = this.j, it = this.parqueDe(h.x, h.z, 0.5); if (!it) { J.aviso('Haz clic sobre un elemento o camino de un parque'); return; } const [u, v] = aLocal(it, h.x, h.z);
       let bi = -1, bd = 1e9; it.pk.props.forEach((p, i) => { const c = CAT[p.e], d = Math.hypot(u - p.u, v - p.v); if (d < Math.max(c.w, c.d) / 2 + 0.6 && d < bd) { bd = d; bi = i; } });
-      if (bi >= 0) { const p = it.pk.props[bi], c = CAT[p.e]; it.pk.props.splice(bi, 1); this._pintarParque(it); J.sim.dinero += Math.round(c.costo * 0.5); J.aviso(c.n + ' quitado (se recupera el 50 %)'); J._undoPush && J._undoPush('Quitar ' + c.n, () => { if (this.items.includes(it)) { J.sim.dinero -= Math.round(c.costo * 0.5); it.pk.props.push(p); this._pintarParque(it); } }); return; }
+      if (bi >= 0) { const p = it.pk.props[bi], c = CAT[p.e]; it.pk.props.splice(bi, 1); this._pintarParque(it); J.sim.devuelve(Math.round(c.costo * 0.5)); J.aviso(c.n + ' quitado (se recupera el 50 %)'); J._undoPush && J._undoPush('Quitar ' + c.n, () => { if (this.items.includes(it)) { J.sim.gasto(Math.round(c.costo * 0.5)); it.pk.props.push(p); this._pintarParque(it); } }); return; }
       const tr = trazos(it); let bt = -1; bd = 1e9; tr.forEach((t, i) => { const q = cercaDeTrazo(t.pts, u, v); if (q && q.d < t.hw + 0.4 && q.d < bd) { bd = q.d; bt = i; } });
-      if (bt >= 0) { const p = it.pk.paths[bt], cm = CAMINOS[p.m]; it.pk.paths.splice(bt, 1); this._pintarParque(it); J.sim.dinero += Math.round(largo(suavizar(p.pts)) * cm.c * 0.5); J.aviso('Camino quitado (se recupera el 50 %)'); return; }
+      if (bt >= 0) { const p = it.pk.paths[bt], cm = CAMINOS[p.m]; it.pk.paths.splice(bt, 1); this._pintarParque(it); J.sim.devuelve(Math.round(largo(suavizar(p.pts)) * cm.c * 0.5)); J.aviso('Camino quitado (se recupera el 50 %)'); return; }
       J.aviso('Ahí no hay ningún elemento ni camino');
     },
 

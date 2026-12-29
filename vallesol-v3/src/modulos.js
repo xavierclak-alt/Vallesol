@@ -137,7 +137,7 @@
       J.sim.gasto(def.costo); J.mundo.levelObb({ x: q.x, z: q.z, rot: q.rot, w: q.w + 2, d: q.d + 2 }, q.y0 - 0.05, 2.5);
       const mo = this._crearMod(it, def, q.u, q.v); J.manz.recalc(); J.edificios.dirtyOverlay = true; this._cambioMod(it); V3.Ev && V3.Ev.emit && V3.Ev.emit('servicio', { id: it.id, cat: it.def.cat });
       J.aviso(it.def.n + ': ' + def.n.toLowerCase() + ' construido' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : ''));
-      J._undoPush && J._undoPush(def.n, () => { if (it.mods.includes(mo)) { const n = it.veh; this.quitarMod(mo); J.sim.dinero += def.costo + (VEH[it.id] ? (n - it.veh) * VEH[it.id].costo * 0.5 : 0); } }); return true;
+      J._undoPush && J._undoPush(def.n, () => { if (it.mods.includes(mo)) { const n = it.veh; this.quitarMod(mo); J.sim.devuelve(def.costo + (VEH[it.id] ? (n - it.veh) * VEH[it.id].costo * 0.5 : 0)); } }); return true;
     },
     _crearMod(it, def, u, v) {
       const J = this.j, q = this._pose(it, u, v, def.w, def.d), mo = { uid: this.nid++, id: def.id, def, ...q, padre: it, group: new T.Group() }; mo.ownerId = 1900000 + mo.uid;

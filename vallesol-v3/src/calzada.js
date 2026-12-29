@@ -77,12 +77,12 @@
       else if (t.m === 'asfalto') { if ((ch.ds || 0) < 0.08) { if (first) j.aviso('Esta calle está en buen estado'); return; } this.reasfaltar(j, ch, first); }
       else if (t.m === 'peaje' && first) this.ponerPeaje(j, c);
     },
-    reasfaltar(j, ch, avisa) { const n = costoAsf(ch), d = ch.ds; if (!j.sim.puede(n)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(n) + ')'); return false; } j.sim.gasto(n); this._ds(j, ch, 0); j._undoPush('reasfaltar', () => { if (j.calles.chains.includes(ch)) { this._ds(j, ch, d); j.sim.dinero += n; } }); if (avisa) j.aviso(nombre(j, ch) + ' reasfaltada por ' + V3.fmtMoney(n)); return true; },
+    reasfaltar(j, ch, avisa) { const n = costoAsf(ch), d = ch.ds; if (!j.sim.puede(n)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(n) + ')'); return false; } j.sim.gasto(n); this._ds(j, ch, 0); j._undoPush('reasfaltar', () => { if (j.calles.chains.includes(ch)) { this._ds(j, ch, d); j.sim.devuelve(n); } }); if (avisa) j.aviso(nombre(j, ch) + ' reasfaltada por ' + V3.fmtMoney(n)); return true; },
     _ds(j, ch, v) { ch.ds = v; ch._dg = v; for (const q of ch.segs) { const s = j.calles.segs.get(q); if (s) s.ds = v; } this._k = ''; },
     ponerPeaje(j, c) {
       const C = j.calles, ch = c.ch, x = c.p.x, z = c.p.z; C.peajes = C.peajes || []; if (ch.rot || ch.tp.rampa || ch.tipo === 'callejon') { j.aviso('Pon el peaje en una calle, carretera o autopista'); return; } if (c.p.tunel) { j.aviso('El pórtico no cabe en un túnel'); return; }
       const ya = C.peajes.find((p) => Math.hypot(p.x - x, p.z - z) < 90); if (ya) { j.aviso('Ya hay un peaje a menos de 90 m'); return; } if (Math.min(c.p.s, ch.len - c.p.s) < 14 && ch.len > 40) { j.aviso('Demasiado cerca del cruce'); return; }
-      if (!j.sim.puede(PEAJE)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(PEAJE) + ')'); return; } j.sim.gasto(PEAJE); const p = { x: +x.toFixed(1), z: +z.toFixed(1), t: 2 }; C.peajes.push(p); this.cambio(j); this.enganchar(j); j.aviso('Peaje en ' + nombre(j, ch) + '. El precio se cambia en ⚖️ Gobierno → Tránsito'); j._undoPush('peaje', () => { if (this.quitarPeaje(j, p, true)) j.sim.dinero += PEAJE; });
+      if (!j.sim.puede(PEAJE)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(PEAJE) + ')'); return; } j.sim.gasto(PEAJE); const p = { x: +x.toFixed(1), z: +z.toFixed(1), t: 2 }; C.peajes.push(p); this.cambio(j); this.enganchar(j); j.aviso('Peaje en ' + nombre(j, ch) + '. El precio se cambia en ⚖️ Gobierno → Tránsito'); j._undoPush('peaje', () => { if (this.quitarPeaje(j, p, true)) j.sim.devuelve(PEAJE); });
     },
     quitarPeaje(j, p, callado) { const L = j.calles.peajes || [], i = L.indexOf(p); if (i < 0) return false; L.splice(i, 1); this.cambio(j); this.enganchar(j); if (!callado) j.aviso('Peaje quitado'); return true; },
     tarifa(j, p, t) { p.t = t; this.cambio(j); this.enganchar(j); },

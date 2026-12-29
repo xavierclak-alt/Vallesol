@@ -52,7 +52,7 @@
     _vota(j) {
       const v = Math.round(cl(this.previsto(j) + (Math.random() - 0.5) * 5, 1, 99) * 10) / 10, gana = v >= 50, r = this.res, G = r.G.map((g) => ({ ...g, v: cl(g.v + (v - this.ap) + (Math.random() - 0.5) * 6, 1, 99) })), n = RIV[this.riv]; let pr = [];
       for (const p of this.prom.filter((q) => q.f)) { const ok = this.cumplida(j, p); pr.push({ ...p, ok }); this.extra += ok ? 5 : -7; } this.prom = gana ? this.prom.filter((q) => !q.f).map((q) => ({ ...q, f: Math.round(j.sim.fecha) })) : []; this.hist.push({ f: Math.round(j.sim.fecha), v, g: gana ? 1 : 0, n: n[0] }); this.hist = this.hist.slice(-6);
-      this.extra += gana ? 3 : 8; /* tras perder, los vecinos dan un respiro */ this.premio = gana ? (v >= 55 ? 20 : 0) : -20; this.extra = cl(this.extra, -25, 25); this.cam = false; this.g = 0; this.sig = j.sim.fecha + MANDATO * 200; const bono = gana && !j.sim.ilimitado ? Math.round(j.sim.pop * 1.5) : 0; if (bono) j.sim.dinero += bono;
+      this.extra += gana ? 3 : 8; /* tras perder, los vecinos dan un respiro */ this.premio = gana ? (v >= 55 ? 20 : 0) : -20; this.extra = cl(this.extra, -25, 25); this.cam = false; this.g = 0; this.sig = j.sim.fecha + MANDATO * 200; const bono = gana && !j.sim.ilimitado ? Math.round(j.sim.pop * 1.5) : 0; if (bono) j.sim.cobra(bono);
       j.aviso(gana ? '🗳️ Ganaste las elecciones con el ' + String(v).replace('.', ',') + ' %' : '🗳️ Perdiste las elecciones: ' + String(v).replace('.', ',') + ' %'); if (V3.Audio) V3.Audio.sfx(gana ? 'fin' : 'error'); this._resultado(j, { v, gana, G, n, pr, bono }); V3.Gob.refrescar();
     },
     _resultado(j, o) {
