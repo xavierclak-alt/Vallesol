@@ -100,6 +100,14 @@
 
   /* ---------- tipos de persona ----------
      s = escala, vel = factor de velocidad, cad = pasos por metro (cadencia), w = frecuencia al aparecer */
+  /* modelo real (CC0): una pieza por sexo × pose × región de color */
+  const RMOD = ['cam', 'ant', 'pan', 'piel', 'pelo', 'zap'];
+  if (V3.GenteDatos) for (const sx of ['m', 'f']) for (let po = 0; po < 5; po++) for (const r of RMOD) {
+    const bin = atob(V3.GenteDatos[sx][r][po]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const q = new Int16Array(u.buffer), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] * 0.4167 / 5000;
+    const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(p, 3)); ge.computeVertexNormals();
+    const col = new Float32Array(p.length).fill(1); ge.setAttribute('color', new T.BufferAttribute(col, 3)); GEO['h' + sx + po + r] = ge; CAP['h' + sx + po + r] = 1;
+  }
   const PERF = {
     adulto: { w: 24, s: 1, vel: 1, cad: 4.4 }, ofi: { w: 11, s: 1, vel: 1.1, cad: 4.4 }, estu: { w: 9, s: 0.94, vel: 1.05, cad: 4.6 }, nino: { w: 7, s: 0.6, vel: 0.9, cad: 6.4 },
     anc: { w: 8, s: 0.95, vel: 0.62, cad: 5.0 }, dep: { w: 6, s: 1, vel: 2.1, cad: 2.7 }, obr: { w: 4, s: 1.02, vel: 1, cad: 4.4 }, tur: { w: 4, s: 1, vel: 0.8, cad: 4.6 },
@@ -166,18 +174,19 @@
     /* marcha: muslo que oscila, rodilla que se dobla al avanzar la pierna, pie que se levanta; el cuerpo sube y baja según la pierna más estirada */
     const amp = (run ? 0.95 : nino ? 0.5 : anc ? 0.3 : 0.44) * mv * L.paso, flx = (run ? 1.3 : anc ? 0.45 : 0.8) * mv, quieto = Math.sin(f.ph * 0.2 + L.sd) * 0.025 * (1 - mv);
     const pierna = (q) => { const a1 = Math.sin(q) * amp + quieto * (q > ph + 1 ? 1 : -1), a2 = -((0.1 * mv) + flx * Math.max(0, Math.cos(q))) ; return [a1, a2, MUSLO * Math.cos(a1) + LPANT * Math.cos(a1 + a2) + ZPIE]; };
-    const LI = pierna(ph), LD = pierna(ph + Math.PI), y = Math.max(LI[2], LD[2]);
+    const usa = !!(V3.GenteDatos && GEO.hm0cam), LI = pierna(ph), LD = pierna(ph + Math.PI), y = usa ? 0.833 : Math.max(LI[2], LD[2]);
     let lean = anc ? -0.14 : run ? -0.2 * mv : -0.03 * mv, tw = Math.sin(ph) * (run ? 0.22 : 0.12) * mv; /* torsión del torso opuesta a la cadera */
     lean += L.inc || 0; const hl4 = lean * 0.4 + (L.cb || 0), amb = L.amb || 1;
     const tc = f.tipo === 'obr' && !f.bake ? NARANJA : L.cam, corto = L.corto && f.tipo !== 'obr' && f.tipo !== 'ofi', pc = L.pan;
     /* piernas con la cadera girada al contrario del torso */
+    if (!usa) {
     yaw(-tw * 0.6);
     for (const [pl, z] of [[LI, -0.1 * ancho], [LD, 0.1 * ancho]]) {
       const [a1, a2] = pl, kx = rx(0, -MUSLO, a1), ky = ry(0, -MUSLO, a1), t2 = a1 + a2, axx = kx + rx(0, -LPANT, t2), ayy = ky + ry(0, -LPANT, t2);
       put('muslo', 0, y, z, a1, pc); put('pant', kx, y + ky, z, t2, corto ? L.piel : pc); put('zap', axx, y + ayy, z, -t2 * 0.55 + 0.05, L.zap);
     }
     if (L.fal && f.tipo !== 'obr') put('fal', 0, y + 0.03, 0, 0, L.cam);
-    yaw(tw);
+    yaw(tw); }
     /* brazos: oscilan al contrario de la pierna del mismo lado; el codo se dobla al ir hacia adelante */
     let bD = -LD[0] * 1.15 * amb, bI = -LI[0] * 1.15 * amb, eD = 0.12 * mv + Math.max(0, bD) * 0.9, eI = 0.12 * mv + Math.max(0, bI) * 0.9;
     if (ps === 'martillar') { const g = Math.sin(ph * 1.6); bD = -1.0 + g * 0.8; eD = 1.1 - g * 0.5 + 0.2; bI = 0.5; eI = 0.7; lean = -0.14 + g * 0.05; }
@@ -188,6 +197,16 @@
     else if (mv < 0.3) { bD = bI = Math.sin(ph * 0.3 + L.sd) * 0.04; eD = eI = 0.12; }
     if (f.tipo === 'coche') { bD = bI = 0.5; eD = eI = 0.55; }
     const cx = rx(0, 0.58, lean), cy = y + ry(0, 0.58, lean), mang = (L.mang || f.tipo === 'obr') ? tc : L.piel, hand = [];
+    let hy, hxx;
+    if (usa) { /* modelo real: pose según la fase del paso; cadera a 0,83 m */
+      const cic = (((ph % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2), po = mv < 0.3 ? 0 : 1 + ((cic * 4) | 0) % 4, pre = 'h' + (L.gen ? 'f' : 'm') + po, top = L.abr && !f.bake ? L.abr : tc;
+      yaw(tw * 0.5);
+      put(pre + 'cam', 0, y, 0, lean, top); put(pre + 'ant', 0, y, 0, lean, (L.mang || f.tipo === 'obr' || L.abr) ? top : L.piel); put(pre + 'pan', 0, y, 0, lean, L.pan);
+      put(pre + 'piel', 0, y, 0, lean, L.piel); put(pre + 'pelo', 0, y, 0, lean, L.pelo); put(pre + 'zap', 0, y, 0, lean, L.zap);
+      for (const [b, z] of [[bI, -0.24], [bD, 0.24]]) { const a1 = b + lean; hand.push([0.55 * Math.sin(a1), y + 0.65 - 0.55 * Math.cos(a1), z]); }
+      hy = y + ry(0, 0.8, lean) - 0.118; hxx = rx(0, 0.8, lean) + 0.01;
+      if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
+    } else {
     put('tor', 0, y, 0, lean, tc, 1, 1, ancho); if (L.abr) put('abr', 0, y, 0, lean, L.abr, 1, 1, ancho);
     for (const [b, e, z] of [[bI, eI, -0.26 * ancho], [bD, eD, 0.26 * ancho]]) {
       const a1 = b + lean, a2 = a1 + e, ex = cx + rx(0, -BRA, a1), ey = cy + ry(0, -BRA, a1), wx = ex + rx(0, -ANTE, a2), wy = ey + ry(0, -ANTE, a2);
@@ -196,9 +215,10 @@
     const hx2 = rx(0, 0.6, lean), hy2 = y + ry(0, 0.6, lean); put('cuello', hx2 - 0.01, hy2, 0, lean * 0.5, L.piel); if (!L.abr) put('col', hx2 - 0.008, hy2 + 0.005, 0, lean * 0.5, tc); if (!L.fal && !L.abr && !corto) put('cint', 0, y + 0.02, 0, lean, NEGRO, 1, 1, ancho);
     /* cabeza: acompaña el giro del torso y mira alrededor cuando está quieto */
     const mira = Math.sin(ph * 0.17 + L.sd) * 0.6 * (1 - mv) + Math.sin(ph * 0.4 + L.sd) * 0.08; yaw(tw + mira);
-    const hy = hy2 + 0.07, hxx = hx2 + 0.01; put('cab', hxx, hy, 0, hl4, L.piel, hs, hs, hs); put('ojos', hxx, hy, 0, hl4, f.bake ? BLANCO : BLANCO, hs, hs, hs);
+    hy = hy2 + 0.07; hxx = hx2 + 0.01; put('cab', hxx, hy, 0, hl4, L.piel, hs, hs, hs); put('ojos', hxx, hy, 0, hl4, f.bake ? BLANCO : BLANCO, hs, hs, hs);
     if (L.pein === 'r') put('rizo', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); else if (L.pein !== 'k') put('pel', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.pein === 'm') put('mono', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.largo) put('pelL', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.barba) put('barba', hxx, hy, 0, hl4, L.pelo, hs, hs, hs);
     if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
+    }
     yaw(tw);
     if (f.tipo === 'estu' || f.tipo === 'tur' || (nino && L.tel)) put(f.tipo === 'tur' ? 'mochG' : 'moch', 0, y + 0.04, 0, lean, L.acc);
     const hD = hand[1], hI = hand[0];

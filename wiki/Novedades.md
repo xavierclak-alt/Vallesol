@@ -3,6 +3,10 @@
 Todas las imágenes son capturas del propio juego.
 
 ## 29 de diciembre de 2026 · Peatones más realistas
+Los peatones usan ahora un cuerpo humano real (CC0, de Quaternius) aligerado: proporciones realistas, pasos de verdad y ropa moderna que cambia de color por persona.
+
+![Peatones con el modelo real](img/peatones-modelo-real.jpg)
+
 Los peatones ya no son cajas: tienen cuerpo redondeado con cabeza, cuello, hombros, rodillas, codos, manos, cara, pelo (corto, largo), gorra, casco de obra y abrigo. Cerca de la cámara se dibujan con el modelo detallado; más lejos el propio juego los convierte en figuras planas que él mismo dibuja al empezar (8 direcciones y 5 pasos), teñidas con la ropa y la piel de cada persona, así que se ven igual desde lejos sin pesar. No se cargan imágenes de fuera. En la app de Android (perfil APK) las figuras son más chicas, hay menos modelos detallados a la vez (28 m en vez de 45 m) y menos peatones dibujados (700 en vez de 1800). Los perros, cochecitos y ciclistas siguen con su modelo hasta 120 m.
 
 ![Multitud de peatones: modelos cerca y figuras planas lejos](img/peatones-multitud.jpg)
