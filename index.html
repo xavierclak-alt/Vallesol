@@ -422,9 +422,6 @@ input:focus,select:focus{outline:0;border-color:var(--ac);box-shadow:0 0 0 3px r
 .card .nm{font-size:12.5px;font-weight:600;line-height:1.2;padding:0 2px 2px}.card .nm em{font-style:normal;display:block;font-size:10.5px;font-weight:500}
 .card .cand{position:absolute;top:10px;right:10px;font-size:14px}
 .vacio{grid-column:1/-1;color:var(--mu);text-align:center;padding:20px}
-#toolChip{position:absolute;bottom:16px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:8px 10px 8px 16px;border-radius:99px;background:var(--p);border:1px solid var(--b);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:11}
-#toolChip.anim{animation:subeIn .3s var(--e)}#toolChip .ci{font-size:20px}#toolChip b{display:block;font-size:14px}#toolChip small{color:var(--mu);font-size:11.5px}
-#toolChip .x{width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--tx);border:0;cursor:pointer}#toolChip .x:hover{background:rgba(255,120,100,.4)}
 /* auto-ocultar: el riel sale por la izquierda */
 #riel.uiOculta{translate:-90px -50%}#fly.uiOculta{translate:-120px -50%}
 .uiTab.aba{left:0;top:50%;bottom:auto;width:14px;height:84px;margin:-42px 0 0 0;border-radius:0 12px 12px 0}.uiTab.aba::after{left:5px;right:auto;top:30px;bottom:auto;width:3px;height:24px}
@@ -522,7 +519,6 @@ body:has(#fly:not(.oculto)) #reglasZona{left:440px!important}
 #reglasZona .rzFila{margin-bottom:4px}
 #reglasZona #rzExtra{display:block}
 #reglasZona.uiOculta{translate:0 220px!important}
-#toolChip{left:84px;bottom:16px;translate:none}
 #aviso{bottom:78px!important}
 @media (max-width:760px){body:has(#fly:not(.oculto)) #reglasZona,#reglasZona{left:72px!important;height:150px}}
 /* ajustes de lote: versión compacta */
@@ -588,7 +584,6 @@ html body:has(#hud):has(#hud) #reglasZona label.alt{justify-content:space-betwee
 html body:has(#hud):has(#hud) #reglasZona select,html body:has(#hud):has(#hud) #reglasZona input{width:130px;font-size:12.5px;padding:5px 7px}
 html body:has(#hud):has(#hud) #reglasZona #rzTipo{display:flex!important;flex-direction:column;gap:8px}
 html body:has(#hud):has(#hud) #nivelVia.uiOculta,html body:has(#hud):has(#hud) #reglasZona.uiOculta{translate:0 140%!important}
-#toolChip{left:84px;bottom:14px}
 #aviso{bottom:70px!important}
 @media (pointer:coarse){
   html body:has(#hud):has(#hud) #nivelVia{right:12px!important;width:340px!important}
@@ -635,24 +630,9 @@ html body:has(#hud):has(#hud) #nivelVia,html body:has(#hud):has(#hud) #reglasZon
 html body:has(#hud):has(#hud):has(#consejo.on) :is(#nivelVia,#reglasZona)
 html body:has(#hud):has(#hud) #panelVistas,html body:has(#hud):has(#hud) #inspector{top:60px}
 /* ② para todo lo demás (servicios, parques, terreno, demoler…): ficha de la herramienta + cambio rápido entre las de su grupo */
-#opcGen{position:absolute;right:84px;bottom:12px;width:340px;max-height:46vh;overflow-y:auto;padding:14px;border-radius:20px;background:var(--p);border:1px solid var(--b);backdrop-filter:blur(12px);box-shadow:0 8px 28px rgba(0,0,0,.4);z-index:11;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin}
-#opcGen.oculto{display:none!important}#opcGen.anim{animation:transforma .35s var(--e)}
-#opcGen h4{display:flex;align-items:center;gap:10px;font-size:15px;margin:0}#opcGen h4 .ci{font-size:22px}#opcGen h4 b{flex:1}
-#opcGen .x{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:var(--tx);cursor:pointer}#opcGen .x:hover{background:rgba(255,120,100,.4)}
-#opcGen p{color:var(--mu);font-size:12.5px;line-height:1.45;margin:0}
-#opcGen label{font-size:11px;text-transform:uppercase;letter-spacing:.8px;color:var(--mu);font-weight:600;margin-top:4px}
-#opcGen .og{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#opcGen .og button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 6px;border-radius:12px;border:1px solid transparent;background:rgba(255,255,255,.07);color:var(--tx);font-size:10.5px;line-height:1.1;text-align:center;cursor:pointer;transition:transform .15s var(--e),background .15s}
-#opcGen .og button i{font-style:normal;font-size:19px}#opcGen .og button:hover{transform:translateY(-2px);background:rgba(255,255,255,.14)}
-#opcGen .og button.act{background:color-mix(in srgb,var(--ac) 24%,transparent);border-color:var(--ac)}
-#opcGen small{color:var(--mu);font-size:11.5px}
-#toolChip{display:none!important}
-html body:has(#hud):has(#hud):has(#consejo.on) #opcGen
-body:has(#opcGen:not(.oculto)) :is(#panelVistas,#inspector,#ficha,#panelEco,#panelTraf,#panelNombres,#panelDemanda){max-height:calc(54vh - 84px)!important;overflow-y:auto}
-@media (max-width:760px){#opcGen{right:70px;width:min(320px,calc(100vw - 80px))}}
 /* la vista subterránea también usa el hueco ②: cede el sitio a las opciones/avisos y los esconde mientras está abierta */
 #panelSubte{right:84px!important;bottom:12px!important;width:340px!important;max-height:46vh;overflow-y:auto;border-radius:20px!important;animation:transforma .35s var(--e)}
-html body:has(#hud):has(#hud):has(#panelSubte:not([style*="none"])) :is(#nivelVia,#reglasZona,#opcGen,#consejo){display:none!important}
+html body:has(#hud):has(#hud):has(#panelSubte:not([style*="none"])) :is(#nivelVia,#reglasZona,#consejo){display:none!important}
 @media (max-width:760px){#panelSubte{right:70px!important;width:min(320px,calc(100vw - 80px))!important}}
 #caja .cj#consBtn:not([data-n])::after,#caja .cj#consBtn[data-n='0']::after{display:none}
 /* ===== Estadísticas: botón de salud + tablero ===== */
@@ -769,8 +749,8 @@ html body:has(#hud) #globo{left:50%!important;right:auto!important;bottom:auto!i
 @keyframes cae{from{opacity:0;transform:translateY(-38px)}to{opacity:1;transform:none}}
 
 /* UI fuera de la vista mientras se dibuja; vuelve sola al terminar el trazo. */
-#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte{transition:opacity .22s ease,filter .22s ease}
-body.dibujando :is(#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#opcGen,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte){opacity:0!important;pointer-events:none!important}
+#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte{transition:opacity .22s ease,filter .22s ease}
+body.dibujando :is(#hud>*,#caja,#salud,#tablero,#nivelVia,#reglasZona,#panelEco,#panelVistas,#inspector,#ficha,#consejo,#globo,#aviso,#toolChip,#panelGob,#tip,#fly,#riel,#panelSubte){opacity:0!important;pointer-events:none!important}
 
 /* ===== Opciones de vía compactas (26 dic): caben en pantalla, Ajustes plegado ===== */
 html body:has(#hud):has(#hud) #nivelVia{width:252px!important;max-width:calc(100vw - 100px)!important;max-height:calc(100vh - 100px)!important;padding:8px 10px!important;gap:6px!important;font-size:12px}
@@ -816,7 +796,7 @@ html body:has(#hud):has(#hud) #nivelVia{width:252px!important;max-width:calc(100
 @font-face{font-family:Figtree;font-weight:300 900;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
 body#nx{--br:78px;--sob:90px;--arr:84px;--p:#1b242eee;--p2:#2a3642;--p3:#3a4856;--pz:#0f151b;--fc:#1f2934;--tx:#f6f2e9;--mu:#b9c2c9;--b:#ffffff14;--ac:#ffc83d;--osc:#241a02;--ok:#4fc27a;--mal:#ff7a66;font-family:Figtree,system-ui,sans-serif;letter-spacing:0}
 body#nx button,body#nx input,body#nx select{font-family:inherit}
-body#nx #barraSup,body#nx #menuBtn,body#nx #salud,body#nx #barraInf,body#nx #toque,body#nx .uiTab,body#nx #nivelVia,body#nx #opcGen,body#nx #toolChip{display:none!important}
+body#nx #barraSup,body#nx #menuBtn,body#nx #salud,body#nx #barraInf,body#nx #toque,body#nx .uiTab,body#nx #nivelVia,{display:none!important}
 #nxAlm{display:none!important}
 /* barra de abajo */
 body#nx #riel{left:50%!important;right:auto!important;top:auto!important;bottom:0!important;translate:-50% 0!important;transform:none!important;width:min(700px,100vw - 520px)!important;min-width:600px;max-width:none!important;height:var(--br)!important;max-height:none!important;box-sizing:border-box;border:0;border-radius:18px 18px 0 0;background:#18212bf2;box-shadow:0 -2px 16px #0005;backdrop-filter:none;padding:5px 7px;gap:4px;display:flex;flex-direction:row;align-items:stretch;overflow:hidden;z-index:16}
@@ -950,7 +930,7 @@ body#nx:is(.nx-dis,.nx-dis3) #aviso{bottom:100px!important;z-index:16}
 #dsUt button{flex-direction:column;gap:1px;height:46px;width:58px;padding:0;justify-content:center;font-size:11.5px}#dsVi button{height:46px}@media (max-width:1500px){#dsVi button{padding:0 8px;font-size:13px}}@media (max-width:1150px){#dsUt button{width:42px}#dsUt button span{display:none}}.nx-tel #dsUt button{width:40px;height:40px}.nx-tel #dsVi button{height:40px;padding:0 10px}
 body.nx-dis #etqNombres{display:none!important}
 .nxE{display:inline-grid;vertical-align:-3px;color:var(--mu)}body#nx #panelVistas .vx{flex:none;min-height:42px;border-radius:12px!important}body#nx #panelVistas{display:block!important}body#nx #panelVistas.oculto{display:none!important}
-html body#nx#nx#nx :is(#nivelVia,#toolChip,#opcGen,#barraSup,#barraInf,#menuBtn,#salud,#toque,.uiTab){display:none!important}
+html body#nx#nx#nx :is(#nivelVia,#barraSup,#barraInf,#menuBtn,#salud,#toque,.uiTab){display:none!important}
 /* el título de la columna queda fijo arriba al bajar */
 body#nx#nx :is(#inspector>h4,#consejo>h4,#panelGob>h3,#panelVistas>h4,#tablero>h4 .tbTit,#panelTraf>h3,#lineasP>h3,#panelVecinos>h3,#panelNombres>h3,#panelSubte>h4,#audioPanel>h4,#panelCiud>h3,#panelDemanda>h3,#panelEtapas>h3,#ayuda>h3,#nxMenu>h3){position:sticky!important;top:-14px;z-index:4;margin:-14px -14px 6px!important;padding:8px 60px 4px 14px!important;background:var(--fc)!important;box-sizing:border-box;min-height:56px!important}
 body#nx#nx #tablero>h4{display:contents!important}
@@ -5602,6 +5582,51 @@ three/build/three.module.js:
   V3.fmtNum = (n) => Math.round(n).toLocaleString('es', { useGrouping: 'always' });
 })();
 
+/* Vallesol v3 — entrada: Escape en un solo lugar. Los modos que ocupan la pantalla (foto, manejar, recorrido automático, diseñador, tablero, mover)
+   se anotan aquí con cierra(nombre, ¿está abierto?, cerrar). Al pulsar Escape solo cierra el último que se abrió; el resto (menús, herramienta activa)
+   sigue con sus propios oyentes. Así ya no depende de qué archivo se cargó primero ni de stopImmediatePropagation repartido. */
+(function () {
+  'use strict';
+  const V3 = window.V3, L = [];
+  V3.Entrada = {
+    /* prio: el de mayor número manda sobre los demás cuando hay varios abiertos */
+    cierra(nombre, activo, cerrar, prio) { const i = L.findIndex((q) => q.nombre === nombre); const q = { nombre, activo, cerrar, prio: prio || 0 }; if (i >= 0) L[i] = q; else L.push(q); },
+    abierto() { return L.some((q) => q.activo()); },
+  };
+  addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return; const t = e.target || {}, tag = t.tagName || '';
+    if (/TEXTAREA|SELECT/.test(tag) || (tag === 'INPUT' && t.type !== 'range')) return;
+    let m = null; for (const q of L) { let on = false; try { on = !!q.activo(); } catch (x) { /* modo sin iniciar */ } if (on && (!m || q.prio >= m.prio)) m = q; }
+    if (!m) return; e.preventDefault(); e.stopImmediatePropagation(); m.cerrar();
+  }, true);
+})();
+
+/* Vallesol v3 — guardado: registro de los módulos de la ciudad que guardan su estado dentro de sim (muertes, industria, tratos, vecinas, calzada,
+   correo, desastres, invierno, calendario, ciudadano, elecciones). Cada módulo se anota con V3.Guardado.registrar(clave, módulo) (debe tener toSave y fromSave)
+   y sim.js los recorre al guardar y al cargar: un módulo nuevo ya no obliga a tocar dos listas. La clave es la que va en el .json de la partida. */
+(function () {
+  'use strict';
+  const V3 = window.V3, L = new Map();
+  V3.Guardado = {
+    registrar(clave, mod) { if (L.has(clave)) console.error('[Vallesol] guardado: clave repetida ' + clave); L.set(clave, mod); return mod; },
+    guardar() { const o = {}; for (const [k, m] of L) o[k] = m.toSave(); return o; },
+    cargar(d) { for (const [k, m] of L) m.fromSave(d ? d[k] : undefined); },
+    claves() { return [...L.keys()]; },
+  };
+})();
+
+/* Vallesol v3 — preferencias del jugador en este navegador (localStorage). Un solo sitio para leer y guardar sin que falle si el navegador no deja. */
+(function () {
+  'use strict';
+  const V3 = window.V3;
+  V3.Pref = {
+    lee(k, def) { try { const v = localStorage.getItem(k); return v == null ? def : v; } catch (e) { return def; } },
+    pon(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) { /* sin almacenamiento: vale para esta visita */ } },
+    leeJ(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? def : v; } catch (e) { return def; } },
+    ponJ(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } },
+  };
+})();
+
 /* Vallesol v3 — dibujos propios de la interfaz: iconos isométricos (bloques con tapa, frente y lado), iconos de línea y miniaturas de calles y uniones. */
 (function () {
 'use strict';
@@ -8671,16 +8696,16 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* ---------- planificar un trazo recto de p0 a p1 ---------- */
     plan(x0, z0, x1, z1, tipo, opts) {
       opts = opts || {}; const tp = TIPOS[tipo], cls = tp.cls, res = { ok: false, razon: '', piezas: [], costo: 0, largo: 0, puente: false, tipo };
-      const m = opts.libre ? -5 : 3, nv = opts.nivel | 0; res.nivel = nv; res.alt = nv ? Math.max(1, Math.min(40, +opts.alt || (nv > 0 ? NIVEL_H : NIVEL_D))) : 0; res.plano = null;
+      const m = opts.region ? -5 : 3, nv = opts.nivel | 0; res.nivel = nv; res.alt = nv ? Math.max(1, Math.min(40, +opts.alt || (nv > 0 ? NIVEL_H : NIVEL_D))) : 0; res.plano = null;
       if (!this.mundo.inside(x0, z0, m) || !this.mundo.inside(x1, z1, m)) { res.razon = 'Fuera del mapa'; return res; }
-      if (!opts.libre && this.mundo.propia) { const nn = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 30)); for (let q = 0; q <= nn; q++) if (!this.mundo.propia(x0 + (x1 - x0) * q / nn, z0 + (z1 - z0) * q / nn)) { res.razon = 'Terreno sin comprar'; return res; } }
+      if (!opts.region && this.mundo.propia) { const nn = Math.max(1, Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 30)); for (let q = 0; q <= nn; q++) if (!this.mundo.propia(x0 + (x1 - x0) * q / nn, z0 + (z1 - z0) * q / nn)) { res.razon = 'Terreno sin comprar'; return res; } }
       const snap = (x, z, ox, oz) => {
         const n = this.nodeAt(x, z, cls, 9); if (n) return { nodo: n.id, x: n.x, z: n.z, t: 0 };
         let s = this.segNear(x, z, cls, 1.5, nv);
         /* un trazo que termina a pocos metros de la orilla de otra calle y llega de frente a ella se une a su eje (antes quedaba un cabo redondo pisando la acera de la otra) */
-        if (!s && cls === 'via' && !opts.libre && ox != null) { const s2 = this.segNear(x, z, cls, 7, nv); if (s2 && s2.q.t > 0.02 && s2.q.t < 0.98) { const a = this.nodes.get(s2.seg.a), b = this.nodes.get(s2.seg.b), sl = Math.hypot(b.x - a.x, b.z - a.z) || 1, vl = Math.hypot(x - ox, z - oz) || 1, cs = Math.abs(((b.x - a.x) * (x - ox) + (b.z - a.z) * (z - oz)) / (sl * vl)); const lado = ((x - s2.q.x) * (s2.q.x - ox) + (z - s2.q.z) * (s2.q.z - oz)) > 0; if (cs < 0.8 && !lado) s = s2; } }
+        if (!s && cls === 'via' && ox != null) { const s2 = this.segNear(x, z, cls, 7, nv); if (s2 && s2.q.t > 0.02 && s2.q.t < 0.98) { const a = this.nodes.get(s2.seg.a), b = this.nodes.get(s2.seg.b), sl = Math.hypot(b.x - a.x, b.z - a.z) || 1, vl = Math.hypot(x - ox, z - oz) || 1, cs = Math.abs(((b.x - a.x) * (x - ox) + (b.z - a.z) * (z - oz)) / (sl * vl)); const lado = ((x - s2.q.x) * (s2.q.x - ox) + (z - s2.q.z) * (s2.q.z - oz)) > 0; if (cs < 0.8 && !lado) s = s2; } }
         if (s && s.q.t > 0.02 && s.q.t < 0.98) { const a = this.nodes.get(s.seg.a), b = this.nodes.get(s.seg.b); if (Math.min(Math.hypot(s.q.x - a.x, s.q.z - a.z), Math.hypot(s.q.x - b.x, s.q.z - b.z)) > 4) return { corta: s.seg.id, x: s.q.x, z: s.q.z, t: 0 }; }
-        if (cls === 'via' && nv === 0 && !opts.libre) { /* una calle puede terminar en la autopista: queda un enlace de entrada y salida */
+        if (cls === 'via' && nv === 0) { /* una calle puede terminar en la autopista: queda un enlace de entrada y salida */
           const na = this.nodeAt(x, z, 'auto', 16); if (na && na.segs.size > 1 && [...na.segs].every((q) => !(this.segs.get(q).nivel | 0))) return { nodo: na.id, x: na.x, z: na.z, t: 0, enl: true };
           const h = this.segNear(x, z, 'auto', 3, 0); if (h) { const a = this.nodes.get(h.seg.a), b = this.nodes.get(h.seg.b); if (Math.min(Math.hypot(h.q.x - a.x, h.q.z - a.z), Math.hypot(h.q.x - b.x, h.q.z - b.z)) > 4) return { corta: h.seg.id, x: h.q.x, z: h.q.z, t: 0, enl: true }; }
         }
@@ -8689,7 +8714,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       let A = snap(x0, z0, x1, z1), B = snap(x1, z1, x0, z0); B.t = 1;
       /* cruce con un pequeño desvío: si el trazo termina en una calle a pocos metros de otra calle que sale de enfrente (casi en línea), se alinea con ella
          y se hace un cruce de cuatro brazos en vez de dos «T» desfasadas. Solo se mueve el extremo del trazo nuevo: la calle de enfrente y el resto no se tocan. */
-      if (cls === 'via' && nv === 0 && !opts.libre) {
+      if (cls === 'via' && nv === 0) {
         const alinea = (e, o) => {
           if (!e.corta || e.enl || o.corta === e.corta) return e; const s = this.segs.get(e.corta); if (!s || TIPOS[s.tipo].cls !== 'via' || (s.nivel | 0) !== 0) return e;
           let vx = e.x - o.x, vz = e.z - o.z; const vl = Math.hypot(vx, vz); if (vl < 8) return e; vx /= vl; vz /= vl; let mej = null;
@@ -8717,7 +8742,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         const hit = V3.segInter(A.x, A.z, B.x, B.z, a.x, a.z, b.x, b.z);
         if (!hit) continue;
         if ((s.nivel | 0) !== nv) continue; /* paso a desnivel: no se cruzan */
-        if (sc !== cls) { if ((A.enl && (hit.t < 0.03 || A.corta === s.id || s.a === A.nodo || s.b === A.nodo)) || (B.enl && (hit.t > 0.97 || B.corta === s.id || s.a === B.nodo || s.b === B.nodo))) continue; if (!opts.libre && ((cls === 'via' && sc === 'auto') || (cls === 'auto' && sc === 'via') || (cls === 'rail' && sc === 'auto') || (cls === 'auto' && sc === 'rail'))) { res.razon = sc === 'auto' || cls === 'auto' ? 'Cruza una autopista: pásala con un puente (nivel +1) o termina la calle en ella para hacer un enlace' : ''; if (res.razon) return res; } continue; }
+        if (sc !== cls) { if ((A.enl && (hit.t < 0.03 || A.corta === s.id || s.a === A.nodo || s.b === A.nodo)) || (B.enl && (hit.t > 0.97 || B.corta === s.id || s.a === B.nodo || s.b === B.nodo))) continue; if (((cls === 'via' && sc === 'auto') || (cls === 'auto' && sc === 'via') || (cls === 'rail' && sc === 'auto') || (cls === 'auto' && sc === 'rail'))) { res.razon = sc === 'auto' || cls === 'auto' ? 'Cruza una autopista: pásala con un puente (nivel +1) o termina la calle en ella para hacer un enlace' : ''; if (res.razon) return res; } continue; }
         if (hit.t < 0.015 || hit.t > 0.985) continue;
         if (A.nodo && (s.a === A.nodo || s.b === A.nodo)) continue;
         if (B.nodo && (s.a === B.nodo || s.b === B.nodo)) continue;
@@ -8740,10 +8765,10 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         for (let k = 0; k <= n; k++) {
           const x = V3.lerp(p.x, q.x, k / n), z = V3.lerp(p.z, q.z, k / n);
           if (this.mundo.heightAt(x, z) < WL + 0.3) wet++;
-          if (!opts.libre && this.bloqueado && this.bloqueado(x, z, tp.hw)) { res.razon = 'Hay un edificio en el camino'; return res; }
+          if (this.bloqueado && this.bloqueado(x, z, tp.hw)) { res.razon = 'Hay un edificio en el camino'; return res; }
         }
         if (wet && nv < 0) { res.razon = 'Un túnel no puede ir bajo el agua'; return res; }
-        if (wet && nv === 0) { res.puente = true; res.largoAgua = (res.largoAgua || 0) + wet * len / (n + 1); const PU = V3.PUENTES[opts.pu] || V3.PUENTES.viga; res.costo += len * tp.costo * 2.2 * (wet / (n + 1)) * PU.f; if (!opts.libre && !this.puentes) { res.razon = 'Necesitas desbloquear los puentes'; return res; } if (wet * len / (n + 1) > PU.max && !opts.libre) { res.razon = 'Puente demasiado largo para ese tipo (máx. ' + PU.max + ' m)'; return res; } }
+        if (wet && nv === 0) { res.puente = true; res.largoAgua = (res.largoAgua || 0) + wet * len / (n + 1); const PU = V3.PUENTES[opts.pu] || V3.PUENTES.viga; res.costo += len * tp.costo * 2.2 * (wet / (n + 1)) * PU.f; if (!opts.region && !this.puentes) { res.razon = 'Necesitas desbloquear los puentes'; return res; } if (wet * len / (n + 1) > PU.max && !opts.region) { res.razon = 'Puente demasiado largo para ese tipo (máx. ' + PU.max + ' m)'; return res; } }
         res.costo += len * tp.costo * (NIVEL_COSTO[nv] - 1) * (nv > 0 ? (V3.PUENTES[opts.pu] || V3.PUENTES.viga).f : 1);
         res.costo += len * tp.costo;
       }
@@ -8753,8 +8778,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         if (tot > 0 && igual >= tot - 1.5) { res.piezas = []; } else if (igual > 0) res.costo *= 1 - igual / tot;
       }
       if (!res.piezas.length) { res.razon = 'Ya existe'; return res; }
-      if (nv === 0 && !res.puente && L > 14 && opts.plano == null) { res.pend = Math.abs(this.mundo.heightAt(B.x, B.z) - this.mundo.heightAt(A.x, A.z)) / L; if (!opts.libre && res.pend > V3.pendienteTope(tipo)) { res.razon = 'Demasiado empinado (' + Math.round(res.pend * 100) + ' %, máx. ' + Math.round(V3.pendienteTope(tipo) * 100) + ' %): rodea la ladera'; return res; } }
-      res.pu = (res.puente || nv > 0) ? (opts.pu && V3.PUENTES[opts.pu] ? opts.pu : (opts.libre && res.puente ? V3.puenteAuto(res.largoAgua || 0, A.x, A.z) : 'viga')) : 'viga';
+      if (nv === 0 && !res.puente && L > 14 && opts.plano == null) { res.pend = Math.abs(this.mundo.heightAt(B.x, B.z) - this.mundo.heightAt(A.x, A.z)) / L; if (!opts.region && res.pend > V3.pendienteTope(tipo)) { res.razon = 'Demasiado empinado (' + Math.round(res.pend * 100) + ' %, máx. ' + Math.round(V3.pendienteTope(tipo) * 100) + ' %): rodea la ladera'; return res; } }
+      res.pu = (res.puente || nv > 0) ? (opts.pu && V3.PUENTES[opts.pu] ? opts.pu : (opts.region && res.puente ? V3.puenteAuto(res.largoAgua || 0, A.x, A.z) : 'viga')) : 'viga';
       if (opts.plano && nv === 0) res.plano = opts.planoY != null ? opts.planoY : Math.round(this.mundo.heightAt(A.x, A.z) * 10) / 10;
       res.ok = true; return res;
     }
@@ -8775,7 +8800,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     }
     _partir(s, n) { /* parte un segmento por un nodo existente; devuelve [s1, s2] */
       this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id);
-      return [this._newSeg(s.a, n.id, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), this._newSeg(n.id, s.b, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s)];
+      return [this._newSeg(s.a, n.id, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), this._newSeg(n.id, s.b, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s)];
     }
     /* una vía vieja que va casi pegada a la nueva pero un poco torcida (p. ej. un callejón con quiebres) se endereza sobre la recta nueva:
        así se reemplaza entera en vez de quedar debajo, con las dos calzadas dibujadas una sobre otra en medio de los carriles */
@@ -8813,7 +8838,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         inner.push(s);
       }
       const fin = inner.filter((s) => this.segs.has(s.id)).map((s) => { const ta = tOf(this.nodes.get(s.a)), tb = tOf(this.nodes.get(s.b)); return { s, lo: Math.min(ta, tb), n0: ta < tb ? s.a : s.b, n1: ta < tb ? s.b : s.a }; }).sort((p, q) => p.lo - q.lo);
-      const nuevo = (n1, n2) => { if (n1 === n2) return; for (const sid of this.nodes.get(n1).segs) { const s = this.segs.get(sid); if (s.a === n2 || s.b === n2) return; } this._newSeg(n1, n2, plan.tipo, !!(opts && opts.fijo), true, plan.nivel, plan.alt, plan.plano, plan.pu); made++; };
+      const nuevo = (n1, n2) => { if (n1 === n2) return; for (const sid of this.nodes.get(n1).segs) { const s = this.segs.get(sid); if (s.a === n2 || s.b === n2) return; } this._newSeg(n1, n2, plan.tipo, !!(opts && opts.region), true, plan.nivel, plan.alt, plan.plano, plan.pu); made++; };
       let cur = na.id;
       for (const f of fin) {
         if (f.n0 !== cur) nuevo(cur, f.n0);
@@ -8829,7 +8854,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       if (c.corta && this.segs.has(c.corta)) {
         const s = this.segs.get(c.corta), n = this._newNode(c.x, c.z);
         this.segs.delete(s.id); this.nodes.get(s.a).segs.delete(s.id); this.nodes.get(s.b).segs.delete(s.id);
-        const s1 = this._newSeg(s.a, n.id, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), s2 = this._newSeg(n.id, s.b, s.tipo, s.fijo, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s);
+        const s1 = this._newSeg(s.a, n.id, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s), s2 = this._newSeg(n.id, s.b, s.tipo, s.reg, s.nuevo, s.nivel, s.alt, s.plano, s.pu, s.nom, s);
         c.nodo = n.id; return n;
       }
       /* un nodo que ya está en ese punto (mismo tipo de vía y nivel) se reutiliza: antes se creaba otro encima y quedaban tramos de largo cero y cruces falsos */
@@ -8837,7 +8862,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const n = this._newNode(c.x, c.z); c.nodo = n.id; return n;
     }
     _newNode(x, z) { const n = { id: this.nid++, x, z, segs: new Set() }; this.nodes.set(n.id, n); return n; }
-    _newSeg(a, b, tipo, fijo, nuevo, nivel, alt, plano, pu, nom, de) { /* de = tramo del que sale: hereda límite, carril bus y desgaste */ const s = { id: this.sid++, a, b, tipo, fijo: !!fijo, nuevo: !!nuevo, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu && pu !== 'viga' ? pu : '', nom: nom || '', vl: de ? de.vl | 0 : 0, cb: de ? de.cb | 0 : 0, ds: de ? de.ds : nuevo ? 0 : undefined }; this.segs.set(s.id, s); this.nodes.get(a).segs.add(s.id); this.nodes.get(b).segs.add(s.id); return s; }
+    _newSeg(a, b, tipo, reg, nuevo, nivel, alt, plano, pu, nom, de) { /* de = tramo del que sale: hereda límite, carril bus y desgaste */ const s = { id: this.sid++, a, b, tipo, reg: !!reg, nuevo: !!nuevo, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu && pu !== 'viga' ? pu : '', nom: nom || '', vl: de ? de.vl | 0 : 0, cb: de ? de.cb | 0 : 0, ds: de ? de.ds : nuevo ? 0 : undefined }; this.segs.set(s.id, s); this.nodes.get(a).segs.add(s.id); this.nodes.get(b).segs.add(s.id); return s; }
     aplicar(plan, opts) {
       opts = opts || {};
       { /* trazo recto que reemplaza una vía vieja algo torcida: primero se endereza la vieja sobre la recta */
@@ -8881,8 +8906,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const PU = [], moja = (i) => { const n = Math.max(2, Math.ceil(Math.hypot(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]) / 8)); let w = 0; for (let k = 0; k <= n; k++) if (this.mundo.heightAt(V3.lerp(pts[i][0], pts[i + 1][0], k / n), V3.lerp(pts[i][1], pts[i + 1][1], k / n)) < WL + 0.3) w++; return w * 8; };
       for (let i = 0; i < pts.length - 1; i++) { let w = moja(i); if (!w) continue; let k = i; while (k < pts.length - 2) { const q = moja(k + 1); if (!q) break; w += q; k++; } const e = V3.puenteAuto(w, pts[i][0], pts[i][1]); for (; i <= k; i++) PU[i] = e; }
       for (let i = 0; i < pts.length - 1; i++) {
-        const p = this.plan(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], tipo, { libre: true, nivel: a.nivel | 0, alt: a.alt, pu: PU[i] });
-        if (p.ok) this.aplicar(p, { fijo: true, diferir: true }); /* quien llama rehace la red una sola vez al final: rehacerla por tramo iba hundiendo el terreno */
+        const p = this.plan(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], tipo, { region: true, nivel: a.nivel | 0, alt: a.alt, pu: PU[i] });
+        if (p.ok) this.aplicar(p, { region: true, diferir: true }); /* quien llama rehace la red una sola vez al final: rehacerla por tramo iba hundiendo el terreno */
       }
     }
     /* ---------- demoler ---------- */
@@ -8968,7 +8993,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         /* el tablero va de orilla a orilla a la altura de la calle, nunca por debajo del gálibo sobre el agua */
         for (let i = 0; i < n; i++) if (wet[i]) { let b = i; while (b < n - 1 && wet[b + 1]) b++; const ya = i > 0 ? ys[i - 1] : null, yb = b < n - 1 ? ys[b + 1] : null, A = ya == null ? (yb == null ? WL + 2.2 : yb) : ya, B = yb == null ? A : yb; for (let q = i; q <= b; q++) deck[q] = Math.max(WL + 2.2, A + (B - A) * (q - i + 1) / (b - i + 2)); i = b; }
         if (wet.some(Boolean)) for (let it = 0; it < 12; it++) for (let i = 1; i < n - 1; i++) { if (wet[i] || [wet[i - 1], wet[i + 1]].some(Boolean) || [wet[i - 2], wet[i + 2]].some((q) => q)) deck[i] = (deck[i - 1] + deck[i] * 2 + deck[i + 1]) / 4; }
-        const ch = { id: id++, tipo: c.tipo, pu: c.pu || 'viga', tp, cls: tp.cls, hw: tp.hw, na: c.nodes[0], nb: c.nodes[c.nodes.length - 1], nodes: c.nodes, segs: c.segs, pts, len: pts[n - 1].s }; { const L = c.segs.map((q) => this.segs.get(q)), d = L.filter((s) => s.ds != null); ch.vl = L[0].vl | 0; ch.cb = L[0].cb | 0; ch.ds = d.length ? d.reduce((a, s) => a + s.ds, 0) / d.length : undefined; }
+        const ch = { id: id++, tipo: c.tipo, pu: c.pu || 'viga', tp, cls: tp.cls, hw: tp.hw, na: c.nodes[0], nb: c.nodes[c.nodes.length - 1], nodes: c.nodes, segs: c.segs, pts, len: pts[n - 1].s }; { const L = c.segs.map((q) => this.segs.get(q)), d = L.filter((s) => s.ds != null); ch.reg = L.every((s) => s.reg); ch.vl = L[0].vl | 0; ch.cb = L[0].cb | 0; ch.ds = d.length ? d.reduce((a, s) => a + s.ds, 0) / d.length : undefined; }
         for (let i = 0; i < n; i++) { pts[i].y = wet[i] ? deck[i] : (dirty ? ys[i] : y[i]); pts[i].bridge = wet[i] ? 1 : 0; }
         ch.nivel = nvl;
         if (nvl) { /* elevada o túnel: perfil de altura con rampas hacia los nodos de otro nivel */
@@ -9056,7 +9081,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     uneCabos() {
       let n = 0;
       for (const nd of [...this.nodes.values()]) {
-        if (nd.segs.size !== 1 || !this.nodes.has(nd.id)) continue; const s0 = this.segs.get([...nd.segs][0]), t0 = TIPOS[s0.tipo]; if (!s0 || t0.cls !== 'via' || (s0.nivel | 0) || s0.fijo) continue;
+        if (nd.segs.size !== 1 || !this.nodes.has(nd.id)) continue; const s0 = this.segs.get([...nd.segs][0]), t0 = TIPOS[s0.tipo]; if (!s0 || t0.cls !== 'via' || (s0.nivel | 0)) continue;
         let best = null;
         for (const s of this.segs.values()) {
           if (s === s0 || s.a === nd.id || s.b === nd.id || TIPOS[s.tipo].cls !== 'via' || (s.nivel | 0)) continue;
@@ -9157,7 +9182,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     }
     /* ---------- guardado ---------- */
     toSave() {
-      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, n.sem] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.fijo ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
+      return { n: [...this.nodes.values()].map((n) => (n.sem ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl | 0, n.sem] : n.isl ? [n.id, +n.x.toFixed(2), +n.z.toFixed(2), n.isl] : [n.id, +n.x.toFixed(2), +n.z.toFixed(2)])), s: [...this.segs.values()].map((s) => [s.id, s.a, s.b, s.tipo, s.reg ? 1 : 0, s.nivel | 0, s.alt || 0, s.plano == null ? null : s.plano, s.pu || '', s.nom || '']), nid: this.nid, sid: this.sid, nr: [...this.segs.values()].filter((s) => s.vl || s.cb).map((s) => [s.id, s.vl | 0, s.cb | 0]), ds: this._dsSave(), pj: (this.peajes || []).map((p) => [p.x, p.z, p.t]), rot: this.rotondas.map((r) => [r.x, r.z, r.r, r.tipo, r.monu || '']), rep: 1, cotas: [...this.nodes.values()].filter((n) => n.cota != null).map((n) => [n.id, +n.cota.toFixed(2)]) };
     }
     /* desgaste de cada tramo en centésimas, en el mismo orden que s; -1 = sin dato */
     _dsSave() { const L = [...this.segs.values()].map((s) => (s.ds == null ? -1 : Math.round(s.ds * 100))); return L.some((v) => v >= 0) ? L : undefined; }
@@ -9166,7 +9191,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       for (const [id, x, z, isl, sem] of d.n) this.nodes.set(id, { id, x, z, segs: new Set(), isl: isl | 0, sem: sem | 0 }); /* sem: control elegido por el jugador (ver fichacruce.js) */
       this.rotondas = (d.rot || []).map((r) => ({ x: r[0], z: r[1], r: r[2], tipo: r[3], monu: r[4] || '' }));
       this.descartados = 0; /* tramos omitidos al cargar por apuntar a un nodo que no existe (partida dañada) */
-      for (const [id, a, b, tipo, fijo, nivel, alt, plano, pu, nom] of d.s) { if (!this.nodes.has(a) || !this.nodes.has(b)) { this.descartados++; continue; } if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, fijo: !!fijo, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
+      for (const [id, a, b, tipo, reg, nivel, alt, plano, pu, nom] of d.s) { if (!this.nodes.has(a) || !this.nodes.has(b)) { this.descartados++; continue; } if (!TIPOS[tipo] && V3.resolverPerfil) V3.resolverPerfil(tipo); this.segs.set(id, { id, a, b, tipo, reg: !!reg, nuevo: false, nivel: nivel | 0, alt: alt || 0, plano: plano == null ? null : plano, pu: pu || '', nom: nom || '' }); this.nodes.get(a).segs.add(id); this.nodes.get(b).segs.add(id); }
       if (Array.isArray(d.ds)) d.s.forEach((q, i) => { const v = d.ds[i], sg = this.segs.get(q[0]); if (v >= 0 && sg) sg.ds = Math.min(1, v / 100); });
       for (const [id, vl, cb] of Array.isArray(d.nr) ? d.nr : []) { const s = this.segs.get(id); if (s) { s.vl = vl | 0; s.cb = cb ? 1 : 0; } }
       this.peajes = (Array.isArray(d.pj) ? d.pj : []).filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1])).map((p) => ({ x: p[0], z: p[1], t: Math.max(1, Math.min(3, p[2] | 0)) }));
@@ -13243,6 +13268,34 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   };
 })();
 
+/* Vallesol v3 — sitio: lo que hace falta al poner cualquier cosa sobre el terreno (servicio, parque, módulo, acceso de metro, estación elevada):
+   nivelar el suelo, talar los árboles (con su copa), anotarla como obstáculo para calles y parcelas, y comprobar que no pisa nada.
+   Un solo sitio para que todos lo hagan igual. */
+(function () {
+  'use strict';
+  const V3 = window.V3;
+  const Sitio = (V3.Sitio = {
+    /* nivela bajo un rectángulo orientado {x, z, rot, w, d}; mas = holgura extra (m), margen = faldón de la cuesta, tope: solo baja lo que asome */
+    nivelar(j, o, y, opc) { opc = opc || {}; const mas = opc.mas == null ? 2 : opc.mas; j.mundo.levelObb({ x: o.x, z: o.z, rot: o.rot, w: o.w + mas, d: o.d + mas }, y, opc.margen == null ? 2.5 : opc.margen, opc.tope); },
+    /* tala los árboles (del terreno, dueño 0) dentro del rectángulo y los que su copa taparía: margen + copa × tamaño */
+    talar(j, o, margen, copa) { if (!j.arboles) return; margen = margen == null ? 2 : margen; copa = copa == null ? 6 : copa; j.arboles.removeIf((x, z, d, s) => d === 0 && V3.inObb(o, x, z, margen + copa * s)); j.arboles.dirty = true; },
+    /* avisa a calles y parcelas de que ahí hay algo (manz.obstaculos) */
+    ocupar(j, o) { const L = j.manz.obstaculos; if (!L.includes(o)) L.push(o); },
+    liberar(j, o) { const L = j.manz.obstaculos, i = L.indexOf(o); if (i >= 0) L.splice(i, 1); },
+    /* ¿choca el rectángulo B con algo ya puesto (servicios, parques, módulos, accesos, estaciones) o con un lote? */
+    choca(j, B, margen) {
+      margen = margen == null ? 0.5 : margen;
+      for (const o of j.manz.obstaculos) if (V3.obbOverlap(o, B, margen)) return true;
+      const E = j.edificios; if (!E) return false;
+      const P = V3.obbCorners(B, 0);
+      for (const l of E.lotes.values()) { if (!l.poly || Math.abs(l.cx - B.x) > 80 || Math.abs(l.cz - B.z) > 80) continue; if (V3.insidePoly(l.poly, B.x, B.z) || l.poly.some((p) => V3.inObb(B, p[0], p[1], margen)) || P.some((p) => V3.insidePoly(l.poly, p[0], p[1]))) return true; }
+      return false;
+    },
+    /* lo de siempre al colocar: nivelar + talar + anotar */
+    preparar(j, o, y, opc) { Sitio.nivelar(j, o, y, opc); Sitio.talar(j, o, 2, 6); Sitio.ocupar(j, o); },
+  });
+})();
+
 /* Vallesol v3 — servicios públicos y de la ciudad: energía, agua, basura, seguridad, educación, salud, parques y únicos.
    Se colocan junto a una vía (el frente mira a la calle), nivelan el terreno, ocupan su espacio (las parcelas y las calles los esquivan),
    cuestan dinero, tienen mantenimiento y producen o cubren: la ciudad consume energía, agua y basura, y los servicios cubren a los vecinos por distancia. */
@@ -13567,18 +13620,18 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     _crear(s) {
       if (POR_ID[s.id] && POR_ID[s.id].libre) return this._crearParque(s);
       const J = this.j, def = POR_ID[s.id], it = { uid: this.nid++, id: s.id, def, es: s.es, va: Number.isFinite(s.va) ? s.va : V3.Regional.azar(def, s.x, s.z), x: s.x, z: s.z, rot: s.rot, w: s.W || def.w, d: s.D || def.d, y0: s.y0, group: new T.Group(), mods: [], veh: this.vehDe(s) ? this.vehDe(s).base : 0 }; if (def.hidro) { it.L = s.L || 60; it.ac = s.ac || 0; }
-      J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(it, x, z, 2 + 6 * s)); /* las copas grandes no deben tapar el servicio */ J.arboles.dirty = true;
+      V3.Sitio.talar(J, it); /* las copas grandes no deben tapar el servicio */
       const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d, md: it.w === def.w0 ? null : def.md }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
       try { if ((!def.neg && !def.pieza) || def.imp) { V3.Regional.dibujar(E, it, () => modelar(E, def, it)); it.cu = V3.Regional.cuerpos(E, it); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
       if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas; it.puertas = E.puertas || [];
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
-      J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); J.manz.obstaculos.push(it); return it;
+      J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); V3.Sitio.ocupar(J, it); return it;
     }
     en(x, z, g) { g = g == null ? 1 : g; for (const it of this.items) { if (V3.inObb(it, x, z, g)) return it; for (const m of it.mods) if (V3.inObb(m, x, z, g)) return it; } return null; }
     demoler(it) {
       const J = this.j; for (const m of it.mods) this._soltarMod(m); it.mods = []; J.scene.remove(it.group); it.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
       J.arboles.removeOwner(it.ownerId); J.arboles.dirty = true;
-      this.items = this.items.filter((o) => o !== it); const i = J.manz.obstaculos.indexOf(it); if (i >= 0) J.manz.obstaculos.splice(i, 1);
+      this.items = this.items.filter((o) => o !== it); V3.Sitio.liberar(J, it);
       J.manz.recalc(); J.edificios.dirtyOverlay = true; return true;
     }
     limpiar() { this.apagon = 0; for (const it of [...this.items]) { this.j.scene.remove(it.group); for (const m of it.mods) this.j.scene.remove(m.group); } this.items = []; this._cm = null; this._L = null; this.tarifas = { en: 100, ag: 100, ba: 100, pk: 100 }; this.felicidad = null; this.G = null; this.presupuesto = { se: 1, ed: 1, sa: 1, pa: 1, cu: 1, go: 1, ba: 1, cl: 1, tr: 1 }; this.vista = null; this._vistaMalla(); }
@@ -14257,10 +14310,10 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* ---------- entrada ---------- */
     teclas(j) {
       if (this._tk) return; this._tk = true; this.j = j;
+      V3.Entrada.cierra('mover', () => { const t = this.j.tool; return !!(t && t.k === 'mover' && this.mv); }, () => this.cancelar(this.j), 0);
       addEventListener('keydown', (e) => {
         const t = this.j.tool; if (!t || t.k !== 'mover' || !this.mv) return;
-        if (e.key === 'Escape') { this.cancelar(this.j); e.preventDefault(); }
-        else if (e.key === 'r' || e.key === 'R') { this._accion(e.shiftKey ? 'izq' : 'der'); e.preventDefault(); }
+        if (e.key === 'r' || e.key === 'R') { this._accion(e.shiftKey ? 'izq' : 'der'); e.preventDefault(); }
         else if (e.key === 'Enter') { this._accion('ok'); e.preventDefault(); }
       });
     },
@@ -14696,7 +14749,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     if (razon) { J.aviso(razon); return false; }
     if (!forzar && !J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente'); return false; }
     Q.y0 = J.mundo.heightAt(x, z) + 0.2; if (Q.derriba) J._quitarZona(0, 0, 0, Q.derriba.parcelas); if (!forzar) J.sim.gasto(def.costo);
-    J.mundo.levelObb({ x, z, rot, w: Q.w + 2, d: Q.d + 2 }, Q.y0 - 0.05, 2.5);
+    V3.Sitio.nivelar(J, { x, z, rot, w: Q.w, d: Q.d }, Q.y0 - 0.05);
     const it = this._crear({ id, x, z, rot, y0: Q.y0 }); J.manz.recalc(); J.edificios.dirtyOverlay = true; return it;
   };
 
@@ -15184,16 +15237,16 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const q = this._sitioCerca(it, def, h); if (!q) { J.aviso((def.calle ? 'No queda sitio con salida a la calle para ' : 'No hay terreno libre junto a este edificio para ') + def.n.toLowerCase()); return false; }
       if (!J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(def.costo) + ')'); return false; }
       const nd = q.derriba ? q.derriba.lotes : 0; if (q.derriba) J._quitarZona(0, 0, 0, q.derriba.parcelas);
-      J.sim.gasto(def.costo); J.mundo.levelObb({ x: q.x, z: q.z, rot: q.rot, w: q.w + 2, d: q.d + 2 }, q.y0 - 0.05, 2.5);
+      J.sim.gasto(def.costo); V3.Sitio.nivelar(J, q, q.y0 - 0.05);
       const mo = this._crearMod(it, def, q.u, q.v); J.manz.recalc(); J.edificios.dirtyOverlay = true; this._cambioMod(it); V3.Ev && V3.Ev.emit && V3.Ev.emit('servicio', { id: it.id, cat: it.def.cat });
       J.aviso(it.def.n + ': ' + def.n.toLowerCase() + ' construido' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : ''));
-      J._undoPush && J._undoPush(def.n, () => { if (it.mods.includes(mo)) { const n = it.veh; this.quitarMod(mo); J.sim.dinero += def.costo + (VEH[it.id] ? (n - it.veh) * VEH[it.id].costo * 0.5 : 0); } }); return true;
+      J._undoPush && J._undoPush(def.n, () => { if (it.mods.includes(mo)) { const n = it.veh; this.quitarMod(mo); J.sim.devuelve(def.costo + (VEH[it.id] ? (n - it.veh) * VEH[it.id].costo * 0.5 : 0)); } }); return true;
     },
     _crearMod(it, def, u, v) {
       const J = this.j, q = this._pose(it, u, v, def.w, def.d), mo = { uid: this.nid++, id: def.id, def, ...q, padre: it, group: new T.Group() }; mo.ownerId = 1900000 + mo.uid;
       /* junto a la calle el suelo no se nivela: el módulo sube sobre un zócalo hasta quedar encima del terreno */
       { const n = Math.ceil(mo.w / 2), k = Math.ceil(mo.d / 2); for (let i = 0; i <= n; i++) for (let l = 0; l <= k; l++) { const p = this._pose(it, u + (i / n - 0.5) * mo.w, v + (l / k - 0.5) * mo.d, 0, 0); mo.y0 = Math.max(mo.y0, J.mundo.heightAt(p.x, p.z) + 0.03); } }
-      J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(mo, x, z, 2 + 6 * s)); J.arboles.dirty = true; J.scene.add(mo.group); it.mods.push(mo); it._mt = null; J.manz.obstaculos.push(mo); this._mallaMod(mo); V3.Regional.despejar(it, J); this._repintarVeh(it);
+      V3.Sitio.talar(J, mo); J.scene.add(mo.group); it.mods.push(mo); it._mt = null; V3.Sitio.ocupar(J, mo); this._mallaMod(mo); V3.Regional.despejar(it, J); this._repintarVeh(it);
       const am = { aerogen: { m: 'eolica' }, paneles: { m: 'solar' } }[def.id]; if (am && V3.Anim) { try { V3.Anim.servicio({ ...mo, def: am, group: mo.group }, J); } catch (e) { console.error('[Vallesol] animación de módulo', e); } }
       if (V3.Anim && (def.id === 'caldera' || def.id === 'reactor')) { const g = def.id === 'caldera', p = this._pose(mo, 0, def.d / 2 - (g ? 5 : 11), 0, 0), pila = it.def.t && it.def.t.pila; V3.Anim.em.push({ rec: { it: mo }, x: p.x, y: mo.y0 + (g ? 41 : 43), z: p.z, vy: g ? 3.2 : 2.4, color: g ? (pila ? 0x4a4a4e : 0xd8d8d4) : 0xf6f6f6, r0: g ? 1.5 : 5, tasa: g ? 1 : 1.4 }); }
       return mo;
@@ -15208,7 +15261,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* los vehículos de más se ven aparcados en las cocheras */
     _repintarVeh(it) { const v = VEH[it.id]; if (!v) return; let n = Math.max(0, it.veh - v.base); for (const m of it.mods) if (m.id === 'cochera') { const k = Math.min(4, n); n -= k; if (m._nv !== k) { m._nv = k; this._mallaMod(m, k); } } },
     enMod(x, z, g) { for (const it of this.items) for (const m of it.mods) if (V3.inObb(m, x, z, g || 0)) return m; return null; },
-    _soltarMod(mo) { const J = this.j; J.scene.remove(mo.group); mo.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); J.arboles.removeOwner(mo.ownerId); J.arboles.dirty = true; const i = J.manz.obstaculos.indexOf(mo); if (i >= 0) J.manz.obstaculos.splice(i, 1); },
+    _soltarMod(mo) { const J = this.j; J.scene.remove(mo.group); mo.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); J.arboles.removeOwner(mo.ownerId); J.arboles.dirty = true; V3.Sitio.liberar(J, mo); },
     quitarMod(mo) { const it = mo.padre, v = VEH[it.id]; this._soltarMod(mo); it.mods = it.mods.filter((m) => m !== mo); V3.Regional.despejar(it, this.j); it._mt = null; if (v) { it.veh = Math.min(it.veh, this.mod(it).esp); this._repintarVeh(it); } this.j.manz.recalc(); this.j.edificios.dirtyOverlay = true; this._cambioMod(it); return true; },
     /* n = +1 compra un vehículo, −1 lo vende por la mitad */
     vehiculo(it, n) {
@@ -15455,8 +15508,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       it.ownerId = 1000000 + 900000 + it.uid;
       if (s.pk) { for (const p of s.pk.paths || []) if (p && CAMINOS[p.m] && Array.isArray(p.pts) && p.pts.length >= 2) it.pk.paths.push({ m: p.m, pts: p.pts.map((q) => [+q[0], +q[1]]) }); for (const p of s.pk.props || []) if (p && CAT[p.e] && Number.isFinite(p.u) && Number.isFinite(p.v)) it.pk.props.push({ e: p.e, u: +p.u, v: +p.v, a: +p.a || 0 }); }
       if (Array.isArray(s.poly) && s.poly.length >= 3) { it.poly = s.poly.map((q) => [+q[0], +q[1]]); it.area = Math.abs(shoelace(it.poly)); it.pw = it.poly.map((q) => aMundo(it, q[0], q[1])); it.def.costo = Math.round(it.area * pc); }
-      J.arboles.removeIf((x, z, o, sc) => o === 0 && V3.inObb(it, x, z, 1 + 5 * sc)); J.arboles.dirty = true;
-      J.scene.add(it.group); this.items.push(it); J.manz.obstaculos.push(it); this._pintarParque(it, true); return it;
+      V3.Sitio.talar(J, it, 1, 5);
+      J.scene.add(it.group); this.items.push(it); V3.Sitio.ocupar(J, it); this._pintarParque(it, true); return it;
     },
     _pintarParque(it, sinCalc) {
       const J = this.j; for (const ch of [...it.group.children]) { it.group.remove(ch); if (ch.geometry) ch.geometry.dispose(); }
@@ -15548,7 +15601,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const J = this.j, S0 = r.poly ? this._parqueVerPoly(r) : this._parqueVer(r); if (!S0.ok) { J.aviso(S0.razon || 'No se puede crear el parque aquí'); return false; }
       if (!J.sim.puede(S0.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(S0.costo) + ')'); return false; }
       const foto = J._foto(S0.costo); let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
-      J.sim.gasto(S0.costo); J.mundo.levelObb({ x: S0.x, z: S0.z, rot: S0.rot, w: S0.w + 2, d: S0.d + 2 }, S0.y0 - 0.05, 2.5);
+      J.sim.gasto(S0.costo); V3.Sitio.nivelar(J, S0, S0.y0 - 0.05);
       const it = this._crearParque({ id: J.tool && J.tool.campus ? 'campusLibre' : 'parqueLibre', x: S0.x, z: S0.z, rot: S0.rot, w: S0.w, d: S0.d, y0: S0.y0, poly: S0.poly }); J.manz.recalc(); J.edificios.dirtyOverlay = true; this.calcular(J.sim.pop, J.sim.empleos);
       J.aviso((J.tool && J.tool.campus ? 'Campus de ' : 'Parque de ') + (S0.poly ? Math.round(S0.area) + ' m²' : Math.round(S0.w) + '×' + Math.round(S0.d) + ' m') + ' creado' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : '') + ' · traza caminos y coloca elementos para que suba de nivel');
       J._obraServicio('Parque', foto, it);
@@ -15569,7 +15622,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const cm = CAMINOS[pp.mat], L = largo(suavizar(pp.pts)), costo = Math.round(L * cm.c);
       if (pp.it.pk.paths.length >= 40) { J.aviso('Ya tiene demasiados caminos'); return; } if (!J.sim.puede(costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(costo) + ')'); return; }
       J.sim.gasto(costo); const it = pp.it, tr = { m: pp.mat, pts: pp.pts.map((q) => [+q[0].toFixed(2), +q[1].toFixed(2)]) }; it.pk.paths.push(tr); this._pintarParque(it);
-      J.aviso(cm.n + ': ' + Math.round(L) + ' m por ' + V3.fmtMoney(costo)); J._undoPush && J._undoPush('Camino', () => { const i = it.pk.paths.indexOf(tr); if (i >= 0 && this.items.includes(it)) { it.pk.paths.splice(i, 1); this._pintarParque(it); J.sim.dinero += costo; } });
+      J.aviso(cm.n + ': ' + Math.round(L) + ' m por ' + V3.fmtMoney(costo)); J._undoPush && J._undoPush('Camino', () => { const i = it.pk.paths.indexOf(tr); if (i >= 0 && this.items.includes(it)) { it.pk.paths.splice(i, 1); this._pintarParque(it); J.sim.devuelve(costo); } });
     },
     /* dónde cae un elemento: pegado al borde de un camino si es pequeño y está cerca; dentro del parque y sin chocar */
     _pkPose(it, e, h) {
@@ -15587,14 +15640,14 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const q = this._pkPose(it, e, h); if (!q.ok) { J.aviso(q.mal); return; } if (!J.sim.puede(c.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(c.costo) + ')'); return; }
       J.sim.gasto(c.costo); const p = { e, u: q.u, v: q.v, a: +q.a.toFixed(4) }, n0 = it.st ? it.st.nivel : 1; it.pk.props.push(p); this._pintarParque(it);
       if (it.st.nivel > n0) J.aviso('¡El parque subió a «' + NIVELES[it.st.nivel - 1] + '»! Ahora vienen de hasta ' + V3.Alcance.texto(it.def, this.minDe(it))); else J.aviso(c.n + ' colocado · ' + NIVELES[it.st.nivel - 1] + ' (' + it.st.sc.toFixed(1) + ' puntos' + (it.st.sig ? ', faltan ' + it.st.sig.toFixed(1) + ' para subir' : '') + ')');
-      J._undoPush && J._undoPush(c.n, () => { const i = it.pk.props.indexOf(p); if (i >= 0 && this.items.includes(it)) { it.pk.props.splice(i, 1); this._pintarParque(it); J.sim.dinero += c.costo; } });
+      J._undoPush && J._undoPush(c.n, () => { const i = it.pk.props.indexOf(p); if (i >= 0 && this.items.includes(it)) { it.pk.props.splice(i, 1); this._pintarParque(it); J.sim.devuelve(c.costo); } });
     },
     _pkQuitar(h) {
       const J = this.j, it = this.parqueDe(h.x, h.z, 0.5); if (!it) { J.aviso('Haz clic sobre un elemento o camino de un parque'); return; } const [u, v] = aLocal(it, h.x, h.z);
       let bi = -1, bd = 1e9; it.pk.props.forEach((p, i) => { const c = CAT[p.e], d = Math.hypot(u - p.u, v - p.v); if (d < Math.max(c.w, c.d) / 2 + 0.6 && d < bd) { bd = d; bi = i; } });
-      if (bi >= 0) { const p = it.pk.props[bi], c = CAT[p.e]; it.pk.props.splice(bi, 1); this._pintarParque(it); J.sim.dinero += Math.round(c.costo * 0.5); J.aviso(c.n + ' quitado (se recupera el 50 %)'); J._undoPush && J._undoPush('Quitar ' + c.n, () => { if (this.items.includes(it)) { J.sim.dinero -= Math.round(c.costo * 0.5); it.pk.props.push(p); this._pintarParque(it); } }); return; }
+      if (bi >= 0) { const p = it.pk.props[bi], c = CAT[p.e]; it.pk.props.splice(bi, 1); this._pintarParque(it); J.sim.devuelve(Math.round(c.costo * 0.5)); J.aviso(c.n + ' quitado (se recupera el 50 %)'); J._undoPush && J._undoPush('Quitar ' + c.n, () => { if (this.items.includes(it)) { J.sim.gasto(Math.round(c.costo * 0.5)); it.pk.props.push(p); this._pintarParque(it); } }); return; }
       const tr = trazos(it); let bt = -1; bd = 1e9; tr.forEach((t, i) => { const q = cercaDeTrazo(t.pts, u, v); if (q && q.d < t.hw + 0.4 && q.d < bd) { bd = q.d; bt = i; } });
-      if (bt >= 0) { const p = it.pk.paths[bt], cm = CAMINOS[p.m]; it.pk.paths.splice(bt, 1); this._pintarParque(it); J.sim.dinero += Math.round(largo(suavizar(p.pts)) * cm.c * 0.5); J.aviso('Camino quitado (se recupera el 50 %)'); return; }
+      if (bt >= 0) { const p = it.pk.paths[bt], cm = CAMINOS[p.m]; it.pk.paths.splice(bt, 1); this._pintarParque(it); J.sim.devuelve(Math.round(largo(suavizar(p.pts)) * cm.c * 0.5)); J.aviso('Camino quitado (se recupera el 50 %)'); return; }
       J.aviso('Ahí no hay ningún elemento ni camino');
     },
 
@@ -17394,8 +17447,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     const P = c.ch.pts; for (const d of [-1, 1]) { let i = c.i, r = B.w / 2; while (r > 0 && P[i + d]) { r -= Math.hypot(P[i + d].x - P[i].x, P[i + d].z - P[i].z); i += d; } if (r > 1) return false; const a = P[i]; if (Math.abs(a.y - c.p.y) > 0.7 || Math.abs((a.x - c.p.x) * -c.p.tz + (a.z - c.p.z) * c.p.tx) > 0.5) return false; } /* tramo recto y llano */
     const C = Math.cos(B.rot), S = Math.sin(B.rot);
     for (let a = -1; a <= 1.01; a += 0.25) for (let b = -1; b <= 1.01; b += 0.25) { const u = a * B.w / 2, v = b * B.d / 2, x = B.x + C * u - S * v, z = B.z + S * u + C * v; if (!m.inside(x, z, 6) || !m.propia(x, z)) return false; const h = m.heightAt(x, z); if (h < V3.CFG.WL + 0.5 || Math.abs(h - y) > 4) return false; const o = j.calles.cercano(x, z, 30, (ch) => ch !== c.ch); if (o && o.borde < 0.5) return false; if (j.servicios.en(x, z, 1)) return false; const pa = j.manz.parcelaEn(x, z); if (pa && pa.zona) return false; }
-    for (const o of j.manz.obstaculos) if (V3.obbOverlap ? V3.obbOverlap(o, B, 0.5) : Math.hypot(o.x - B.x, o.z - B.z) < (Math.hypot(o.w, o.d) + Math.hypot(B.w, B.d)) / 2) return false;
-    for (const l of j.edificios.lotes.values()) { if (!l.poly || Math.abs(l.cx - B.x) > 80 || Math.abs(l.cz - B.z) > 80) continue; if (V3.insidePoly(l.poly, B.x, B.z) || l.poly.some((p) => V3.inObb(B, p[0], p[1], 0.5)) || V3.obbCorners(B, 0).some((p) => V3.insidePoly(l.poly, p[0], p[1]))) return false; }
+    if (V3.Sitio.choca(j, B, 0.5)) return false;
     return true;
   }
   /* busca dónde cabe: devuelve { t, o: metros a lo largo de la calle, s: lado } o null */
@@ -17430,7 +17482,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   function construir(j, q, c, col, est) {
     let A = q.acc; if (!A || !TIPOS[A.t]) A = { t: (Math.abs(Math.round(q.x * 3 + q.z * 7)) % 4) === 0 ? 'ascensor' : 'escalera', o: 0, s: lados(c.p, q) };
     const D = TIPOS[A.t], c1 = (A.o && punto(j, q, A.o)) || c, lista = [];
-    if (D.w) { const B = est.ob = caja(c1, A.s, A.t), y = (c1.p.y != null ? c1.p.y : 0); j.mundo.levelObb(B, y + 0.05, 5); j.manz.obstaculos.push(B); if (j.arboles) { j.arboles.removeIf((x, z) => V3.inObb(B, x, z, 1.5)); j.arboles.dirty = true; } }
+    if (D.w) { const B = est.ob = caja(c1, A.s, A.t), y = (c1.p.y != null ? c1.p.y : 0); V3.Sitio.nivelar(j, B, y + 0.05, { mas: 0, margen: 5 }); V3.Sitio.ocupar(j, B); V3.Sitio.talar(j, B, 1.5, 0); }
     lista.push(una(j, q, col, q.dis || 'clasico', c1, A.s, A.t, D.w ? 0 : hueco(c1, A.s, A.t), 1));
     /* del otro lado de la calle, un acceso menor: así nadie tiene que cruzar; si el principal es una escalera sola, ahí va el ascensor */
     const tp = c.ch.tp, otra = (tp.franjas || []).some((f) => (f.t === 'acera' || f.t === 'paseo') && Math.sign(f.c) === -A.s); if (otra) { const t2 = A.t === 'escalera' ? 'ascensor' : 'escalera'; lista.push(una(j, q, col, q.dis || 'clasico', c, -A.s, t2, hueco(c, -A.s, t2), -1)); }
@@ -17502,10 +17554,10 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     }
     terminar() {
       const l = this.cur; this.cur = null; if (!l) return;
-      if (l.paradas.length < 2) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += TIPOS[l.tipo || 'bus'].costoP; } if (l.paradas.length) this.j.aviso('Una línea necesita al menos 2 paradas: cancelada y reembolsada'); return; }
+      if (l.paradas.length < 2) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(TIPOS[l.tipo || 'bus'].costoP); } if (l.paradas.length) this.j.aviso('Una línea necesita al menos 2 paradas: cancelada y reembolsada'); return; }
       if (!l.nombre) l.nombre = TIPOS[l.tipo || 'bus'].n + ' ' + (this.lineas.filter((q) => (q.tipo || 'bus') === (l.tipo || 'bus')).length + 1); l.paradas.forEach((q, i) => { if (/^(Parada|Estación|Muelle) \d+$/.test(q.nombre || '')) q.nombre = (l.tipo === 'bus' || l.tipo === 'tranvia' ? 'Parada ' : l.tipo === 'ferry' ? 'Muelle ' : 'Estación ') + (i + 1); V3.Estaciones.marcador(this.j, l, q); });
-      if (l.tipo === 'tranvia') { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += TIPOS.tranvia.costoP; } this.j.aviso('Las paradas de tranvía deben estar unidas por calles con carril de tranvía: línea cancelada y reembolsada'); return; } this.lineas.push(l); }
-      else if (V3.Elev.es(l.tipo)) { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += q.pago || TIPOS[l.tipo].costoP; } this._quitaVeh(l); this.j.aviso(V3.Elev.porque[l.tipo] + ': línea cancelada y reembolsada'); return; } this.lineas.push(l); if (l.tipo === 'tele') this.j.manz.recalc(); }
+      if (l.tipo === 'tranvia') { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(TIPOS.tranvia.costoP); } this.j.aviso('Las paradas de tranvía deben estar unidas por calles con carril de tranvía: línea cancelada y reembolsada'); return; } this.lineas.push(l); }
+      else if (V3.Elev.es(l.tipo)) { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(q.pago || TIPOS[l.tipo].costoP); } this._quitaVeh(l); this.j.aviso(V3.Elev.porque[l.tipo] + ': línea cancelada y reembolsada'); return; } this.lineas.push(l); if (l.tipo === 'tele') this.j.manz.recalc(); }
       else { this.lineas.push(l); this._ruta(l); } this.j.aviso(TIPOS[l.tipo || 'bus'].n + ': línea ' + this.lineas.length + ' creada con ' + l.paradas.length + ' paradas'); this._cambio();
     }
     _cambio() { this.n++; const S = this.j.servicios; if (S) { S.calcular(this.j.sim.pop, this.j.sim.empleos); } }
@@ -17521,7 +17573,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     }
     quitarLinea(l) {
       const TP = TIPOS[l.tipo || 'bus']; if (l === this.cur) this.cur = null; else { const i = this.lineas.indexOf(l); if (i < 0) return; this.lineas.splice(i, 1); }
-      for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.dinero += Math.round(TP.costoP * 0.5); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); this.j.aviso('Línea eliminada (se devolvió la mitad del costo de las paradas)'); this._cambio();
+      for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(Math.round(TP.costoP * 0.5)); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); this.j.aviso('Línea eliminada (se devolvió la mitad del costo de las paradas)'); this._cambio();
     }
     /* cambia una estación de metro entre subterránea y de superficie: se reconstruye la estación y se recalcula la ruta */
     cambiarDis(l, q, d) { if ((l.tipo || 'bus') !== 'metro' || !V3.Estaciones.DIS[d]) return; this._quitaVeh(l); V3.Estaciones.quitar(this.j, q); q.dis = d === 'clasico' ? undefined : d; this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); }
@@ -18852,7 +18904,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     update(S, dt) {
       const j = S.j; this._t = (this._t || 0) + dt; if (this._t < 4) return; const dt4 = this._t; this._t = 0;
       S.hitos = S.hitos || []; let nuevo = 0;
-      for (const h of HITOS) if (!S.hitos.includes(h.id) && this.va(h, S, j) >= 1) { S.hitos.push(h.id); if (!S.ilimitado) S.dinero += h.premio; V3.Premios.hito(j, h); nuevo = 1; }
+      for (const h of HITOS) if (!S.hitos.includes(h.id) && this.va(h, S, j) >= 1) { S.hitos.push(h.id); S.cobra(h.premio); V3.Premios.hito(j, h); nuevo = 1; }
       if (nuevo) this._refrescar(); if (!S.pop) return;
       if (j.servicios.apagon > 0) j.servicios.apagon = Math.max(0, j.servicios.apagon - dt4); /* un apagón en curso termina aunque se apaguen los desastres */
       if (S.desastres !== 0 && S.pop > 3000) this._desastres(S, dt4); /* dt ya viene multiplicado por la velocidad */
@@ -19771,7 +19823,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
     filas(it, fila) { const F = (n) => V3.fmtNum(Math.round(n)); if (it.def.tumbas) { const n = this.tumbas(it), o = Math.round(100 * (it.tum || 0) / n); return fila('Tumbas ocupadas', `<span class="barra"><i style="width:${o}%;background:${o > 95 ? '#e0553a' : o > 75 ? '#e0c13a' : '#4ad06a'}"></i></span> ${F(it.tum || 0)} de ${F(n)}`) + fila('Entierros', F(it.dia || 0) + ' al día'); } return fila('Cremaciones', F(it.dia || 0) + ' de ' + it.def.crem + ' al día'); },
   };
-  V3.Muertes = Muertes;
+  V3.Guardado.registrar('mu', V3.Muertes = Muertes);
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {});
@@ -19875,7 +19927,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     /* el mejor punto del mapa propio para un recurso, junto a una calle si la hay */
     mejor(j, r) { const N = this._malla(j).N; let b0 = null; for (let b = 2; b < N - 2; b++) for (let a = 2; a < N - 2; a++) { const x = (a + 0.5) * CEL, z = (b + 0.5) * CEL; if (this.valor(j, r, a, b) < 0.15 || !j.mundo.propia(x, z)) continue; const k = this.rinde(j, r, x, z).k, c = j.calles.cercano(x, z, 90, (q) => q.cls === 'via' && !q.nivel), l = j._loteEn ? j._loteEn(x, z) : null, v = k + (c ? 0.35 : 0) - (l ? 0.3 : 0); if (!b0 || v > b0.v) b0 = { v, k, x, z }; } return b0; },
   };
-  V3.Ind = Ind;
+  V3.Guardado.registrar('ig', V3.Ind = Ind);
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), tier = (k) => V3.tint('tierra', k);
@@ -19973,7 +20025,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
     problemas(j) { const P = []; for (const t of this.L) if (t.f > 0.05 && (t.v || t.sin) && t.sirve < t.q * 0.95) { const s = this.salida(j, t.l); P.push({ ic: '🤝', t: 'No cumples el trato con ' + this.nombre(t.l) + ': ' + (t.sin ? 'falta la carretera' : 'falta ' + TIPO[t.k].n), g: t.f > 1.5 ? 2 : 1, x: s ? s.x : undefined, z: s ? s.z : undefined }); } return P; },
   };
-  Tratos.reset(); V3.Tratos = Tratos;
+  Tratos.reset(); V3.Guardado.registrar('tr', V3.Tratos = Tratos);
 })();
 
 /* Vallesol v3 — ciudades vecinas simuladas: a cada lado del mapa hay una ciudad (la guardada del jugador si existe; si no, una supuesta con nombre, tamaño y oficio propios).
@@ -20030,7 +20082,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     /* toneladas al día por tren, para que pasen más trenes de carga */
     tren() { let t = 0; if (this.res) for (const l in this.res.L) { const o = this.res.L[l]; if (o.u.tr) t += (o.sale + o.entra) * o.u.tr / o.u.t; } return t; },
   };
-  Vec.reset(); V3.Vecindad = Vec;
+  Vec.reset(); V3.Guardado.registrar('vd', V3.Vecindad = Vec);
 })();
 
 /* Vallesol v3 — estado y normas de las calles: desgaste por el tráfico, talleres que las reparan, accidentes con policía y ambulancia,
@@ -20112,12 +20164,12 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       else if (t.m === 'asfalto') { if ((ch.ds || 0) < 0.08) { if (first) j.aviso('Esta calle está en buen estado'); return; } this.reasfaltar(j, ch, first); }
       else if (t.m === 'peaje' && first) this.ponerPeaje(j, c);
     },
-    reasfaltar(j, ch, avisa) { const n = costoAsf(ch), d = ch.ds; if (!j.sim.puede(n)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(n) + ')'); return false; } j.sim.gasto(n); this._ds(j, ch, 0); j._undoPush('reasfaltar', () => { if (j.calles.chains.includes(ch)) { this._ds(j, ch, d); j.sim.dinero += n; } }); if (avisa) j.aviso(nombre(j, ch) + ' reasfaltada por ' + V3.fmtMoney(n)); return true; },
+    reasfaltar(j, ch, avisa) { const n = costoAsf(ch), d = ch.ds; if (!j.sim.puede(n)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(n) + ')'); return false; } j.sim.gasto(n); this._ds(j, ch, 0); j._undoPush('reasfaltar', () => { if (j.calles.chains.includes(ch)) { this._ds(j, ch, d); j.sim.devuelve(n); } }); if (avisa) j.aviso(nombre(j, ch) + ' reasfaltada por ' + V3.fmtMoney(n)); return true; },
     _ds(j, ch, v) { ch.ds = v; ch._dg = v; for (const q of ch.segs) { const s = j.calles.segs.get(q); if (s) s.ds = v; } this._k = ''; },
     ponerPeaje(j, c) {
       const C = j.calles, ch = c.ch, x = c.p.x, z = c.p.z; C.peajes = C.peajes || []; if (ch.rot || ch.tp.rampa || ch.tipo === 'callejon') { j.aviso('Pon el peaje en una calle, carretera o autopista'); return; } if (c.p.tunel) { j.aviso('El pórtico no cabe en un túnel'); return; }
       const ya = C.peajes.find((p) => Math.hypot(p.x - x, p.z - z) < 90); if (ya) { j.aviso('Ya hay un peaje a menos de 90 m'); return; } if (Math.min(c.p.s, ch.len - c.p.s) < 14 && ch.len > 40) { j.aviso('Demasiado cerca del cruce'); return; }
-      if (!j.sim.puede(PEAJE)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(PEAJE) + ')'); return; } j.sim.gasto(PEAJE); const p = { x: +x.toFixed(1), z: +z.toFixed(1), t: 2 }; C.peajes.push(p); this.cambio(j); this.enganchar(j); j.aviso('Peaje en ' + nombre(j, ch) + '. El precio se cambia en ⚖️ Gobierno → Tránsito'); j._undoPush('peaje', () => { if (this.quitarPeaje(j, p, true)) j.sim.dinero += PEAJE; });
+      if (!j.sim.puede(PEAJE)) { j.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(PEAJE) + ')'); return; } j.sim.gasto(PEAJE); const p = { x: +x.toFixed(1), z: +z.toFixed(1), t: 2 }; C.peajes.push(p); this.cambio(j); this.enganchar(j); j.aviso('Peaje en ' + nombre(j, ch) + '. El precio se cambia en ⚖️ Gobierno → Tránsito'); j._undoPush('peaje', () => { if (this.quitarPeaje(j, p, true)) j.sim.devuelve(PEAJE); });
     },
     quitarPeaje(j, p, callado) { const L = j.calles.peajes || [], i = L.indexOf(p); if (i < 0) return false; L.splice(i, 1); this.cambio(j); this.enganchar(j); if (!callado) j.aviso('Peaje quitado'); return true; },
     tarifa(j, p, t) { p.t = t; this.cambio(j); this.enganchar(j); },
@@ -20228,7 +20280,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
   };
   const gHumo = new T.SphereGeometry(0.8, 8, 6), mBus = new T.MeshLambertMaterial({ color: 0xa8402f, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }); let mTex = null;
-  V3.Calzada = Cal;
+  V3.Guardado.registrar('cz', V3.Calzada = Cal);
 
   /* ---------- modelo del taller: nave con tres portones, domo de áridos, planta de asfalto y patio ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), C = (h) => new T.Color(h);
@@ -20422,8 +20474,8 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     /* deja la ruta en pts; false si no se puede unir */
     ruta(j, l, pts) { if (l.tipo === 'tele') orientar(l); const P = l.paradas.length > 1 ? RUTA[l.tipo](j, l) : null; if (P) pts.push(...P); return !!P; },
     porque: { ferry: 'No hay paso por agua profunda entre los muelles', mono: 'Las estaciones no están unidas por calles, o el tren tendría que volver por donde vino: ponlas en orden, una detrás de otra', tele: 'No se pudo tender el cable' },
-    construir(j, l, q) { const e = EST[l.tipo](j, q, V3.Estaciones.hexOf(l.c)); if (l.tipo === 'tele') { const o = e.ob = { x: q.x, z: q.z, w: 16, d: 16, rot: 0, tele: 1 }; j.manz.obstaculos.push(o); j.arboles.removeIf((x, z) => Math.abs(x - q.x) < 9 && Math.abs(z - q.z) < 9); j.arboles.dirty = true; } return e; },
-    quitar(j, e) { if (e.ob) { const L = j.manz.obstaculos, i = L.indexOf(e.ob); if (i >= 0) L.splice(i, 1); } },
+    construir(j, l, q) { const e = EST[l.tipo](j, q, V3.Estaciones.hexOf(l.c)); if (l.tipo === 'tele') { const o = e.ob = { x: q.x, z: q.z, w: 16, d: 16, rot: 0, tele: 1 }; V3.Sitio.ocupar(j, o); V3.Sitio.talar(j, o, 1, 5); } return e; },
+    quitar(j, e) { if (e.ob) { V3.Sitio.liberar(j, e.ob); } },
     obra, modelo, techo, COCHE, GIRO,
     /* punto de la viga (igual que la dibuja obra) */
     punto(l, s, dir) {
@@ -20495,7 +20547,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       return [...M.values()].filter((o) => o.l && o.g > 20).map((o) => ({ nom: o.nom, v: o.v / o.g, g: o.g, x: o.l.cx, z: o.l.cz })).filter((o) => o.v < 0.7).sort((a, b) => b.g * (1 - b.v) - a.g * (1 - a.v)).slice(0, 4);
     },
   };
-  Com.reset(); V3.Com = Com;
+  Com.reset(); V3.Guardado.registrar('co', V3.Com = Com);
   { const m = S.MODULOS, P = S.PLAN_MOD, V = S.VEHICULOS; P.c_correo = [m.cochera]; P.c_centro = [{ ...m.linea, n: 'Más clasificadoras', ic: '📦', prod: 0, cap: 15000, costo: 9000, mant: 70 }, m.cochera]; P.c_fibra = [{ ...m.racks, n: 'Más servidores', ic: '🖥️', prod: 0, cap: 20000, costo: 12000, mant: 90 }];
     V.c_correo = { n: 'Furgonetas', uno: 'furgoneta de correos', ic: '🚐', base: 2, costo: 1400, mant: 10, r: 15, col: 0xf0bd1e, t: 'cor' }; V.c_centro = { ...V.c_correo, base: 3, r: 20 }; }
 
@@ -20860,7 +20912,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     clic(j, t, x, z) { if (this.lanzar(j, t, x, z)) setTimeout(() => { if (j.tool && j.tool.k === 'desastre') j.setTool(null); }, 0); /* al terminar el toque, que aún usa la herramienta */ },
     menu() { return [{ icon: '🌪️', nombre: 'Desastres', items: Object.keys(TIPOS).map((t) => ({ id: 'x_' + t, icon: TIPOS[t].ic, nombre: TIPOS[t].n, desc: TIPOS[t].d + ' No se puede deshacer.', tool: { k: 'desastre', t } })) }]; },
   };
-  V3.Des = Des;
+  V3.Guardado.registrar('de', V3.Des = Des);
 
   /* ---------- modelos ---------- */
   const M = (V3.ModelosServ = V3.ModelosServ || {}), HO = () => V3.tint('concreto', 0.05), AM = C(0xf2b71e), NE = C(0x23272b);
@@ -20944,7 +20996,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
     enlazar(j, G, el) { el.querySelectorAll('[data-nie]').forEach((b) => { b.onclick = () => { this.modo = b.dataset.nie; if (j.ambiente) { if (this.modo === 'si') { j.ambiente.clima = 5; j.ambiente.climaT = 0; } else if (j.ambiente.clima === 5 && !this.puede(j)) j.ambiente.clima = 1; } G.pintar(); }; }); },
   };
-  V3.Inv = Inv;
+  V3.Guardado.registrar('nv', V3.Inv = Inv);
   { const m = S.MODULOS, P = S.PLAN_MOD, V = S.VEHICULOS; P.v_calor = [{ ...m.caldera, prod: 0, cap: 12000, n: 'Más calderas', ic: '♨️', costo: 9000, mant: 70 }]; P.v_nieve = [m.cochera]; V.v_nieve = { n: 'Quitanieves', uno: 'quitanieves', ic: '🚜', base: 3, costo: 2400, mant: 16, r: 25, col: 0xf09a1e, t: 'qn' }; }
 
   /* ---------- modelos ---------- */
@@ -21105,6 +21157,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       el.querySelectorAll('[data-fie]').forEach((b) => { b.onclick = () => { this.organizar(j, b.dataset.fie); G.pintar(); }; }); const a = el.querySelector('[data-aut]'); if (a) a.onchange = () => { this.auto = a.checked; };
     },
   });
+  V3.Guardado.registrar('ca', Cal);
 })();
 
 /* Vallesol v3 — tamaños reales de los servicios, negocios, industrias y edificios únicos.
@@ -21328,7 +21381,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
     _nom(j, l, k) { const c = this._nc || (this._nc = new Map()), q = Math.round(l.cx) + ',' + Math.round(l.cz) + ',' + k; if (!c.has(q)) { const p = this.persona(j, l, k); c.set(q, p.nom); } return c.get(q); },
   };
-  V3.Ciud = Ciud;
+  V3.Guardado.registrar('ci', V3.Ciud = Ciud);
 })();
 
 /* Vallesol v3 — aprobación del alcalde y elecciones: cada 60 días la ciudad vota. Diez días antes empieza la campaña, con un rival que promete arreglar lo que peor va.
@@ -21385,7 +21438,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     _vota(j) {
       const v = Math.round(cl(this.previsto(j) + (Math.random() - 0.5) * 5, 1, 99) * 10) / 10, gana = v >= 50, r = this.res, G = r.G.map((g) => ({ ...g, v: cl(g.v + (v - this.ap) + (Math.random() - 0.5) * 6, 1, 99) })), n = RIV[this.riv]; let pr = [];
       for (const p of this.prom.filter((q) => q.f)) { const ok = this.cumplida(j, p); pr.push({ ...p, ok }); this.extra += ok ? 5 : -7; } this.prom = gana ? this.prom.filter((q) => !q.f).map((q) => ({ ...q, f: Math.round(j.sim.fecha) })) : []; this.hist.push({ f: Math.round(j.sim.fecha), v, g: gana ? 1 : 0, n: n[0] }); this.hist = this.hist.slice(-6);
-      this.extra += gana ? 3 : 8; /* tras perder, los vecinos dan un respiro */ this.premio = gana ? (v >= 55 ? 20 : 0) : -20; this.extra = cl(this.extra, -25, 25); this.cam = false; this.g = 0; this.sig = j.sim.fecha + MANDATO * 200; const bono = gana && !j.sim.ilimitado ? Math.round(j.sim.pop * 1.5) : 0; if (bono) j.sim.dinero += bono;
+      this.extra += gana ? 3 : 8; /* tras perder, los vecinos dan un respiro */ this.premio = gana ? (v >= 55 ? 20 : 0) : -20; this.extra = cl(this.extra, -25, 25); this.cam = false; this.g = 0; this.sig = j.sim.fecha + MANDATO * 200; const bono = gana && !j.sim.ilimitado ? Math.round(j.sim.pop * 1.5) : 0; if (bono) j.sim.cobra(bono);
       j.aviso(gana ? '🗳️ Ganaste las elecciones con el ' + String(v).replace('.', ',') + ' %' : '🗳️ Perdiste las elecciones: ' + String(v).replace('.', ',') + ' %'); if (V3.Audio) V3.Audio.sfx(gana ? 'fin' : 'error'); this._resultado(j, { v, gana, G, n, pr, bono }); V3.Gob.refrescar();
     },
     _resultado(j, o) {
@@ -21409,7 +21462,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
     enlazar(j, G, el) { el.querySelectorAll('[data-pro]').forEach((b) => { b.onclick = () => { this.prometer(j, b.dataset.pro); G.pintar(); }; }); el.querySelectorAll('[data-gas]').forEach((b) => { b.onclick = () => { this.pagar(j, +b.dataset.gas); G.pintar(); }; }); const c = el.querySelector('#elOn'); if (c) c.onchange = () => { this.on = c.checked ? 1 : 0; this.cam = false; this.sig = this.on ? j.sim.fecha + MANDATO * 200 : 0; G.pintar(); }; },
   };
-  Elec.reset(); V3.Elec = Elec;
+  Elec.reset(); V3.Guardado.registrar('el', V3.Elec = Elec);
 })();
 
 /* Vallesol v3 — manejar un vehículo por la ciudad: física sencilla de auto dentro de las calles, cámara detrás, choques con el tráfico, botones táctiles,
@@ -21517,7 +21570,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       if (!A.c && (e.rt = (e.rt || 0) + dt) > 1.2) { e.rt = 0; let b = 1e9; for (const q of this.R || []) b = Math.min(b, Math.hypot(q.x - this.p.x, q.z - this.p.z)); let c = 1e9; for (let i = 1; i < (this.R || []).length; i++) { const a = this.R[i - 1], q = this.R[i], dx = q.x - a.x, dz = q.z - a.z, t = cl(((this.p.x - a.x) * dx + (this.p.z - a.z) * dz) / (dx * dx + dz * dz || 1), 0, 1); c = Math.min(c, Math.hypot(a.x + dx * t - this.p.x, a.z + dz * t - this.p.z)); } if (Math.min(b, c) > 30) { const R = this._ruta(this.p, m.q); if (R) this._pinta(R); } }
       if (this.faro) { this.faro.rotation.y += dt; const s = 1 + 0.08 * Math.sin(performance.now() / 250); this.faro.scale.set(s, 1, s); }
     },
-    _fin(ok, msg) { const e = this.enc, j = this.j; this.enc = null; if (this.ex) this.ex.chorro = null; this._sinRuta(); if (V3.Piloto.c) V3.Piloto.va(); if (ok) { const g = Math.round(e.pago / 5) * 5; this.gana += g; if (!j.sim.ilimitado) j.sim.dinero += g; j.aviso((msg ? msg + '. ' : '✅ ' + e.tit + ' cumplido. ') + '+Ⓥ ' + F(g)); if (V3.Audio) V3.Audio.sfx('listo'); } else { j.aviso('✖ ' + msg); if (V3.Audio) V3.Audio.sfx('error'); } this._hudEnc(); },
+    _fin(ok, msg) { const e = this.enc, j = this.j; this.enc = null; if (this.ex) this.ex.chorro = null; this._sinRuta(); if (V3.Piloto.c) V3.Piloto.va(); if (ok) { const g = Math.round(e.pago / 5) * 5; this.gana += g; j.sim.cobra(g); j.aviso((msg ? msg + '. ' : '✅ ' + e.tit + ' cumplido. ') + '+Ⓥ ' + F(g)); if (V3.Audio) V3.Audio.sfx('listo'); } else { j.aviso('✖ ' + msg); if (V3.Audio) V3.Audio.sfx('error'); } this._hudEnc(); },
     /* la ruta se pinta en la calle; el destino lleva una columna de luz */
     _pinta(R) {
       this._sinRuta(); this.R = R; const v = [], ix = [], w = 0.55, P = []; for (let i = 1; i < R.length; i++) { const a = R[i - 1], b = R[i], l = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(1, Math.ceil(l / 8)); for (let k = i === 1 ? 0 : 1; k <= n; k++) { const t = k / n, x = a.x + (b.x - a.x) * t, z = a.z + (b.z - a.z) * t; let y = a.y + (b.y - a.y) * t; const q = this.via(this.j, x, z, y, 14); if (q) y = q.y; P.push({ x, z, y: y + 0.24 }); } }
@@ -21549,9 +21602,9 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
   };
   /* mientras se maneja, el teclado es del auto y no del mapa */
   const TE = { w: 1, a: 1, s: 1, d: 1, arrowup: 1, arrowdown: 1, arrowleft: 1, arrowright: 1, ' ': 1 };
-  addEventListener('keydown', (e) => { if (!M.on) return; const k = String(e.key || '').toLowerCase(); if (k === 'f5' || k === 'f12' || e.ctrlKey || e.metaKey) { if (k === 'z') e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); if (TE[k]) { M.keys[k] = 1; e.preventDefault(); return; } if (e.repeat) return; if (k === 'escape') M.salir(); else if (k === 'h') M._claxon(); else if (k === 'c') M._bot('cam'); else if (k === 'e') M._bot('enc'); else if (k === 'r') M._bot('aut'); else if (k === 'f' && M.D.sir) M._bot('sir'); else if (k === 'p' && M.D.col == null) M._bot('col'); }, true);
+  addEventListener('keydown', (e) => { if (!M.on) return; const k = String(e.key || '').toLowerCase(); if (k === 'f5' || k === 'f12' || e.ctrlKey || e.metaKey) { if (k === 'z') e.stopImmediatePropagation(); return; } e.stopImmediatePropagation(); if (TE[k]) { M.keys[k] = 1; e.preventDefault(); return; } if (e.repeat) return; if (k === 'h') M._claxon(); else if (k === 'c') M._bot('cam'); else if (k === 'e') M._bot('enc'); else if (k === 'r') M._bot('aut'); else if (k === 'f' && M.D.sir) M._bot('sir'); else if (k === 'p' && M.D.col == null) M._bot('col'); }, true);
   addEventListener('keyup', (e) => { delete M.keys[String(e.key || '').toLowerCase()]; }, true); addEventListener('blur', () => { M.keys = {}; M.t = {}; });
-  V3.Manejo = M;
+  V3.Manejo = M; V3.Entrada.cierra('manejo', () => M.on, () => M.salir(), 3);
 })();
 
 /* Vallesol v3 — piloto automático del modo Manejar: el vehículo del jugador entra en el tráfico como un auto más (carriles, semáforos, altos, trenes, obras)
@@ -21657,9 +21710,9 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     },
     _di(t) { let e = $('foDi'); if (!e) { e = document.createElement('div'); e.id = 'foDi'; $('fotoUI').appendChild(e); } e.textContent = t; e.classList.remove('ido'); clearTimeout(this._dt); this._dt = setTimeout(() => e.classList.add('ido'), 2600); },
   };
-  addEventListener('keydown', (e) => { if (!Fo.on) return; const k = String(e.key || '').toLowerCase(); if (/^(w|a|s|d|q|e|arrow.*|shift)$/.test(k)) return; if (e.target && e.target.type === 'range') return; e.stopImmediatePropagation(); if (k === 'escape') { const v = $('foVer'); if (v) v.remove(); else Fo.cerrar(); } else if (k === 'enter' && !$('foVer')) { e.preventDefault(); Fo.disparar(); } else if (k === ' ') e.preventDefault(); }, true);
+  addEventListener('keydown', (e) => { if (!Fo.on) return; const k = String(e.key || '').toLowerCase(); if (/^(w|a|s|d|q|e|arrow.*|shift)$/.test(k)) return; if (e.target && e.target.type === 'range') return; e.stopImmediatePropagation(); if (k === 'enter' && !$('foVer')) { e.preventDefault(); Fo.disparar(); } else if (k === ' ') e.preventDefault(); }, true);
   addEventListener('resize', () => { if (Fo.on) Fo._marco(); });
-  V3.Foto = Fo;
+  V3.Foto = Fo; V3.Entrada.cierra('foto', () => Fo.on, () => { const v = $('foVer'); if (v) v.remove(); else Fo.cerrar(); }, 4);
 })();
 
 /* Vallesol v3 — vista de seguimiento automática: la cámara baja a la calle y va saltando sola de una persona a un auto, un autobús, un tren o un barco, con tomas distintas,
@@ -21724,8 +21777,8 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     _bot() { const e = $('auBo'); if (!e) return; const b = (k) => e.querySelector(`[data-u=${k}]`); b('que').textContent = QUE.find((q) => q[0] === this.que)[1]; b('dur').textContent = this.dur + ' s'; b('qui').textContent = this.quieto ? 'Soltar' : 'Quedarse'; b('qui').classList.toggle('on', this.quieto); },
     _txt() { const e = $('auTx'); if (!e) return; const q = this.e, h = q ? `<span>${q.ic}</span><div><b>${esc(q.n)}</b><small>${esc(q.sub())}</small></div>` : '<div><b>Buscando a quién seguir</b><small>Hace falta gente o tráfico en la ciudad</small></div>'; if (h !== this.ult || !e.firstChild) { this.ult = h; e.innerHTML = h; } },
   };
-  addEventListener('keydown', (e) => { if (!A.on || e.ctrlKey || e.metaKey || e.repeat || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return; const k = String(e.key || '').toLowerCase(); if (k === 'escape') { e.stopImmediatePropagation(); A.salir(); } else if (k === 'n') { e.stopImmediatePropagation(); A._hace('sig'); } }, true);
-  V3.Auto = A;
+  addEventListener('keydown', (e) => { if (!A.on || e.ctrlKey || e.metaKey || e.repeat || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || '')) return; const k = String(e.key || '').toLowerCase(); if (k === 'n') { e.stopImmediatePropagation(); A._hace('sig'); } }, true);
+  V3.Auto = A; V3.Entrada.cierra('automatico', () => A.on, () => A.salir(), 2);
 })();
 
 /* Vallesol v3 — panel ⚖️ con catorce pestañas: alcalde (aprobación y elecciones), calendario, emergencias, invierno, leyes, distritos, correo e internet, turismo, crimen, cementerios, industria, vecinos, calles y tránsito. Mientras está abierto marca sobre el mapa los lugares de los que habla. */
@@ -21897,6 +21950,9 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
   class Sim {
     constructor(j) { this.j = j; this.regalos = { ayuntamiento: 1 }; this.dinero = 150000; this.fecha = 0; this.pop = 0; this.empleos = 0; this.cola = []; this.t = 0; this.eco = 0; this.impuestos = { 1: [9, 9, 9], 2: [9, 9, 9], 3: [9, 9, 9] }; this.deudas = []; this.hist = []; this._ht = 0; this.demanda = { 1: [0.3, 0.3, 0.3], 2: [0.3, 0.3, 0.3], 3: [0.3, 0.3, 0.3] }; this.stock = { 1: [0, 0, 0], 2: [0, 0, 0], 3: [0, 0, 0] }; }
     gasto(n) { if (!this.ilimitado) this.dinero -= n; }
+    /* única puerta del dinero: gasto() paga, devuelve() reembolsa lo ya pagado, cobra() es un ingreso (premio, hito, encargo). En juego libre (ilimitado) ni se resta ni se suma. */
+    devuelve(n) { if (!this.ilimitado) this.dinero += n; }
+    cobra(n) { if (!this.ilimitado) this.dinero += n; }
     puede(n) { return this.ilimitado || this.dinero >= n; }
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
@@ -22040,8 +22096,8 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       for (const z of [1, 2, 3]) for (let i = 0; i < 3; i++) { const v = S[z][i] * W[z][i] * (T[z][i] / 9) * (z === 2 ? oC * kC : 1); t += v; det.push([z, i, v]); }
       const fi = this.j.servicios && this.j.servicios.factorIng != null ? this.j.servicios.factorIng : 1; this.ingresoDet = det.map((d) => [d[0], d[1], d[2] * fi]); return t * fi;
     }
-    toSave() { const sv = this.j.servicios; return { vd: V3.Vecindad.toSave(), dinero: this.dinero, fecha: this.fecha, impuestos: this.impuestos, presupuesto: sv && sv.presupuesto ? sv.presupuesto : undefined, tarifas: sv && sv.tarifas ? sv.tarifas : undefined, deudas: this.deudas, rojo: this.rojo ? Math.round(this.rojo) : undefined, hitos: this.hitos && this.hitos.length ? this.hitos : undefined, rg: this.regalos, desastres: this.desastres === 0 ? 0 : undefined, ord: this.ord && this.ord.length ? this.ord : undefined, mu: V3.Muertes.toSave(), ig: V3.Ind.toSave(), tr: V3.Tratos.toSave(), cz: V3.Calzada.toSave(), co: V3.Com.toSave(), de: V3.Des.toSave(), nv: V3.Inv.toSave(), ca: V3.Cal.toSave(), ci: V3.Ciud.toSave(), el: V3.Elec.toSave(), hist: this.hist.slice(-160) }; }
-    fromSave(d) { V3.Muertes.fromSave(d.mu); V3.Ind.fromSave(d.ig); V3.Tratos.fromSave(d.tr); V3.Vecindad.fromSave(d.vd); V3.Calzada.fromSave(d.cz); V3.Com.fromSave(d.co); V3.Des.fromSave(d.de); V3.Inv.fromSave(d.nv); V3.Cal.fromSave(d.ca); V3.Ciud.fromSave(d.ci); V3.Elec.fromSave(d.el); this.rojo = Number.isFinite(d.rojo) ? d.rojo : 0; this.hitos = Array.isArray(d.hitos) ? d.hitos.filter((x) => typeof x === 'string') : []; if (d.rg && typeof d.rg === 'object') this.regalos = Object.fromEntries(Object.entries(d.rg).filter(([k, n]) => this.j.servicios.def(k) && n > 0).map(([k, n]) => [k, n | 0])); this.desastres = d.desastres === 0 ? 0 : 1; this.ord = Array.isArray(d.ord) ? d.ord.filter((x) => V3.Ord.X[x]) : []; this.nivelRojo = this.rojo > 1200 ? 2 : this.rojo > 400 ? 1 : 0; this.dinero = Number.isFinite(d.dinero) ? d.dinero : 150000; this.fecha = Number.isFinite(d.fecha) ? d.fecha : 0; if (d.impuestos && [1, 2, 3].every((z) => Array.isArray(d.impuestos[z]) && d.impuestos[z].length === 3)) this.impuestos = d.impuestos; if (Array.isArray(d.deudas)) this.deudas = d.deudas.filter((q) => q && q.p > 0 && q.r > 0); if (Array.isArray(d.hist)) this.hist = d.hist; if (d.tarifas && this.j.servicios) this.j.servicios.tarifas = Object.assign({ en: 100, ag: 100, ba: 100, pk: 100 }, d.tarifas); if (d.presupuesto && this.j.servicios) { this.j.servicios.presupuesto = Object.assign({ se: 1, ed: 1, sa: 1, pa: 1, ba: 1, cl: 1, tr: 1 }, d.presupuesto); } }
+    toSave() { const sv = this.j.servicios; return { dinero: this.dinero, fecha: this.fecha, impuestos: this.impuestos, presupuesto: sv && sv.presupuesto ? sv.presupuesto : undefined, tarifas: sv && sv.tarifas ? sv.tarifas : undefined, deudas: this.deudas, rojo: this.rojo ? Math.round(this.rojo) : undefined, hitos: this.hitos && this.hitos.length ? this.hitos : undefined, rg: this.regalos, desastres: this.desastres === 0 ? 0 : undefined, ord: this.ord && this.ord.length ? this.ord : undefined, ...V3.Guardado.guardar(), hist: this.hist.slice(-160) }; }
+    fromSave(d) { V3.Guardado.cargar(d); this.rojo = Number.isFinite(d.rojo) ? d.rojo : 0; this.hitos = Array.isArray(d.hitos) ? d.hitos.filter((x) => typeof x === 'string') : []; if (d.rg && typeof d.rg === 'object') this.regalos = Object.fromEntries(Object.entries(d.rg).filter(([k, n]) => this.j.servicios.def(k) && n > 0).map(([k, n]) => [k, n | 0])); this.desastres = d.desastres === 0 ? 0 : 1; this.ord = Array.isArray(d.ord) ? d.ord.filter((x) => V3.Ord.X[x]) : []; this.nivelRojo = this.rojo > 1200 ? 2 : this.rojo > 400 ? 1 : 0; this.dinero = Number.isFinite(d.dinero) ? d.dinero : 150000; this.fecha = Number.isFinite(d.fecha) ? d.fecha : 0; if (d.impuestos && [1, 2, 3].every((z) => Array.isArray(d.impuestos[z]) && d.impuestos[z].length === 3)) this.impuestos = d.impuestos; if (Array.isArray(d.deudas)) this.deudas = d.deudas.filter((q) => q && q.p > 0 && q.r > 0); if (Array.isArray(d.hist)) this.hist = d.hist; if (d.tarifas && this.j.servicios) this.j.servicios.tarifas = Object.assign({ en: 100, ag: 100, ba: 100, pk: 100 }, d.tarifas); if (d.presupuesto && this.j.servicios) { this.j.servicios.presupuesto = Object.assign({ se: 1, ed: 1, sa: 1, pa: 1, ba: 1, cl: 1, tr: 1 }, d.presupuesto); } }
   }
   V3.Sim = Sim;
 })();
@@ -22089,7 +22145,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     costo(j, d) { return this.tiene(j, d.id) ? 0 : d.costo; },
     suma(j, id, n) { const R = j.sim.regalos; R[id] = Math.max(0, (R[id] || 0) + n); if (!R[id]) delete R[id]; },
     /* un edificio del que solo cabe uno y ya está hecho (o ya regalado) se paga en dinero */
-    dar(j, id) { const d = def(id); if (d.unico && (this._sobra(j, id) || j.sim.regalos[id])) { if (!j.sim.ilimitado) j.sim.dinero += d.costo; return d.costo; } this.suma(j, id, 1); return 0; },
+    dar(j, id) { const d = def(id); if (d.unico && (this._sobra(j, id) || j.sim.regalos[id])) { j.sim.cobra(d.costo); return d.costo; } this.suma(j, id, 1); return 0; },
     /* ---------- tarjeta ---------- */
     funda(j) { this.cola = []; this._quita(); this.anuncia({ t: 'Nace ' + j.nombre, x: 'Tu primer premio es el ayuntamiento, gratis. Ponlo junto a una calle: desde ahí se atiende a los vecinos.', id: 'ayuntamiento' }); },
     hito(j, h) {
@@ -22254,12 +22310,12 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
   const cara = (id, g, s) => { const q = QUIEN[id], boca = g >= 2 ? 'M17 33q7 -6 14 0' : g === 1 ? 'M18 31h12' : 'M17 29q7 7 14 0'; return `<svg class="cara" width="${s || 46}" height="${s || 46}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="23" fill="#1c4644" stroke="${g >= 2 ? '#e0553a' : g === 1 ? '#e0c13a' : '#4ad06a'}" stroke-width="2"/><path d="M8 47q2 -12 16 -12t16 12z" fill="${q.r}"/><path d="M12 22q-1 -15 12 -15t12 15l1 7q-4 4 -13 4t-13 -4z" fill="${q.h}"/><ellipse cx="24" cy="24" rx="9.5" ry="11" fill="${q.p}"/><path d="M14 20q3 -8 10 -8t10 8q-6 -4 -10 -4t-10 4z" fill="${q.h}"/><circle cx="20" cy="23" r="1.4" fill="#1a1512"/><circle cx="28" cy="23" r="1.4" fill="#1a1512"/><path d="${boca}" transform="translate(4.8 5.6) scale(.8)" stroke="#5a2a22" stroke-width="1.8" fill="none" stroke-linecap="round"/>${q.g ? '<g fill="none" stroke="#23272c" stroke-width="1.1"><circle cx="20" cy="23" r="3.6"/><circle cx="28" cy="23" r="3.6"/></g>' : ''}${q.k === 1 ? '<path d="M12 17q1 -11 12 -11t12 11z" fill="#f0b11d"/><rect x="10" y="16" width="28" height="2.6" rx="1.3" fill="#d89a10"/>' : q.k === 2 ? '<path d="M12 16q0 -9 12 -9t12 9z" fill="#22406e"/><rect x="14" y="15" width="20" height="3" rx="1.5" fill="#14243e"/><circle cx="24" cy="11.5" r="1.8" fill="#e8c860"/>' : ''}</svg>`; };
   const ZS = { 1: 'vivienda', 2: 'comercio', 3: 'industria' }, NV = ['baja', 'media', 'alta'];
   const Cons = {
-    vistos: {}, ult: 0, mudo() { try { return localStorage.getItem('vs3_cons') === '0'; } catch (e) { return false; } },
+    vistos: {}, ult: 0, mudo() { return V3.Pref.lee('vs3_cons', '') === '0'; },
     /* un consejo por área: g 0 = bien, 1 = conviene, 2 = urgente */
     lista() {
       const j = J(), S = j.servicios, r = S.res, sim = j.sim, pop = sim.pop, O = [], add = (id, g, t, o) => O.push({ id, g, t, ...(o || {}) }), pr = S.problemas || [];
       { const b = r.ingreso - r.mant; if (sim.ilimitado) add('hacienda', 0, 'Tienes dinero ilimitado: construye sin miedo.'); else if (sim.dinero < 0) add('hacienda', 2, 'Estamos en números rojos. Pide un préstamo o recorta presupuestos.', { eco: 1 }); else if (b < 0) { const d = sim.dinero / -b; add('hacienda', d < 40 ? 2 : 1, `Perdemos Ⓥ ${F(-b)} al día${d < 400 ? ' y el dinero dura unos ' + F(d) + ' días' : ''}. Trae más vecinos, sube impuestos o baja presupuestos.`, { eco: 1 }); } else add('hacienda', 0, `Ganamos Ⓥ ${F(b)} al día. ${b > 400 ? 'Podemos invertir en servicios.' : 'Vamos con cuidado.'}`, { eco: 1 }); }
-      { const D = sim.demanda, vias = j.calles.chains.some((c) => c.cls === 'via' && !c.fijo); let m = [-9]; for (const z of [1, 2, 3]) for (let i = 0; i < 3; i++) if (D[z][i] > m[0]) m = [D[z][i], z, i]; const lib = j.manz.parcelas.filter((p) => p.zona && p.estado === 'vacio').length; if (!vias) add('urbanismo', 1, 'Empecemos por una calle que salga de la carretera de la región.', { ruta: ['transporte', 'Calles', null] }); else if (!pop && !lib) add('urbanismo', 1, 'Ya hay calle. Dibuja lotes de vivienda a su lado.', { ruta: ['zonas', 'Vivienda', 'zn1_1'] }); else if (m[0] > 0.3 && lib < 12) add('urbanismo', 1, `La gente pide ${ZS[m[1]]} de densidad ${NV[m[2]]} y casi no quedan lotes libres.`, { ruta: ['zonas', ['', 'Vivienda', m[2] > 1 ? 'Oficinas' : 'Comercio', 'Industria'][m[1]], 'zn' + (m[1] === 2 && m[2] > 1 ? 10 : m[1]) + '_' + (m[2] + 1)] }); else add('urbanismo', 0, lib ? `Hay ${F(lib)} lotes libres esperando obra.` : 'La demanda está cubierta por ahora.'); }
+      { const D = sim.demanda, vias = j.calles.chains.some((c) => c.cls === 'via' && !c.reg); let m = [-9]; for (const z of [1, 2, 3]) for (let i = 0; i < 3; i++) if (D[z][i] > m[0]) m = [D[z][i], z, i]; const lib = j.manz.parcelas.filter((p) => p.zona && p.estado === 'vacio').length; if (!vias) add('urbanismo', 1, 'Empecemos por una calle que salga de la carretera de la región.', { ruta: ['transporte', 'Calles', null] }); else if (!pop && !lib) add('urbanismo', 1, 'Ya hay calle. Dibuja lotes de vivienda a su lado.', { ruta: ['zonas', 'Vivienda', 'zn1_1'] }); else if (m[0] > 0.3 && lib < 12) add('urbanismo', 1, `La gente pide ${ZS[m[1]]} de densidad ${NV[m[2]]} y casi no quedan lotes libres.`, { ruta: ['zonas', ['', 'Vivienda', m[2] > 1 ? 'Oficinas' : 'Comercio', 'Industria'][m[1]], 'zn' + (m[1] === 2 && m[2] > 1 ? 10 : m[1]) + '_' + (m[2] + 1)] }); else add('urbanismo', 0, lib ? `Hay ${F(lib)} lotes libres esperando obra.` : 'La demanda está cubierta por ahora.'); }
       { const Q = [['en', 'energía', 'Energía', 'MW', pop < 1500 ? 'eolica' : 'gas'], ['ag', 'agua', 'Agua', 'm³', pop < 1500 ? 'torre' : 'bomba'], ['al', 'alcantarillado', 'Agua', 'm³', 'depuradora'], ['ba', 'recogida de basura', 'Basura', 'kg', 'reciclaje']]; let h = null; for (const [k, n, sub, u, it] of Q) { const q = r[k]; if (q.dem < 0.01) { if (!q.prod && (k === 'en' || k === 'ag') && !h) h = [1, `Todavía no hay ${n}. Sin ella casi nada crece.`, sub, it]; continue; } if (q.prod < q.dem) { const g = q.prod < q.dem * 0.8 && k !== 'al' ? 2 : 1; if (!h || g > h[0]) h = [g, `Falta ${n}: ${F(q.dem - q.prod)} ${u} por día. `, sub, it]; } else if (!h && q.prod < q.dem * 1.12) h = [1, `Vamos justos de ${n}. Conviene ampliar antes de crecer.`, sub, it]; } const cor = pr.find((p) => /Sector sin conexión/.test(p.t)); if (h) add('obras', h[0], h[1].trim(), { ruta: ['publicos', h[2], h[3]] }); else if (cor) add('obras', 2, 'Hay un barrio sin conexión por calle a nuestras centrales. Únelo con una calle.', { x: cor.x, z: cor.z }); else add('obras', 0, 'Luz, agua y basura funcionan bien.'); }
       const cobA = (id, L) => { let h = null; const fu = j.vida && j.vida.fuegos && j.vida.fuegos[0]; if (id === 'seguridad' && fu) { const l = fu.l || fu.lote || fu; h = [2, '¡Hay un incendio en marcha!', null, null, l.cx != null ? l.cx : l.x, l.cz != null ? l.cz : l.z]; } if (pop >= 60) for (const [k, n, sub, it, minp] of L) { if (pop < minp) continue; const q = Ficha._sin(k), pc = q.tot / pop; const sat = S.items.find((i) => i.def.cob === k && i.cap != null && i.usado > i.cap * 1.1); if (pc > 0.3) { const g = pc > 0.7 && pop > 400 && k !== 'par' ? 2 : 1; if (!h || g > h[0]) h = [g, `${F(q.tot)} vecinos no tienen ${n}.`, sub, it, q.x, q.z]; } else if (sat && !h) h = [1, `${sat.def.n} está al ${Math.round(100 * sat.usado / Math.max(1, sat.cap))} % de su capacidad. Tócalo para ampliarlo.`, null, null, sat.x, sat.z]; } if (h) add(id, h[0], h[1], { ruta: h[3] ? ['ciudad', h[2], h[3]] : null, x: h[4], z: h[5] }); else add(id, 0, pop < 60 ? 'Aún somos pocos. Te aviso cuando haga falta.' : 'Los barrios están bien atendidos.'); };
       cobA('seguridad', [['pol', 'policía cerca', 'Seguridad', 'policia', 150], ['bom', 'bomberos cerca', 'Seguridad', 'bomberos', 200]]);
@@ -22282,7 +22338,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       el.innerHTML = '<button class="x" title="Cerrar">×</button><h4>🔔 Avisos</h4>' + guia + prob + '<h5>Consejeros</h5>' + L.map((c, i) => `<div class="con g${c.g}">${cara(c.id, c.g)}<div><b>${QUIEN[c.id].n}</b> <span>${QUIEN[c.id].c}</span><p>${c.t}</p><div class="bs" data-i="${i}">${this._bot(c)}</div></div></div>`).join('') + `<label class="mu"><input type="checkbox" ${this.mudo() ? '' : 'checked'}> Avisarme cuando algo sea importante</label>`;
       el.querySelectorAll('[data-g="ir"]').forEach((b) => { b.onclick = () => { const q = P[+b.parentNode.dataset.p]; if (q && q.x != null) { J().irA(q.x, q.z); Guia.marca(q.x, q.z, q.t.slice(0, 40)); } }; });
       el.querySelectorAll('[data-g="tuto"]').forEach((b) => { b.onclick = () => { this._k = null; this.cerrar(); TU.alternar(); }; });
-      el.scrollTop = y; el.querySelector('.x').onclick = () => this.cerrar(); el.querySelectorAll('.bs button').forEach((b) => { b.onclick = () => this._hacer(L[+b.parentNode.dataset.i], b.dataset.q); }); el.querySelector('.mu input').onchange = (e) => { try { localStorage.setItem('vs3_cons', e.target.checked ? '1' : '0'); } catch (x) { /* sin almacenamiento */ } };
+      el.scrollTop = y; el.querySelector('.x').onclick = () => this.cerrar(); el.querySelectorAll('.bs button').forEach((b) => { b.onclick = () => this._hacer(L[+b.parentNode.dataset.i], b.dataset.q); }); el.querySelector('.mu input').onchange = (e) => { V3.Pref.pon('vs3_cons', e.target.checked ? '1' : '0'); };
     },
     _globo(c) { clearTimeout(this._gt); let g = $('globo'); if (!c) { if (g) g.remove(); return; } this._gt = setTimeout(() => this._globo(null), 16000); if (!g) { g = document.createElement('div'); g.id = 'globo'; document.body.appendChild(g); } g.innerHTML = `<button class="x" title="Cerrar">×</button>${cara(c.id, c.g, 52)}<div><b>${QUIEN[c.id].n}</b> <span>${QUIEN[c.id].c}</span><p>${c.t}</p><div class="bs">${this._bot(c)}</div></div>`; g.querySelector('.x').onclick = () => this._globo(null); g.querySelectorAll('.bs button').forEach((b) => { b.onclick = () => { this._hacer(c, b.dataset.q); this._globo(null); }; }); clearTimeout(this._gt); this._gt = setTimeout(() => this._globo(null), 16000); },
     /* aviso espontáneo: uno a la vez, solo lo importante, y sin repetir el mismo asunto en 5 minutos */
@@ -22862,7 +22918,7 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
     init(juego) {
       this.j = juego; this.modo = 'alcalde'; this.cat = null; this.sub = null; this.item = null;
       $('menuBtn').onclick = () => V3.Inicio.menuJuego();
-      this._montarPanel(); this._fichaHerramienta();
+      this._montarPanel();
       V3.NX.init(juego);
       this.construir();
     },
@@ -22961,12 +23017,8 @@ window.V3.ModelosIncluidos = [{"id":"imp_agora","n":"Ágora Mall","w":137.25,"d"
       };
       addEventListener('keydown', (e) => { if (e.key === 'Escape' && this.cat && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) this.cerrar(); if (e.key === 'Tab' && !/INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '') && $('hud') && !$('hud').classList.contains('oculto')) { e.preventDefault(); if (!this.cat && this.menu[0]) this.clicCat(this.menu.find((c) => c.subs) || this.menu[0]); $('flyBus').focus(); } });
     },
-    /* ficha de la herramienta activa (abajo al centro) */
-    _fichaHerramienta() {
-      if ($('toolChip')) return; const c = document.createElement('div'); c.id = 'toolChip'; c.className = 'oculto'; $('hud').appendChild(c); this._chipEl = c;
-      const J = this.j, orig = J.setTool.bind(J), self = this;
-      J.setTool = function (t) { const r = orig.apply(this, arguments); if (!t) { c.classList.add('oculto'); { const o = $('opcGen'); if (o) o.classList.add('oculto'); } self.item = null; document.querySelectorAll('#nivel3 .tile.act').forEach((e) => e.classList.remove('act')); } return r; };
-    },
+    /* al soltar la herramienta: se apaga la ficha marcada (lo llama interfaz.js desde su setTool) */
+    soltar() { this.item = null; document.querySelectorAll('#nivel3 .tile.act').forEach((e) => e.classList.remove('act')); },
     _chip(it) { if (V3.NX) V3.NX.elegido(it); },
     accion(it) {
       if (it.accion === 'lineas') { const J = this.j; (J.lineasUI || (J.lineasUI = new V3.LineasUI(J))).abrir(); }
@@ -23498,7 +23550,7 @@ window.V3.PORTADAS = [
 (function () {
   'use strict';
   const V3 = window.V3, Ev = V3.Ev, $ = (id) => document.getElementById(id), LS = 'vs3_tuto', LP = 'vs3_tutoPaso', J = () => window.vallesol, cnt = (n) => Ev.cnt[n] || 0;
-  const lee = (k) => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, pon = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* sin almacenamiento */ } };
+  const lee = (k) => V3.Pref.lee(k, '') || '', pon = (k, v) => V3.Pref.pon(k, v);
   /* con qué se está jugando ahora mismo: manda el último toque o clic */
   let ult = matchMedia('(pointer:coarse)').matches ? 'touch' : 'mouse'; addEventListener('pointerdown', (e) => { if (e.pointerType && (e.pointerType === 'touch') !== (ult === 'touch')) { ult = e.pointerType; setTimeout(() => { if (V3.Tutorial.activo) V3.Tutorial.pintar(); }, 700); /* después del clic: si no, se cambiaría el botón que se está pulsando */ } }, true);
   V3.dedo = () => ult === 'touch';
@@ -23506,7 +23558,7 @@ window.V3.PORTADAS = [
   /* paso: t título, x(dedo) texto, dib dibujo (con dedo se busca antes el que acaba en D), ruta botón que se señala, junto = marca un sitio al lado de la calle, ok = ya está hecho */
   const PASOS = [
     { t: 'Mira tu terreno', dib: 'camara', x: (d) => (d ? 'Mueve el mapa con <b>un dedo</b>. Con <b>dos dedos</b> acercas (separándolos), alejas (juntándolos) y giras (como una rueda). Las flechas <b>▲ ▼</b> de la derecha inclinan la vista.' : 'Mueve el mapa con <b>W A S D</b> o arrastrando con la rueda pulsada. Acerca con la <b>rueda</b> y gira con el botón derecho.'), ok: (c) => c.cam() },
-    { t: 'Traza tu primera calle', dib: 'via', ruta: ['calles', 'Calles', 'via-calle'], x: (d) => 'Abre <b>Calles</b> y elige <b>Calle</b>. ' + (d ? 'Toca donde empieza y toca donde termina: verás un <b>✓</b> verde, tócalo para confirmar. Si te equivocas, toca <b>↩</b> (deshacer).' : 'Haz clic donde empieza y otro clic donde termina.') + ' Que sea larga: a los lados irá todo lo demás.', ok: () => J().calles.chains.some((c) => c.cls === 'via' && !c.fijo) },
+    { t: 'Traza tu primera calle', dib: 'via', ruta: ['calles', 'Calles', 'via-calle'], x: (d) => 'Abre <b>Calles</b> y elige <b>Calle</b>. ' + (d ? 'Toca donde empieza y toca donde termina: verás un <b>✓</b> verde, tócalo para confirmar. Si te equivocas, toca <b>↩</b> (deshacer).' : 'Haz clic donde empieza y otro clic donde termina.') + ' Que sea larga: a los lados irá todo lo demás.', ok: () => J().calles.chains.some((c) => c.cls === 'via' && !c.reg) },
     { t: 'Coloca el ayuntamiento', dib: 'servicio', ruta: '#nxPre', junto: 1, x: (d) => 'La ciudad te lo regala. Toca el botón del <b>regalo 🎁</b>, arriba a la izquierda, y luego ' + (d ? 'un sitio junto a la calle. Confirma con el <b>✓</b> verde.' : 'un sitio junto a la calle.'), ok: () => J().servicios.items.some((i) => i.id === 'ayuntamiento') },
     { t: 'Un sitio para vivir', dib: 'lotes', ruta: ['zonas', 'Vivienda', 'zn1_1'], junto: 1, x: (d) => 'Abre <b>Zonas → Vivienda</b> y elige <b>Casas</b>. ' + (d ? 'Toca al borde de la calle donde empieza la fila, toca donde termina y confirma con <b>✓</b>.' : 'Haz clic al borde de la calle donde empieza la fila y otro donde termina.') + ' Las casas se construyen solas.', ok: (c) => c.zona(1) },
     { t: 'Dales luz', dib: 'red', ruta: ['servicios', 'Energía', 'eolica'], junto: 1, x: () => 'Sin luz nadie se muda. Abre <b>Servicios → Energía</b> y pon una central junto a la calle. La corriente viaja por las calles.', ok: () => srv((q) => q.en) },
@@ -23539,7 +23591,7 @@ window.V3.PORTADAS = [
     },
     /* señala en el mapa un sitio libre junto a la calle del jugador */
     _marcaCalle(p) {
-      const j = J(), cs = j.calles.chains.filter((c) => c.cls === 'via' && !c.fijo && c.pts.length > 2).reverse();
+      const j = J(), cs = j.calles.chains.filter((c) => c.cls === 'via' && !c.reg && c.pts.length > 2).reverse();
       for (const c of cs) for (const f of [0.35, 0.65, 0.2, 0.8, 0.5]) for (const s of [1, -1]) { const q = c.pts[(c.pts.length * f) | 0], d = (c.hw + 14) * s, x = q.x - q.tz * d, z = q.z + q.tx * d; if (!j.mundo.propia(x, z) || j.mundo.heightAt(x, z) < V3.CFG.WL + 0.5 || j.manz.parcelas.some((l) => l.zona && Math.hypot(l.cx - x, l.cz - z) < 18) || j.servicios.en(x, z, 14)) continue; V3.Guia.marca(x, z, 'Por aquí', 40); return; }
     },
     _quitarHi() { V3.Guia.soltar(); if (V3.Guia.mk) V3.Guia.mk.h = 0; },
@@ -23577,7 +23629,7 @@ window.V3.PORTADAS = [
 (function () {
   'use strict';
   const V3 = window.V3, $ = (id) => document.getElementById(id), J = () => window.vallesol, LS = 'vs3_minis';
-  const lee = () => { try { return JSON.parse(localStorage.getItem(LS) || '{}') || {}; } catch (e) { return {}; } }, guarda = (o) => { try { localStorage.setItem(LS, JSON.stringify(o)); } catch (e) { /* sin almacenamiento */ } };
+  const lee = () => V3.Pref.leeJ(LS, {}) || {}, guarda = (o) => V3.Pref.ponJ(LS, o);
   const T = (d) => (d ? 'Toca' : 'Haz clic'), fin = (d) => (d ? ' y confirma con <b>✓</b>' : '');
   /* t título, dib dibujo, x(dedo) pasos */
   const G = {
@@ -23878,7 +23930,7 @@ window.V3.PORTADAS = [
     { id: 2, n: 'Alta', d: 'Sombras nítidas, reflejos, fachadas con relieve y sombra suave en rincones y al pie de los edificios.', ratio: 2, sombra: 4096, q: 2 },
     { id: 3, n: 'Ultra', d: 'Como Alta, con más resolución de pantalla y sombras finas. Pide una buena tarjeta de vídeo.', ratio: 2.5, sombra: 4096, q: 3 },
   ];
-  const guardado = () => { try { const v = localStorage.getItem('vs3_calidad'); return v == null ? null : Math.max(0, Math.min(3, +v | 0)); } catch (e) { return null; } };
+  const guardado = () => { const v = V3.Pref.lee('vs3_calidad', null); return v == null ? null : Math.max(0, Math.min(3, +v | 0)); };
   function crearPost() {
     const op = { type: T.HalfFloatType, samples: 4 }, escena = new T.WebGLRenderTarget(4, 4, Object.assign({ stencilBuffer: true }, op)); escena.depthTexture = new T.DepthTexture(4, 4, 1020, undefined, undefined, undefined, undefined, undefined, undefined, 1027); /* 24 bits de profundidad + 8 de plantilla (accesos.js) */
     const ao = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), ao2 = new T.WebGLRenderTarget(4, 4, { depthBuffer: false }), V = (x) => ({ value: x });
@@ -23924,7 +23976,7 @@ window.V3.PORTADAS = [
     NIV, nivel: 2,
     aplicar(j, n, temp) {
       if (n == null) n = guardado(); if (n == null) { const dg = V3.diagGL && V3.diagGL(); n = dg && dg.soft ? 0 : 2; }
-      n = Math.max(0, Math.min(3, n | 0)); this.nivel = n; const N = NIV[n]; try { if (!temp) localStorage.setItem('vs3_calidad', String(n)); } catch (e) { /* sin almacenamiento */ }
+      n = Math.max(0, Math.min(3, n | 0)); this.nivel = n; const N = NIV[n]; if (!temp) V3.Pref.pon('vs3_calidad', n);
       const R = j.renderer; this._ratio(j);
       j.sun.shadow.mapSize.set(N.sombra, N.sombra); if (j.sun.shadow.map) { j.sun.shadow.map.dispose(); j.sun.shadow.map = null; }
       R.shadowMap.enabled = true; R.shadowMap.needsUpdate = true; R.toneMappingExposure = n >= 2 ? 1.1 : 1.05;
@@ -23936,7 +23988,7 @@ window.V3.PORTADAS = [
     /* las sombras se rehacen cuando hace falta: de cerca cada 2 cuadros; de lejos, donde un auto apenas se mueve en pantalla, cada 4 u 8. Al mover la cámara, al instante */
     /* resolución automática: si el juego va por debajo de unos 28 cuadros por segundo baja un poco la nitidez, y la recupera cuando sobra tiempo.
        Si bajar no ayuda (el límite es el procesador, no la tarjeta de vídeo), vuelve a la nitidez de antes y no insiste en un minuto */
-    esc: 1, autoRes: (() => { try { return localStorage.getItem('vs3_autores') !== '0'; } catch (e) { return true; } })(),
+    esc: 1, autoRes: V3.Pref.lee('vs3_autores', '1') !== '0',
     _ratio(j) { const R = j.renderer; R.setPixelRatio(Math.min(NIV[this.nivel].ratio, window.devicePixelRatio || 1) * this.esc); R.setSize(innerWidth, innerHeight); },
     auto(j, real) {
       const a = this._au || (this._au = { t: 0, n: 0, reloj: 0, no: 5, sube: 0, prev: 0, antes: 1 }); if (!this.autoRes || (V3.Foto && V3.Foto.on)) { a.t = a.n = 0; return; }
@@ -23977,7 +24029,7 @@ window.V3.PORTADAS = [
     },
     panel(j) {
       let el = $('calidad'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'calidad';
-const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad gráfica</h3><div class="nxL">' + NIV.map((q) => `<label class="caF${q.id === C.nivel ? ' on' : ''}"><input type="radio" name="cal" value="${q.id}" ${q.id === C.nivel ? 'checked' : ''}><b>${q.n}</b><small>${q.d}</small></label>`).join('') + `</div><label class="caA"><span><b>Resolución automática</b><small>Si el juego va lento, baja un poco la nitidez y la recupera cuando puede.</small></span><input type="checkbox" class="ar" ${C.autoRes ? 'checked' : ''}></label><label class="caA"><span><b>Medidor de FPS</b><small>Cuadros por segundo, arriba a la derecha. Tócalo para ver el detalle.</small></span><input type="checkbox" class="fp" ${V3.Fps.on ? 'checked' : ''}></label><p class="nxDes">Si el juego va a saltos, baja un nivel. Se recuerda en este navegador.</p>`; el.querySelector('.x').onclick = () => el.remove(); el.querySelector('.fp').onchange = (e) => V3.Fps.poner(e.target.checked); el.querySelector('.ar').onchange = (e) => { C.autoRes = e.target.checked; try { localStorage.setItem('vs3_autores', C.autoRes ? '1' : '0'); } catch (x) { /* sin almacenamiento */ } if (!C.autoRes && C.esc !== 1) { C.esc = 1; C._ratio(j); } }; el.querySelectorAll('input[name=cal]').forEach((r) => r.onchange = () => { C.aplicar(j, +r.value); j.aviso('Calidad gráfica: ' + NIV[C.nivel].n); pinta(); }); };
+const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad gráfica</h3><div class="nxL">' + NIV.map((q) => `<label class="caF${q.id === C.nivel ? ' on' : ''}"><input type="radio" name="cal" value="${q.id}" ${q.id === C.nivel ? 'checked' : ''}><b>${q.n}</b><small>${q.d}</small></label>`).join('') + `</div><label class="caA"><span><b>Resolución automática</b><small>Si el juego va lento, baja un poco la nitidez y la recupera cuando puede.</small></span><input type="checkbox" class="ar" ${C.autoRes ? 'checked' : ''}></label><label class="caA"><span><b>Medidor de FPS</b><small>Cuadros por segundo, arriba a la derecha. Tócalo para ver el detalle.</small></span><input type="checkbox" class="fp" ${V3.Fps.on ? 'checked' : ''}></label><p class="nxDes">Si el juego va a saltos, baja un nivel. Se recuerda en este navegador.</p>`; el.querySelector('.x').onclick = () => el.remove(); el.querySelector('.fp').onchange = (e) => V3.Fps.poner(e.target.checked); el.querySelector('.ar').onchange = (e) => { C.autoRes = e.target.checked; V3.Pref.pon('vs3_autores', C.autoRes ? '1' : '0'); if (!C.autoRes && C.esc !== 1) { C.esc = 1; C._ratio(j); } }; el.querySelectorAll('input[name=cal]').forEach((r) => r.onchange = () => { C.aplicar(j, +r.value); j.aviso('Calidad gráfica: ' + NIV[C.nivel].n); pinta(); }); };
       pinta(); document.body.appendChild(el);
     },
   };
@@ -23987,7 +24039,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
    Cuenta los cuadros reales: ms = lo que tarda en llegar cada uno, tirón = el más lento del último medio segundo, juego = lo que ocupa el procesador en cada cuadro. */
 (function () {
   'use strict';
-  const V3 = window.V3, lee = (k, d) => { try { const v = localStorage.getItem(k); return v == null ? d : v === '1'; } catch (e) { return d; } }, pon = (k, v) => { try { localStorage.setItem(k, v ? '1' : '0'); } catch (e) { /* sin almacenamiento */ } };
+  const V3 = window.V3, lee = (k, d) => { const v = V3.Pref.lee(k, null); return v == null ? d : v === '1'; }, pon = (k, v) => V3.Pref.pon(k, v ? '1' : '0');
   V3.Fps = {
     on: lee('vs3_fps', true), mas: lee('vs3_fps_mas', false), t: 0, n: 0, s: 0, p: 0, c: 0,
     poner(v) { this.on = v; pon('vs3_fps', v); if (!v && this.el) { this.el.remove(); this.el = null; } },
@@ -24154,7 +24206,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
       else if (en) alternar(false);
     };
   }
-  addEventListener('keydown', (e) => { if (e.key === 'Escape' && abierto) { alternar(false); e.stopImmediatePropagation(); } }, true);
+  V3.Entrada.cierra('tablero', () => abierto, () => alternar(false), 1);
   setInterval(() => { enlazar(); if (!jugando()) { const b = $('salud'); if (b) b.style.display = 'none'; return; } const b = $('salud'); if (b) b.style.display = ''; muestrear(); boton(); pintar(); }, 700);
   V3.Tablero = { alternar, abierto: () => abierto };
 })();
@@ -24910,7 +24962,8 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
       if ($('panelDis')) return; const p = document.createElement('div'); p.id = 'panelDis'; p.className = 'oculto'; $('hud').appendChild(p); V3.NX.rueda(p); const z = document.createElement('div'); z.id = 'dsZona'; z.className = 'oculto'; z.innerHTML = '<canvas id="dsCv"></canvas><div id="dsUt"></div><div id="dsVi"></div><div id="dsPie"></div>'; $('hud').appendChild(z);
       const c = $('dsCv'); c.addEventListener('pointerdown', (e) => this._baja(e)); c.addEventListener('pointermove', (e) => this._mueve(e)); for (const k of ['pointerup', 'pointercancel']) c.addEventListener(k, (e) => this._sube(e)); c.addEventListener('wheel', (e) => this._rueda(e), { passive: false }); c.addEventListener('contextmenu', (e) => e.preventDefault()); this.dedos = new Map();
       const cli = (e) => { const b = e.target.closest('button[data-a]'); if (b) this._accion(b.dataset.a, b.dataset.v); }; p.addEventListener('click', cli); z.addEventListener('click', cli); addEventListener('resize', () => { if (this.on) { this._talla(); this.pinta(); } });
-      addEventListener('keydown', (e) => { if (!this.on || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'Escape') { this._accion('atras'); e.stopImmediatePropagation(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { this.deshacer(); e.preventDefault(); e.stopImmediatePropagation(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && this.paso === 2) { this._accion('borra'); e.stopImmediatePropagation(); } else if (this.paso < 3) e.stopImmediatePropagation(); }, true);
+      V3.Entrada.cierra('disenador', () => this.on, () => this._accion('atras'), 1);
+      addEventListener('keydown', (e) => { if (!this.on || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { this.deshacer(); e.preventDefault(); e.stopImmediatePropagation(); } else if ((e.key === 'Delete' || e.key === 'Backspace') && this.paso === 2) { this._accion('borra'); e.stopImmediatePropagation(); } else if (this.paso < 3) e.stopImmediatePropagation(); }, true);
     },
     pinta() {
       const S = this.S, p = $('panelDis'); if (!S) return; const y = [p.scrollTop, p.scrollLeft], bt = (a, v, t, on, c) => `<button data-a="${a}" data-v="${v}" class="${on ? 'on' : ''} ${c || ''}">${t}</button>`, fila = (t, c) => `<div class="nxF"><span>${t}</span>${c}</div>`, pas = (a, v, t) => `<div class="nxPaso"><button data-a="${a}" data-v="-1" aria-label="Menos">${li('men', 18)}</button><b>${t}</b><button data-a="${a}" data-v="1" aria-label="Más">${li('mas', 18)}</button></div>`, chips = (a, L, act) => `<div class="nxCh">${L.map(([v, t]) => bt(a, v, t, String(v) === String(act))).join('')}</div>`, formas = (a, L, act) => `<div class="dsFo">${L.map(([v, t, d]) => bt(a, v, relleno(d) + '<span>' + t + '</span>', v === act)).join('')}</div>`; let h = '';
@@ -24975,13 +25028,13 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
     get nombre() { return LISTA.find((q) => q.id === this.id).n; },
     /* con las herramientas en columna lo de la izquierda no empuja los avisos hacia arriba */
     get columna() { return this.id === 'lateral' && ANCHO.matches; },
-    pon(id) { if (!LISTA.some((q) => q.id === id)) id = 'noche'; if (id === 'noche') delete document.body.dataset.ui; else document.body.dataset.ui = id; try { localStorage.setItem(CLAVE, id); } catch (e) { /* sin almacenamiento: vale para esta visita */ } },
+    pon(id) { if (!LISTA.some((q) => q.id === id)) id = 'noche'; if (id === 'noche') delete document.body.dataset.ui; else document.body.dataset.ui = id; V3.Pref.pon(CLAVE, id); },
     lista(M) {
       M.innerHTML = '<h3>Diseño de pantalla</h3><div class="nxL disL">' + LISTA.map((q) => `<button data-ui-id="${q.id}" aria-pressed="${q.id === this.id}"><i>${q.c.map((c) => `<u style="background:${c}"></u>`).join('')}</i><span>${q.n}<small>${q.d}</small></span></button>`).join('') + '</div>';
       M.scrollTop = 0; M.onclick = (e) => { const b = e.target.closest('[data-ui-id]'); if (!b) return; this.pon(b.dataset.uiId); M.querySelectorAll('[data-ui-id]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
     }
   };
-  let g = null; try { g = localStorage.getItem(CLAVE); } catch (e) { /* sin almacenamiento */ } if (g) V3.Diseno.pon(g);
+  const g = V3.Pref.lee(CLAVE, null); if (g) V3.Diseno.pon(g);
 })();
 
 /* Vallesol v3 — interfaz: barra con siete categorías abajo y, encima, una tira con lo que se puede construir. Al elegir, la tira se recoge y queda una pastilla
@@ -25025,7 +25078,7 @@ const pinta = () => { el.innerHTML = '<button class="x">×</button><h3>Calidad g
       mk('nxCam', '', `<button data-c="1" title="Ver más desde arriba">${li('arriba', 20)}</button><button data-c="-1" title="Ver más de lado">${li('abajo', 20)}</button><button data-y="1" title="Girar el mapa a la izquierda" aria-label="Girar el mapa a la izquierda">⟲</button><button data-y="-1" title="Girar el mapa a la derecha" aria-label="Girar el mapa a la derecha">⟳</button><button data-pk="1" class="oculto" title="Girar el elemento del parque" aria-label="Girar el elemento del parque">↻</button>`).onclick = (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.c) j.camPitch = V3.clamp(j.camPitch + 0.15 * +b.dataset.c, 0.25, 1.45); else if (b.dataset.y) j.camYaw += (Math.PI / 8) * +b.dataset.y; else if (b.dataset.pk && j.servicios) { j.servicios._pkRot = (j.servicios._pkRot || 0) + Math.PI / 4; j.servicios.parqueFantasma(j.hoverPt); } };
       setInterval(() => { const b = document.querySelector('#nxCam [data-pk]'); if (b) b.classList.toggle('oculto', !(j.tool && j.tool.k === 'parque' && j.tool.m === 'elem')); }, 300);
       document.body.insertAdjacentHTML('beforeend', '<svg id="nxGiros" aria-hidden="true"></svg>');
-      const st = j.setTool; j.setTool = function (t) { const r = st.apply(this, arguments); NX.alHerramienta(); return r; };
+      const st = j.setTool; j.setTool = function (t) { const r = st.apply(this, arguments); if (!t) V3.UI.soltar(); NX.alHerramienta(); return r; };
       for (const m of ['setCarriles', 'setNivel', 'setModoVia']) { const f = j[m]; j[m] = function () { const r = f.apply(this, arguments); NX.pintaOp(); return r; }; }
       { const p = j._previewMulti, q = j._hideGhost; j._previewMulti = function (h) { const x = p.apply(this, arguments), P = this.viaPts, n = P.length; NX.giros(n && P[n - 1], n && h && this._snapPt(h)); return x; }; j._hideGhost = function () { NX.giros(); return q.apply(this, arguments); }; }
       fly.addEventListener('click', (e) => this._clic(e)); this._tactil();
@@ -25733,7 +25786,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       g.classList.toggle('oculto', !ok); if (ok) g.querySelectorAll('button[data-c]').forEach((b) => b.classList.toggle('act', +b.dataset.c === tp.carriles));
     }
     /* rotonda: clic en el centro y otro clic (o arrastrar) para el radio */
-    _rotondaOpts() { return { libre: false, nivel: this.nivelVia | 0, alt: this.altVia, plano: false, pu: this.puVia }; }
+    _rotondaOpts() { return { nivel: this.nivelVia | 0, alt: this.altVia, plano: false, pu: this.puVia }; }
     _rotondaPrev(c, h) {
       const R = Math.hypot(h.x - c.x, h.z - c.z), plan = this.calles.planRotonda(c.x, c.z, R, this.tool.tipo, this._rotondaOpts()); this._ghost(plan, h);
       const el = $('costo'); el.classList.remove('oculto'); const ok = plan.ok && this.sim.puede(plan.costo);
@@ -25993,7 +26046,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     _curva(A, C, B) { const L = Math.hypot(C.x - A.x, C.z - A.z) + Math.hypot(B.x - C.x, B.z - C.z), n = Math.max(2, Math.min(40, Math.ceil(L / 30))), out = []; for (let k = 0; k <= n; k++) { const t = k / n, u = 1 - t; const x = u * u * A.x + 2 * u * t * C.x + t * t * B.x, z = u * u * A.z + 2 * u * t * C.z + t * t * B.z; out.push({ x, z, y: this.mundo.heightAt(x, z) }); } return out; }
     _planPts(pts) { pts = this._aEscuadra(pts);
       const tipo = this.tool.tipo, nivel = this.nivelVia | 0, res = { ok: true, razon: '', piezas: [], costo: 0, nivel, puente: false };
-      for (let i = 0; i < pts.length - 1; i++) { const pl = this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, tipo, { libre: false, nivel, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }); if (!pl.ok) { if (pl.razon === 'Muy corto' || pl.razon === 'Ya existe' || pl.razon === 'Mismo punto') continue; res.ok = false; res.razon = pl.razon; res.piezas.push(...pl.piezas); continue; } res.piezas.push(...pl.piezas); res.costo += pl.costo; res.puente = res.puente || pl.puente; }
+      for (let i = 0; i < pts.length - 1; i++) { const pl = this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, tipo, { nivel, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }); if (!pl.ok) { if (pl.razon === 'Muy corto' || pl.razon === 'Ya existe' || pl.razon === 'Mismo punto') continue; res.ok = false; res.razon = pl.razon; res.piezas.push(...pl.piezas); continue; } res.piezas.push(...pl.piezas); res.costo += pl.costo; res.puente = res.puente || pl.puente; }
       if (!res.piezas.length && res.ok) { res.ok = false; res.razon = 'Muy corto'; }
       return res;
     }
@@ -26037,11 +26090,11 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const plan = this._planPts(pts);
       if (!plan.ok) { if (!sinRecalc) this.aviso(plan.razon || 'No se puede trazar ahí'); return false; }
       if (!this.sim.puede(plan.costo)) { this.aviso('No tienes Ⓥ suficiente'); return false; }
-      const pls = []; for (let i = 0; i < pts.length - 1; i++) pls.push(this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, this.tool.tipo, { libre: false, nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }));
+      const pls = []; for (let i = 0; i < pts.length - 1; i++) pls.push(this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, this.tool.tipo, { nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }));
       if (pls.some((q) => q.alineado) && !sinRecalc) this.aviso('Alineado con la calle de enfrente: cruce de cuatro brazos');
       for (const pl of pls) if (this._derribarPorVia(pl, true) < 0) return false;
       const foto = sinRecalc ? null : this._foto(plan.costo); this.sim.gasto(plan.costo); /* la cuadrícula lleva su propia foto */
-      for (let i = 0; i < pts.length - 1; i++) { const pl = this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, this.tool.tipo, { libre: false, nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }); if (pl.ok) { this._derribarPorVia(pl); this.calles.aplicar(pl, { diferir: true }); } }
+      for (let i = 0; i < pts.length - 1; i++) { const pl = this.calles.plan(pts[i].x, pts[i].z, pts[i + 1].x, pts[i + 1].z, this.tool.tipo, { nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia }); if (pl.ok) { this._derribarPorVia(pl); this.calles.aplicar(pl, { diferir: true }); } }
       if (sinRecalc) return plan.costo || 1; this.calles.rebuild(); this.manz.recalc(); this.edificios.dirtyOverlay = true; this._unir(pts); this._obraLista('calle', foto);
       return true;
     }
@@ -26164,7 +26217,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       } else if (sobreVia) {
         const ch = c.ch; cab = '🛣️ ' + esc(ch.tp.nombre || ch.tipo);
         h += (this.nombres ? this.nombres.filas(x, z, fila) : '') + fila('Ancho', (ch.tp.hw * 2).toFixed(1) + ' m') + fila('Carriles', ch.tp.carriles || 0) + fila('Largo del tramo', F(ch.len) + ' m') + fila('Altura', c.p.y.toFixed(1) + ' m') + fila('Nivel', ch.nivel > 0 ? 'elevada' : ch.nivel < 0 ? 'túnel' : c.p.bridge ? 'puente' : 'suelo') + (c.p.bridge && V3.PUENTES[ch.pu] ? fila('Tipo de puente', V3.PUENTES[ch.pu].nombre) : '');
-        if (ch.tp.estac && ch.tp.estac.length) h += fila('Parqueo', 'sí'); if (ch.fijo) h += fila('Origen', 'regional'); h += V3.Calzada.filasVia(this, c, fila);
+        if (ch.tp.estac && ch.tp.estac.length) h += fila('Parqueo', 'sí'); if (ch.reg) h += fila('Origen', 'regional'); h += V3.Calzada.filasVia(this, c, fila);
       } else if (p && p.zona) {
         cab = p.sinAcceso || p.motivo ? '▦ Parcela sin construir' : '▦ Parcela zonificada'; if (p.motivo) h += fila('No se construye', esc(p.motivo)); if (p.relleno) h += fila('Tipo', 'Parcela de relleno'); { const rg = p.reg | 0, pa = (rg >> 14) & 127, pb = (rg >> 21) & 127; if (pa || pb) h += fila('Pisos del lote', (pa ? pa : 'sin mín.') + ' a ' + (pb ? pb : 'sin máx.')); } { const sc = ((p.reg | 0) >> 10) & 3; if (sc && sc !== p.zona) h += fila('Uso mixto', 'con ' + ZN[sc] + ' ' + Math.round(V3.REGLAS.mezcla[((p.reg | 0) >> 12) & 3][1] * 100) + ' % del área'); } h += fila('Zona', (p.zona === 3 && p.dens === 1 ? 'Agrícola' : ZN[p.zona]) + ' · densidad ' + DN[p.dens]) + fila('Área', F(p.area) + ' m²') + fila('Frente', F(p.frente || 0) + ' m') + fila('Estado', p.estado === 'vacio' ? 'vacía, esperando crecer' : p.estado) + fila('Acceso a calle', p.sinAcceso ? 'no' : 'sí');
       } else if (p) {
@@ -26206,14 +26259,14 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const d = this.dragVia; if (!d.a || !d.b) return;
       if (this.viaModo !== 'rotonda') { const sb = this._snapPt(d.b); d.b = sb.snap ? sb : this._ajustar(d.b, d.a); }
       if (this.viaModo === 'rotonda') { this._rotondaPrev(d.a, d.b); return; }
-      const plan = this.calles.plan(d.a.x, d.a.z, d.b.x, d.b.z, this.tool.tipo, { libre: false, nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia });
+      const plan = this.calles.plan(d.a.x, d.a.z, d.b.x, d.b.z, this.tool.tipo, { nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia });
       this._ghost(plan, d.b);
       const c = $('costo'); c.classList.remove('oculto'); const ok = plan.ok && this.sim.puede(plan.costo);
       c.textContent = plan.ok ? Math.round(Math.hypot(d.b.x - d.a.x, d.b.z - d.a.z)) + ' m · ' + V3.fmtMoney(plan.costo) + (plan.puente ? ' · puente' : plan.nivel > 0 ? ' · elevada ' + this.altVia + ' m' : plan.nivel < 0 ? ' · túnel ' + this.altVia + ' m' : (plan.plano != null ? ' · nivel ' + plan.plano.toFixed(1) + ' m' : '')) : (plan.razon || 'No válido'); c.classList.toggle('mal', !ok);
       if (this._lastScreen) { c.style.left = this._lastScreen.x + 'px'; c.style.top = this._lastScreen.y + 'px'; }
     }
     _trazarVia(a, b) {
-      const plan = this.calles.plan(a.x, a.z, b.x, b.z, this.tool.tipo, { libre: false, nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia });
+      const plan = this.calles.plan(a.x, a.z, b.x, b.z, this.tool.tipo, { nivel: this.nivelVia | 0, alt: this.altVia, plano: this.planoVia, planoY: this.viaPlanoY, pu: this.puVia });
       if (!plan.ok) { this.aviso(plan.razon || 'No se puede trazar ahí'); return; }
       if (!this.sim.puede(plan.costo)) { this.aviso('No tienes Ⓥ suficiente'); return; }
       if (this._derribarPorVia(plan, true) < 0) return; const foto = this._foto(plan.costo); this.sim.gasto(plan.costo); this._derribarPorVia(plan); this.calles.aplicar(plan); this.manz.recalc(); this.edificios.dirtyOverlay = true; this._obraLista('calle', foto);
@@ -26273,7 +26326,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (d.perfiles) for (const pf of d.perfiles) { if (!V3.PERFILES[pf.id] && !(V3.resolverPerfil(pf.id)) && pf.op) V3.definirPerfil(pf.id, pf.nombre, V3.perfilDeOpciones(pf.op), { custom: true, desc: 'Vía diseñada por ti.' }); this.perfilesCustom.push(pf); }
       await L.paso('Calles', 0.2);
       if (d.nueva) { this._sembrarRegion(); this.mundo.harmonize(); }
-      else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); this.manz.ocupadas = Array.isArray(d.edificios) ? d.edificios.flatMap((e) => (e && e.c) || []) : []; if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegionNueva(ex); }
+      else { if (d.terreno) { if (ex) this.mundo.fromSaveDesp(d.terreno, ex.k, ex.di * V3.CFG.PC, ex.dj * V3.CFG.PC); else this.mundo.fromSave(d.terreno); } if (d.calles && Array.isArray(d.calles.n) && Array.isArray(d.calles.s)) this.calles.fromSave(d.calles); this.manz.ocupadas = Array.isArray(d.edificios) ? d.edificios.flatMap((e) => (e && e.c) || []) : []; if (d.zonas) this.manz.fromSave(d.zonas, ex && ex.k, ex ? ex.di * V3.CFG.PSZ / 4 : 0, ex ? ex.dj * V3.CFG.PSZ / 4 : 0); if (ex) this._sembrarRegion(ex); }
       if (d.nueva) this.calles.rebuild(); else if (!d.calles || !d.calles.rep) { this.manz.fijarTerreno(); this.calles.reparar(); this.manz._turno = this.mundo.turno; } /* partidas anteriores al límite de pendiente: se corrigen una sola vez, sin mover los lotes */ if (!d.nueva) this.calles.uneCabos(); /* finales de calle sueltos sobre otra calle */ await L.paso('Manzanas y parcelas', 0.4); V3.Imp.registrarLista(d.modelos); this.servicios.fromSave(d.servicios); this.manz.recalc(); this.nombres = new V3.Nombres(this); this.nombres.fromSave(d.nombres, d.real ? this.calles.sid : 0); if (this.transporte) this.transporte.fromSave(d.transporte); if (this.ambiente) this.ambiente.fromSave(d.ambiente);
       await L.paso('Árboles', 0.55);
       /* árboles naturales */
@@ -26340,15 +26393,15 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       await this.cargarCiudad(d); this.aviso('Parcela comprada: el mapa se amplió'); return pl;
     }
     /* al ampliar el mapa: solo las arterias que quedan fuera del mapa anterior (el resto ya está y puede haberse modificado) */
-    _sembrarRegionNueva(ex) {
-      const P = V3.CFG.PSZ, ox0 = ex.di * P + 1.5, oz0 = ex.dj * P + 1.5, ox1 = ox0 - 3 + ex.k * P, oz1 = oz0 - 3 + ex.k * P, fuera = (p) => p[0] < ox0 || p[1] < oz0 || p[0] > ox1 || p[1] > oz1;
-      for (const a of V3.Region.clip(this.reg, this.sx, this.sy)) for (let i = 0; i < a.pts.length - 1; i++) {
-        const p = a.pts[i], q = a.pts[i + 1]; if (!fuera(p) && !fuera(q)) continue;
-        const pl = this.calles.plan(p[0], p[1], q[0], q[1], a.tipo, { libre: true, nivel: a.nivel | 0, alt: a.alt }); if (a.tipo === 'rampa' || (a.une && !i)) { this.calles.ingestar([p, q], a.tipo, i ? {} : a); continue; } if (pl.ok) this.calles.aplicar(pl, { fijo: true, diferir: true });
+    /* siembra las vías de la región con las mismas reglas del jugador (calles.ingestar → plan → aplicar). Con `ex` (se amplió el mapa) solo entran los tramos que salen del área vieja. */
+    _sembrarRegion(ex) {
+      const P = V3.CFG.PSZ, ox0 = ex ? ex.di * P + 1.5 : 0, oz0 = ex ? ex.dj * P + 1.5 : 0, ox1 = ex ? ox0 - 3 + ex.k * P : 0, oz1 = ex ? oz0 - 3 + ex.k * P : 0, fuera = (p) => p[0] < ox0 || p[1] < oz0 || p[0] > ox1 || p[1] > oz1;
+      for (const a of V3.Region.clip(this.reg, this.sx, this.sy)) {
+        if (!ex) { this.calles.ingestar(a.pts, a.tipo, a); continue; }
+        for (let i = 0; i < a.pts.length - 1; i++) { const p = a.pts[i], q = a.pts[i + 1]; if (fuera(p) || fuera(q)) this.calles.ingestar([p, q], a.tipo, i ? {} : a); }
       }
       this.calles.rebuild();
     }
-    _sembrarRegion() { for (const a of V3.Region.clip(this.reg, this.sx, this.sy)) this.calles.ingestar(a.pts, a.tipo, a); this.calles.rebuild(); }
     _sembrarArboles(ex) {
       if (!ex) this.arboles.removeOwner(0); const m = this.mundo, s = this.reg.seed + (ex ? 17 : 0), R = V3.rng((s | 0) + 7919), P = V3.CFG.PSZ, K = V3.CFG.KP;
       for (let i = 0; i < 6000 * K * K; i++) {
