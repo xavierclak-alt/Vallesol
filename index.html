@@ -8322,6 +8322,48 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   const C0 = (C, x, z) => C.mundo.heightAt(x, z);
 })();
 
+/* Vallesol v3 — estructura: UNA sola regla de dónde puede ir un pilar o una torre de cualquier vía elevada
+   (puentes, autopistas, tranvía y tren sobre puente, monorriel, teleférico) y cuánto vano sin apoyos aguanta cada estilo.
+   Quien dibuje un apoyo debe preguntar aquí; no inventar reglas propias. */
+(function () {
+  'use strict';
+  const V3 = window.V3;
+  const VANO = { viga: 48, cajon: 72, def: 60 }; /* vano máximo sin pilares (m) por estilo de puente; el resto de estilos usa def */
+  const SEP = 24; /* separación normal entre pilares de la viga: el vano libre real es el hueco sin pilares más un tramo normal */
+  const E = V3.Estructura = {
+    j: null, VANO,
+    vanoMax(pu) { return VANO[pu] || VANO.def; },
+    /* ¿hay un lote (parcela) en ese punto? */
+    lote(x, z) { const J = E.j; return !!(J && J.manz && J.manz.parcelaEn(x, z)); },
+    /* ¿puede ir un apoyo de radio r en (x,z)? propia = la vía que lo sostiene (para no confundirla con "otra calle debajo") */
+    libre(x, z, r, propia) {
+      const J = E.j; if (!J) return true; r = r || 0.8;
+      for (const [dx, dz] of [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]]) { const a = x + dx, b = z + dz; if (E.lote(a, b)) return false; if (J.servicios && J.servicios.en(a, b, 1)) return false; }
+      for (const l of J.edificios.lotes.values()) if (l.poly && Math.abs(l.cx - x) < 60 && Math.abs(l.cz - z) < 60 && V3.insidePoly(l.poly, x, z)) return false;
+      const c = J.calles && J.calles.cercano(x, z, 30, (ch) => ch !== propia); /* una calzada de abajo no puede tener un pilar en medio */
+      if (c && !c.p.bridge && !c.p.tunel && c.borde <= r + 0.3 && Math.abs(c.p.y - J.mundo.heightAt(x, z)) < 2.5) return false;
+      return true;
+    },
+    /* ¿es este punto un sitio de pilar válido?; si no, el más cercano a lo largo de la vía (hasta ±max m). Devuelve el desplazamiento o null */
+    desplazar(x, z, tx, tz, r, propia, max) {
+      if (E.libre(x, z, r, propia)) return 0;
+      for (let d = 2; d <= (max || 7); d += 1.5) for (const s of [1, -1]) if (E.libre(x + tx * d * s, z + tz * d * s, r, propia)) return d * s;
+      return null;
+    },
+    /* al trazar un lote: ¿quedaría bajo un puente un hueco sin pilares mayor que el vano del estilo? Devuelve el texto del aviso o '' */
+    vanoLibre(poly) {
+      const J = E.j; if (!J || !J.calles) return ''; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+      for (const ch of J.calles.chains) {
+        const p = ch.pts, n = p.length; if (!ch.pts.some((q) => q.bridge)) continue; if (!p.some((q) => q.x > x0 - 40 && q.x < x1 + 40 && q.z > z0 - 40 && q.z < z1 + 40)) continue;
+        const pu = V3.PUENTES && V3.PUENTES[ch.pu] ? ch.pu : 'viga', vmax = E.vanoMax(pu), hw = ch.hw;
+        const bl = p.map((q) => { if (!q.bridge) return 0; let nuevo = 0, viejo = 0; for (const o of [0, hw * 0.55, -hw * 0.55]) { const a = q.x - q.tz * o, b = q.z + q.tx * o; if (V3.insidePoly(poly, a, b)) nuevo = 1; else if (E.lote(a, b)) viejo = 1; } return nuevo ? 2 : viejo ? 1 : 0; });
+        for (let i = 0; i < n; i++) if (bl[i] === 2) { let a = i, b = i; while (a > 0 && bl[a - 1]) a--; while (b < n - 1 && bl[b + 1]) b++; const run = p[b].s - p[a].s, libre = run + SEP; if (libre > vmax) return 'Bajo el puente quedaría un vano de ' + Math.round(libre) + ' m sin pilares (máximo ' + vmax + ' m). Deja un hueco entre lotes para un pilar'; i = b; }
+      }
+      return '';
+    }
+  };
+})();
+
 /* Vallesol v3 — tipos de puente y pasos elevados.
    Cada tramo de vía que cruza agua o va elevado lleva un estilo (seg.pu). Aquí se dibuja la estructura de cada estilo
    (pilares, arcos, cables, cerchas) a partir de la cinta de la vía. Todo es geometría propia: nada de mallas externas. */
@@ -8399,7 +8441,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* zapata: base de concreto más ancha y baja en el pie de cada pilar alto (se ve asentado al suelo, no clavado) */
     const pilar0 = pilar;
     pilar = (q, off, wa, wl, y0, y1, col) => {
-      if (V3.loteBajo && V3.loteBajo(q.x - q.tz * off, q.z + q.tx * off)) return; /* sin pilares sobre un lote: la viga hace el vano más largo y el edificio de abajo queda libre */
+      { const Es = V3.Estructura; if (Es && Es.j) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, d = Es.desplazar(cx, cz, q.tx, q.tz, Math.max(wa, wl) / 2 + 0.3, ch, 7); if (d === null) return; if (d) { q = Object.assign({}, q, { x: q.x + q.tx * d, z: q.z + q.tz * d }); y0 += H(q.x - q.tz * off, q.z + q.tx * off) - H(cx, cz); } } } /* regla única de apoyos (estructura.js): sin lote, edificio, servicio ni calzada debajo; si no cabe se corre a lo largo de la vía y si no hay sitio se quita */
       pilar0(q, off, wa, wl, y0, y1, col);
       if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(0x8f8c84, 0)); }
     };
@@ -10723,6 +10765,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
         let tot = 0, mal = 0, razon = 0; /* rozar la acera medio metro pesa más en un lote corto: la tolerancia crece al bajar el área */ for (let x = x0; x <= x1; x += 2.5) for (let z = z0; z <= z1; z += 2.5) { if (!insidePoly(poly, x, z)) continue; tot++; const i = (x / RC) | 0, j = (z / RC) | 0; const mk = i >= 0 && j >= 0 && i < G && j < G ? this.mask[j * G + i] : 3; if (mk !== 0) { mal++; razon = Math.max(razon, mk === 5 ? 1 : mk); } }
         if (tot && mal / tot > (guardado ? 0.45 : 0) + (razon === 1 ? V3.clamp(3.4 / Math.sqrt(ar), 0.15, 0.26) : 0.08)) return { motivo: razon === 1 ? 'El lote pisa una calle o su acera' : razon === 4 ? 'El lote pisa un servicio' : 'El lote cae sobre agua, pendiente o terreno sin comprar' };
+        if (!guardado && V3.Estructura) { const ve = V3.Estructura.vanoLibre(poly); if (ve) return { motivo: ve }; } /* el puente de arriba necesita pilares */
       }
       let best = -1, bd = 1e9, vf = V3.viaFrente, callejon = false;
       const busca = () => { for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 4) continue; const c = this.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, vf); const d = c ? c.borde : 1e9; if (d < bd - (best >= 0 ? 0.8 : 0)) { bd = d; best = i; } } }; busca(); /* en una esquina manda el primer lado: el frente que eligió quien lo trazó */
@@ -20275,7 +20318,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     const P = [], TW = []; for (let k = 0; k + 1 < l.paradas.length; k++) {
       const a = l.paradas[k], b = l.paradas[k + 1], L = Math.hypot(b.x - a.x, b.z - a.z), dx = (b.x - a.x) / L, dz = (b.z - a.z) / L, n = Math.max(4, Math.round(L / 7)), ya = a.est ? a.est.yc : j.mundo.heightAt(a.x, a.z) + 7.6, yb = b.est ? b.est.yc : j.mundo.heightAt(b.x, b.z) + 7.6, nec = []; for (let i = 0; i <= n; i++) { const s = L * i / n; nec.push(s < 14 || s > L - 14 ? -1e9 : techo(j, a.x + dx * s, a.z + dz * s, 5) + 8); }
       /* torres cada ~110 m, corridas a un punto sin edificio ni calle */
-      const nt = Math.max(0, Math.round(L / 110) - (L < 170 ? 0 : 1)), pt = []; for (let i = 1; i <= nt; i++) { const s0 = L * i / (nt + 1); let best = null; for (let o = 0; o <= 40 && best == null; o += 4) for (const g of o ? [1, -1] : [1]) { const s = s0 + o * g, x = a.x + dx * s, z = a.z + dz * s; if (s < 24 || s > L - 24 || j.calles.holgura(x, z) < 1.4 || j.servicios.en(x, z, 2) || [...j.edificios.lotes.values()].some((q) => q.poly && Math.abs(q.cx - x) < 70 && Math.abs(q.cz - z) < 70 && V3.insidePoly(q.poly, x, z))) continue; best = s; break; } if (best != null && (!pt.length || best - pt[pt.length - 1] > 40)) pt.push(best); }
+      const nt = Math.max(0, Math.round(L / 110) - (L < 170 ? 0 : 1)), pt = []; for (let i = 1; i <= nt; i++) { const s0 = L * i / (nt + 1); let best = null; for (let o = 0; o <= 40 && best == null; o += 4) for (const g of o ? [1, -1] : [1]) { const s = s0 + o * g, x = a.x + dx * s, z = a.z + dz * s; if (s < 24 || s > L - 24 || j.calles.holgura(x, z) < 1.4 || j.servicios.en(x, z, 2) || (V3.Estructura && V3.Estructura.lote(x, z)) || [...j.edificios.lotes.values()].some((q) => q.poly && Math.abs(q.cx - x) < 70 && Math.abs(q.cz - z) < 70 && V3.insidePoly(q.poly, x, z))) continue; best = s; break; } if (best != null && (!pt.length || best - pt[pt.length - 1] > 40)) pt.push(best); }
       const S = [0, ...pt, L], Y = S.map((s, i) => (i === 0 ? ya : i === S.length - 1 ? yb : Math.max(j.mundo.heightAt(a.x + dx * s, a.z + dz * s), WL) + 15)), flecha = (len) => Math.min(7, len * len / 4200), en = (s) => { let i = 1; while (i < S.length - 1 && S[i] < s) i++; const t = (s - S[i - 1]) / (S[i] - S[i - 1]), g = flecha(S[i] - S[i - 1]); return [Y[i - 1] + (Y[i] - Y[i - 1]) * t - 4 * g * t * (1 - t), i, t]; };
       for (let v = 0; v < 40; v++) { let mal = 0; for (let i = 0; i <= n; i++) { const [y, q, t] = en(L * i / n), f = nec[i] - y; if (f <= 0.05) continue; mal = 1; if (q > 1) Y[q - 1] += f * (1 - t) + 0.1; if (q < S.length - 1) Y[q] += f * t + 0.1; } if (!mal) break; }
       for (let i = k ? 1 : 0; i <= n; i++) { const s = L * i / n; P.push({ x: a.x + dx * s, z: a.z + dz * s, y: en(s)[0], ce: LATC }); } for (let i = 1; i < S.length - 1; i++) TW.push({ x: a.x + dx * S[i], z: a.z + dz * S[i], y: Y[i], tx: dx, tz: dz });
@@ -20336,7 +20379,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       const S0 = largos(pts), kd = (v) => { let b = 0, bd = 1e9; pts.forEach((q, i) => { const d = Math.hypot(q.x - v.x, q.z - v.z); if (d < bd) { bd = d; b = i; } }); return S0[b]; }, li = { a: kd(l.paradas[0]), b: kd(l.paradas[l.paradas.length - 1]) };
       for (const dir of [1, -1]) for (let i = 0; i + 1 < n; i++) { const f = (q) => lado(li, S0[q], dir), g = (q) => Math.abs(Math.abs(f(q)) - LAT) < 0.01; if (g(i) && g(i + 1)) continue; const a = sec(i, f(i), 0.42, -1.29, -0.11), b = sec(i + 1, f(i + 1), 0.42, -1.29, -0.11); for (let e = 0; e < 4; e++) p.cara(a[e], a[(e + 1) % 4], b[(e + 1) % 4], b[e], e === 0 ? k2 : k); }
       let ult = -99; const S = largos(pts); for (let i = 1; i < n - 1; i++) {
-        if (S[i] - ult < 22) continue; const q = pts[i], c = j.calles.cercano(q.x, q.z, 25, (ch) => ch.cls === 'via'), ch = c && c.ch, y = Math.min(j.mundo.heightAt(q.x, q.z), c ? c.p.y : 1e9) - 0.6, [tx, tz] = tang(pts, i); if (l.paradas.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 12)) continue; if (ch) { const s = c.p.s; if ((s < (ch.cutA || 0) + 2 || s > ch.len - (ch.cutB || 0) - 2) && S[i] - ult < 60) continue; } if (cruzan(j, q.x, q.z).some((e) => e.y > y + 2 && e.y < q.y)) continue; ult = S[i];
+        if (S[i] - ult < 22) continue; const q = pts[i], c = j.calles.cercano(q.x, q.z, 25, (ch) => ch.cls === 'via'), ch = c && c.ch, y = Math.min(j.mundo.heightAt(q.x, q.z), c ? c.p.y : 1e9) - 0.6, [tx, tz] = tang(pts, i); if (l.paradas.some((e) => Math.hypot(e.x - q.x, e.z - q.z) < 12)) continue; if (ch) { const s = c.p.s; if ((s < (ch.cutA || 0) + 2 || s > ch.len - (ch.cutB || 0) - 2) && S[i] - ult < 60) continue; } if (cruzan(j, q.x, q.z).some((e) => e.y > y + 2 && e.y < q.y)) continue; if (V3.Estructura && V3.Estructura.j && !V3.Estructura.libre(q.x, q.z, 1.2, null)) continue; /* mismo criterio de apoyos que los puentes: el siguiente punto prueba otro sitio */ ult = S[i];
         const lad = (u, v) => [q.x - tz * u + tx * v, q.z + tx * u + tz * v], pil = (u, r, y1) => { const w = lad(u, 0); p.cil(w[0], w[1], y, y1, r, CON, null, 10); }, centro = ch && ch.tp.franjas && ch.tp.franjas.some((f) => f.t === 'carril' && Math.min(f.o1, f.o2) < -0.35 && Math.max(f.o1, f.o2) > 0.35) || (ch && ch.tp.tranvia), W = centro ? (ch.tp.hwCalz || 5) + 0.7 : 0; if (centro) { pil(W, 0.45, q.y - 1.5); pil(-W, 0.45, q.y - 1.5); } else pil(0, 0.5, q.y - 1.9);
         const w = Math.max(LAT + 0.8, W + 0.5); p.prisma([lad(-w, -0.55), lad(-w, 0.55), lad(w, 0.55), lad(w, -0.55)], q.y - 2.1, q.y - 1.3, CON);
       }
@@ -26217,7 +26260,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.calles = new V3.Calles(this.scene, this.mundo, this.arboles);
       this.manz = new V3.Manzanas(this.mundo, this.calles);
       /* lotes bajo vías elevadas: sin pilares sobre el lote y el edificio no sube más que la losa */
-      { const J = this; V3.loteBajo = (x, z) => !!(J.manz && J.manz.parcelaEn(x, z));
+      { const J = this; V3.Estructura.j = J; V3.loteBajo = (x, z) => !!(J.manz && J.manz.parcelaEn(x, z));
         V3.luzBajoLote = (poly) => { const C = J.calles, M = J.mundo; if (!C || !M) return Infinity; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
           let luz = Infinity; for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) { if (!V3.insidePoly(poly, x, z)) continue; const c = C.cercano(x, z, 30); if (c && c.p.bridge && c.borde <= 1.2) luz = Math.min(luz, c.p.y - 1.2 - M.heightAt(x, z)); } return luz; }; /* luz libre bajo la losa (1,2 m de canto) */
         let firma = -1; this.manz.onChange.push(() => { const f = this.manz.parcelas.reduce((n, p) => n + (V3.luzBajoLote(p.poly) < 1e8 ? 1 : 0), 0); if (firma >= 0 && f !== firma) setTimeout(() => { try { this.calles.rebuild(true); } catch (e) { console.warn('[Vallesol] pilares', e); } }, 0); firma = f; }); }

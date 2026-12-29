@@ -238,6 +238,7 @@
         let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
         let tot = 0, mal = 0, razon = 0; /* rozar la acera medio metro pesa más en un lote corto: la tolerancia crece al bajar el área */ for (let x = x0; x <= x1; x += 2.5) for (let z = z0; z <= z1; z += 2.5) { if (!insidePoly(poly, x, z)) continue; tot++; const i = (x / RC) | 0, j = (z / RC) | 0; const mk = i >= 0 && j >= 0 && i < G && j < G ? this.mask[j * G + i] : 3; if (mk !== 0) { mal++; razon = Math.max(razon, mk === 5 ? 1 : mk); } }
         if (tot && mal / tot > (guardado ? 0.45 : 0) + (razon === 1 ? V3.clamp(3.4 / Math.sqrt(ar), 0.15, 0.26) : 0.08)) return { motivo: razon === 1 ? 'El lote pisa una calle o su acera' : razon === 4 ? 'El lote pisa un servicio' : 'El lote cae sobre agua, pendiente o terreno sin comprar' };
+        if (!guardado && V3.Estructura) { const ve = V3.Estructura.vanoLibre(poly); if (ve) return { motivo: ve }; } /* el puente de arriba necesita pilares */
       }
       let best = -1, bd = 1e9, vf = V3.viaFrente, callejon = false;
       const busca = () => { for (let i = 0; i < n; i++) { const a = poly[i], b = poly[(i + 1) % n]; if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 4) continue; const c = this.calles.cercano((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 40, vf); const d = c ? c.borde : 1e9; if (d < bd - (best >= 0 ? 0.8 : 0)) { bd = d; best = i; } } }; busca(); /* en una esquina manda el primer lado: el frente que eligió quien lo trazó */
