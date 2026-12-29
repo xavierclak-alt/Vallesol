@@ -1226,6 +1226,13 @@ body#nx[data-ui=lateral] :is(#tuto,#mini){left:118px}body.foto :is(#tuto,#mini,#
 @media (max-width:760px) and (orientation:portrait){.nx-tel :is(#tuto,#mini){top:calc(var(--arr) + 48px)}.nx-tel #tuto.arriba{top:calc(var(--arr) + 86px)}}
 @media (max-height:520px){.nx-tel :is(#tuto,#mini){right:auto;width:min(330px,42vw);max-height:calc(100vh - var(--arr) - 12px);overflow:auto}.nx-tel #tuto.arriba{top:calc(var(--arr) + 34px)}}
 #miL details{margin:0 0 6px}#miL .dib{max-width:260px}
+/* actualizar la app */
+#actuD{position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:#0009}
+#actuD>div{box-sizing:border-box;width:min(400px,100%);max-height:100%;overflow:auto;padding:20px;border-radius:18px;background:var(--p,#1f2a35);color:var(--tx,#f4f1ea);font:500 16px/1.4 Figtree,sans-serif;box-shadow:0 14px 40px #0008}
+#actuD h3{margin:0 0 6px;font-size:20px}#actuD p{margin:0 0 10px}#actuD small{color:var(--mu,#a9b4bf);font-size:13.5px}
+#actuD footer{display:flex;justify-content:flex-end;gap:10px;margin-top:16px}#actuD footer:empty{display:none}
+#actuD button{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:var(--p2,#2b3844);color:inherit;font:600 16px Figtree,sans-serif;cursor:pointer}#actuD button.si{background:var(--ac,#ffc83d);color:var(--osc,#1b1b1b)}
+@media (max-height:520px){body#nx .inPar:has(#bActu){display:grid;grid-template-columns:1fr 1fr;gap:8px}body#nx .inPar:has(#bActu) .btn{min-width:0;padding:6px 12px;gap:9px}body#nx .inPar:has(#bActu) small{display:none}}
 /* ---- táctil (29 dic): botones de cámara al centro del borde derecho (no los tapan las barras de abajo), dedos más grandes, oferta del tutorial abajo ---- */
 body#nx.nx-dedo #nxCam{top:50%!important;bottom:auto!important;right:8px!important;transform:translateY(-50%);grid-auto-flow:row}
 body#nx.nx-dedo #nxCam button.oculto{display:none}

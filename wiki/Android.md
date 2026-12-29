@@ -7,10 +7,14 @@ El juego también existe como app de Android: un APK que lleva el juego dentro. 
 2. Permite «instalar apps de origen desconocido» si Android lo pide.
 3. Instala encima del anterior para conservar tus partidas. La app vieja «Vallesol» es otra app: no la borres hasta pasar tus ciudades (en ella, Menú → Partida → Exportar; en la nueva, Importar).
 
-## Actualización automática
-Al abrir la app con internet, busca una versión nueva en el repositorio del juego (`version.json` e `index.html`), la descarga y abre el juego ya actualizado. Dice «Valletrópolis actualizado» cuando lo hizo. Sin internet, abre la versión que ya tiene.
+## Actualizar cuando tú quieras
+La app **no se actualiza sola**. Cuando quieras la versión nueva, toca **Actualizar la app**: está en la pantalla de inicio y en **Menú → Ajustes**.
 
-Solo cuando cambia la parte de Android (permisos, botones físicos) hace falta instalar un APK nuevo.
+1. Mira si hay una versión nueva y te enseña su fecha y la tuya.
+2. Si tocas **Actualizar**, guarda tu ciudad, descarga la versión y vuelve a abrir el juego. Con **Ahora no** todo queda igual.
+3. Si falla el internet, tu versión sigue como estaba.
+
+Las apps instaladas antes del 28 de diciembre de 2026 por la noche todavía se actualizan solas: instala encima el APK nuevo una vez para que dejen de hacerlo. También hace falta un APK nuevo cuando cambia la parte de Android (permisos, botones físicos).
 
 ## Partidas
 Se guardan en el dispositivo. Al exportar una partida, el archivo `.json` queda en `Android/data/com.valletropolis.game/files/`. Para importar, usa «Importar ciudad o región».

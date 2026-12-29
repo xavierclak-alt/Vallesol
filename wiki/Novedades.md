@@ -2,6 +2,10 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 28 de diciembre de 2026 · Actualizar solo cuando tú quieras
+
+La app de Android ya no se actualiza sola. Hay un botón **Actualizar la app** en la pantalla de inicio y en el menú. Ver [Android](Android.md).
+
 ## 29 de diciembre de 2026 · Trazado más simple
 - Al trazar una calle, el texto del cursor dice qué imán actúa (cruce, calle, autopista o paralela) además del ángulo.
 - Un toque suelto a menos de 4 m del último punto ya no borra el trazo: avisa. Para terminar: Intro, ✓ o doble clic rápido.

@@ -9,7 +9,7 @@ Constructor de ciudades 3D en un solo HTML, en fase **Alpha**. Se juega en el na
 
 ## Dónde está cada cosa
 - `vallesol-v3/src/`: el código. Un módulo nuevo se añade a `ORDEN` en `vallesol-v3/build.py`.
-- `index.html` (raíz): el juego compilado, lo que se publica. `version.json`: `{"v": minutos desde 1970}`; la app lo mira para actualizarse.
+- `index.html` (raíz): el juego compilado, lo que se publica. `version.json`: `{"v": minutos desde 1970}`; la app lo mira solo cuando el jugador toca «Actualizar la app» (`actualizar.js`, `Main.java`).
 - `wiki/`: la guía del juego; actualízala con cada función nueva, y `wiki/Novedades.md`.
 - `vallesol-v3/logos/`: propuestas de logo; el elegido es el C (señal), usado en portada, favicon, iconos web y app de Android.
 
