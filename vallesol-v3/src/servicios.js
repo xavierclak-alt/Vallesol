@@ -322,18 +322,18 @@
     _crear(s) {
       if (POR_ID[s.id] && POR_ID[s.id].libre) return this._crearParque(s);
       const J = this.j, def = POR_ID[s.id], it = { uid: this.nid++, id: s.id, def, es: s.es, va: Number.isFinite(s.va) ? s.va : V3.Regional.azar(def, s.x, s.z), x: s.x, z: s.z, rot: s.rot, w: s.W || def.w, d: s.D || def.d, y0: s.y0, group: new T.Group(), mods: [], veh: this.vehDe(s) ? this.vehDe(s).base : 0 }; if (def.hidro) { it.L = s.L || 60; it.ac = s.ac || 0; }
-      J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(it, x, z, 2 + 6 * s)); /* las copas grandes no deben tapar el servicio */ J.arboles.dirty = true;
+      V3.Sitio.talar(J, it); /* las copas grandes no deben tapar el servicio */
       const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d, md: it.w === def.w0 ? null : def.md }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
       try { if ((!def.neg && !def.pieza) || def.imp) { V3.Regional.dibujar(E, it, () => modelar(E, def, it)); it.cu = V3.Regional.cuerpos(E, it); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
       if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas; it.puertas = E.puertas || [];
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
-      J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); J.manz.obstaculos.push(it); return it;
+      J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); V3.Sitio.ocupar(J, it); return it;
     }
     en(x, z, g) { g = g == null ? 1 : g; for (const it of this.items) { if (V3.inObb(it, x, z, g)) return it; for (const m of it.mods) if (V3.inObb(m, x, z, g)) return it; } return null; }
     demoler(it) {
       const J = this.j; for (const m of it.mods) this._soltarMod(m); it.mods = []; J.scene.remove(it.group); it.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
       J.arboles.removeOwner(it.ownerId); J.arboles.dirty = true;
-      this.items = this.items.filter((o) => o !== it); const i = J.manz.obstaculos.indexOf(it); if (i >= 0) J.manz.obstaculos.splice(i, 1);
+      this.items = this.items.filter((o) => o !== it); V3.Sitio.liberar(J, it);
       J.manz.recalc(); J.edificios.dirtyOverlay = true; return true;
     }
     limpiar() { this.apagon = 0; for (const it of [...this.items]) { this.j.scene.remove(it.group); for (const m of it.mods) this.j.scene.remove(m.group); } this.items = []; this._cm = null; this._L = null; this.tarifas = { en: 100, ag: 100, ba: 100, pk: 100 }; this.felicidad = null; this.G = null; this.presupuesto = { se: 1, ed: 1, sa: 1, pa: 1, cu: 1, go: 1, ba: 1, cl: 1, tr: 1 }; this.vista = null; this._vistaMalla(); }

@@ -134,7 +134,7 @@
       const q = this._sitioCerca(it, def, h); if (!q) { J.aviso((def.calle ? 'No queda sitio con salida a la calle para ' : 'No hay terreno libre junto a este edificio para ') + def.n.toLowerCase()); return false; }
       if (!J.sim.puede(def.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(def.costo) + ')'); return false; }
       const nd = q.derriba ? q.derriba.lotes : 0; if (q.derriba) J._quitarZona(0, 0, 0, q.derriba.parcelas);
-      J.sim.gasto(def.costo); J.mundo.levelObb({ x: q.x, z: q.z, rot: q.rot, w: q.w + 2, d: q.d + 2 }, q.y0 - 0.05, 2.5);
+      J.sim.gasto(def.costo); V3.Sitio.nivelar(J, q, q.y0 - 0.05);
       const mo = this._crearMod(it, def, q.u, q.v); J.manz.recalc(); J.edificios.dirtyOverlay = true; this._cambioMod(it); V3.Ev && V3.Ev.emit && V3.Ev.emit('servicio', { id: it.id, cat: it.def.cat });
       J.aviso(it.def.n + ': ' + def.n.toLowerCase() + ' construido' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : ''));
       J._undoPush && J._undoPush(def.n, () => { if (it.mods.includes(mo)) { const n = it.veh; this.quitarMod(mo); J.sim.devuelve(def.costo + (VEH[it.id] ? (n - it.veh) * VEH[it.id].costo * 0.5 : 0)); } }); return true;
@@ -143,7 +143,7 @@
       const J = this.j, q = this._pose(it, u, v, def.w, def.d), mo = { uid: this.nid++, id: def.id, def, ...q, padre: it, group: new T.Group() }; mo.ownerId = 1900000 + mo.uid;
       /* junto a la calle el suelo no se nivela: el módulo sube sobre un zócalo hasta quedar encima del terreno */
       { const n = Math.ceil(mo.w / 2), k = Math.ceil(mo.d / 2); for (let i = 0; i <= n; i++) for (let l = 0; l <= k; l++) { const p = this._pose(it, u + (i / n - 0.5) * mo.w, v + (l / k - 0.5) * mo.d, 0, 0); mo.y0 = Math.max(mo.y0, J.mundo.heightAt(p.x, p.z) + 0.03); } }
-      J.arboles.removeIf((x, z, o, s) => o === 0 && V3.inObb(mo, x, z, 2 + 6 * s)); J.arboles.dirty = true; J.scene.add(mo.group); it.mods.push(mo); it._mt = null; J.manz.obstaculos.push(mo); this._mallaMod(mo); V3.Regional.despejar(it, J); this._repintarVeh(it);
+      V3.Sitio.talar(J, mo); J.scene.add(mo.group); it.mods.push(mo); it._mt = null; V3.Sitio.ocupar(J, mo); this._mallaMod(mo); V3.Regional.despejar(it, J); this._repintarVeh(it);
       const am = { aerogen: { m: 'eolica' }, paneles: { m: 'solar' } }[def.id]; if (am && V3.Anim) { try { V3.Anim.servicio({ ...mo, def: am, group: mo.group }, J); } catch (e) { console.error('[Vallesol] animación de módulo', e); } }
       if (V3.Anim && (def.id === 'caldera' || def.id === 'reactor')) { const g = def.id === 'caldera', p = this._pose(mo, 0, def.d / 2 - (g ? 5 : 11), 0, 0), pila = it.def.t && it.def.t.pila; V3.Anim.em.push({ rec: { it: mo }, x: p.x, y: mo.y0 + (g ? 41 : 43), z: p.z, vy: g ? 3.2 : 2.4, color: g ? (pila ? 0x4a4a4e : 0xd8d8d4) : 0xf6f6f6, r0: g ? 1.5 : 5, tasa: g ? 1 : 1.4 }); }
       return mo;
@@ -158,7 +158,7 @@
     /* los vehículos de más se ven aparcados en las cocheras */
     _repintarVeh(it) { const v = VEH[it.id]; if (!v) return; let n = Math.max(0, it.veh - v.base); for (const m of it.mods) if (m.id === 'cochera') { const k = Math.min(4, n); n -= k; if (m._nv !== k) { m._nv = k; this._mallaMod(m, k); } } },
     enMod(x, z, g) { for (const it of this.items) for (const m of it.mods) if (V3.inObb(m, x, z, g || 0)) return m; return null; },
-    _soltarMod(mo) { const J = this.j; J.scene.remove(mo.group); mo.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); J.arboles.removeOwner(mo.ownerId); J.arboles.dirty = true; const i = J.manz.obstaculos.indexOf(mo); if (i >= 0) J.manz.obstaculos.splice(i, 1); },
+    _soltarMod(mo) { const J = this.j; J.scene.remove(mo.group); mo.group.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); J.arboles.removeOwner(mo.ownerId); J.arboles.dirty = true; V3.Sitio.liberar(J, mo); },
     quitarMod(mo) { const it = mo.padre, v = VEH[it.id]; this._soltarMod(mo); it.mods = it.mods.filter((m) => m !== mo); V3.Regional.despejar(it, this.j); it._mt = null; if (v) { it.veh = Math.min(it.veh, this.mod(it).esp); this._repintarVeh(it); } this.j.manz.recalc(); this.j.edificios.dirtyOverlay = true; this._cambioMod(it); return true; },
     /* n = +1 compra un vehículo, −1 lo vende por la mitad */
     vehiculo(it, n) {

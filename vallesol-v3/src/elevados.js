@@ -177,8 +177,8 @@
     /* deja la ruta en pts; false si no se puede unir */
     ruta(j, l, pts) { if (l.tipo === 'tele') orientar(l); const P = l.paradas.length > 1 ? RUTA[l.tipo](j, l) : null; if (P) pts.push(...P); return !!P; },
     porque: { ferry: 'No hay paso por agua profunda entre los muelles', mono: 'Las estaciones no están unidas por calles, o el tren tendría que volver por donde vino: ponlas en orden, una detrás de otra', tele: 'No se pudo tender el cable' },
-    construir(j, l, q) { const e = EST[l.tipo](j, q, V3.Estaciones.hexOf(l.c)); if (l.tipo === 'tele') { const o = e.ob = { x: q.x, z: q.z, w: 16, d: 16, rot: 0, tele: 1 }; j.manz.obstaculos.push(o); j.arboles.removeIf((x, z) => Math.abs(x - q.x) < 9 && Math.abs(z - q.z) < 9); j.arboles.dirty = true; } return e; },
-    quitar(j, e) { if (e.ob) { const L = j.manz.obstaculos, i = L.indexOf(e.ob); if (i >= 0) L.splice(i, 1); } },
+    construir(j, l, q) { const e = EST[l.tipo](j, q, V3.Estaciones.hexOf(l.c)); if (l.tipo === 'tele') { const o = e.ob = { x: q.x, z: q.z, w: 16, d: 16, rot: 0, tele: 1 }; V3.Sitio.ocupar(j, o); V3.Sitio.talar(j, o, 1, 5); } return e; },
+    quitar(j, e) { if (e.ob) { V3.Sitio.liberar(j, e.ob); } },
     obra, modelo, techo, COCHE, GIRO,
     /* punto de la viga (igual que la dibuja obra) */
     punto(l, s, dir) {
