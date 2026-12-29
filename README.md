@@ -6,7 +6,7 @@
 
 Un constructor de ciudades en 3D que se juega en el navegador y en el teléfono. Trazas calles, zonificas, levantas servicios y ves crecer tu ciudad.
 
-**Jugar:** https://xavierclak-alt.github.io/Vallesol/
+**Jugar:** el juego ya no se publica en este repositorio; este repositorio guarda solo el código fuente.
 
 ## Sobre este proyecto
 
@@ -38,7 +38,7 @@ Son capturas del propio juego.
 - **En el navegador:** abre el enlace de arriba. No necesita instalación.
 - **En Android:** instala el APK. Se actualiza cuando tocas «Actualizar la app».
 
-El juego es un solo archivo HTML (`index.html`); las canciones están en `musica/`. `version.json` solo lo usa la app de Android para saber si hay una versión nueva.
+El juego se compila a un solo archivo HTML con `vallesol-v3/build.py`; ese archivo ya no se guarda aquí.
 
 ## Documentación
 
