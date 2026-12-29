@@ -5,7 +5,7 @@
   const V3 = window.V3;
   /* hito que abre cada ficha del menú (por id); lo que no aparece, o está en NIVEL0, está libre desde el inicio */
   const REQ = {
-    p0: ['carrilbus', 'taller', 'via-calle-ciclo', 'via-bulevar', 'via-malecon', 'via-avenida-malecon', 'petroleo', 'carbon', 'depuradora', 'transferencia', 'secundaria', 'clinica', 'transito', 'forestal', 'n_merc', 'n_bar', 'n_rest', 'n_gas', 'bibliotecaP', 'playa2', 'sombrillas', 'malecon', 'cementerio', 'i_mina', 'i_alimentos', 'i_muebles', 'c_antena'],
+    p0: ['polideportivo', 'aerodromo', 'embarcadero', 'carrilbus', 'taller', 'via-calle-ciclo', 'via-bulevar', 'via-malecon', 'via-avenida-malecon', 'petroleo', 'carbon', 'depuradora', 'transferencia', 'secundaria', 'clinica', 'transito', 'forestal', 'n_merc', 'n_bar', 'n_rest', 'n_gas', 'bibliotecaP', 'playa2', 'sombrillas', 'malecon', 'cementerio', 'i_mina', 'i_alimentos', 'i_muebles', 'c_antena'],
     p1: ['peaje', 'ferry', 'tele', 'via-tranvia', 'tram', 'autopista', 'ic_diamante', 'disenar', 'lineas', 'rail', 'reciclaje', 'bateria', 'hospital', 'cuartel', 'rescate', 'central', 'museo', 'galeria', 'teatro', 'cine', 'auditorio', 'oficinaMuni', 'juzgado', 'n_super', 'n_hotel', 'n_cine', 'n_autos', 'cp_libre_c', 'cp_libre_e', 'cp_area', 'cp_quitar', 'crematorio', 'i_pozo', 'i_fundicion', 'i_refineria', 'c_centro', 'c_fibra', 'geotermica'],
     p2: ['incineradora', 'represa', 'mono', 'universidad', 'tren', 'carga', 'met', 'met_sup', 'ic_trebol', 'ic_trompeta', 'ic_turbina', 'ic_apilado', 'nuclear', 'centroCultural', 'embajada', 'monumento', 'centroPolitico', 'n_mall', 'estadio'],
     p3: ['puerto', 'aeropuerto', 'uasd', 'torreV', 'congreso', 'plazaCultura', 'palacio'],

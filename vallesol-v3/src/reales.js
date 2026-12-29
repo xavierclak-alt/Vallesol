@@ -61,7 +61,7 @@
     const r = def.rs, y0 = E.y0, cs = Math.cos(SV.rot), sn = Math.sin(SV.rot), hw = SV.w / 2, hd = SV.d / 2;
     const P = (u, v) => [SV.x + cs * u - sn * v, SV.z + sn * u + cs * v], R = (a, b, c, d) => [P(a, c), P(b, c), P(b, d), P(a, d)];
     const s = r.s || [SV.w, SV.d, 0, 0], k = s[4] || 1, [cx, cz] = centro(SV, s);
-    const verde = ['se', 'ed', 'sa', 'pa', 'cm'].includes(def.cat) || def.id === 'aeropuerto';
+    const verde = ['se', 'ed', 'sa', 'pa', 'cm'].includes(def.cat) || def.id === 'aeropuerto' || def.id === 'aerodromo';
     E.flat(R(-hw, hw, -hd, hd), y0 - 0.02, V3.tint(verde ? 'hojaClara' : 'grava', verde ? -0.05 : 0.02));
     /* el edificio, escalado alrededor de su centro si el modelo base era una miniatura */
     const n0 = {}, np = E.puertas.length, nr = (E.rampas || []).length, na = ((E.info || {}).plazas || []).length, ar = E.tree, sc = (x, c) => c + (x - c) * k;

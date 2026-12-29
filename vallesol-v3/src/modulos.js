@@ -11,6 +11,7 @@
     cochera: { n: 'Cochera', ic: '🅿️', w: 18, d: 18, esp: 4, calle: true /* los vehículos necesitan salida a la vía */, costo: 3500, mant: 25, max: 3 },
     carcel: { n: 'Cárcel', ic: '⛓️', w: 24, d: 22, cap: 1200, costo: 9000, mant: 90, max: 3 }, detectives: { n: 'Detectives', ic: '🕵️', w: 14, d: 14, cal: 0.15, costo: 6000, mant: 70, max: 1 },
     heli: { n: 'Helipuerto', ic: '🚁', w: 18, d: 18, r: 90, costo: 16000, mant: 140, max: 1 },
+    cargaApt: { n: 'Terminal de carga', ic: '📦', w: 34, d: 22, ing: 520, costo: 24000, mant: 220, max: 2 }, hangarApt: { n: 'Hangar de avionetas', ic: '🛩️', w: 28, d: 24, ing: 160, costo: 12000, mant: 90, max: 3 },
     cuartel: { n: 'Dormitorios', ic: '🛏️', w: 16, d: 14, cap: 1200, costo: 5500, mant: 60, max: 2 }, entreno: { n: 'Torre de prácticas', ic: '🧗', w: 14, d: 16, cal: 0.15, costo: 5000, mant: 35, max: 1 },
     ala: { n: 'Ala de pacientes', ic: '🛌', w: 20, d: 16 }, urgencias: { n: 'Urgencias', ic: '🚨', w: 16, d: 14, cal: 0.15, costo: 9000, mant: 100, max: 1 },
     juegos: { n: 'Juegos infantiles', ic: '🛝', w: 16, d: 16, cap: 400, cal: 0.05, costo: 1500, mant: 8, max: 2 }, kiosco: { n: 'Kiosco', ic: '🍦', w: 12, d: 12, cal: 0.08, costo: 1200, mant: 5, max: 1 }, estanque: { n: 'Estanque', ic: '🦆', w: 22, d: 20, r: 25, cal: 0.05, costo: 3000, mant: 12, max: 1 },
@@ -25,7 +26,7 @@
   const PLAN = {
     primaria: [aulas(150, 3000, 30, 4), 'cancha', 'biblioteca', 'gimnasio', 'cochera'], secundaria: [aulas(250, 5500, 55, 5), 'cancha', 'biblioteca', 'gimnasio', { m: 'laboratorio', max: 1 }, 'cochera'],
     universidad: [aulas(400, 16000, 130, 6, { n: 'Facultad', ic: '🎓', w: 26, d: 18 }), 'cancha', 'biblioteca', 'gimnasio', 'laboratorio', 'cochera'],
-    policia: ['cochera', 'carcel', 'detectives', 'heli'], bomberos: ['cochera', 'cuartel', 'entreno', 'heli'],
+    aerodromo: ['heli', 'hangarApt', 'cargaApt'], aeropuerto: ['heli', 'hangarApt', { m: 'cargaApt', max: 4, ing: 700 }], policia: ['cochera', 'carcel', 'detectives', 'heli'], bomberos: ['cochera', 'cuartel', 'entreno', 'heli'],
     consultorio: [{ m: 'ala', n: 'Más consultas', ic: '🩺', cap: 250, costo: 3500, mant: 45, max: 2, w: 14, d: 14 }, 'cochera'], clinica: [{ m: 'ala', cap: 700, costo: 10000, mant: 110, max: 3 }, 'urgencias', 'cochera', 'heli'], hospital: [{ m: 'ala', cap: 1800, costo: 22000, mant: 220, max: 4, w: 26, d: 20 }, 'urgencias', 'cochera', 'heli'],
     plaza: ['juegos', 'kiosco'], parque: ['juegos', 'cancha', 'kiosco', 'estanque'], jardin: ['juegos', 'cancha', 'kiosco', 'estanque'],
     eolica: ['aerogen'], solar: ['paneles'], gas: ['caldera'], petroleo: ['caldera'], carbon: ['caldera'], nuclear: ['reactor'], bateria: ['racks'], bomba: ['pozo'], torre: ['tanque'], depuradora: ['clarif'], vertedero: ['celda'], cementerio: ['nichos', 'cochera'], crematorio: ['cochera'], taller: ['cochera'], reciclaje: ['linea'],
@@ -49,7 +50,7 @@
     const cerca = (u0, v0, u1, v1, h, k) => E.cerca(P(u0, v0), P(u1, v1), k || C(0x9aa2a8), h || 1.6), vallado = (h, k) => { cerca(-hw + 0.4, -hd + 0.4, hw - 0.4, -hd + 0.4, h, k); cerca(hw - 0.4, -hd + 0.4, hw - 0.4, hd - 0.4, h, k); cerca(hw - 0.4, hd - 0.4, -hw + 0.4, hd - 0.4, h, k); cerca(-hw + 0.4, hd - 0.4, -hw + 0.4, -hd + 0.4, h, k); };
     const ala = (r, h, fh, techo) => { if (V && !techo) { E.base(r, y0); E.block(r, y0, y0 + h, { fac: c.fac, tint, floorH: fh }); return; } E.facade(r, y0, y0 + h, c.fac, tint, fh); E.base(r, y0); if (techo) E.hip(r, y0 + h, 2, teja); else { E.flat(r, y0 + h, V3.tint('concreto', -0.1)); E.plainWalls(r, y0 + h, y0 + h + 0.9, V3.tint('concreto', 0.1)); E.azotea(r, y0 + h, {}); } };
     const linea = (a, b, e, f) => fl(a, b, e, f, 0.13, bl);
-    fl(-hw, hw, -hd, hd, 0.04, ['cochera', 'heli', 'carcel', 'racks', 'caldera', 'linea', 'reactor', 'clarif', 'pozo', 'tanque'].includes(id) ? V3.tint('concreto', -0.05) : ces);
+    fl(-hw, hw, -hd, hd, 0.04, ['cochera', 'heli', 'cargaApt', 'hangarApt', 'carcel', 'racks', 'caldera', 'linea', 'reactor', 'clarif', 'pozo', 'tanque'].includes(id) ? V3.tint('concreto', -0.05) : ces);
     switch (id) {
       case 'aulas': { const n = c.tipo === 'escuela' ? c.pisos : 3, r = R(-hw + 1.5, hw - 1.5, -hd + 3, hd - 1.5); ala(r, n * 3.6, 3.6, true); puerta(r); arbol(-hw + 2, -hd + 1.5, 0.6); arbol(hw - 2, -hd + 1.5, 0.6); break; }
       case 'cancha': { /* baloncesto o fútbol sala con gradas */
@@ -68,6 +69,8 @@
       case 'detectives': case 'cuartel': case 'urgencias': { const r = R(-hw + 1.2, hw - 1.2, -hd + 3.6, hd - 1.2), n = id === 'urgencias' ? 1 : 2; ala(r, n * 3.6, 3.6, id === 'cuartel'); puerta(r, { w: id === 'urgencias' ? 3.4 : 1.8 });
         if (id === 'urgencias') { bx(-5, 5, -hd + 0.4, -hd + 3.8, 3.3, 3.7, ac); for (const u of [-4.6, 4.6]) cil(u, -hd + 0.8, 0.18, 3.3, bl); fl(-5, 5, -hd, -hd + 3.6, 0.07, asf); vehiculo(E, P, 0, -hd + 1.6, y0 + 0.08, it, true); }
         else { const q = P(hw - 3, hd - 3); cil(hw - 3, hd - 3, 0.12, n * 3.6 + 7, met); E.dome(q[0], y0 + n * 3.6 + 5, q[1], 0.7, bl); } break; }
+      case 'cargaApt': { bx(-hw + 2, hw - 2, -hd + 2, hd - 7, 0, 7, C(0xc9ced4)); bx(-hw + 1.6, hw - 1.6, -hd + 1.6, hd - 6.6, 7, 7.5, C(0x7a828a)); for (let u = -hw + 4; u < hw - 6; u += 6.2) bx(u, u + 4.2, hd - 7, hd - 6.8, 0, 4.6, C(0x3a4048)); bx(-hw + 4, hw - 4, -hd + 1.4, -hd + 2, 3.2, 5.2, C(0x2a5aa0)); bx(-hw + 3, -hw + 12, hd - 5, hd - 2.4, 0.4, 2.2, C(0xe0b030)); bx(-hw + 12.4, -hw + 17, hd - 4.8, hd - 2.6, 0.4, 3.2, C(0xf4f4f0)); for (let i = 0; i < 4; i++) bx(hw - 14 + (i % 2) * 5.6, hw - 9 + (i % 2) * 5.6, hd - 5 + (i >> 1) * 0, hd - 2.6, 0.2 + (i >> 1) * 2.4, 2.6 + (i >> 1) * 2.4, C([0xc8372d, 0x2a5aa0, 0x2e8a5a, 0xe08a30][i])); break; }
+      case 'hangarApt': { const c0 = C(0xb7c0c8); bx(-hw + 2, hw - 2, -hd + 2, hd - 2, 0, 3.4, c0); bx(-hw + 4, hw - 4, -hd + 2, hd - 2, 3.4, 5.2, c0); bx(-hw + 7, hw - 7, -hd + 2, hd - 2, 5.2, 6.4, C(0xa8b2ba)); bx(-hw + 4, hw - 4, hd - 2, hd - 1.8, 0, 4.2, C(0x4a525a)); bx(-0.2, 0.2, hd - 2, hd - 1.75, 0, 4.2, C(0x2a2e32)); bx(-hw + 5, hw - 5, hd - 2, hd - 1.7, 4.2, 5, C(0x2a5aa0)); break; }
       case 'heli': { fl(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.08, C(0x4a525a)); const p = P(0, 0), an = (r) => Array.from({ length: 20 }, (_, i) => [p[0] + Math.cos(i * 0.31416) * r, p[1] + Math.sin(i * 0.31416) * r]); E.flat(an(6.6), y0 + 0.1, bl); E.flat(an(6.1), y0 + 0.12, C(0x4a525a)); fl(-2.2, -1.5, -2.6, 2.6, 0.14, bl); fl(1.5, 2.2, -2.6, 2.6, 0.14, bl); fl(-1.5, 1.5, -0.35, 0.35, 0.14, bl);
         const k = c.tipo === 'salud' ? C(0xf2f2ee) : ac, q = P(0, -0.6); bx(-1.1, 1.1, -2.6, 1.6, 0.9, 2.7, k); bx(-0.95, 0.95, -3.2, -2.6, 1.1, 2.3, C(0x2b3a4a)); bx(-0.22, 0.22, 1.6, 6, 1.9, 2.4, k); bx(-0.1, 0.1, 5.4, 6.2, 2, 3.6, k); E.cyl(q[0], y0 + 2.7, q[1], 0.12, 0.5, met); bx(-5.2, 5.2, -0.75, -0.45, 3.2, 3.26, C(0x2a2e32)); bx(-0.15, 0.15, -5.8, 4.6, 3.2, 3.26, C(0x2a2e32)); for (const u of [-1.2, 1.2]) bx(u - 0.08, u + 0.08, -2.8, 1.8, 0.3, 0.45, met); for (const u of [-1.1, 1.1]) for (const v of [-1.8, 0.8]) cil(u, v, 0.06, 0.6, met, 0.06, 0.4); for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) cil(u * (hw - 1.6), v * (hd - 1.6), 0.2, 0.6, C(0xe8b020)); break; }
       case 'entreno': { for (let k = 0; k < 4; k++) { bx(-3.2, 3.2, -1, 5, k * 3.2 + 2.9, k * 3.2 + 3.2, gris); for (const [u, v] of [[-3, -0.8], [3, -0.8], [-3, 4.8], [3, 4.8]]) cil(u, v, 0.18, 2.9, C(0xb0443a), 0.18, k * 3.2); if (k < 3) bx(-3.2, 3.2, 4.8, 5, k * 3.2 + 3.2, k * 3.2 + 6.1, C(0xb0623c)); } bx(-0.5, 0.5, -1.2, -1.05, 0, 13, met); fl(-hw + 1, hw - 1, -hd + 1, -2, 0.07, asf); vallado(1.4); break; }
@@ -97,12 +100,12 @@
   }
 
   /* ---------- cuentas ---------- */
-  const CERO = { cap: 0, cal: 0, r: 0, prod: 0, mant: 0, esp: 0, n: 0 };
+  const CERO = { ing: 0, cap: 0, cal: 0, r: 0, prod: 0, mant: 0, esp: 0, n: 0 };
   Object.assign(S.prototype, {
     planMod(it) { return PLAN[it.id] || []; }, vehDe(it) { return VEH[it.id] || null; },
     /* suma de lo que aportan los módulos y vehículos de un servicio (vale para objetos sin módulos) */
     mod(it) {
-      if (!it.mods) return CERO; if (it._mt) return it._mt; const t = { ...CERO }; for (const m of it.mods) { for (const k of ['cap', 'cal', 'r', 'prod', 'mant', 'esp']) t[k] += m.def[k] || 0; t.n++; }
+      if (!it.mods) return CERO; if (it._mt) return it._mt; const t = { ...CERO }; for (const m of it.mods) { for (const k of ['cap', 'cal', 'r', 'prod', 'mant', 'esp', 'ing']) t[k] += m.def[k] || 0; t.n++; }
       const v = VEH[it.id]; if (v) { t.esp += v.base; const ex = Math.max(0, (it.veh || 0) - v.base); t.r += ex * v.r; t.mant += ex * v.mant; } return (it._mt = t);
     },
     /* multiplicador de producción: nivel de partidas antiguas × módulos */

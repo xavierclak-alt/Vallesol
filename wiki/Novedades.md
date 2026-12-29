@@ -2,13 +2,25 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Aeródromo y embarcadero: servicios en varios tamaños
+El aeropuerto deja de ser de un solo tamaño. El **aeródromo** (150×90 m) es el pequeño: pista de 23 m, terminal de dos pisos con marquesina, torre de 25 m, hangar abovedado, tres avionetas de hélice, estacionamiento y vehículos de tierra. Es el que se regala al empezar y se puede comprar desde el principio. El grande pasa a llamarse **Aeropuerto internacional**.
+
+Los dos admiten ampliaciones (Inspeccionar > Ampliar): **helipuerto**, **hangar de avionetas** y **terminal de carga**, que suman ingresos. En la costa hay también el **embarcadero pesquero** (76×54 m): muelle con lonjas, nave frigorífica, grúa ligera, lanchas y faro, el escalón pequeño antes del puerto de carga.
+
+![Aeródromo pequeño](img/aerodromo-pequeno.jpg)
+![Embarcadero pesquero](img/embarcadero-pesquero.jpg)
+
+La avioneta animada del aeródromo es de hélice (la hélice gira). Para deporte hay ahora un **polideportivo** (72×52 m): pabellón cubierto con cancha exterior cercada y reflectores, el escalón pequeño antes del estadio. Para gobierno, la **oficina municipal** (26×18 m) ya era el escalón pequeño antes del ayuntamiento.
+
+![Polideportivo](img/polideportivo.jpg)
+
 ## 29 de diciembre de 2026 · Perfil de la app y del PC
 El juego detecta si corre en la app de Android o en un ordenador. En la app usa una versión más ligera: texturas de fachada más pequeñas, menos gente a la vez, azoteas sin equipos, calidad Media por defecto y sonidos más livianos. En el ordenador queda todo el detalle. Las partidas son las mismas en los dos. Los árboles y los autos lejanos también usan modelos más simples. En Calidad hay un selector de perfil para cambiarlo.
 
 ## 29 de diciembre de 2026 · Conexión con el exterior
 Solo las calles unidas, por otras calles o autopistas, a una salida del mapa, a una vía de la región o a un aeropuerto de la ciudad tienen vida: ahí hay autos y peatones, se puede crecer y llegan policía, bomberos y ambulancias. Una calle suelta queda vacía. Si cortas o demueles la única conexión, la parte aislada baja la demanda y la felicidad por fases (más grave cuanto más dura: avisos a los 0, 3 y 10 días de juego) y vuelve a recuperarse al reconectar.
 
-Si empiezas en una parcela sin ninguna salida, la ciudad te regala un aeropuerto regional pequeño (en Premios) y abre autopistas, tren y, si hay mar, ferri desde el principio. Hasta los 200 habitantes, una ciudad sin ninguna salida cuenta toda como conectada para poder arrancar. Los mapas importados cuentan siempre como conectados.
+Si empiezas en una parcela sin ninguna salida, la ciudad te regala un aeródromo pequeño (en Premios) y abre autopistas, tren y, si hay mar, ferri desde el principio. Hasta los 200 habitantes, una ciudad sin ninguna salida cuenta toda como conectada para poder arrancar. Los mapas importados cuentan siempre como conectados.
 
 ![Una calle sin conexión, vacía](img/calle-sin-conexion.jpg)
 

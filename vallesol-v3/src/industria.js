@@ -46,7 +46,7 @@
     calcular(j, r, pop) {
       const sv = j.servicios, f = j.sim.fecha, dd = this._f == null ? 0 : V3.clamp((f - this._f) / 200, 0, 1); this._f = f; const its = sv.items.filter((i) => i.def.ind); if (!its.length) { sv.indEmp = 0; this.res = null; return null; }
       /* salida al exterior: carreteras y trenes a los vecinos, puerto, aeropuerto y estación de carga */
-      const tiene = (id) => sv.items.some((i) => i.id === id), carga = !!(j.transporte && j.transporte.lineas && j.transporte.lineas.some((l) => l.tipo === 'carga')), exp = Math.min(1, 0.45 + 0.3 * ((j.vecinos && j.vecinos.factor) || 0) + (tiene('puerto') ? 0.15 : 0) + (carga ? 0.1 : 0) + (tiene('aeropuerto') ? 0.05 : 0));
+      const tiene = (id) => sv.items.some((i) => i.id === id), carga = !!(j.transporte && j.transporte.lineas && j.transporte.lineas.some((l) => l.tipo === 'carga')), exp = Math.min(1, 0.45 + 0.3 * ((j.vecinos && j.vecinos.factor) || 0) + (tiene('puerto') ? 0.15 : tiene('embarcadero') ? 0.05 : 0) + (carga ? 0.1 : 0) + (tiene('aeropuerto') ? 0.05 : tiene('aerodromo') ? 0.02 : 0));
       const cad = CADENA.map((c) => ({ c, mat: 0, usa: 0, prop: 0, imp: 0, pro: 0, loc: 0, ex: 0, sobra: 0, ing: 0, ga: 0, nE: 0, nF: 0 })); let emp = 0;
       for (const it of its) {
         const e = it.def.ind, q = cad[e.c], ef = sv._eficiencia(it), a = Math.min(ef.luz, 1) * (j.sim.nivelRojo === 2 ? 0.6 : 1); it.ef = ef;

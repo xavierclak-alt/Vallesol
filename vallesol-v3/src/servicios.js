@@ -35,6 +35,7 @@
     { id: 'campusLibre', cat: 'ed', n: 'Campus libre', ic: '🎓', w: 60, d: 60, costo: 0, mant: 0, cob: 'edu', r: 300, m: 'parqueLibre', libre: true, campus: true }, /* campus dibujado a mano (parques.js + campus.js) */
     { id: 'uasd', cat: 'un', n: 'UASD — Ciudad Universitaria', ic: '🎓', w: 200, d: 150, costo: 160000, mant: 1400, cob: 'edu', r: 650, m: 'uasd', unico: true },
     { id: 'ayuntamiento', cat: 'un', n: 'Ayuntamiento', ic: '🏛️', w: 44, d: 32, costo: 40000, mant: 40, cob: 'gob', r: 260, m: 'ayuntamiento', unico: true },
+    { id: 'polideportivo', cat: 'un', n: 'Polideportivo', ic: '🏀', w: 72, d: 52, costo: 26000, mant: 150, m: 'estadio', desc: 'Estadio de barrio: gradas en anillo y campo. Atrae algunos visitantes; el estadio grande atrae muchos más.' },
     { id: 'estadio', cat: 'un', n: 'Estadio', ic: '🏟️', w: 90, d: 70, costo: 90000, mant: 600, m: 'estadio', unico: true },
     { id: 'torreV', cat: 'un', n: 'Torre Valletrópolis', ic: '🗼', w: 36, d: 36, costo: 120000, mant: 400, m: 'torreV', unico: true },
   ];
@@ -173,6 +174,29 @@
         const p = P(0, 0); E.cyl(p[0], y0 + 14, p[1], 6, 4, C(0xe6dccb)); E.dome(p[0], y0 + 18, p[1], 6, C(0x4a8f8a)); cil(0, 0, 0.15, 8, C(0x8a9097), 0.15, y0 + 23); break;
       }
       case 'estadio': {
+        if (def.id === 'polideportivo') { /* pabellón cubierto (bóveda de chapa, lucernario y portada de vidrio) con cancha exterior cercada, medidas de un polideportivo municipal */
+          const bx = (a0, a1, v0, v1, y1, y2, k) => E.box(R(a0, a1, v0, v1), y0 + y1, y0 + y2, k), cc = (k) => C(k);
+          E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.tint('concreto', 0.05));
+          const h0 = -hw + 3, h1 = hw - 27, v0 = -hd + 9, v1 = hd - 4, cuerpo = R(h0, h1, v0, v1); E.plainWalls(cuerpo, y0, y0 + 9, cc(0xe4e0d6)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 0, 1.5, cc(0x8a9097)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 7.2, 8.0, cc(0x2a5aa0)); for (let u = h0 + 4; u < h1 - 3; u += 7) bx(u, u + 0.35, v0 - 0.1, v1 + 0.1, 1.5, 7.2, cc(0xcfcac0));
+          V3.Boveda(E, P, h0 - 0.4, h1 + 0.4, v0 - 0.4, v1 + 0.4, y0 + 9, 7.5, cc(0xb7c0c8), 14); bx(h0 + 4, h1 - 4, (v0 + v1) / 2 - 1.4, (v0 + v1) / 2 + 1.4, 16.2, 16.9, cc(0x4a7a9a)); for (const u of [h0 + 8, (h0 + h1) / 2, h1 - 8]) bx(u, u + 0.3, v0 - 0.3, v1 + 0.3, 9, 9.3, cc(0x8a949c));
+          bx(h0 + 2, h1 - 2, v0 - 0.15, v0 + 0.05, 4.5, 8.2, cc(0x2a3a4a)); /* franja de ventanas altas */
+          const ent = R(-hw + 12, -hw + 32, -hd + 3.5, v0 + 0.4); E.block(ent, y0, y0 + 4.6, { fac: 'vidrio', tint: cc(0xbfd8e8), floorH: 4.6, roof: cc(0xd8dce0) }); try { E.door(ent, 0, 0.5, { porche: true }); } catch (e) { /* sin puerta */ } bx(-hw + 10, -hw + 34, -hd + 1, -hd + 6, 4.7, 5.0, cc(0xf2f2ee)); for (const u of [-hw + 10.5, -hw + 33.5]) bx(u, u + 0.4, -hd + 1, -hd + 1.4, 0, 4.7, cc(0x6a727a));
+          bx(-hw + 14, -hw + 30, v0 - 0.3, v0 + 0.1, 6.5, 8.4, cc(0x2a5aa0));
+          /* cancha exterior: piso de color, líneas, aros, cerca y reflectores */
+          const c0 = hw - 24, c1 = hw - 3, w0 = -hd + 10, w1 = hd - 5; E.flat(R(c0, c1, w0, w1), y0 + 0.12, cc(0xb5543a)); E.flat(R(c0 + 1.5, c1 - 1.5, w0 + 2, w1 - 2), y0 + 0.14, cc(0x3a6a9a));
+          const ln = (a0, a1, v00, v11) => E.flat(R(a0, a1, v00, v11), y0 + 0.16, blanco), mu = (c0 + c1) / 2, mv = (w0 + w1) / 2; ln(c0 + 1.5, c1 - 1.5, mv - 0.08, mv + 0.08); ln(c0 + 1.5, c0 + 1.65, w0 + 2, w1 - 2); ln(c1 - 1.65, c1 - 1.5, w0 + 2, w1 - 2); ln(c0 + 1.5, c1 - 1.5, w0 + 2, w0 + 2.15); ln(c0 + 1.5, c1 - 1.5, w1 - 2.15, w1 - 2);
+          for (const sg of [-1, 1]) { const vv = sg < 0 ? w0 + 3 : w1 - 3; bx(mu - 0.06, mu + 0.06, vv - 0.06, vv + 0.06, 0, 3.0, cc(0x6a727a)); bx(mu - 0.9, mu + 0.9, vv + sg * 0.1 - 0.05, vv + sg * 0.1 + 0.05, 2.9, 3.9, cc(0xf2f2ee)); bx(mu - 0.25, mu + 0.25, vv + sg * 0.15, vv + sg * 0.55, 2.95, 3.0, cc(0xd8661c)); }
+          for (const [a0, a1, b0, b1] of [[c0, c1, w0, w0 + 0.1], [c0, c1, w1 - 0.1, w1], [c0, c0 + 0.1, w0, w1], [c1 - 0.1, c1, w0, w1]]) bx(a0, a1, b0, b1, 0, 3.2, cc(0x7a828a));
+          for (const [u, v] of [[c0 - 0.5, w0 + 3], [c0 - 0.5, w1 - 3], [c1 + 0.2, mv]]) { cil(u, v, 0.18, 10, C(0x8a9097), 0.14); bx(u - 1.2, u + 1.2, v - 0.6, v + 0.6, 10, 10.5, cc(0x3a4048)); bx(u - 1.0, u + 1.0, v - 0.5, v + 0.5, 9.9, 10, cc(0xfff1c8)); }
+          /* costillas de la bóveda, paneles solares, equipos, marcador, banderas, gradas, estacionamiento con coches y bicicletero */
+          
+          bx(h1 - 14, h1 - 3, v0 - 0.4, v0 - 0.1, 5.6, 8.0, cc(0x15181c)); for (let i = 0; i < 8; i++) bx(h1 - 13 + i * 1.3, h1 - 12.2 + i * 1.3, v0 - 0.5, v0 - 0.4, 6.2 + (i % 3) * 0.3, 7.4, cc(0xe04a2a));
+          for (let i = 0; i < 3; i++) { const u = -hw + 10 + i * 8; cil(u, -hd + 8.2, 0.1, 8.2, C(0x8a9097), 0.08); bx(u + 0.1, u + 1.9, -hd + 8.1, -hd + 8.25, 5.6 + i * 0.1, 8.0, cc([0xc8372d, 0x2a5aa0, 0xe0b030][i])); }
+          bx(c0 + 2, c1 - 2, w1 - 1.6, w1 - 0.3, 0, 0.5, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.9, w1 - 0.3, 0.5, 1.0, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.6, w1 - 0.3, 1.0, 1.5, cc(0xb8bec4));
+          parqueo(-hw + 36, c0 - 1, -hd + 1.5, -hd + 8); for (let i = 0; i < 6; i++) { const u = -hw + 38.4 + i * 4.2; if (i === 2) continue; bx(u - 1.0, u + 1.0, -hd + 2.6, -hd + 7, 0.2, 0.9, cc([0xc0392b, 0x2a5aa0, 0xe8e4da, 0x2a2e32, 0x7a828a, 0xe0b030][i])); bx(u - 0.9, u + 0.9, -hd + 3.4, -hd + 6, 0.9, 1.4, cc(0x1c2630)); }
+          for (let i = 0; i < 5; i++) bx(-hw + 2 + i * 1.0, -hw + 2.1 + i * 1.0, -hd + 2, -hd + 4.2, 0, 0.9, cc(0x6a727a)); bx(-hw + 2, -hw + 6.1, -hd + 2, -hd + 2.1, 0.8, 0.9, cc(0x6a727a));
+          for (const [u, v] of [[-hw + 4, -hd + 6], [hw - 2.5, -hd + 6], [-hw + 36, -hd + 9.5]]) { const q = P(u, v); E.tree(q[0], q[1], 0.9); }
+          break; }
         if (w > 150) { /* campo reglamentario de 105 × 68 m con gradas en anillo y cubierta */
           const n = 48, an = (rx, rz) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return P(Math.sign(c) * Math.sqrt(Math.abs(c)) * rx, Math.sign(s) * Math.sqrt(Math.abs(s)) * rz); }), H = 24;
           const aro = (a, b, h0, h1, c) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad3([a[i][0], y0 + h0, a[i][1]], [a[j][0], y0 + h0, a[j][1]], [b[j][0], y0 + h1, b[j][1]], [b[i][0], y0 + h1, b[i][1]], c); } };
@@ -384,7 +408,7 @@
       for (const l of L) { const o = CS.get(l._c) || get(l._c), lu = (o.en.dem > 0 ? o.en.ratio : 1) * (this.apagon > 0 ? 0.3 : 1), ag = o.ag.dem > 0 ? o.ag.ratio : 1, al = o.al.dem > 0 ? o.al.ratio : 1; l.srv = { luz: lu, agua: ag, alc: al, pol: 0, bom: 0, edu: 0, sal: 0, par: 0, cul: 0, gob: 0, fun: 0, cor: 0, net: 0, ref: 0, cal: 0, qn: 0 }; const w = (l.info.pop || 0) + 0.5 * (l.info.emp || 0) || 1; fw += w * (0.4 + 0.6 * Math.min(lu, ag)) * (al < 0.5 ? 0.9 : 1); ft += w; }
       const tp = this.j.transporte; if (tp) { for (const l of L) l.srv.bus = tp.cobBus(l.cx, l.cz); const te = tp.economia(L, pb); r.transporte = { riders: te.rider, lineas: tp.lineas.length }; r.mant += te.mant; r.mantTr = te.mant; r.ingTr = te.ing; r.pasajesPleno = te.pleno; this._L = L; }
       { let mc = 0; for (const ch of this.G.chs) mc += (ch.tp.mant || 0) * ch.len * 3; mc *= (pb.cl == null ? 1 : pb.cl); r.mant += mc; r.mantCalles = mc; }
-      this.factorIng = ft ? fw / ft : 1; r.ingreso = (this.j.sim && this.j.sim.ingreso ? this.j.sim.ingreso() : pop * 1.1 + emp * 0.9) + (r.ingTr || 0) + this.items.reduce((a, i) => a + (i.def.ing || 0) * (i.conTren ? 1.6 : 1), 0);
+      this.factorIng = ft ? fw / ft : 1; r.ingreso = (this.j.sim && this.j.sim.ingreso ? this.j.sim.ingreso() : pop * 1.1 + emp * 0.9) + (r.ingTr || 0) + this.items.reduce((a, i) => a + ((i.def.ing || 0) + (this.mod && i.mods ? this.mod(i).ing : 0)) * (i.conTren ? 1.6 : 1), 0);
       { const t = this.tarifas || (this.tarifas = { en: 100, ag: 100, ba: 100, pk: 100 }); let pk = 0; for (const l of L) pk += Array.isArray(l.info.plazas) ? l.info.plazas.length : 0; const sv = (g) => Math.min(1, g); const tr = { en: r.en.dem * 60 * t.en / 100 * this.factorIng, ag: r.ag.dem * 0.7 * t.ag / 100, ba: r.ba.dem * 0.04 * t.ba / 100, pk: pk * 0.5 * t.pk / 100 }; r.tarifa = tr; r.ingTar = tr.en + tr.ag + tr.ba + tr.pk; r.ingreso += r.ingTar; const sm = this.j.sim; r.deuda = sm.deudaPago ? sm.deudaPago() : 0; r.mant += r.deuda; }
       const DEM = { pol: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), bom: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), edu: (i) => 0.2 * (i.pop || 0), sal: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), par: (i) => i.pop || 0, cul: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), gob: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), fun: (i) => i.pop || 0, cor: (i) => (i.pop || 0) + (i.emp || 0), net: (i) => (i.pop || 0) + (i.emp || 0), ref: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), cal: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), qn: (i) => (i.pop || 0) + 0.5 * (i.emp || 0) };
       const kw = this.G.v + ':' + this.nid + ':' + this.items.length + ':' + (this.modV || 0) + ':' + (this.disV || 0) + ':' + ((am && am.distV) || 0) + ':' + this._fluidez();
