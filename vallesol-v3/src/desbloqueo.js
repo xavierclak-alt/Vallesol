@@ -18,7 +18,7 @@
     hito(it) { if (!it) return null; if (MAPA[it.id]) return MAPA[it.id]; if (/^cp_/.test(it.id)) return 'p2'; if (/^pk_/.test(it.id)) return 'p0'; return null; },
     abierto(j) { return !!(j.modoDios || (j.sim && j.sim.ilimitado)); },
     /* texto de por qué está bloqueada, o null si se puede usar */
-    bloqueo(j, it) { const h = this.hito(it); if (!h || this.abierto(j)) return null; const hs = (j.sim && j.sim.hitos) || []; if (hs.includes(h) || V3.Premios.tiene(j, it.id)) return null; return 'Bloqueado: se abre con el hito «' + NOMBRE[h] + '»'; },
+    bloqueo(j, it) { const h = this.hito(it); if (!h || this.abierto(j)) return null; const hs = (j.sim && j.sim.hitos) || []; if (hs.includes(h) || V3.Premios.tiene(j, it.id) || V3.Conexion.abierta(it.id)) return null; return 'Bloqueado: se abre con el hito «' + NOMBRE[h] + '»'; },
     /* fichas que abre un hito, para el panel de hitos y el aviso */
     abre(h) { return (REQ[h] || []).length; },
     resumen(h) { const n = []; const ids = new Set(REQ[h] || []); const cuenta = { via: 0, srv: 0, tr: 0 }; for (const id of ids) { if (/^via-|^ic_|^autopista|^disenar/.test(id)) cuenta.via++; else if (/^(tram|met|met_sup|tren|carga|rail|puerto|aeropuerto|lineas|ferry|mono|tele)$/.test(id)) cuenta.tr++; else cuenta.srv++; } if (cuenta.srv) n.push(cuenta.srv + ' edificios y servicios'); if (cuenta.via) n.push(cuenta.via + ' tipos de vía'); if (cuenta.tr) n.push(cuenta.tr + ' de transporte'); return n.join(', '); },

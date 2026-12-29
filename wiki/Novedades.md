@@ -2,6 +2,13 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 29 de diciembre de 2026 · Conexión con el exterior
+Solo las calles unidas, por otras calles o autopistas, a una salida del mapa, a una vía de la región o a un aeropuerto de la ciudad tienen vida: ahí hay autos y peatones, se puede crecer y llegan policía, bomberos y ambulancias. Una calle suelta queda vacía. Si cortas o demueles la única conexión, la parte aislada baja la demanda y la felicidad por fases (más grave cuanto más dura: avisos a los 0, 3 y 10 días de juego) y vuelve a recuperarse al reconectar.
+
+Si empiezas en una parcela sin ninguna salida, la ciudad te regala un aeropuerto regional pequeño (en Premios) y abre autopistas, tren y, si hay mar, ferri desde el principio. Hasta los 200 habitantes, una ciudad sin ninguna salida cuenta toda como conectada para poder arrancar. Los mapas importados cuentan siempre como conectados.
+
+![Una calle sin conexión, vacía](img/calle-sin-conexion.jpg)
+
 ## 29 de diciembre de 2026 · Una sola regla de pilares
 Todas las vías elevadas (calles, autopistas, tren, tranvía, monorriel y torres del teleférico) usan la misma regla: un pilar solo se pone en un punto libre, sin lote, edificio, servicio ni calzada debajo. Si no cabe, se corre hasta 7 m a lo largo de la vía; si no hay sitio, se quita. El vano libre máximo es de 48 m en vigas, 72 m en cajón y 60 m en el resto: un lote que lo supere se rechaza con aviso («deja un hueco entre lotes para un pilar»).
 

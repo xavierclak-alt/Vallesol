@@ -12,7 +12,7 @@
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
       this.fecha += dg; this.t += dg;
-      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.trenPaso) this.j.trenPaso.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
+      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.trenPaso) this.j.trenPaso.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Conexion.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
       if (V3.Hitos) V3.Hitos.update(this, dt);
       if (this.t > 1.1) { this.t = 0; this._crecer(); this._evolucion(); this._totales(); }
       /* economía: impuestos de habitantes y empleos menos el mantenimiento de los servicios (un día = 200 s de juego) */
@@ -31,7 +31,7 @@
       const mz = this.j.manz, ed = this.j.edificios; let hechos = 0;
       /* agrupa parcelas vacías zonificadas en lotes contiguos de la misma manzana/zona y construye unas pocas por tick */
       const B = { 1: [[0, 0], [0, 0], [0, 0]], 2: [[0, 0], [0, 0], [0, 0]], 3: [[0, 0], [0, 0], [0, 0]] }; let cand = [];
-      for (const p of mz.parcelas) { if (!p.zona || p.estado !== 'vacio' || p.sinAcceso) continue; const b = B[p.zona] && B[p.zona][(p.dens || 1) - 1]; if (b) b[0]++; if (!this._densOk(p)) { if (b) b[1]++; continue; } if (!(p.espera > this.fecha)) cand.push(p); } /* sin calle que conecte, o sin valor del suelo, no se construye */
+      for (const p of mz.parcelas) { if (!p.zona || p.estado !== 'vacio' || p.sinAcceso || !V3.Conexion.parcela(this.j, p)) continue; const b = B[p.zona] && B[p.zona][(p.dens || 1) - 1]; if (b) b[0]++; if (!this._densOk(p)) { if (b) b[1]++; continue; } if (!(p.espera > this.fecha)) cand.push(p); } /* sin calle que conecte, o sin valor del suelo, no se construye */
       this.bloq = B; /* parcelas vacías y bloqueadas por tipo y nivel: el panel de demanda lo explica */
       /* crecimiento ponderado: los servicios cercanos, las vías principales y los vecinos ya construidos atraen edificios (orden aleatorio ponderado) */
       if (cand.length > 160) { /* con miles de parcelas libres basta comparar una muestra al azar: por tick se construyen 3 como mucho */
@@ -125,6 +125,7 @@
         2: [por(C + 0.1 + tx(2, 0), S[2], 0), por(C + nivel(P, 300) + tx(2, 1), S[2], 1), por(C - 0.1 + nivel(P, 800) + tx(2, 2), S[2], 2)],
         3: [por(I + 0.15 + tx(3, 0), S[3], 0), por(I + nivel(P, 250) + tx(3, 1), S[3], 1), por(I - 0.1 + nivel(P, 700) + tx(3, 2), S[3], 2)],
       };
+      const pe = V3.Conexion.penal(); if (pe > 0) for (const z of [1, 2, 3]) this.demanda[z] = this.demanda[z].map((d) => cl(d - pe)); /* la parte aislada de la ciudad no atrae a nadie */
     }
     /* texto para el jugador: por qué un tipo y nivel tiene la demanda que tiene y si hay parcelas que no pueden crecer */
     explicar(z, i) {

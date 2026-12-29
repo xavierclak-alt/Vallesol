@@ -13704,6 +13704,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       { /* movilidad social: escuelas, salud y empleo. Mueve la demanda residencial por nivel (sim._demanda) y las mejoras de cada barrio (sim._evolucion) */
         const er = Math.min(1, emp / Math.max(1, pop)); let sm = 0, sp = 0; for (const l of L) { if (l.info.zona !== 1) { l.mov = null; continue; } l.mov = V3.movilidad(l, er); const w = l.info.pop || 0; sm += l.mov * w; sp += w; } this.movilidad = sp ? sm / sp : null; }
       if (V3.Etapas) V3.Etapas.calcular(this, L, r, pop, emp);
+      for (const l of L) if (l.srv && !V3.Conexion.lote(this.j, l)) { l.srv.pol *= 0.25; l.srv.bom *= 0.25; l.srv.sal *= 0.25; } /* sin calle conectada no llegan patrullas, bomberos ni ambulancias */
       this._felicidad(L, r, pop); V3.Elec.ingresos(r); V3.Elec.calcular(this.j, pop);
       this.problemas = this._problemas(L, pop);
       const kv = this.G.v + ':' + this.items.length + (this.vista ? ':' + this.j.edificios.lotes.size + ':' + (this.j.sim.fecha | 0) : ''); if (this.vista && this._vt !== kv) { this._vt = kv; this._vistaMalla(); }
@@ -13724,7 +13725,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       { const am = this.j.ambiente; if (am) { add('Contaminación', -am.mp * 15); add('Ruido', -am.mr * 8); if (am.acuK != null && am.acuK < 0.2) add('Agua subterránea agotada', -8); } }
       if (pop > 300 && r.cobCom != null) add('Comercios cerca', (r.cobCom - 0.3) * 10);
       add('Autobuses', 8 * bu); add('Riqueza de los barrios', (va - 0.45) * 20);
-      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add); V3.Cal.felicidad(add);
+      { const c = V3.Crimen.res; if (c && c.indice) add('Crimen', Math.max(-8, (0.2 - c.indice) * 30)); } V3.Muertes.felicidad(add); V3.Conexion.felicidad(add); V3.Calzada.felicidad(add, pop); V3.Com.felicidad(add); V3.Des.felicidad(add); V3.Inv.felicidad(add); V3.Cal.felicidad(add);
       if (V3.Etapas) V3.Etapas.felicidad(add);
       let f = 50; for (const x of c) f += x[1]; this.felicidad = Math.max(0, Math.min(100, Math.round(f))); this.felCausas = c.sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
     }
@@ -18452,6 +18453,61 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   V3.Vecinos = Vecinos;
 })();
 
+/* Valletrópolis v3 — conexión con el exterior. Una calle «conectada» es la que, por otras calles o autopistas, llega a una salida del mapa
+   (vecinos.js), a una esVia de la región o a un aeropuerto de la ciudad. Solo ahí hay tráfico, se zonifica y se crece; los lotes sin conexión
+   quedan aislados: baja la demanda y la felicidad (por fases según los días), y no les llegan policía, bomberos ni salud.
+   También da el regalo inicial: una parcela sin ninguna conexión recibe un aeropuerto regional y abre autopistas, tren y ferri desde el principio. */
+(function () {
+  'use strict';
+  const V3 = window.V3, FASE = [0, 3, 8, 15], DIAS = [0, 3, 10]; /* felicidad perdida por fase; días de aislamiento (de 200 s) que abren la fase 2 y la 3 */
+  const esVia = (c) => c.cls === 'via' || c.cls === 'auto';
+  const C = (V3.Conexion = {
+    abre: [], dado: 0, nuevo: false, ok: new Set(), v: -1, nAnclas: 0, frac: 0, fase: 0, f0: null, _t: 99, _n: 0, _txt: '',
+    reset() { this.abre = []; this.dado = 0; this.nuevo = false; this.ok = new Set(); this.v = -1; this.nAnclas = 0; this.frac = 0; this.fase = 0; this.f0 = null; this._t = 99; this._n = 0; this._txt = ''; },
+    toSave() { return this.dado || this.abre.length ? { a: this.abre, d: this.dado } : undefined; },
+    fromSave(d) { this.reset(); if (d && typeof d === 'object') { this.abre = Array.isArray(d.a) ? d.a.filter((x) => typeof x === 'string') : []; this.dado = d.d ? 1 : 0; } },
+    /* en un mapa importado, o al empezar una ciudad sin ninguna salida y con menos de 200 habitantes, todo cuenta como conectado (así se puede arrancar) */
+    libre(j) { return !!j.red || (!this.nAnclas && !((j.sim && j.sim.pop) >= 200)); },
+    ch(j, ch) { return this.libre(j) || this.ok.has(ch.id); },
+    punto(j, x, z) { if (this.libre(j)) return true; const c = j.calles.cercano(x, z, 90, esVia); return !!c && this.ok.has(c.ch.id); },
+    lote(j, l) { if (this.libre(j)) return true; if (!l._cn || l._cn.v !== this.v) l._cn = { v: this.v, ok: this.punto(j, l.cx, l.cz) }; return l._cn.ok; },
+    parcela(j, p) { if (this.libre(j)) return true; if (!p._cn || p._cn.v !== this.v) p._cn = { v: this.v, ok: this.punto(j, p.cx, p.cz) }; return p._cn.ok; },
+    /* cuánta demanda se pierde por el aislamiento (0-0,8) */
+    penal() { return 0.8 * this.frac; },
+    felicidad(add) { const v = FASE[this.fase] * Math.min(1, this.frac * 2); if (v) add('Ciudad aislada', -v); },
+    /* ¿tiene el jugador esta ficha abierta por el regalo inicial? */
+    abierta(id) { return this.abre.includes(id); },
+    recalcular(j) {
+      const K = j.calles, cs = K.chains.filter((c) => c.pts && c.pts.length > 1 && esVia(c)), par = new Map();
+      const raiz = (a) => { if (!par.has(a)) par.set(a, a); while (par.get(a) !== a) { par.set(a, par.get(par.get(a))); a = par.get(a); } return a; }, une = (a, b) => par.set(raiz(a), raiz(b));
+      for (const c of cs) une(c.na, c.nb);
+      const anclas = new Set(); let n = 0;
+      const sal = (j.vecinos && j.vecinos.con) || [];
+      for (const e of sal) { if (e.cls === 'rail') continue; for (const c of cs) { const a = c.pts[0], b = c.pts[c.pts.length - 1]; if (Math.hypot(a.x - e.x, a.z - e.z) < 30 || Math.hypot(b.x - e.x, b.z - e.z) < 30) { anclas.add(raiz(c.na)); n++; break; } } }
+      for (const it of j.servicios.items) if (it.id === 'aeropuerto') { const c = K.cercano(it.x, it.z, 90, esVia); if (c) { anclas.add(raiz(c.ch.na)); n++; } }
+      this.ok = new Set(cs.filter((c) => anclas.has(raiz(c.na))).map((c) => c.id)); this.nAnclas = n; this.v = K.version + '/' + j.servicios.items.length + '/' + sal.length;
+    },
+    /* cada pocos segundos: recalcula la red, mide qué parte de la ciudad queda aislada y avisa */
+    update(j, dt) {
+      this._t += dt; if (this._t < 2 || !j.calles || !j.servicios || !j.edificios || !j.sim) return; this._t = 0;
+      const k = j.calles.version + '/' + j.servicios.items.length + '/' + ((j.vecinos && j.vecinos.con) || []).length; if (k !== this.v) this.recalcular(j);
+      if (this.nuevo && j.vecinos && j.vecinos.t < 99) { this.nuevo = false; this._regalo(j); }
+      let w = 0, ai = 0; for (const l of j.edificios.lotes.values()) { if (!l.info || (l.estado !== 'listo' && l.estado !== 'abandonado')) continue; const q = (l.info.pop || 0) + 0.5 * (l.info.emp || 0) + 1; w += q; if (!this.lote(j, l)) ai += q; }
+      const frac = w ? ai / w : 0, hoy = j.sim.fecha; this.frac = frac;
+      if (frac > 0.04) { if (this.f0 == null) this.f0 = hoy; } else if (frac < 0.01) this.f0 = null;
+      const dias = this.f0 == null ? 0 : (hoy - this.f0) / 200, fase = this.f0 == null ? 0 : dias >= DIAS[2] ? 3 : dias >= DIAS[1] ? 2 : 1, ant = this.fase; this.fase = fase;
+      if (fase && fase !== ant) j.aviso(['', 'Ciudad aislada: ' + Math.round(frac * 100) + ' % de los edificios sin conexión. Une tus calles a una carretera o a un aeropuerto.', 'Sigue el aislamiento: bajan la demanda y la felicidad.', 'Crisis por aislamiento: la gente empieza a quejarse y a irse.'][fase]);
+      else if (!fase && ant) j.aviso('Ciudad reconectada: la demanda y la felicidad se recuperan.');
+    },
+    _regalo(j) {
+      if (this.dado || this.nAnclas || j.red) return; this.dado = 1; let mar = false; { const S = V3.CFG.SZ, W = V3.CFG.WL; for (let a = 1; a < 6 && !mar; a++) for (let b = 1; b < 6; b++) if (j.mundo.heightAt(S * a / 6, S * b / 6) < W) { mar = true; break; } }
+      this.abre = ['autopista', 'ic_diamante', 'rail', 'tren'].concat(mar ? ['ferry'] : []); V3.Premios.suma(j, 'aeropuerto', 1);
+      j.aviso('Sin conexión al exterior: te regalamos un aeropuerto regional pequeño (en Premios) y abrimos autopistas, tren' + (mar ? ' y ferri' : '') + '. Conecta tus calles para que la ciudad crezca.');
+    },
+  });
+  V3.Guardado.registrar('cn', C);
+})();
+
 /* Regiones empaquetadas: un solo .json liviano con todos los mapas. Los datos van en columnas de números comprimidas (las arma fuente/region/empaca.py). */
 (function () {
   const V3 = window.V3;
@@ -19253,8 +19309,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       const hab = J.sim ? (J.sim.pop || 0) + (J.sim.empleos || 0) : 0, gr = 0.75 + 0.75 * Math.min(1, hab / 60000), lotes = J.edificios ? J.edificios.lotes.size : 0, fl = lotes ? 0.25 + 0.75 * Math.min(1, lotes / 8) : 0.1;
       const N = { ref: this.ref, x, z, R, Rp: Math.min(R, 520), cv: [], cumV: [], cp: [], cumP: [], nC: 0, nP: 0, lleno: F && F.ref === this.ref && Math.hypot(F.x - x, F.z - z) < 260 }; let av = 0, ap = 0;
       const largo = (ch, r) => { let l = 0; const P = ch.pts; for (let i = 1; i < P.length; i++) if (Math.hypot(P[i].x - x, P[i].z - z) < r) l += P[i].s - P[i - 1].s; return l; };
-      for (const ch of this.chV) { const c = ch.pts[ch.pts.length >> 1]; if (Math.hypot(c.x - x, c.z - z) > R + ch.len) continue; const l = largo(ch, R); if (l < 8) continue; const rat = Math.min(1.6, ch._rat || 0), w = l * Math.max(1, ch.tp.carriles) * (ch.cls === 'auto' ? 0.034 : ch.tp.carriles > 2 ? 0.04 : 0.03) * (0.55 + 0.9 * rat) * (V3.esCallejon(ch) ? 0.3 : 1); av += w; N.cv.push(ch); N.cumV.push(av); }
-      for (const ch of this.chP) { const c = ch.pts[ch.pts.length >> 1]; if (Math.hypot(c.x - x, c.z - z) > N.Rp + ch.len) continue; const l = largo(ch, N.Rp); if (l < 4) continue; ap += l * (ch._pp / ch.len) * (ch.tp.carriles > 0 ? 1 : 3.2); N.cp.push(ch); N.cumP.push(ap); } /* calles peatonales: el triple de gente */
+      for (const ch of this.chV) { if (!V3.Conexion.ch(J, ch)) continue; const c = ch.pts[ch.pts.length >> 1]; if (Math.hypot(c.x - x, c.z - z) > R + ch.len) continue; const l = largo(ch, R); if (l < 8) continue; const rat = Math.min(1.6, ch._rat || 0), w = l * Math.max(1, ch.tp.carriles) * (ch.cls === 'auto' ? 0.034 : ch.tp.carriles > 2 ? 0.04 : 0.03) * (0.55 + 0.9 * rat) * (V3.esCallejon(ch) ? 0.3 : 1); av += w; N.cv.push(ch); N.cumV.push(av); }
+      for (const ch of this.chP) { if (!V3.Conexion.ch(J, ch)) continue; const c = ch.pts[ch.pts.length >> 1]; if (Math.hypot(c.x - x, c.z - z) > N.Rp + ch.len) continue; const l = largo(ch, N.Rp); if (l < 4) continue; ap += l * (ch._pp / ch.len) * (ch.tp.carriles > 0 ? 1 : 3.2); N.cp.push(ch); N.cumP.push(ap); } /* calles peatonales: el triple de gente */
       N.nC = Math.min(1000, Math.round(av * hv * gr * fl)); N.nP = lotes ? Math.min(700, Math.round(ap / 7 * Math.min(1, lotes / 8) * Math.min(1, 0.3 + (h >= 6.5 && h < 21 ? 0.7 : h >= 21 || h < 0.5 ? 0.25 : 0)))) : 0; return (this.F = N);
     }
     /* punto de la calle dentro de la zona; con la zona ya llena se entra por el borde, para que nadie aparezca de la nada delante */
@@ -21957,7 +22013,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     update(dt, dg) {
       if (dg == null || dg < dt) dg = dt; /* dg: tiempo de juego real transcurrido; dt: paso recortado para la física */
       this.fecha += dg; this.t += dg;
-      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.trenPaso) this.j.trenPaso.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
+      const ed = this.j.edificios; ed.avanzar(dg); V3.Ciud.update(this.j, dt); if (this.j.trafico) this.j.trafico.update(dt); if (this.j.transporte) this.j.transporte.update(dt); if (this.j.trenPaso) this.j.trenPaso.update(dt); V3.Pasos.update(this.j, dt); if (this.j.vida) this.j.vida.update(dt); if (this.j.ambiente) this.j.ambiente.update(dt); V3.Calzada.update(this.j, dt); V3.Conexion.update(this.j, dt); V3.Inv.update(this.j, dt); V3.Des.update(this.j, dt);
       if (V3.Hitos) V3.Hitos.update(this, dt);
       if (this.t > 1.1) { this.t = 0; this._crecer(); this._evolucion(); this._totales(); }
       /* economía: impuestos de habitantes y empleos menos el mantenimiento de los servicios (un día = 200 s de juego) */
@@ -21976,7 +22032,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       const mz = this.j.manz, ed = this.j.edificios; let hechos = 0;
       /* agrupa parcelas vacías zonificadas en lotes contiguos de la misma manzana/zona y construye unas pocas por tick */
       const B = { 1: [[0, 0], [0, 0], [0, 0]], 2: [[0, 0], [0, 0], [0, 0]], 3: [[0, 0], [0, 0], [0, 0]] }; let cand = [];
-      for (const p of mz.parcelas) { if (!p.zona || p.estado !== 'vacio' || p.sinAcceso) continue; const b = B[p.zona] && B[p.zona][(p.dens || 1) - 1]; if (b) b[0]++; if (!this._densOk(p)) { if (b) b[1]++; continue; } if (!(p.espera > this.fecha)) cand.push(p); } /* sin calle que conecte, o sin valor del suelo, no se construye */
+      for (const p of mz.parcelas) { if (!p.zona || p.estado !== 'vacio' || p.sinAcceso || !V3.Conexion.parcela(this.j, p)) continue; const b = B[p.zona] && B[p.zona][(p.dens || 1) - 1]; if (b) b[0]++; if (!this._densOk(p)) { if (b) b[1]++; continue; } if (!(p.espera > this.fecha)) cand.push(p); } /* sin calle que conecte, o sin valor del suelo, no se construye */
       this.bloq = B; /* parcelas vacías y bloqueadas por tipo y nivel: el panel de demanda lo explica */
       /* crecimiento ponderado: los servicios cercanos, las vías principales y los vecinos ya construidos atraen edificios (orden aleatorio ponderado) */
       if (cand.length > 160) { /* con miles de parcelas libres basta comparar una muestra al azar: por tick se construyen 3 como mucho */
@@ -22070,6 +22126,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
         2: [por(C + 0.1 + tx(2, 0), S[2], 0), por(C + nivel(P, 300) + tx(2, 1), S[2], 1), por(C - 0.1 + nivel(P, 800) + tx(2, 2), S[2], 2)],
         3: [por(I + 0.15 + tx(3, 0), S[3], 0), por(I + nivel(P, 250) + tx(3, 1), S[3], 1), por(I - 0.1 + nivel(P, 700) + tx(3, 2), S[3], 2)],
       };
+      const pe = V3.Conexion.penal(); if (pe > 0) for (const z of [1, 2, 3]) this.demanda[z] = this.demanda[z].map((d) => cl(d - pe)); /* la parte aislada de la ciudad no atrae a nadie */
     }
     /* texto para el jugador: por qué un tipo y nivel tiene la demanda que tiene y si hay parcelas que no pueden crecer */
     explicar(z, i) {
@@ -22122,7 +22179,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     hito(it) { if (!it) return null; if (MAPA[it.id]) return MAPA[it.id]; if (/^cp_/.test(it.id)) return 'p2'; if (/^pk_/.test(it.id)) return 'p0'; return null; },
     abierto(j) { return !!(j.modoDios || (j.sim && j.sim.ilimitado)); },
     /* texto de por qué está bloqueada, o null si se puede usar */
-    bloqueo(j, it) { const h = this.hito(it); if (!h || this.abierto(j)) return null; const hs = (j.sim && j.sim.hitos) || []; if (hs.includes(h) || V3.Premios.tiene(j, it.id)) return null; return 'Bloqueado: se abre con el hito «' + NOMBRE[h] + '»'; },
+    bloqueo(j, it) { const h = this.hito(it); if (!h || this.abierto(j)) return null; const hs = (j.sim && j.sim.hitos) || []; if (hs.includes(h) || V3.Premios.tiene(j, it.id) || V3.Conexion.abierta(it.id)) return null; return 'Bloqueado: se abre con el hito «' + NOMBRE[h] + '»'; },
     /* fichas que abre un hito, para el panel de hitos y el aviso */
     abre(h) { return (REQ[h] || []).length; },
     resumen(h) { const n = []; const ids = new Set(REQ[h] || []); const cuenta = { via: 0, srv: 0, tr: 0 }; for (const id of ids) { if (/^via-|^ic_|^autopista|^disenar/.test(id)) cuenta.via++; else if (/^(tram|met|met_sup|tren|carga|rail|puerto|aeropuerto|lineas|ferry|mono|tele)$/.test(id)) cuenta.tr++; else cuenta.srv++; } if (cuenta.srv) n.push(cuenta.srv + ' edificios y servicios'); if (cuenta.via) n.push(cuenta.via + ' tipos de vía'); if (cuenta.tr) n.push(cuenta.tr + ' de transporte'); return n.join(', '); },
@@ -26296,7 +26353,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     async cargarCiudad(d) {
       this.cargando = true; const L = this._capaCarga(d.nombre || 'Valletrópolis');
-      try { await this._cargarCiudad(d, L); L.fin(); V3.Premios.cola = []; V3.Premios._quita(); if (d.nueva) V3.Premios.funda(this); if (this.regVista) this.regVista.construir().catch((e) => console.warn('[Vallesol] región', e)); if (this.edificios && this.edificios.lotes.size > 12000 && V3.Calidad && V3.Calidad.nivel > 1 && !this._calAvisada) { this._calAvisada = 1; V3.Calidad.aplicar(this, 1, true); this.aviso('Mapa muy grande (' + V3.fmtNum(this.edificios.lotes.size) + ' edificios): calidad gráfica en Media para mantener la fluidez. Súbela en 🎨 si tu tarjeta aguanta.'); } /* temporal: no se guarda como preferencia */ }
+      try { await this._cargarCiudad(d, L); L.fin(); V3.Premios.cola = []; V3.Premios._quita(); if (d.nueva) { V3.Premios.funda(this); V3.Conexion.nuevo = true; } if (this.regVista) this.regVista.construir().catch((e) => console.warn('[Vallesol] región', e)); if (this.edificios && this.edificios.lotes.size > 12000 && V3.Calidad && V3.Calidad.nivel > 1 && !this._calAvisada) { this._calAvisada = 1; V3.Calidad.aplicar(this, 1, true); this.aviso('Mapa muy grande (' + V3.fmtNum(this.edificios.lotes.size) + ' edificios): calidad gráfica en Media para mantener la fluidez. Súbela en 🎨 si tu tarjeta aguanta.'); } /* temporal: no se guarda como preferencia */ }
       catch (e) { console.error(e); this.mundo = null; L.error(e); }
       finally { this.cargando = false; }
     }
