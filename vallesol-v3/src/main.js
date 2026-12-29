@@ -571,23 +571,23 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this._mbPrev = mb;       if (t.k === 'lote' && t.m !== 'quitar') this._lotePreview(dashL, h, T);
       this.cur.geometry.dispose(); this.cur.geometry = mb.geometry(); this.cur.visible = true;
     }
-    _anguloTxt(a, h) { return this._anguloTxt0(a, h) + (this.snapPaso || this.shift ? '🧲 ' + (this.shift && !this.snapPaso ? 15 : this.snapPaso) + '° · ' : ''); }
+    _anguloTxt(a, h) { return (this._imanAct ? '🧲 ' + this._imanAct + ' · ' : '') + this._anguloTxt0(a, h) + (this.snapPaso || this.shift ? '🧲 ' + (this.shift && !this.snapPaso ? 15 : this.snapPaso) + '° · ' : ''); }
     _anguloTxt0(a, h) { const gs = this._guias(a); if (!gs.length) return ''; const dx = h.x - a.x, dz = h.z - a.z, L = Math.hypot(dx, dz) || 1; let best = 180; for (const g of gs) best = Math.min(best, Math.acos(Math.max(-1, Math.min(1, (dx * g.dx + dz * g.dz) / L))) * 180 / Math.PI); const n = this.calles.nodeAt(a.x, a.z, 'via', 3); let ang = null; if (n) { for (const sid of n.segs) { const s = this.calles.segs.get(sid), o = this.calles.nodes.get(s.a === n.id ? s.b : s.a), ex = o.x - n.x, ez = o.z - n.z, d = Math.acos(Math.max(-1, Math.min(1, (dx * ex + dz * ez) / (L * (Math.hypot(ex, ez) || 1))))) * 180 / Math.PI; ang = ang == null ? d : Math.min(ang, d); } } return ang == null ? '' : Math.round(ang) + '° · '; }
     /* nodo más cercano al puntero (imán de 9 m, como el plan) */
     _snapNodo(h) {
       const rail = !!this.tool && this.tool.tipo === 'rail', C = this.calles;
       const n = rail ? C.nodeAt(h.x, h.z, 'rail', 9) : (C.nodeAt(h.x, h.z, 'via', 9) || C.nodeAt(h.x, h.z, 'auto', 9) || C.nodeAt(h.x, h.z, 'rail', 9));
-      if (n) return n;
+      if (n) return Object.assign(n, { _im: 'cruce' });
       const s = C.segNear(h.x, h.z, rail ? 'rail' : 'via', 7, this.nivelVia | 0); /* también a cualquier punto de una calle: intersección en T */
-      if (s && s.q.t > 0.04 && s.q.t < 0.96) return { x: s.q.x, z: s.q.z, seg: s.seg.id };
-      if (!rail && !(this.nivelVia | 0)) { const a = C.nodeAt(h.x, h.z, 'auto', 16); if (a) return a; const e = C.segNear(h.x, h.z, 'auto', 3, 0); if (e) return { x: e.q.x, z: e.q.z, seg: e.seg.id }; } /* enlace con la autopista */
+      if (s && s.q.t > 0.04 && s.q.t < 0.96) return { x: s.q.x, z: s.q.z, seg: s.seg.id, _im: 'calle' };
+      if (!rail && !(this.nivelVia | 0)) { const a = C.nodeAt(h.x, h.z, 'auto', 16); if (a) return Object.assign(a, { _im: 'autopista' }); const e = C.segNear(h.x, h.z, 'auto', 3, 0); if (e) return { x: e.q.x, z: e.q.z, seg: e.seg.id, _im: 'autopista' }; } /* enlace con la autopista */
       return null;
     }
     /* punto ya ajustado: nodo/calle > línea paralela a una calle (distancia de manzana) */
     _snapPt(h) {
-      if (!h) return h;
-      const n = this._snapNodo(h); if (n) return { x: n.x, z: n.z, y: this.mundo.heightAt(n.x, n.z), snap: true, seg: n.seg };
-      if (!this.viaPts.length && this.parDist && this.tool && this.tool.tipo !== 'rail' && this.viaModo !== 'grid') { const p = this._paralela(h, 8); if (p) return { x: p.x, z: p.z, y: this.mundo.heightAt(p.x, p.z), snap: true, par: p }; }
+      if (!h) return h; this._imanAct = null;
+      const n = this._snapNodo(h); if (n) { this._imanAct = n._im; return { x: n.x, z: n.z, y: this.mundo.heightAt(n.x, n.z), snap: true, seg: n.seg }; }
+      if (!this.viaPts.length && this.parDist && this.tool && this.tool.tipo !== 'rail' && this.viaModo !== 'grid') { const p = this._paralela(h, 8); if (p) { this._imanAct = 'paralela'; return { x: p.x, z: p.z, y: this.mundo.heightAt(p.x, p.z), snap: true, par: p }; } }
       return h;
     }
     _paralela(h, tol) {
@@ -673,7 +673,10 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const sp = this._snapPt(h0), h = sp.snap ? sp : this._ajustar(h0);
       if (!P.length) { this._parRef = h.par ? { ux: h.par.ux, uz: h.par.uz } : null; P.push(h); this.viaPlanoY = Math.round(this.mundo.heightAt(h.x, h.z) * 10) / 10; return; }
       const last = P[P.length - 1];
-      if (Math.hypot(h.x - last.x, h.z - last.z) < 4) { this._viaFin(); return; } /* doble clic: terminar */
+      if (Math.hypot(h.x - last.x, h.z - last.z) < 4) { /* a menos de 4 m: solo un doble clic rápido termina; un toque suelto se ignora y no borra el trazo */
+        const t = performance.now(), rapido = this._tViaClic && t - this._tViaClic < 400; this._tViaClic = t;
+        if (rapido) { this._viaFin(); } else this.aviso('Muy cerca del último punto. Para terminar: Intro, ✓ o doble clic'); return; }
+      this._tViaClic = performance.now();
       if (mo === 'rotonda') { this._rotondaHacer(P[0], Math.hypot(h.x - P[0].x, h.z - P[0].z)); this._viaFin(); return; }
       if (mo === 'grid') { P.push(h); if (P.length === 3) { this._grid(P); this._viaFin(); } return; }
       if (mo === 'curva' && P.length === 1) { P.push(h); return; }

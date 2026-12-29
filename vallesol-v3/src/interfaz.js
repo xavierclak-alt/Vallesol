@@ -208,7 +208,7 @@
       h += '<h5>Altura</h5>' + seg([[-1, 'Túnel'], [0, 'A nivel'], [1, '+1'], [2, '+2'], [3, '+3']], j.nivelVia | 0, 'niv');
       h += fila('Imán de ángulo' + (j.snapPaso ? ' · ' + j.snapPaso + '°' : ''), `<button class="nxSw${j.snapPaso ? ' on' : ''}" data-snp="${j.snapPaso ? 0 : (j._snapUlt || 15)}" role="switch" aria-checked="${!!j.snapPaso}" aria-label="Imán de ángulo (tecla G)"><i></i></button>`);
       if (tp.cls === 'via' && !(j.nivelVia | 0)) h += `<h5>Unión con una avenida</h5><div class="nxU"><button data-un="centro" class="${j.unionVia !== 'lado' ? 'on' : ''}">${Ic.union(1, 92)}Al centro</button><button data-un="lado" class="${j.unionVia === 'lado' ? 'on' : ''}">${Ic.union(0, 92)}Un carril</button></div>`;
-      return h + `<h5>Cruces</h5><div class="nxHe">${her.map(([k, i, n]) => `<button data-modo="${k}" class="${mo === k ? 'on' : ''}">${li(i, 20)}<span>${n}</span></button>`).join('')}</div><div class="nxGuest"></div>` + (tp.medida && !(j.perfilesCustom || []).some((p) => p.id === tp.id) ? '<button class="nxB2" data-guarda="1">Guardar en Mis calles</button>' : '') + '<button class="nxB3" data-gota="1">Copiar una calle del mapa</button>';
+      return h + '<p class="nxNota">Rotonda, isleta, semáforo y mover cruce: toca el cruce con 🔎 Inspeccionar.</p><div class="nxGuest"></div>' + (tp.medida && !(j.perfilesCustom || []).some((p) => p.id === tp.id) ? '<button class="nxB2" data-guarda="1">Guardar en Mis calles</button>' : '') + '<button class="nxB3" data-gota="1">Copiar una calle del mapa</button>';
     },
     /* ajustes de los lotes: apartados arriba, el dibujo a la izquierda (también se toca) y a la derecha solo lo del apartado abierto */
     _zona(t) {
