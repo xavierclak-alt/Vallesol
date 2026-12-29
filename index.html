@@ -8399,6 +8399,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
     /* zapata: base de concreto más ancha y baja en el pie de cada pilar alto (se ve asentado al suelo, no clavado) */
     const pilar0 = pilar;
     pilar = (q, off, wa, wl, y0, y1, col) => {
+      if (V3.loteBajo && V3.loteBajo(q.x - q.tz * off, q.z + q.tx * off)) return; /* sin pilares sobre un lote: la viga hace el vano más largo y el edificio de abajo queda libre */
       pilar0(q, off, wa, wl, y0, y1, col);
       if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(0x8f8c84, 0)); }
     };
@@ -11311,7 +11312,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   const T = THREE, V3 = window.V3, WHITE = new T.Color(1, 1, 1);
   const pick = (R, a) => a[Math.floor(R() * a.length) % a.length];
   /* reglas del lote (pisos / parqueo / paisajismo): se fijan al empezar a generar un edificio */
-  let KP = 1, PARQ = 0, VERDE = 0, SOCIO = 0, PMIN = 0, PMAX = 0;
+  let KP = 1, PARQ = 0, VERDE = 0, SOCIO = 0, PMIN = 0, PMAX = 0, HMAX = 0; /* HMAX: altura máxima en m bajo un elevado (0 = sin tope) */
   /* límites de pisos del lote (0 = sin límite): se aplican a todo lo que calcula PK y al total de las torres */
   const PX = (v) => { if (PMAX) v = Math.min(v, PMAX); if (PMIN) v = Math.max(v, PMIN); return v; };
   const PK = (n) => PX(Math.max(1, Math.round(n * KP)));
@@ -12470,7 +12471,7 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
   };
   const rectLocal = (f, u0, u1, v0, v1) => f.rect(u0, u1, v0, v1);
   function variedad(E, lote, R, o, tabla, base) { const qp = V3.persDe(lote), pool = qp && qp.tp ? qp.tp.map((x) => x.slice()).concat([['base', qp.r ? 0.01 : 1]]) : tabla.concat((MV && MV.tipos && MV.tipos[lote.zona * 10 + lote.dens]) || []); let tot = pool.reduce((a, p) => a + p[1], 0);
-    while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; MED_OK = !qp || !qp.tp || k === qp.tp[0][0] || lote.zona === 3; /* las medidas del barrio son las de su edificio típico */ if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
+    while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; if (HMAX && k !== 'base' && k !== 'cafe' && k !== 'mercado') continue; /* bajo un elevado solo caben edificios de una planta */ MED_OK = !qp || !qp.tp || k === qp.tp[0][0] || lote.zona === 3; /* las medidas del barrio son las de su edificio típico */ if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
     return base(); }
   /* patio de tanques de los terrenos grandes de industria pesada: filas de depósitos de unos 20 m de diámetro, cada uno con su dique */
   function depositos(E, lote, R, f, v0, v1) {
@@ -12747,7 +12748,8 @@ V3.Ico = { li, iso: (k) => (ISO[k] ? ic(ISO[k]) : ''), hay: (k) => !!ISO[k], cal
       return this._conMov(lote, () => { KP = 1; PARQ = 0; VERDE = 0; SOCIO = 0; const R = V3.rng(sem), E = ctx(lote, mundo, arboles); V3.Suelos.plano(E, lote.poly, E.y0 + 0.04, V3.tint('acera', -0.06), tipo === 'gasolinera' ? V3.Suelos.PATIO : V3.Suelos.ADOQUIN); E.base(lote.poly, E.y0); if (tipo === 'granja') granja(E, lote, R); else if (!TIPOS_BAJA[tipo](E, lote, R, { fac: 'estuco', tint: WHITE, pisos: 1 })) console.error('[Vallesol] negocio sin espacio', tipo); E.cerrar(); return E; });
     },
     _generar(lote, mundo, arboles) {
-      const rg = lote.reg | 0; KP = V3.REGLAS.pisos[rg & 3][1]; PMIN = (rg >> 14) & 127; PMAX = (rg >> 21) & 127; if (PMIN && PMAX && PMIN > PMAX) PMIN = PMAX; PARQ = (rg >> 2) & 3; VERDE = (rg >> 4) & 3; SOCIO = lote.estilo | 0;
+      const rg = lote.reg | 0; KP = V3.REGLAS.pisos[rg & 3][1]; PMIN = (rg >> 14) & 127; PMAX = (rg >> 21) & 127; const lzB = V3.luzBajoLote ? V3.luzBajoLote(lote.poly) : Infinity; if (lzB < 1e8) { const mx = Math.max(1, 1 + Math.floor((lzB - 1.5 - 4.5) / 3.4)); PMAX = PMAX ? Math.min(PMAX, mx) : mx; HMAX = lzB - 1; } else HMAX = 0; /* bajo un elevado: los pisos caben bajo la losa con margen */
+      if (PMIN && PMAX && PMIN > PMAX) PMIN = PMAX; PARQ = (rg >> 2) & 3; VERDE = (rg >> 4) & 3; SOCIO = lote.estilo | 0;
       const sc = (rg >> 10) & 3, MP = (sc && sc !== lote.zona) ? V3.REGLAS.mezcla[(rg >> 12) & 3][1] : 0; let MZ = MP ? sc : 0;
       const stackM = !!MZ && lote.dens >= 2 && ((lote.zona === 1 && MZ === 2) || (lote.zona === 2 && MZ === 1)), poly0 = lote.poly; let anM = null;
       if (MZ && !stackM) { anM = planAnexo(lote, MZ, lote.dens); if (anM) lote.poly = anM.poly; else MZ = 0; }
@@ -26214,6 +26216,11 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.arboles = new V3.Arboles(this.scene); this.arboles.terrain = this.mundo;
       this.calles = new V3.Calles(this.scene, this.mundo, this.arboles);
       this.manz = new V3.Manzanas(this.mundo, this.calles);
+      /* lotes bajo vías elevadas: sin pilares sobre el lote y el edificio no sube más que la losa */
+      { const J = this; V3.loteBajo = (x, z) => !!(J.manz && J.manz.parcelaEn(x, z));
+        V3.luzBajoLote = (poly) => { const C = J.calles, M = J.mundo; if (!C || !M) return Infinity; let x0 = 1e9, x1 = -1e9, z0 = 1e9, z1 = -1e9; for (const q of poly) { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); z0 = Math.min(z0, q[1]); z1 = Math.max(z1, q[1]); }
+          let luz = Infinity; for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) { if (!V3.insidePoly(poly, x, z)) continue; const c = C.cercano(x, z, 30); if (c && c.p.bridge && c.borde <= 1.2) luz = Math.min(luz, c.p.y - 1.2 - M.heightAt(x, z)); } return luz; }; /* luz libre bajo la losa (1,2 m de canto) */
+        let firma = -1; this.manz.onChange.push(() => { const f = this.manz.parcelas.reduce((n, p) => n + (V3.luzBajoLote(p.poly) < 1e8 ? 1 : 0), 0); if (firma >= 0 && f !== firma) setTimeout(() => { try { this.calles.rebuild(true); } catch (e) { console.warn('[Vallesol] pilares', e); } }, 0); firma = f; }); }
       this.edificios = new V3.Edificios(this.scene, this.mundo, this.calles, this.manz, this.arboles);
       this.calles.bloqueado = (x, z, hw) => { for (const o of this.manz.obstaculos) if (V3.inObb(o, x, z, hw)) return true; return false; };
       this.red = !!(d.red || d.credito || (d.reg && d.reg.credito) || (!d.nueva && Array.isArray(d.edificios) && d.edificios.length > 500 && Array.isArray(d.servicios) && !d.servicios.some((q) => q && /^(eolica|solar|gas|petroleo|carbon|nuclear)$/.test(q.i)))); /* sin ninguna central y con una ciudad ya hecha: es un mapa importado */ /* ciudad importada: la red regional abastece luz, agua y drenaje mientras no tengas centrales */

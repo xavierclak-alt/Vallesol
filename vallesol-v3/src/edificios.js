@@ -6,7 +6,7 @@
   const T = THREE, V3 = window.V3, WHITE = new T.Color(1, 1, 1);
   const pick = (R, a) => a[Math.floor(R() * a.length) % a.length];
   /* reglas del lote (pisos / parqueo / paisajismo): se fijan al empezar a generar un edificio */
-  let KP = 1, PARQ = 0, VERDE = 0, SOCIO = 0, PMIN = 0, PMAX = 0;
+  let KP = 1, PARQ = 0, VERDE = 0, SOCIO = 0, PMIN = 0, PMAX = 0, HMAX = 0; /* HMAX: altura máxima en m bajo un elevado (0 = sin tope) */
   /* límites de pisos del lote (0 = sin límite): se aplican a todo lo que calcula PK y al total de las torres */
   const PX = (v) => { if (PMAX) v = Math.min(v, PMAX); if (PMIN) v = Math.max(v, PMIN); return v; };
   const PK = (n) => PX(Math.max(1, Math.round(n * KP)));
@@ -1165,7 +1165,7 @@
   };
   const rectLocal = (f, u0, u1, v0, v1) => f.rect(u0, u1, v0, v1);
   function variedad(E, lote, R, o, tabla, base) { const qp = V3.persDe(lote), pool = qp && qp.tp ? qp.tp.map((x) => x.slice()).concat([['base', qp.r ? 0.01 : 1]]) : tabla.concat((MV && MV.tipos && MV.tipos[lote.zona * 10 + lote.dens]) || []); let tot = pool.reduce((a, p) => a + p[1], 0);
-    while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; MED_OK = !qp || !qp.tp || k === qp.tp[0][0] || lote.zona === 3; /* las medidas del barrio son las de su edificio típico */ if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
+    while (pool.length) { let r = R() * tot, i = 0; for (; i < pool.length - 1; i++) { r -= pool[i][1]; if (r <= 0) break; } const [k, w] = pool.splice(i, 1)[0]; tot -= w; if (HMAX && k !== 'base' && k !== 'cafe' && k !== 'mercado') continue; /* bajo un elevado solo caben edificios de una planta */ MED_OK = !qp || !qp.tp || k === qp.tp[0][0] || lote.zona === 3; /* las medidas del barrio son las de su edificio típico */ if (k === 'base') return base(); const res = TIPOS_BAJA[k] ? TIPOS_BAJA[k](E, lote, R, o) : ALTAS[k] && ALTAS[k](E, lote, R, o, altaGeo(lote)); if (res) { if (!E.info.tipo) E.info.tipo = k; return res; } }
     return base(); }
   /* patio de tanques de los terrenos grandes de industria pesada: filas de depósitos de unos 20 m de diámetro, cada uno con su dique */
   function depositos(E, lote, R, f, v0, v1) {
@@ -1442,7 +1442,8 @@
       return this._conMov(lote, () => { KP = 1; PARQ = 0; VERDE = 0; SOCIO = 0; const R = V3.rng(sem), E = ctx(lote, mundo, arboles); V3.Suelos.plano(E, lote.poly, E.y0 + 0.04, V3.tint('acera', -0.06), tipo === 'gasolinera' ? V3.Suelos.PATIO : V3.Suelos.ADOQUIN); E.base(lote.poly, E.y0); if (tipo === 'granja') granja(E, lote, R); else if (!TIPOS_BAJA[tipo](E, lote, R, { fac: 'estuco', tint: WHITE, pisos: 1 })) console.error('[Vallesol] negocio sin espacio', tipo); E.cerrar(); return E; });
     },
     _generar(lote, mundo, arboles) {
-      const rg = lote.reg | 0; KP = V3.REGLAS.pisos[rg & 3][1]; PMIN = (rg >> 14) & 127; PMAX = (rg >> 21) & 127; if (PMIN && PMAX && PMIN > PMAX) PMIN = PMAX; PARQ = (rg >> 2) & 3; VERDE = (rg >> 4) & 3; SOCIO = lote.estilo | 0;
+      const rg = lote.reg | 0; KP = V3.REGLAS.pisos[rg & 3][1]; PMIN = (rg >> 14) & 127; PMAX = (rg >> 21) & 127; const lzB = V3.luzBajoLote ? V3.luzBajoLote(lote.poly) : Infinity; if (lzB < 1e8) { const mx = Math.max(1, 1 + Math.floor((lzB - 1.5 - 4.5) / 3.4)); PMAX = PMAX ? Math.min(PMAX, mx) : mx; HMAX = lzB - 1; } else HMAX = 0; /* bajo un elevado: los pisos caben bajo la losa con margen */
+      if (PMIN && PMAX && PMIN > PMAX) PMIN = PMAX; PARQ = (rg >> 2) & 3; VERDE = (rg >> 4) & 3; SOCIO = lote.estilo | 0;
       const sc = (rg >> 10) & 3, MP = (sc && sc !== lote.zona) ? V3.REGLAS.mezcla[(rg >> 12) & 3][1] : 0; let MZ = MP ? sc : 0;
       const stackM = !!MZ && lote.dens >= 2 && ((lote.zona === 1 && MZ === 2) || (lote.zona === 2 && MZ === 1)), poly0 = lote.poly; let anM = null;
       if (MZ && !stackM) { anM = planAnexo(lote, MZ, lote.dens); if (anM) lote.poly = anM.poly; else MZ = 0; }
