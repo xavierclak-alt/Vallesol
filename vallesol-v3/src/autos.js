@@ -493,7 +493,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       fx.sueltos(); fx.fin(); this._aparcar(0.05);
       this.mod.forEach((m, i) => [m.cerca, m.lejos].forEach((o, q) => V3.sube(o, cnt[i][q])));
       const G = V3.Gente, sub = !!(this.j.transporte && this.j.transporte.vista === 'subte'); G.ini(this.scene); G.xray(sub);
-      if (!sub) for (const p of this.peds) { if (p.tun) continue; const dx = p.x - cam.x, dz = p.z - cam.z; if (dx * dx + dz * dz > 360000 || !V3.Vista.ve(p.x, p.y || 0, p.z, 12)) continue; G.fig(p, dx * dx + dz * dz + cam.y * cam.y > 14400); }
+      if (!sub) for (const p of this.peds) { if (p.tun) continue; const dx = p.x - cam.x, dz = p.z - cam.z; if (dx * dx + dz * dz > 360000 || !V3.Vista.ve(p.x, p.y || 0, p.z, 12)) continue; G.fig(p, G.lod(p, dx * dx + dz * dz + cam.y * cam.y)); }
       if (V3.Estaciones && V3.Estaciones.gente) V3.Estaciones.gente(G, cam); /* pasajeros en paradas y estaciones */
       if (!sub && V3.Obras && V3.Obras.gente) V3.Obras.gente(G, cam); /* obreros de las obras */
       if (!sub) V3.Ciud.gente(G); /* la persona que se sigue */

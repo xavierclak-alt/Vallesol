@@ -82,7 +82,7 @@ Un auditor automático revisa piezas que flotan, edificios fuera del lote, enter
 - **Obras:** un edificio nuevo pasa por 6 fases con grúa, andamios y camiones.
 
 ## 7. La vida encima
-Sobre todo esto circulan **autos, buses, trenes, peatones y ciclistas**, también generados: los peatones son figuras articuladas de 11 tipos, con perros y cochecitos que entran a los edificios. Los vehículos usan 15 modelos, con luces y sirenas.
+Sobre todo esto circulan **autos, buses, trenes, peatones y ciclistas**, también generados: los peatones son figuras articuladas de 11 tipos, con perros y cochecitos que entran a los edificios; de cerca usan un modelo detallado y de lejos figuras planas que el propio juego dibuja al empezar (ver Novedades). Los vehículos usan 15 modelos, con luces y sirenas.
 
 ## 8. Qué se guarda
 La partida guarda solo lo que decidiste (calles, lotes, reglas, servicios, líneas) más el estado de la simulación. El resto se **regenera al cargar**, por eso una versión nueva del juego puede cambiar el aspecto de una ciudad guardada.

@@ -10,6 +10,7 @@
   const PELO = [0x15110e, 0x2a1c12, 0x4a2e1a, 0x8a5a2b, 0xc9a060, 0xa8421f, 0x8a8a88, 0xe8e6e0].map(C);
   const CAMISA = [0xc9302c, 0x2c5fa8, 0xe8e8e8, 0x3d7a4a, 0xd9b13b, 0x7a4a8a, 0x2a2d31, 0xe07a30, 0x4fa3b8, 0xd96a8a, 0x8fb04a, 0x5a6a7a].map(C);
   const PANT = [0x2f4a78, 0x1f2226, 0x8a7a5a, 0x6a6a6e, 0x4a3a2c, 0x3a4a3a, 0x7a8aa8].map(C);
+  const ABRIGO = [0x3a3a40, 0x5a6a7a, 0x6a4a3a, 0x2a2d31, 0x8a7a5a].map(C);
   const TRAJE = [0x23262c, 0x2e3a52, 0x4a4a4e, 0x3a2e2a].map(C);
   const BICI = [0xc9302c, 0x2c5fa8, 0x2a2d31, 0x3d7a4a, 0xe07a30, 0xe8e8e8].map(C);
   const PERRO = [0x6e4a2a, 0x1c1a18, 0xe6dccb, 0xb88a4a, 0x8a8480, 0x9a5a2a].map(C);
@@ -39,18 +40,49 @@
       q = [v(re * c0, re * s0, -hz, 0, 0, -1), v(re * c1, re * s1, -hz, 0, 0, -1), v(ri * c1, ri * s1, -hz, 0, 0, -1), v(ri * c0, ri * s0, -hz, 0, 0, -1)]; I.push(q[0], q[2], q[3], q[0], q[1], q[2]); }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(Cc, 3)); g.setIndex(I); return g;
   }
+
+  /* piezas redondeadas: elipsoides y troncos de cono unidos en una sola geometría con color por vértice */
+  const _m4 = new T.Matrix4();
+  function unir(list) {
+    const P = [], N = [], Cc = [], I = []; let n = 0;
+    for (const [g0, sx, sy, sz, cx, cy, cz, c] of list) {
+      const g = g0.clone(); g.applyMatrix4(_m4.makeScale(sx, sy, sz).setPosition(cx, cy, cz)); const p = g.attributes.position.array, nn = g.attributes.normal.array, ix = g.index.array, col = c || [1, 1, 1];
+      for (let i = 0; i < p.length; i += 3) { P.push(p[i], p[i + 1], p[i + 2]); N.push(nn[i], nn[i + 1], nn[i + 2]); Cc.push(col[0], col[1], col[2]); }
+      for (let i = 0; i < ix.length; i++) I.push(ix[i] + n); n += p.length / 3; g.dispose();
+    }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(Cc, 3)); g.setIndex(I); return g;
+  }
+  const ESF = new T.SphereGeometry(1, 12, 9), CAPA = new T.SphereGeometry(1, 12, 6, 0, Math.PI * 2, 0, Math.PI * 0.5), CIL = (a, b, h, seg) => { const g = new T.CylinderGeometry(a, b, h, seg || 10); return g; };
+  const esf = (rx, ry, rz, x, y, z, c) => [ESF, rx, ry, rz, x, y, z, c];
+  /* tronco de cono que cuelga desde su origen hacia abajo (miembros) */
+  const cuelga = (r0, r1, len, x, z, c) => { const g = CIL(r0, r1, len, 9); g.translate(0, -len / 2, 0); return [g, 1, 1, 1, x || 0, 0, z || 0, c]; };
+  const OJO = [0.06, 0.05, 0.045];
   const ZAP = [0.22, 0.22, 0.24];
   const GEO = {
-    cab: cajas([[-0.1, 0.1, 0, 0.23, -0.09, 0.09]]),
-    pel: cajas([[-0.105, 0.105, 0.17, 0.27, -0.095, 0.095], [-0.115, -0.05, 0.02, 0.2, -0.095, 0.095]]),
-    pelL: cajas([[-0.125, -0.05, -0.26, 0.2, -0.105, 0.105]]),
-    tor: cajas([[-0.12, 0.12, 0, 0.6, -0.2, 0.2]]),
+    cab: unir([esf(0.094, 0.115, 0.087, 0, 0.118, 0), esf(0.075, 0.07, 0.074, 0.012, 0.05, 0), esf(0.017, 0.026, 0.018, 0.09, 0.092, 0), esf(0.014, 0.02, 0.02, 0.083, 0.07, 0), esf(0.019, 0.032, 0.014, -0.004, 0.115, -0.088), esf(0.019, 0.032, 0.014, -0.004, 0.115, 0.088),
+      esf(0.011, 0.006, 0.03, 0.084, 0.153, -0.037, [0.14, 0.1, 0.08]), esf(0.011, 0.006, 0.03, 0.084, 0.153, 0.037, [0.14, 0.1, 0.08]), esf(0.009, 0.005, 0.03, 0.082, 0.047, 0, [0.5, 0.2, 0.2])]),
+    ojos: unir([esf(0.009, 0.0105, 0.0125, 0.084, 0.123, -0.037), esf(0.009, 0.0105, 0.0125, 0.084, 0.123, 0.037), esf(0.0085, 0.0085, 0.0085, 0.0905, 0.123, -0.037, [0.12, 0.08, 0.05]), esf(0.0085, 0.0085, 0.0085, 0.0905, 0.123, 0.037, [0.12, 0.08, 0.05])]),
+    barba: unir([esf(0.078, 0.07, 0.08, 0.008, 0.045, 0), esf(0.014, 0.018, 0.04, 0.083, 0.07, 0)]),
+    rizo: unir([esf(0.125, 0.12, 0.12, -0.02, 0.15, 0)]),
+    mono: unir([esf(0.045, 0.045, 0.045, -0.1, 0.19, 0)]),
+    col: unir([[(() => { const g = CIL(0.058, 0.066, 0.035, 10); g.translate(0, 0.0, 0); return g; })(), 1, 1, 1, 0, 0, 0]]),
+    cint: unir([[(() => { const g = CIL(1, 1, 0.035, 14); return g; })(), 0.098, 1, 0.168, 0, 0, 0]]),
+    pel: unir([[CAPA, 0.1, 0.11, 0.094, -0.012, 0.148, 0], esf(0.075, 0.095, 0.088, -0.04, 0.105, 0)]),
+    pelL: unir([esf(0.06, 0.21, 0.1, -0.08, -0.04, 0)]),
+    tor: unir([[(() => { const g = CIL(1, 0.86, 0.54, 16); g.translate(0, 0.27, 0); return g; })(), 0.104, 1, 0.178, 0, 0, 0], esf(0.098, 0.05, 0.195, 0, 0.535, 0), esf(0.1, 0.075, 0.158, 0, 0.03, 0)]),
     pie: cajas([[-0.09, 0.09, -0.74, 0, -0.085, 0.085], [-0.09, 0.17, -0.85, -0.74, -0.085, 0.085, ZAP]]),
     bra: cajas([[-0.06, 0.06, -0.58, 0.03, -0.06, 0.06]]),
-    muslo: cajas([[-0.095, 0.095, -0.42, 0.02, -0.09, 0.09]]), pant: cajas([[-0.075, 0.075, -0.36, 0, -0.075, 0.075]]), zap: cajas([[-0.07, 0.2, -0.075, 0, -0.08, 0.08]]),
-    brazoA: cajas([[-0.055, 0.055, -0.3, 0.035, -0.055, 0.055]]), ante: cajas([[-0.048, 0.048, -0.27, 0, -0.048, 0.048]]), mano: cajas([[-0.04, 0.04, -0.1, 0, -0.04, 0.04]]), cuello: cajas([[-0.04, 0.04, 0, 0.08, -0.04, 0.04]]),
-    fal: cajas([[-0.15, 0.15, -0.34, 0, -0.22, 0.22]]),
-    casco: cajas([[-0.12, 0.12, 0.19, 0.3, -0.11, 0.11], [0, 0.17, 0.19, 0.215, -0.11, 0.11]]),
+    muslo: unir([cuelga(0.1, 0.075, 0.42), esf(0.1, 0.1, 0.1, 0, 0, 0), esf(0.076, 0.076, 0.076, 0, -0.42, 0)]),
+    pant: unir([cuelga(0.07, 0.05, 0.36), esf(0.07, 0.07, 0.07, 0, 0, 0)]),
+    zap: unir([esf(0.14, 0.042, 0.072, 0.065, -0.042, 0, [0.22, 0.22, 0.24]), esf(0.06, 0.05, 0.062, -0.02, -0.05, 0, [0.16, 0.16, 0.18])]),
+    brazoA: unir([cuelga(0.056, 0.046, 0.3), esf(0.062, 0.062, 0.062, 0, 0, 0)]),
+    ante: unir([cuelga(0.046, 0.036, 0.27), esf(0.047, 0.047, 0.047, 0, 0, 0)]),
+    mano: unir([esf(0.036, 0.052, 0.03, 0, -0.045, 0)]),
+    cuello: unir([[(() => { const g = CIL(0.04, 0.046, 0.1, 8); g.translate(0, 0.04, 0); return g; })(), 1, 1, 1, 0, 0, 0]]),
+    fal: unir([[(() => { const g = CIL(0.16, 0.27, 0.34, 14); g.translate(0, -0.17, 0); return g; })(), 1, 1, 0.85, 0, 0, 0]]),
+    abr: unir([[(() => { const g = CIL(0.16, 0.215, 0.88, 14); g.translate(0, 0.1, 0); return g; })(), 0.75, 1, 1.2, 0, 0, 0]]),
+    gorra: unir([esf(0.105, 0.075, 0.098, -0.005, 0.2, 0), esf(0.09, 0.012, 0.08, 0.12, 0.192, 0)]),
+    casco: unir([esf(0.115, 0.09, 0.115, 0, 0.2, 0), [(() => { const g = CIL(0.15, 0.15, 0.015, 14); g.translate(0.02, 0.18, 0); return g; })(), 1, 1, 1, 0, 0, 0]]),
     moch: cajas([[-0.2, -0.12, 0.04, 0.5, -0.14, 0.14]]),
     mochG: cajas([[-0.26, -0.12, 0.0, 0.62, -0.19, 0.19]]),
     malet: cajas([[-0.1, 0.1, -0.3, -0.02, -0.03, 0.03]]),
@@ -63,11 +95,19 @@
     corr: cajas([[0, 1, -0.006, 0.006, -0.006, 0.006]]),
     coche: cajas([[-0.3, 0.35, 0.3, 0.42, -0.2, 0.2], [-0.3, -0.26, 0.42, 0.82, -0.2, 0.2], [-0.3, 0.2, 0.7, 0.82, -0.2, 0.2], [-0.35, -0.3, 0.42, 0.95, -0.17, 0.17, [0.2, 0.2, 0.2]], [-0.28, -0.2, 0.08, 0.32, -0.23, -0.2, [0.15, 0.15, 0.15]], [-0.28, -0.2, 0.08, 0.32, 0.2, 0.23, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, -0.23, -0.2, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, 0.2, 0.23, [0.15, 0.15, 0.15]]]),
   };
-  const CAP = { cab: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4, pcuerpo: 1, ppata: 4, corr: 1, coche: 1 };
+  const CAP = { cab: 1, ojos: 1, barba: 1, rizo: 1, mono: 1, col: 1, cint: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4, pcuerpo: 1, ppata: 4, corr: 1, coche: 1 };
   const MAXF = V3.Perfil.ligero ? 300 : 800; /* APK: menos gente a la vez */
 
   /* ---------- tipos de persona ----------
      s = escala, vel = factor de velocidad, cad = pasos por metro (cadencia), w = frecuencia al aparecer */
+  /* modelo real (CC0): una pieza por sexo × pose × región de color */
+  const RMOD = ['cam', 'ant', 'pan', 'piel', 'pelo', 'zap'];
+  if (V3.GenteDatos) for (const sx of ['m', 'f']) for (let po = 0; po < 5; po++) for (const r of RMOD) {
+    const bin = atob(V3.GenteDatos[sx][r][po]), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    const q = new Int16Array(u.buffer), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] * 0.4167 / 5000;
+    const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(p, 3)); ge.computeVertexNormals();
+    const col = new Float32Array(p.length).fill(1); ge.setAttribute('color', new T.BufferAttribute(col, 3)); GEO['h' + sx + po + r] = ge; CAP['h' + sx + po + r] = 1;
+  }
   const PERF = {
     adulto: { w: 24, s: 1, vel: 1, cad: 4.4 }, ofi: { w: 11, s: 1, vel: 1.1, cad: 4.4 }, estu: { w: 9, s: 0.94, vel: 1.05, cad: 4.6 }, nino: { w: 7, s: 0.6, vel: 0.9, cad: 6.4 },
     anc: { w: 8, s: 0.95, vel: 0.62, cad: 5.0 }, dep: { w: 6, s: 1, vel: 2.1, cad: 2.7 }, obr: { w: 4, s: 1.02, vel: 1, cad: 4.4 }, tur: { w: 4, s: 1, vel: 0.8, cad: 4.6 },
@@ -80,6 +120,10 @@
     let t = 'adulto'; if (forz) t = forz; else if (esBici) t = 'bici'; else { const W = LISTA.map((k) => PERF[k].w * (V3.Etapas ? V3.Etapas.peso(k) : 1)); let r = rnd() * W.reduce((a, b) => a + b, 0); for (let q = 0; q < LISTA.length; q++) { const k = LISTA[q]; r -= W[q]; if (r <= 0) { t = k; break; } } }
     const P = PERF[t], gen = rnd() < 0.5 ? 1 : 0, an = t === 'anc';
     const look = { gen, piel: pick(PIEL), pelo: an ? (rnd() < 0.7 ? PELO[6 + (rnd() * 2 | 0)] : pick(PELO)) : pick(PELO), cam: pick(CAMISA), pan: pick(PANT), fal: gen && rnd() < 0.4 && t !== 'dep', mang: rnd() < 0.55, largo: gen && rnd() < 0.55, tel: rnd() < 0.32, zap: pick(ZAPATO), corto: rnd() < 0.18, sd: rnd() * 100, paso: 0.9 + rnd() * 0.2, k: 0.94 + rnd() * 0.12, acc: pick(CAMISA), bici: pick(BICI), perro: pick(PERRO), coche: pick(CARRO) };
+    look.pein = gen ? pick(['l', 'l', 'c', 'm', 'r']) : pick(['c', 'c', 'c', 'k', 'r']); if (t === 'anc' && !gen && rnd() < 0.4) look.pein = 'k'; look.largo = look.pein === 'l' || look.pein === 'm';
+    look.barba = !gen && look.pein !== 'k' && (t === 'adulto' || t === 'tur' || t === 'anc' || t === 'obr') && rnd() < 0.28; look.amb = 0.7 + rnd() * 0.6; look.inc = (rnd() - 0.4) * 0.07; look.cb = (rnd() - 0.5) * 0.16;
+    look.gorra = (t === 'adulto' || t === 'estu' || t === 'dep' || t === 'tur') && rnd() < 0.13 ? pick(CAMISA) : null;
+    look.abr = (t === 'anc' && rnd() < 0.4) || (t === 'ofi' && rnd() < 0.28) || (t === 'adulto' && rnd() < 0.07) ? pick(ABRIGO) : null;
     if (t === 'ofi') { look.cam = pick(TRAJE); look.pan = look.cam; look.mang = true; }
     if (t === 'dep') { look.cam = pick(CAMISA); look.pan = pick([NEGRO, PANT[0], PANT[3]]); look.mang = false; look.fal = false; }
     if (t === 'obr') { look.cam = NARANJA; look.pan = pick([PANT[0], PANT[3], PANT[1]]); look.mang = true; look.gen = 0; look.largo = false; look.fal = false; }
@@ -96,46 +140,55 @@
   /* ---------- dibujo: una InstancedMesh por pieza ---------- */
   const lam = new T.MeshLambertMaterial({ vertexColors: true });
   let S = null;
-  function crear(scene) {
-    S = {}; for (const k in GEO) { const m = new T.InstancedMesh(GEO[k], lam, CAP[k] * MAXF); m.frustumCulled = false; m.count = 0; m.castShadow = k !== 'corr' && k !== 'rad'; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.setColorAt(0, BLANCO); m.userData.gente = 1; m.renderOrder = 4; scene.add(m); S[k] = { m, n: 0, cap: CAP[k] * MAXF, a: m.instanceMatrix.array }; }
+  function crear(scene, maxf) {
+    const R = {}, mf = maxf || MAXF; for (const k in GEO) { const m = new T.InstancedMesh(GEO[k], lam, CAP[k] * mf); m.frustumCulled = false; m.count = 0; m.castShadow = k !== 'corr' && k !== 'rad'; m.instanceMatrix.setUsage(T.DynamicDrawUsage); m.setColorAt(0, BLANCO); m.userData.gente = 1; m.renderOrder = 4; scene.add(m); R[k] = { m, n: 0, cap: CAP[k] * mf, a: m.instanceMatrix.array }; }
+    return R;
   }
-  let fx = 1, fz = 0, bx = 0, by = 0, bz = 0, bk = 1;
+  let fx = 1, fz = 0, bx = 0, by = 0, bz = 0, bk = 1, pase = 0, nCerca = 0;
+  const MT = new T.Color(1, 0, 0), MP = new T.Color(0, 1, 0), MS = new T.Color(0, 0, 1), NEGRO0 = new T.Color(0, 0, 0), WHT = new T.Color(1, 1, 1), HEL = new T.Color(0.9, 0.72, 0.35); /* colores-máscara del horneado: camisa, pantalón y piel */
   /* escribe una pieza: desplazamiento local (ox adelante, oy arriba, oz derecha), giro a sobre el eje lateral, escalas, color */
   function put(k, ox, oy, oz, a, col, sx, sy, sz) {
     const s = S[k]; if (!s || s.n >= s.cap) return; const i = s.n++, c = Math.cos(a), si = Math.sin(a), A = s.a, o = i * 16; sx = (sx || 1) * bk; sy = (sy || 1) * bk; sz = (sz || 1) * bk;
     A[o] = c * fx * sx; A[o + 1] = si * sx; A[o + 2] = c * fz * sx; A[o + 3] = 0; A[o + 4] = -si * fx * sy; A[o + 5] = c * sy; A[o + 6] = -si * fz * sy; A[o + 7] = 0; A[o + 8] = -fz * sz; A[o + 9] = 0; A[o + 10] = fx * sz; A[o + 11] = 0;
-    A[o + 12] = bx + bk * (ox * fx - oz * fz); A[o + 13] = by + bk * oy; A[o + 14] = bz + bk * (ox * fz + oz * fx); A[o + 15] = 1; if (col) s.m.setColorAt(i, col);
+    A[o + 12] = bx + bk * (ox * fx - oz * fz); A[o + 13] = by + bk * oy; A[o + 14] = bz + bk * (ox * fz + oz * fx); A[o + 15] = 1;
+    if (col) { if (pase) col = pase === 1 ? (col === MT || col === MP || col === MS ? col : NEGRO0) : (col === MT || col === MP || col === MS ? WHT : col); s.m.setColorAt(i, col); }
   }
   const rx = (x, y, a) => x * Math.cos(a) - y * Math.sin(a), ry = (x, y, a) => x * Math.sin(a) + y * Math.cos(a);
-  function ini(scene) { if (!S || !S.cab.m.parent) { if (S) for (const k in S) S[k].m.removeFromParent(); crear(scene); } for (const k in S) S[k].n = 0; }
-  function fin() { for (const k in S) { const s = S[k]; V3.sube(s.m, s.n); } }
+  function ini(scene) {
+    if (!S || !S.cab.m.parent) { if (S) for (const k in S) S[k].m.removeFromParent(); S = crear(scene); } for (const k in S) S[k].n = 0;
+    nCerca = 0; if (!SPR) sprInit(); if (SPR.m && !SPR.m.parent) scene.add(SPR.m); if (!SPR.listo) hornea(SPR.lig ? 40 : 70); SPR.n = 0;
+  }
+  function fin() { for (const k in S) { const s = S[k]; V3.sube(s.m, s.n); } sprFin(); }
 
   /* f = { x, y, z, hx, hz, ph, mv, tipo, look, pose } ; pose: undefined | 'martillar' | 'cargar' | 'pintar' | 'mirar' */
   /* sistema de ejes: giro del cuerpo alrededor de la vertical (torsión de cadera y hombros, cabeza que mira) */
   let f0x = 1, f0z = 0; const yaw = (a) => { const c = Math.cos(a), s2 = Math.sin(a); fx = f0x * c - f0z * s2; fz = f0x * s2 + f0z * c; };
-  const MUSLO = 0.42, LPANT = 0.36, ZPIE = 0.07, BRA = 0.3, ANTE = 0.27;
+  const MUSLO = 0.46, LPANT = 0.4, ZPIE = 0.07, BRA = 0.3, ANTE = 0.27;
   function fig(f, lejos) {
-    const P = PERF[f.tipo] || PERF.adulto, L = f.look, hl = Math.hypot(f.hx, f.hz) || 1; f0x = f.hx / hl; f0z = f.hz / hl; fx = f0x; fz = f0z; bx = f.x; by = f.y; bz = f.z; bk = P.s * L.k;
-    const mv = f.mv, run = f.tipo === 'dep', nino = f.tipo === 'nino', anc = f.tipo === 'anc', ph = f.ph, hs = nino ? 1.3 : 1, ancho = L.gen ? 0.9 : 1.04, ps = f.pose;
+    const P = PERF[f.tipo] || PERF.adulto, L = f.look, hl = Math.hypot(f.hx, f.hz) || 1; f0x = f.hx / hl; f0z = f.hz / hl; fx = f0x; fz = f0z; bx = f.x; by = f.y; bz = f.z; bk = f.bake ? 1 : P.s * L.k;
+    const mv = f.mv, run = f.tipo === 'dep', nino = f.tipo === 'nino', anc = f.tipo === 'anc', ph = f.ph, hs = nino ? 1.3 : 0.92, ancho = L.gen ? 0.82 : 0.94, ps = f.pose;
     if (f.tipo === 'bici') return bici(f, L, ph, mv, ancho);
-    if (lejos) { /* de lejos bastan cinco piezas: dos piernas que andan, torso, cabeza y pelo */
+    if (lejos && !f.bake && sprite(f, P)) return; /* de media distancia a lejos: figura plana horneada desde este mismo modelo */
+    if (lejos) { /* sin figura plana (perro, cochecito, ciclista…) bastan cinco piezas: dos piernas que andan, torso, cabeza y pelo */
       const g2 = Math.sin(ph) * (run ? 0.8 : 0.45) * mv; put('pie', 0, 0.85, -0.1, g2, L.pan); put('pie', 0, 0.85, 0.1, -g2, L.pan); put('tor', 0, 0.85, 0, 0, f.tipo === 'obr' ? NARANJA : L.cam, 1, 1, ancho * 1.25); put('cab', 0, 1.5, 0, 0, L.piel, hs, hs, hs); put(f.tipo === 'obr' ? 'casco' : 'pel', 0, 1.5, 0, 0, f.tipo === 'obr' ? AMARILLO : L.pelo, hs, hs, hs); return; }
     /* marcha: muslo que oscila, rodilla que se dobla al avanzar la pierna, pie que se levanta; el cuerpo sube y baja según la pierna más estirada */
     const amp = (run ? 0.95 : nino ? 0.5 : anc ? 0.3 : 0.44) * mv * L.paso, flx = (run ? 1.3 : anc ? 0.45 : 0.8) * mv, quieto = Math.sin(f.ph * 0.2 + L.sd) * 0.025 * (1 - mv);
     const pierna = (q) => { const a1 = Math.sin(q) * amp + quieto * (q > ph + 1 ? 1 : -1), a2 = -((0.1 * mv) + flx * Math.max(0, Math.cos(q))) ; return [a1, a2, MUSLO * Math.cos(a1) + LPANT * Math.cos(a1 + a2) + ZPIE]; };
-    const LI = pierna(ph), LD = pierna(ph + Math.PI), y = Math.max(LI[2], LD[2]);
+    const usa = !!(V3.GenteDatos && GEO.hm0cam), LI = pierna(ph), LD = pierna(ph + Math.PI), y = usa ? 0.833 : Math.max(LI[2], LD[2]);
     let lean = anc ? -0.14 : run ? -0.2 * mv : -0.03 * mv, tw = Math.sin(ph) * (run ? 0.22 : 0.12) * mv; /* torsión del torso opuesta a la cadera */
-    const tc = f.tipo === 'obr' ? NARANJA : L.cam, corto = L.corto && f.tipo !== 'obr' && f.tipo !== 'ofi', pc = L.pan;
+    lean += L.inc || 0; const hl4 = lean * 0.4 + (L.cb || 0), amb = L.amb || 1;
+    const tc = f.tipo === 'obr' && !f.bake ? NARANJA : L.cam, corto = L.corto && f.tipo !== 'obr' && f.tipo !== 'ofi', pc = L.pan;
     /* piernas con la cadera girada al contrario del torso */
+    if (!usa) {
     yaw(-tw * 0.6);
     for (const [pl, z] of [[LI, -0.1 * ancho], [LD, 0.1 * ancho]]) {
       const [a1, a2] = pl, kx = rx(0, -MUSLO, a1), ky = ry(0, -MUSLO, a1), t2 = a1 + a2, axx = kx + rx(0, -LPANT, t2), ayy = ky + ry(0, -LPANT, t2);
       put('muslo', 0, y, z, a1, pc); put('pant', kx, y + ky, z, t2, corto ? L.piel : pc); put('zap', axx, y + ayy, z, -t2 * 0.55 + 0.05, L.zap);
     }
     if (L.fal && f.tipo !== 'obr') put('fal', 0, y + 0.03, 0, 0, L.cam);
-    yaw(tw);
+    yaw(tw); }
     /* brazos: oscilan al contrario de la pierna del mismo lado; el codo se dobla al ir hacia adelante */
-    let bD = -LD[0] * 1.15, bI = -LI[0] * 1.15, eD = 0.12 * mv + Math.max(0, bD) * 0.9, eI = 0.12 * mv + Math.max(0, bI) * 0.9;
+    let bD = -LD[0] * 1.15 * amb, bI = -LI[0] * 1.15 * amb, eD = 0.12 * mv + Math.max(0, bD) * 0.9, eI = 0.12 * mv + Math.max(0, bI) * 0.9;
     if (ps === 'martillar') { const g = Math.sin(ph * 1.6); bD = -1.0 + g * 0.8; eD = 1.1 - g * 0.5 + 0.2; bI = 0.5; eI = 0.7; lean = -0.14 + g * 0.05; }
     else if (ps === 'cargar') { bD = bI = 0.55; eD = eI = 1.1; lean = 0.06; }
     else if (ps === 'pintar') { const g = Math.sin(ph * 0.9); bD = 1.3 + g * 0.35; eD = 0.4; bI = 0.1; eI = 0.3; lean = -0.06; }
@@ -144,16 +197,28 @@
     else if (mv < 0.3) { bD = bI = Math.sin(ph * 0.3 + L.sd) * 0.04; eD = eI = 0.12; }
     if (f.tipo === 'coche') { bD = bI = 0.5; eD = eI = 0.55; }
     const cx = rx(0, 0.58, lean), cy = y + ry(0, 0.58, lean), mang = (L.mang || f.tipo === 'obr') ? tc : L.piel, hand = [];
-    put('tor', 0, y, 0, lean, tc, 1, 1, ancho);
+    let hy, hxx;
+    if (usa) { /* modelo real: pose según la fase del paso; cadera a 0,83 m */
+      const cic = (((ph % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2), po = mv < 0.3 ? 0 : 1 + ((cic * 4) | 0) % 4, pre = 'h' + (L.gen ? 'f' : 'm') + po, top = L.abr && !f.bake ? L.abr : tc;
+      yaw(tw * 0.5);
+      put(pre + 'cam', 0, y, 0, lean, top); put(pre + 'ant', 0, y, 0, lean, (L.mang || f.tipo === 'obr' || L.abr) ? top : L.piel); put(pre + 'pan', 0, y, 0, lean, L.pan);
+      put(pre + 'piel', 0, y, 0, lean, L.piel); put(pre + 'pelo', 0, y, 0, lean, L.pelo); put(pre + 'zap', 0, y, 0, lean, L.zap);
+      for (const [b, z] of [[bI, -0.24], [bD, 0.24]]) { const a1 = b + lean; hand.push([0.55 * Math.sin(a1), y + 0.65 - 0.55 * Math.cos(a1), z]); }
+      hy = y + ry(0, 0.8, lean) - 0.118; hxx = rx(0, 0.8, lean) + 0.01;
+      if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
+    } else {
+    put('tor', 0, y, 0, lean, tc, 1, 1, ancho); if (L.abr) put('abr', 0, y, 0, lean, L.abr, 1, 1, ancho);
     for (const [b, e, z] of [[bI, eI, -0.26 * ancho], [bD, eD, 0.26 * ancho]]) {
       const a1 = b + lean, a2 = a1 + e, ex = cx + rx(0, -BRA, a1), ey = cy + ry(0, -BRA, a1), wx = ex + rx(0, -ANTE, a2), wy = ey + ry(0, -ANTE, a2);
       put('brazoA', cx, cy, z, a1, f.tipo === 'obr' || L.mang || true ? tc : L.piel); put('ante', ex, ey, z, a2, mang); put('mano', wx, wy, z, a2, L.piel); hand.push([wx, wy - 0.05, z]);
     }
-    const hx2 = rx(0, 0.6, lean), hy2 = y + ry(0, 0.6, lean); put('cuello', hx2 - 0.01, hy2, 0, lean * 0.5, L.piel);
+    const hx2 = rx(0, 0.6, lean), hy2 = y + ry(0, 0.6, lean); put('cuello', hx2 - 0.01, hy2, 0, lean * 0.5, L.piel); if (!L.abr) put('col', hx2 - 0.008, hy2 + 0.005, 0, lean * 0.5, tc); if (!L.fal && !L.abr && !corto) put('cint', 0, y + 0.02, 0, lean, NEGRO, 1, 1, ancho);
     /* cabeza: acompaña el giro del torso y mira alrededor cuando está quieto */
     const mira = Math.sin(ph * 0.17 + L.sd) * 0.6 * (1 - mv) + Math.sin(ph * 0.4 + L.sd) * 0.08; yaw(tw + mira);
-    const hy = hy2 + 0.07, hxx = hx2 + 0.01; put('cab', hxx, hy, 0, lean * 0.4, L.piel, hs, hs, hs); put('pel', hxx, hy, 0, lean * 0.4, L.pelo, hs, hs, hs); if (L.largo) put('pelL', hxx, hy, 0, lean * 0.4, L.pelo, hs, hs, hs);
-    if (f.tipo === 'obr') put('casco', hxx, hy, 0, lean * 0.4, AMARILLO);
+    hy = hy2 + 0.07; hxx = hx2 + 0.01; put('cab', hxx, hy, 0, hl4, L.piel, hs, hs, hs); put('ojos', hxx, hy, 0, hl4, f.bake ? BLANCO : BLANCO, hs, hs, hs);
+    if (L.pein === 'r') put('rizo', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); else if (L.pein !== 'k') put('pel', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.pein === 'm') put('mono', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.largo) put('pelL', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.barba) put('barba', hxx, hy, 0, hl4, L.pelo, hs, hs, hs);
+    if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
+    }
     yaw(tw);
     if (f.tipo === 'estu' || f.tipo === 'tur' || (nino && L.tel)) put(f.tipo === 'tur' ? 'mochG' : 'moch', 0, y + 0.04, 0, lean, L.acc);
     const hD = hand[1], hI = hand[0];
@@ -226,7 +291,95 @@
     }
   }
 
+
+  /* ---------- figuras planas (media y larga distancia) ----------
+     El juego las hornea él mismo al empezar, a partir del modelo detallado de arriba: por cada forma de persona (tipo × género × pelo largo), 8 direcciones y
+     4 pasos + 1 parado. Se guardan en dos imágenes: una con la luz y los colores propios (zapatos, pelo) y otra con cuánto de cada pixel es camisa, pantalón
+     o piel; así cada peatón se tiñe con su propia ropa y piel. No se cargan imágenes de fuera. */
+  const FORMAS = ['adulto', 'ofi', 'estu', 'nino', 'anc', 'dep', 'obr', 'tur'], NF = FORMAS.length * 4, CEL = 40, SW = 1.15, SH = 2.3, SY0 = -0.15;
+  let SPR = null;
+  const ligero = () => !!(V3.Perfil && V3.Perfil.ligero);
+  /* en el APK (táctil) o con calidad Baja: figuras más chicas, menos modelos detallados y menos figuras a la vez */
+  function cfg() { const l = ligero(); return l ? { lig: 1, cw: 24, cerca2: 28 * 28, maxCerca: 45, cap: 700 } : { lig: 0, cw: 32, cerca2: 45 * 45, maxCerca: 150, cap: 1800 }; }
+  function sprInit() {
+    const c = cfg(), cw = c.cw, ch = cw * 2, cols = 64, total = NF * CEL, rows = Math.ceil(total / cols);
+    SPR = Object.assign(c, { ch, cols, rows, W: cols * cw, H: rows * ch, total, i: 0, listo: false, n: 0, m: null });
+    const cap = c.cap, g = new T.PlaneGeometry(1, 1); g.translate(0, 0.5, 0);
+    const at = (nm, k) => { const a = new T.InstancedBufferAttribute(new Float32Array(cap * k), k); a.setUsage(T.DynamicDrawUsage); g.setAttribute(nm, a); return a; };
+    SPR.A = { pos: at('iPos', 3), tam: at('iTam', 2), cel: at('iCel', 4), top: at('iTop', 3), pan: at('iPan', 3), piel: at('iPiel', 3) };
+    SPR.mat = new T.ShaderMaterial({
+      uniforms: { uA: { value: null }, uB: { value: null }, uCam: { value: new T.Vector3() }, uLuz: { value: new T.Color(1, 1, 1) }, uFogC: { value: new T.Color() }, uFog: { value: new T.Vector2(1e5, 2e5) } },
+      vertexShader: `attribute vec3 iPos; attribute vec2 iTam; attribute vec4 iCel; attribute vec3 iTop; attribute vec3 iPan; attribute vec3 iPiel; uniform vec3 uCam;
+        varying vec2 vUv; varying vec3 vTop; varying vec3 vPan; varying vec3 vPiel; varying float vZ;
+        void main(){ vec3 d = vec3(iPos.x - uCam.x, 0.0, iPos.z - uCam.z); d = normalize(d + vec3(1e-5)); vec3 r = cross(d, vec3(0.0, 1.0, 0.0));
+          vec3 w = iPos + r * position.x * iTam.x + vec3(0.0, position.y * iTam.y, 0.0); vec4 v = viewMatrix * vec4(w, 1.0); vZ = -v.z; gl_Position = projectionMatrix * v;
+          vUv = iCel.xy + uv * iCel.zw; vTop = iTop; vPan = iPan; vPiel = iPiel; }`,
+      fragmentShader: `uniform sampler2D uA; uniform sampler2D uB; uniform vec3 uLuz; uniform vec3 uFogC; uniform vec2 uFog; varying vec2 vUv; varying vec3 vTop; varying vec3 vPan; varying vec3 vPiel; varying float vZ;
+        void main(){ vec4 b = texture2D(uB, vUv); if (b.a < 0.45) discard; vec3 c = b.rgb / b.a, w = clamp(texture2D(uA, vUv).rgb / b.a, 0.0, 1.0);
+          float s = min(w.x + w.y + w.z, 1.0); c *= w.x * vTop + w.y * vPan + w.z * vPiel + (1.0 - s); c *= uLuz; float f = smoothstep(uFog.x, uFog.y, vZ); gl_FragColor = vec4(mix(c, uFogC, f), 1.0); }`,
+    });
+    const m = new T.InstancedMesh(g, SPR.mat, cap); m.frustumCulled = false; m.count = 0; m.visible = false; m.renderOrder = 4; m.userData.gente = 1; SPR.m = m;
+    /* bases del horneado */
+    SPR.escB = new T.Scene(); SPR.escB.add(new T.HemisphereLight(0xffffff, 0x9a9a9a, 0.62)); const sol = new T.DirectionalLight(0xffffff, 0.5); sol.position.set(-0.4, 1, 0.6); SPR.escB.add(sol);
+    SPR.camB = new T.OrthographicCamera(-SW / 2, SW / 2, SH / 2, -SH / 2, 0.1, 30); SPR.SB = null;
+    SPR.flat = new T.MeshBasicMaterial({ vertexColors: true });
+  }
+  /* una pasada del horneado: pase 1 = pesos de camisa/pantalón/piel (sin luz), pase 2 = luz y colores propios */
+  function formaLook(t, gen, largo, ps) {
+    const neutro = t === 'anc' ? new T.Color(0.45, 0.45, 0.45) : new T.Color(0.07, 0.05, 0.04), zb = new T.Color(0.5, 0.5, 0.5);
+    return { gen, piel: MS, pelo: neutro, cam: MT, pan: MP, fal: false, mang: t === 'ofi' || t === 'obr' || t === 'anc' || t === 'tur', largo: !!largo, tel: false, zap: zb, corto: t === 'dep', sd: 0, paso: 1, k: 1, acc: new T.Color(0.5, 0.4, 0.3), abr: null, gorra: null, pein: largo ? 'l' : 'c', barba: false, amb: 1, inc: 0, cb: 0 };
+  }
+  function hornea(n) {
+    const sp = SPR, J = window.vallesol, R = J && J.renderer; if (!R || lam.depthTest === false) return; if (!sp.rtA) {
+      const o = { minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthBuffer: true, generateMipmaps: false }; sp.rtA = new T.WebGLRenderTarget(sp.W, sp.H, o); sp.rtB = new T.WebGLRenderTarget(sp.W, sp.H, o);
+      sp.SB = crear(sp.escB, 4); for (const k in sp.SB) sp.SB[k].m.castShadow = false;
+    }
+    const prev = { rt: R.getRenderTarget(), auto: R.autoClear, ca: R.getClearAlpha(), cc: R.getClearColor(new T.Color()), sc: R.getScissorTest() }, S0 = S, cam = sp.camB;
+    R.autoClear = false; R.setClearColor(0x000000, 0);
+    for (let q = 0; q < n && sp.i < sp.total; q++, sp.i++) {
+      const idx = sp.i, forma = (idx / CEL) | 0, r = idx % CEL, d = (r / 5) | 0, fr = r % 5, t = FORMAS[(forma / 4) | 0], gen = (forma >> 1) & 1, largo = forma & 1;
+      const rel = d * Math.PI / 4, vx = Math.cos(-rel), vz = Math.sin(-rel), cx = (idx % sp.cols) * sp.cw, cy = ((idx / sp.cols) | 0) * sp.ch;
+      cam.position.set(-vx * 8, SH / 2 + SY0, -vz * 8); cam.lookAt(0, SH / 2 + SY0, 0); cam.updateMatrixWorld();
+      for (const ps of [1, 2]) {
+        pase = ps; S = sp.SB; for (const k in S) S[k].n = 0;
+        fig({ tipo: t, look: formaLook(t, gen, largo, ps), x: 0, y: 0, z: 0, hx: 1, hz: 0, mv: fr < 4 ? 1 : 0, ph: fr < 4 ? fr * Math.PI / 2 : 0, bake: 1 }, false);
+        for (const k in S) { const s = S[k]; V3.sube(s.m, s.n); s.m.material = ps === 1 ? sp.flat : lam; }
+        S = S0; pase = 0;
+        const rt = ps === 1 ? sp.rtA : sp.rtB; rt.viewport.set(cx, cy, sp.cw, sp.ch); rt.scissor.set(cx, cy, sp.cw, sp.ch); rt.scissorTest = true;
+        R.setRenderTarget(rt); R.clear(true, true, false); R.render(sp.escB, cam);
+      }
+    }
+    R.setRenderTarget(prev.rt); R.autoClear = prev.auto; R.setClearColor(prev.cc, prev.ca); R.setScissorTest(prev.sc);
+    if (sp.i >= sp.total) { /* listo: se pasan a texturas con mipmaps (para que no titilen de lejos) y se sueltan los buffers */
+      const tex = (rt) => { const px = new Uint8Array(sp.W * sp.H * 4); R.readRenderTargetPixels(rt, 0, 0, sp.W, sp.H, px); const t = new T.DataTexture(px, sp.W, sp.H); t.minFilter = 1008; t.magFilter = T.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t; };
+      sp.mat.uniforms.uA.value = tex(sp.rtA); sp.mat.uniforms.uB.value = tex(sp.rtB); sp.rtA.dispose(); sp.rtB.dispose(); sp.rtA = sp.rtB = null;
+      for (const k in sp.SB) { sp.SB[k].m.removeFromParent(); sp.SB[k].m.dispose && sp.SB[k].m.dispose(); } sp.SB = null; sp.listo = true; R.setRenderTarget(prev.rt);
+    }
+  }
+  /* dibuja una persona como figura plana; devuelve false si aún no está lista */
+  function sprite(f, P) {
+    const sp = SPR; if (!sp || !sp.listo || sp.n >= sp.cap) return false; const F = FORMAS.indexOf(f.tipo); if (F < 0) return false;
+    const L = f.look, cam = window.vallesol.cam.position, form = F * 4 + (L.gen ? 2 : 0) + (L.largo ? 1 : 0), A = sp.A, i = sp.n++;
+    const rel = Math.atan2(f.hz, f.hx) - Math.atan2(f.z - cam.z, f.x - cam.x), d = (((Math.round(rel / (Math.PI / 4))) % 8) + 8) % 8, pf = (((f.ph / (Math.PI * 2)) % 1) + 1) % 1, fr = f.mv > 0.4 ? Math.round(pf * 4) % 4 : 4;
+    const idx = form * CEL + d * 5 + fr, col = idx % sp.cols, row = (idx / sp.cols) | 0, bk = P.s * L.k, top = f.tipo === 'obr' ? NARANJA : L.cam;
+    A.pos.array[i * 3] = f.x; A.pos.array[i * 3 + 1] = f.y + SY0 * bk; A.pos.array[i * 3 + 2] = f.z; A.tam.array[i * 2] = SW * bk; A.tam.array[i * 2 + 1] = SH * bk;
+    A.cel.array[i * 4] = col * sp.cw / sp.W; A.cel.array[i * 4 + 1] = row * sp.ch / sp.H; A.cel.array[i * 4 + 2] = sp.cw / sp.W; A.cel.array[i * 4 + 3] = sp.ch / sp.H;
+    A.top.array[i * 3] = top.r; A.top.array[i * 3 + 1] = top.g; A.top.array[i * 3 + 2] = top.b; A.pan.array[i * 3] = L.pan.r; A.pan.array[i * 3 + 1] = L.pan.g; A.pan.array[i * 3 + 2] = L.pan.b; A.piel.array[i * 3] = L.piel.r; A.piel.array[i * 3 + 1] = L.piel.g; A.piel.array[i * 3 + 2] = L.piel.b;
+    return true;
+  }
+  function sprFin() {
+    const sp = SPR; if (!sp || !sp.m) return; const J = window.vallesol, u = sp.mat.uniforms; sp.m.count = sp.n; sp.m.visible = sp.n > 0; if (!sp.n) return;
+    for (const k in sp.A) { const a = sp.A[k]; a.clearUpdateRanges && a.clearUpdateRanges(); a.addUpdateRange && a.addUpdateRange(0, sp.n * a.itemSize); a.needsUpdate = true; }
+    u.uCam.value.copy(J.cam.position); const h = J.hemi, s = J.sun, f = J.scene.fog;
+    u.uLuz.value.setRGB(h.color.r * h.intensity * LUZ_H + s.color.r * s.intensity * LUZ_S, h.color.g * h.intensity * LUZ_H + s.color.g * s.intensity * LUZ_S, h.color.b * h.intensity * LUZ_H + s.color.b * s.intensity * LUZ_S); if (f) { u.uFogC.value.copy(f.color); u.uFog.value.set(f.near, f.far); }
+  }
+  const LUZ_H = 1.8, LUZ_S = 0.75;
+  /* ¿se dibuja esta persona como figura plana? (true) o con el modelo detallado (false); d2 = distancia² a la cámara */
+  function lod(p, d2) {
+    if (!SPR) sprInit(); if (!SPR.listo) return d2 > 14400; const sp = FORMAS.indexOf(p.tipo) >= 0;
+    if (!sp) return d2 > 14400; if (d2 <= SPR.cerca2 && nCerca < SPR.maxCerca) { nCerca++; return false; } return true;
+  }
   /* vista subterránea: las figuras se dibujan por encima del terreno */
-  function xray(on) { if (lam.depthTest === !on) return; lam.depthTest = !on; lam.transparent = on; lam.needsUpdate = true; if (S) for (const k in S) S[k].m.renderOrder = on ? 11 : 4; }
-  V3.Gente = { xray, nuevo, avanza, ini, fin, fig, vida, dentro, PERF, NOMBRE, put: () => 0, olvidar() { idx = null; } }; /* olvidar: suelta la ciudad anterior al cambiar de mapa */
+  function xray(on) { if (lam.depthTest === !on) return; lam.depthTest = !on; lam.transparent = on; lam.needsUpdate = true; if (S) for (const k in S) S[k].m.renderOrder = on ? 11 : 4; if (SPR && SPR.mat) { SPR.mat.depthTest = !on; SPR.m.renderOrder = on ? 11 : 4; } }
+  V3.Gente = { lod, ligero, cfg: () => SPR, xray, nuevo, avanza, ini, fin, fig, vida, dentro, PERF, NOMBRE, put: () => 0, olvidar() { idx = null; } }; /* olvidar: suelta la ciudad anterior al cambiar de mapa */
 })();
