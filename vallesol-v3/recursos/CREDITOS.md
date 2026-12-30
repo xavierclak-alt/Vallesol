@@ -43,3 +43,5 @@ Todo viene de OpenGameArt con licencia **CC0** (dominio público): se puede usar
 - Se aligeró la malla (~1.150 triángulos por persona), se sacaron 5 poses (parado y 4 pasos) y se pintó por zonas (camisa, pantalón, piel, pelo, zapatos) con colores propios del juego. Datos en `src/gente_modelos.js`.
 
 Los modelos de props se aligeraron con `recursos/exportar-props.py` (datos en `src/propsdatos.js`).
+- Animales (vaca, oveja, cerdo, caballo, pug): «Farm Animals» de Quaternius, CC0, https://opengameart.org/content/lowpoly-animated-farm-animal-pack — src/animales_modelos.js
+- Gato y perro: «Animal Pack Vol.2» de Quaternius, CC0, https://opengameart.org/content/animated-animales-low-poly — src/animales_modelos.js

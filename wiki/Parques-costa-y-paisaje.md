@@ -32,3 +32,8 @@ Las costas de los mapas importados se suavizan solas al cargar, con rocas, arena
 
 ## Agua y cielo
 Agua con olas, color por profundidad y espuma en la orilla. Cielo con sol, luna con fases, estrellas y nubes. El día y la noche siguen el **calendario**: 200 s de juego son un día, y las estaciones dependen del lugar (ver [Calendario y estaciones](Calendario-y-estaciones.md)). El clima (lluvia, calor, frío) cambia la demanda.
+
+## Qué usa la gente en un parque
+Las personas se sientan en bancas y mesas, miran las fuentes y los niños juegan en la zona infantil, canchas y pista de patinaje (en las zonas infantiles aparecen más niños).
+
+En las aceras, algunos peatones se sientan un rato en las bancas de la calle y luego siguen su camino.
