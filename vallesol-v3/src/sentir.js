@@ -259,18 +259,20 @@
   }
 
   /* ---------- parques: gente que camina, aves, mariposas, luciérnagas y fuentes ---------- */
+  const usos = (it, w) => V3.Usos.elegir(it.pk && it.pk.props || [], w);
   function parques(J, dt) {
     const sv = J.servicios; if (!sv || !sv.items) return; S.pkT = (S.pkT || 0) - dt;
     if (S.pkT <= 0) { S.pkT = 1.5; S.pk = sv.items.filter((it) => (it.def.libre || it.def.cob === 'par' || /^parque|jardin|plaza/.test(it.def.id || '')) && it.group && it.group.parent && dist2(J, it.x, it.z) < 260 * 260).slice(0, 8); }
     const noche = (V3.nightK || 0) > 0.5, ct = J.camTarget;
     /* peatones: los mismos articulados de gente.js (se dibujan en S.gente, llamado desde autos.js entre Gente.ini y Gente.fin) */
     S.walkers = S.walkers.filter((w) => S.pk.includes(w.it));
-    for (const it of S.pk) { const n = S.walkers.filter((w) => w.it === it).length, want = Math.min(5, 1 + Math.floor((it.w * it.d) / 700)); if (n < want && S.walkers.length < 40 && !noche) { const g = V3.Gente.nuevo(false); Object.assign(g, { it, st: 'p', pu: (R() - 0.5) * it.w * 0.6, pv: (R() - 0.5) * it.d * 0.6, tu: 0, tv: 0, x: it.x, y: 0, z: it.z, hx: 1, hz: 0, esp: 0 }); S.walkers.push(g); } }
+    for (const it of S.pk) { const n = S.walkers.filter((w) => w.it === it).length, want = Math.min(5, 1 + Math.floor((it.w * it.d) / 700)); if (n < want && S.walkers.length < 40 && !noche) { const hayJ = it.pk && it.pk.props && it.pk.props.some((q) => q.e === 'infantil'), g = V3.Gente.nuevo(false, hayJ && R() < 0.5 ? 'nino' : undefined); Object.assign(g, { it, st: 'p', pu: (R() - 0.5) * it.w * 0.6, pv: (R() - 0.5) * it.d * 0.6, tu: 0, tv: 0, x: it.x, y: 0, z: it.z, hx: 1, hz: 0, esp: 0 }); S.walkers.push(g); } }
     for (const w of S.walkers) {
       const it = w.it, cs = Math.cos(it.rot), sn = Math.sin(it.rot); w.esp -= dt; const dx = w.tu - w.pu, dz = w.tv - w.pv, d = Math.hypot(dx, dz), sp = Math.min(w.v, 1.5) * w.esc;
-      if (d < 0.6) { w.st = 'p'; if (w.esp <= 0 && R() < 0.4) w.esp = 2 + R() * 4; if (w.esp <= 0) { const P = it.pk && it.pk.paths && it.pk.paths.length ? it.pk.paths[(R() * it.pk.paths.length) | 0].pts : null; if (P && R() < 0.8) { const q = P[(R() * P.length) | 0]; w.tu = q[0]; w.tv = q[1]; } else { w.tu = (R() - 0.5) * it.w * 0.8; w.tv = (R() - 0.5) * it.d * 0.8; } } }
+      if (d < 0.6 && w.uso && !w.llego) { w.llego = 1; w.esp = w.uso.t[0] + R() * w.uso.t[1]; } if (d < 0.6) { w.st = 'p'; if (w.esp <= 0 && R() < 0.4) w.esp = 2 + R() * 4; if (w.esp <= 0) { const P = it.pk && it.pk.paths && it.pk.paths.length ? it.pk.paths[(R() * it.pk.paths.length) | 0].pts : null; w.uso = null; w.pose = null; const U = usos(it, w); if (U && R() < 0.55) { w.uso = U; w.tu = U.u + (U.dx || 0); w.tv = U.v + (U.dv || 0); w.esp = U.t[0] + R() * U.t[1]; w.llego = 0; } else if (P && R() < 0.8) { const q = P[(R() * P.length) | 0]; w.tu = q[0]; w.tv = q[1]; } else { w.tu = (R() - 0.5) * it.w * 0.8; w.tv = (R() - 0.5) * it.d * 0.8; } } }
       else if (w.esp <= 0) { w.st = 'w'; w.pu += dx / d * sp * dt; w.pv += dz / d * sp * dt; const hu = dx / d, hv = dz / d; w.hx = cs * hu - sn * hv; w.hz = sn * hu + cs * hv; } else w.st = 'p';
       w.x = it.x + cs * w.pu - sn * w.pv; w.z = it.z + sn * w.pu + cs * w.pv; w.y = J.mundo.heightAt(w.x, w.z); V3.Gente.avanza(w, dt, sp);
+      if (w.uso && w.llego && d < 0.6 && w.esp > 0) { const U = w.uso; if (U.k === 'sent') { w.y -= 0.34; w.mv = 0; w.pose = 'sentado'; const a = it.rot + (U.a || 0); w.hx = Math.sin(a); w.hz = Math.cos(a); } else if (U.k === 'jugar') { w.y += Math.abs(Math.sin(w.ph * 1.6)) * 0.25; w.mv = 1; w.ph += dt * 6; w.hx = Math.cos(w.ph * 0.5); w.hz = Math.sin(w.ph * 0.5); } }
     }
     /* aves en círculo, mariposas de día, luciérnagas de noche, chorros de fuentes */
     for (const it of S.pk) {

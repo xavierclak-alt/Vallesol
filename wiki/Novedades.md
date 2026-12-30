@@ -2,6 +2,13 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 dic
+- Peatones: llegan y salen de las estaciones de tren por el camino exterior; la ficha muestra el tiempo a pie y avisa si no hay acceso.
+- Parques: la gente se sienta en bancas y mesas, mira las fuentes y los niños juegan en la zona infantil. En la calle, algunos peatones se sientan en las bancas (con pose sentada real) y su perro se sienta al lado. Los animales ahora son modelos reales (CC0, Quaternius): vacas, ovejas, cerdos y caballos caminan y pastan en el corral de las granjas, y cada granja puede tener un perro y un gato; el perro del paseante es un pug que se echa junto a la banca.
+
+## 30 de diciembre de 2026 · Transporte: primero las paradas, luego las líneas
+Las paradas (y estaciones y muelles) ahora se colocan solas, antes de tener ninguna línea. Después armas cada línea tocando las paradas en orden, y una parada puede servir a varias líneas (transbordos). Funciona igual para bus, tranvía, metro, tren, tren de carga, ferry, monorriel y teleférico. Una parada de bus en una acera con parqueo pinta una bahía roja y quita los autos aparcados de ahí. Además, la herramienta de línea funciona como en Cities: Skylines: clic en una parada la reutiliza, clic en la calle crea una nueva, se cierra en círculo tocando la primera y el clic derecho quita la última. Cada línea tiene vehículos, precio del billete, horario e ingresos y costos propios. Cada línea lleva 2 vehículos sin cochera; para más hay que construir cocheras (bus, tranvía) o talleres (metro, tren). Además, paradas y estaciones con diseños distintos y formas reales (tejados a dos aguas, bóvedas de cristal, cubiertas curvas y onduladas): 4 de autobús, 3 de tranvía y 3 de tren. Ver [Transporte público](Transporte-publico).
+
 ## 29 de diciembre de 2026 · Peatones más realistas
 Los peatones usan ahora un cuerpo humano real (CC0, de Quaternius) aligerado: proporciones realistas, pasos de verdad y ropa moderna que cambia de color por persona.
 

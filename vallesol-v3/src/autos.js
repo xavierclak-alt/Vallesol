@@ -88,6 +88,8 @@
     }
     _pick(list, cum) { const r = rnd() * cum[cum.length - 1]; let lo = 0, hi = cum.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (cum[m] < r) lo = m + 1; else hi = m; } return list[lo]; }
     /* autos estacionados: en las franjas de la calle (fijos) y en las plazas de cada edificio (según la hora y el uso) */
+    /* ¿cae en la bahía de una parada de bus? (ahí no se aparca) */
+    _bahia(x, z) { const B = this.j.transporte; if (!B) return false; for (const q of B.libres.concat(...B.lineas.map((l) => l.paradas))) if (q.tipo === 'bus' && Math.abs(q.x - x) < 11 && Math.abs(q.z - z) < 11 && Math.hypot(q.x - x, q.z - z) < 10.5) return true; return false; }
     _estacionados() {
       const L = this.aparc = []; this.libres = []; this.mn = []; /* huecos libres y maniobras: parqueo.js */ this.ocE = 0.42 + 0.4 * Math.min(1, (this.j.edificios ? this.j.edificios.lotes.size : 0) / 3000); /* en una ciudad grande casi no hay dónde estacionar */
       for (const ch of this.chV) {
@@ -97,7 +99,7 @@
             const an = 0.5236 + (hash(ch.id, k * 3) - 0.5) * 0.05, ax = Math.sign(e.o) * Math.cos(an), at = sg * Math.sin(an), hx = q.tx * at - q.tz * ax, hz = q.tz * at + q.tx * ax, l = Math.hypot(hx, hz) || 1; L.push([q.x - q.tz * e.o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * e.o, hx / l, hz / l, this.park[(hash(k * 1.7, ch.id) * this.park.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0]]); } }
         for (const e of ch.tp.estac) if (!e.ang) for (let s = ch.cutA + 9 + (ch.tap && ch.tap[0] ? ch.tap[0].L : 0), k = 0; s < ch.len - ch.cutB - 9 - (ch.tap && ch.tap[1] ? ch.tap[1].L : 0); s += 6.4, k++) {
           if (ch.pasos && V3.Pasos.en(ch, s, 14)) continue; /* nada estacionado junto a la vía del tren */
-          if (hash(ch.id * 3.1 + e.o, k) > this.ocE) { this.libres.push({ ch, s, o: e.o, sg: V3.sentidoEn(ch.tp, e.o) }); continue; } const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.8); if (q.tunel) continue;
+          if (hash(ch.id * 3.1 + e.o, k) > this.ocE) { this.libres.push({ ch, s, o: e.o, sg: V3.sentidoEn(ch.tp, e.o) }); continue; } const q = samp(ch, s + (hash(k, ch.id) - 0.5) * 0.8); if (q.tunel) continue; if (this._bahia(q.x - q.tz * e.o, q.z + q.tx * e.o)) continue; /* bahía de parada de bus */
           const o = e.o + (hash(k, e.o) - 0.5) * 0.24, sg = V3.sentidoEn(ch.tp, e.o), yaw = (hash(ch.id, k * 3) - 0.5) * 0.06, hx = sg * q.tx, hz = sg * q.tz, c = Math.cos(yaw), sn = Math.sin(yaw);
           L.push([q.x - q.tz * o, q.y + (LIFT[ch.tipo] || 0.1), q.z + q.tx * o, hx * c - hz * sn, hx * sn + hz * c, this.park[(hash(k * 1.7, ch.id) * this.park.length) | 0], PINTURA[(hash(k * 5.3, ch.id) * PINTURA.length) | 0], { ch, s, o, sg }]);
         }
@@ -497,6 +499,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       if (V3.Estaciones && V3.Estaciones.gente) V3.Estaciones.gente(G, cam); /* pasajeros en paradas y estaciones */
       if (!sub && V3.Obras && V3.Obras.gente) V3.Obras.gente(G, cam); /* obreros de las obras */
       if (!sub) V3.Ciud.gente(G); /* la persona que se sigue */
+      if (!sub && V3.Animales) V3.Animales.gente(G, cam); /* animales de las granjas */
       if (!sub && V3.Sentir) V3.Sentir.gente(G, cam); /* visitantes de los parques */
       G.fin();
       let s = 0; for (const sm of this.sems) {

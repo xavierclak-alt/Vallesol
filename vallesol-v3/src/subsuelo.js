@@ -70,7 +70,7 @@
       if (it._ne === undefined) it._ne = s._nodoDe(it.x, it.z); const e = it._ne, q = e && G.pt[e.n]; if (q) red.tubo([{ x: it.x, y, z: it.z }, { x: q.x - q.tz * LAT[k], y: gy(j, q) - PROF[k] - (k === 'al' ? 0.5 : 0), z: q.z + q.tx * LAT[k] }], RAD[k] * 1.6, c, 6);
       const sp = rotulo(d.n, d.ic || '⚙', k === 'en' ? '#b8921a' : k === 'ag' ? '#2a78c8' : '#7a5326'); sp.position.set(it.x, gy(j, it) + 14, it.z); rot.push(sp); }
     /* 5. metro: rótulos de estaciones bajo tierra */
-    if (S.capas.metro) for (const l of j.transporte.lineas) { if (l.tipo !== 'metro') continue; for (const q of l.paradas) { if (q.sup) continue; const sp = rotulo(q.nombre || 'Estación', '🚇', '#' + (l.c >>> 0).toString(16).padStart(6, '0').slice(-6), 0.075); sp.position.set(q.x, gy(j, q) + 12, q.z); rot.push(sp); } }
+    if (S.capas.metro) for (const q of j.transporte.todas()) { if (q.tipo !== 'metro') continue; const l = j.transporte.lineas.find((o) => o.paradas.includes(q)) || { c: 0x8a98a8 }; { if (q.sup) continue; const sp = rotulo(q.nombre || 'Estación', '🚇', '#' + (l.c >>> 0).toString(16).padStart(6, '0').slice(-6), 0.075); sp.position.set(q.x, gy(j, q) + 12, q.z); rot.push(sp); } }
     const add = (a, m, o) => { const me = a.malla(m, o); if (me) S.g.add(me); return me; };
     add(fant, matB(0.75, false), 2); add(via, new T.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.6, side: T.DoubleSide, depthWrite: false }), 4); add(red, matL(), 5); add(plan, matL(), 6); rot.forEach((r) => S.g.add(r));
     S.stats = st; S.key = firma(j); panel(j);

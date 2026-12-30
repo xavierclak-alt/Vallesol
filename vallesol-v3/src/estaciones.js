@@ -17,7 +17,7 @@
     const P = [], N = [], C = [], I = []; let n = 0;
     for (const [x0, x1, y0, y1, z0, z1, c, ax, dy] of lst) { /* ax, dy: la caja sube dy a lo largo de ese eje (rampas y faldones) */
       const col = hex(c), F = [[[1, 0, 0], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]], [[-1, 0, 0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0], [x0, y0, z0]], [[0, 1, 0], [x0, y1, z0], [x0, y1, z1], [x1, y1, z1], [x1, y1, z0]], [[0, -1, 0], [x0, y0, z1], [x0, y0, z0], [x1, y0, z0], [x1, y0, z1]], [[0, 0, 1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1], [x0, y0, z1]], [[0, 0, -1], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0], [x1, y0, z0]]];
-      for (const f of F) { for (let k = 1; k < 5; k++) { P.push(f[k][0], f[k][1] + (dy ? dy * (ax === 'x' ? (f[k][0] - x0) / (x1 - x0) : (f[k][2] - z0) / (z1 - z0)) : 0), f[k][2]); N.push(...f[0]); C.push(col.r, col.g, col.b); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4; }
+      const sl = dy ? dy / (ax === 'x' ? (x1 - x0) : (z1 - z0)) : 0; for (const f of F) { let nn = f[0]; if (sl && f[0][1]) { const q = ax === 'x' ? [-sl, 1, 0] : [0, 1, -sl], m = Math.hypot(q[0], q[1], q[2]) * f[0][1]; nn = [q[0] / m, q[1] / m, q[2] / m]; } /* caras superior e inferior de una caja inclinada: normal inclinada */ for (let k = 1; k < 5; k++) { P.push(f[k][0], f[k][1] + (dy ? dy * (ax === 'x' ? (f[k][0] - x0) / (x1 - x0) : (f[k][2] - z0) / (z1 - z0)) : 0), f[k][2]); N.push(...nn); C.push(col.r, col.g, col.b); } I.push(n, n + 1, n + 2, n, n + 2, n + 3); n += 4; }
     }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); g.setAttribute('color', new T.Float32BufferAttribute(C, 3)); g.setIndex(I); return g;
   }
@@ -57,13 +57,15 @@
     const car = fr.filter((f) => f.t === 'carril' && Math.sign(f.c) === s).sort((a, b) => Math.abs(b.c) - Math.abs(a.c))[0], bw = car ? Math.max(0, inner - Math.min(Math.abs(car.o1), Math.abs(car.o2))) : 0.5;
     const d = Math.max(1.1, Math.min(1.7, sw - 1.35)), zb = sw - 0.2, zf = zb - d, lc = hexOf(col), bay = Math.min(bw, 3) + 1.3, C = new Cajas();
     /* bahía pintada en la calzada junto al bordillo, líneas y franja podotáctil amarilla */
-    C.add(-8.5, 8.5, -0.172, -0.158, -bay, 0, 0x5e4845); C.add(-8.5, 8.5, -0.17, -0.155, -bay - 0.1, -bay + 0.05, 0xeeeeea); C.add(-8.5, -8.38, -0.17, -0.155, -bay, 0, 0xeeeeea); C.add(8.38, 8.5, -0.17, -0.155, -bay, 0, 0xeeeeea);
+    const ep = fr.some((f) => f.t === 'estac' && Math.sign(f.c) === s); /* con parqueo en esa acera: bahía roja (se quitan los autos aparcados) */ C.add(-8.5, 8.5, -0.172, -0.158, -bay, 0, ep ? 0xa8403a : 0x5e4845); C.add(-8.5, 8.5, -0.17, -0.155, -bay - 0.1, -bay + 0.05, 0xeeeeea); C.add(-8.5, -8.38, -0.17, -0.155, -bay, 0, 0xeeeeea); C.add(8.38, 8.5, -0.17, -0.155, -bay, 0, 0xeeeeea);
     C.add(-1.2, 1.2, 0, 0.012, 0.55, Math.min(2.05, zf - 0.05), 0x5aa0d8); C.add(-0.1, 0.1, 0.012, 0.02, 0.9, 1.4, 0xffffff); C.add(-0.4, 0.4, 0.012, 0.02, 1.0, 1.1, 0xffffff); /* zona de espera de silla de ruedas 2,4 × 1,5 m junto a la puerta delantera, con símbolo */
     C.add(-3.2, 3.2, 0, 0.014, 0.02, 0.48, 0xd9b53c); for (let x = -3; x <= 3; x += 0.6) C.add(x - 0.06, x + 0.06, 0.014, 0.024, 0.06, 0.44, 0xb8962a);
+    const fm = q.fm || V3.Dis.DEF.bus; if (V3.Dis.BUS[fm] && fm !== 'clasica') V3.Dis.BUS[fm](C, { zf, zb, lc }); else {
     /* marquesina: cuatro postes, techo con franja del color de la línea, vidrio al fondo y al costado */
     for (const x of [-2.4, 2.4]) for (const z of [zf, zb]) C.pil(x, z, 0, 2.45, 0.045, 0x363c44);
     C.add(-2.7, 2.7, 2.45, 2.56, zf - 0.25, zb + 0.1, 0x555d66); C.add(-2.7, 2.7, 2.4, 2.45, zf - 0.25, zf - 0.19, lc); C.add(-2.7, 2.7, 2.56, 2.6, zf - 0.25, zb + 0.1, 0x8a9096);
     C.add(-2.4, 2.4, 0.3, 2.4, zb - 0.025, zb, 0xbfe0ea, 'v'); C.add(2.38, 2.42, 0.3, 2.4, zf, zb, 0xbfe0ea, 'v'); C.add(-2.4, 2.4, 0.3, 0.34, zb - 0.03, zb, 0x363c44);
+    }
     /* banco, cartel luminoso con el mapa de la línea, papelera, poste con la señal */
     C.add(-1.7, 0.5, 0.44, 0.49, zb - 0.58, zb - 0.1, 0x8a6240); C.add(-1.7, 0.5, 0.7, 0.74, zb - 0.12, zb - 0.09, 0x8a6240); for (const x of [-1.6, 0.4]) { C.add(x - 0.03, x + 0.03, 0, 0.44, zb - 0.55, zb - 0.45, 0x363c44); C.add(x - 0.03, x + 0.03, 0, 0.44, zb - 0.2, zb - 0.12, 0x363c44); }
     C.add(1.05, 2.25, 0.55, 2.15, zb - 0.1, zb - 0.05, 0xdff0f6, 'l'); C.add(1.05, 2.25, 0.55, 0.62, zb - 0.1, zb - 0.05, lc, 'l'); C.add(1.05, 2.25, 2.08, 2.15, zb - 0.1, zb - 0.05, lc, 'l');
@@ -83,10 +85,12 @@
     const p = c.p, f = (c.ch.tp.franjas || []).find((x) => x.t === 'tranvia'), cc = f ? f.c : 0, lc = hexOf(col), C = new Cajas(), H = 0.3, hw = 0.55;
     C.add(-14, 14, 0, H, -hw, hw, 0xaaa69c); C.add(-14, 14, H, H + 0.012, -hw, -hw + 0.12, 0xe0c030); C.add(-14, 14, H, H + 0.012, hw - 0.12, hw, 0xe0c030); C.add(-14, 14, H, H + 0.006, -0.3, 0.3, 0xb6b2a8);
     C.s.push([14, 14 + H * 12, -0.4, H, -hw, hw, 0xaaa69c, 'x', -H], [-14 - H * 12, -14, -0.4, 0, -hw, hw, 0xaaa69c, 'x', H]); /* rampas de acceso 1:12 en ambos extremos (antes escalones de 15 y 7 cm) */
+    const fm = q.fm || V3.Dis.DEF.tranvia; if (V3.Dis.TRAM[fm] && fm !== 'clasica') { V3.Dis.TRAM[fm](C, { H, lc }); C.add(-3, -1, H + 0.12, H + 0.18, -0.12, 0.12, 0x8a6240); C.add(-3, -1, H, H + 0.12, -0.04, 0.04, 0x363c44); } else {
     /* refugio ligero con vidrio y luz, luminaria, tótem con el color de la línea */
     for (const x of [-5.5, 5.5]) for (const z of [-0.4, 0.4]) C.pil(x, z, H, 2.7, 0.03, 0x363c44);
     C.add(-6, 6, 2.7, 2.78, -0.62, 0.62, 0x555d66); C.add(-6, 6, 2.66, 2.7, -0.62, -0.58, lc); C.add(-6, 6, 2.66, 2.7, 0.58, 0.62, lc); C.add(-5.4, 5.4, 2.62, 2.66, -0.3, 0.3, 0xfff1c8, 'l');
     C.add(-5.5, -5.45, H + 0.2, 2.5, -0.4, 0.4, 0xbfe0ea, 'v'); C.add(5.45, 5.5, H + 0.2, 2.5, -0.4, 0.4, 0xbfe0ea, 'v'); C.add(-3, -1, H + 0.12, H + 0.18, -0.12, 0.12, 0x8a6240); C.add(-3, -1, H, H + 0.12, -0.04, 0.04, 0x363c44);
+    }
     C.pil(0, 0, H, 3.4, 0.04, 0x4a5058); C.add(-0.35, 0.35, 3.3, 3.95, -0.05, 0.05, 0x2a5fa8, 'l'); C.add(-0.35, 0.35, 3.88, 3.95, -0.06, 0.06, lc, 'l'); C.add(-0.2, 0.2, 3.45, 3.78, -0.065, 0.065, 0xf4f4f0, 'l');
     C.pil(-6.5, 0, H, 6.2, 0.05, 0x4a5058); C.add(-7.2, -5.8, 4.9, 6.5, -0.12, 0.12, 0x2a5fa8, 'l'); C.add(-7.2, -5.8, 6.4, 6.5, -0.14, 0.14, lc, 'l'); C.add(-7.2, -5.8, 4.8, 4.9, -0.14, 0.14, lc, 'l');
     for (const z of [-0.13, 0.13]) { C.add(-6.9, -6.1, 5.4, 5.6, z - 0.01, z + 0.01, 0xf6f6f2, 'l'); C.add(-6.85, -6.15, 5.6, 6.25, z - 0.01, z + 0.01, 0xf6f6f2, 'l'); for (const x of [-6.7, -6.3]) C.add(x - 0.06, x + 0.06, 5.25, 5.4, z - 0.015, z + 0.015, 0x1a1c20); } /* tranvía de frente */
@@ -145,21 +149,16 @@
     C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + W, 0x9d9a92); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.6, 0xe0c030); for (let x = -nl; x < nl; x += 0.4) for (let zz = 0.1; zz < 0.6; zz += 0.2) C.add(x + 0.1, x + 0.25, H + 0.014, H + 0.03, z0 + zz, z0 + zz + 0.1, 0xb89a20); /* franja de aviso de 0,6 m con botones tactiles */
     C.add(-nl, nl, H, H + 0.008, z0 + 0.6, z0 + W, 0xaaa69c);
     /* marquesina: columnas cada 8 m, viga y cubierta */
-    const zc = z0 + 3.6; for (let x = -30; x <= 30; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, 0x3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, 0x3b424a); }
-    C.add(-32, 32, 4.6, 4.75, z0 - 0.2, zc + 2.0, 0x555d66); C.add(-32, 32, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-32, 32, 4.4, 4.55, zc + 1.5, zc + 1.6, 0x585f66);
+    const zc = z0 + 3.6, fm = q.fm || V3.Dis.DEF.tren; if (V3.Dis.ANDEN[fm]) V3.Dis.ANDEN[fm](C, { H, z0, zc, lc }); else { for (let x = -30; x <= 30; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, 0x3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, 0x3b424a); }
+    C.add(-32, 32, 4.6, 4.75, z0 - 0.2, zc + 2.0, 0x555d66); C.add(-32, 32, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-32, 32, 4.4, 4.55, zc + 1.5, zc + 1.6, 0x585f66); }
     if (lado2) { /* andén del otro lado: solo losa, marquesina y bancos, para los trenes que llegan por la otra vía */
       for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); }
       const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? -1 : 1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
       accesoVertical(C, { aT: -40.9, s: 1, b0: z0 + 0.6, t: 1, yT: H + 5.9, yB: -0.55 }); rampaFin(C, z0, W, H, nl, 1);
       const P = parte('and', p.x, y, p.z, nx * s, nz * s, C, { puerta: z0 - 0.3, alto: H, lado: 1 }); for (const x of [-26, -20, -15, -9, -4, 4, 9, 15, 20, 26]) slot(P, x, z0 + 1.1 + rnd() * 0.6, 0, -1); P.ent = [0, z0 + 2]; P.sal = [0, z0 + 2]; return P; }
     for (let x = -28; x <= 28; x += 14) C.add(x - 0.5, x + 0.5, 4.0, 4.15, z0 + 0.3, z0 + 0.34, 0xfff1c8, 'l');
-    /* edificio de la estación al fondo: cuerpo, tejado a cuatro aguas escalonado, ventanales, puerta y cartel */
-    const bz0 = z0 + W + 2.2, bz1 = bz0 + 8, bx = 11, ladr = 0x9a5a44;
-    C.add(-bx, bx, -2.2, 4.8, bz0, bz1, ladr); C.add(-bx - 0.4, bx + 0.4, 4.8, 5.1, bz0 - 0.5, bz1 + 0.4, 0x3a3f46); C.add(-bx + 1.5, bx - 1.5, 5.1, 5.9, bz0 + 0.8, bz1 - 0.6, 0x4a5058); C.add(-bx + 3, bx - 3, 5.9, 6.5, bz0 + 1.8, bz1 - 1.6, 0x585f66);
-    for (let x = -bx + 2; x < bx - 1; x += 3.6) { C.add(x - 0.8, x + 0.8, 0.8, 3.6, bz0 - 0.03, bz0 + 0.02, 0xbfe0ea, 'v'); C.add(x - 0.9, x + 0.9, 0.7, 0.8, bz0 - 0.06, bz0 + 0.02, 0xd8d2c4); C.add(x - 0.9, x + 0.9, 3.6, 3.7, bz0 - 0.06, bz0 + 0.02, 0xd8d2c4); }
-    C.add(-1.4, 1.4, 0, 3.6, bz0 - 0.1, bz0 + 0.04, 0x555d66); C.add(-1.2, 1.2, 0.1, 3.5, bz0 - 0.12, bz0 + 0.03, 0xfff1c8, 'l'); C.add(-3.5, 3.5, 4.0, 4.7, bz0 - 0.12, bz0 - 0.06, 0x1d4f9a, 'l'); C.add(-3.5, 3.5, 4.62, 4.7, bz0 - 0.13, bz0 - 0.06, lc, 'l'); for (const x of [-2.2, -0.9, 0.4, 1.7]) C.add(x, x + 0.8, 4.15, 4.5, bz0 - 0.14, bz0 - 0.12, 0xf4f4f0, 'l');
-    /* reloj sobre un mástil */
-    C.pil(bx - 1.2, bz0 - 0.3, H, 5.6, 0.06, 0x3b424a); C.add(bx - 1.9, bx - 0.5, 5.6, 7.0, bz0 - 0.38, bz0 - 0.22, 0xf0ece0, 'l'); C.add(bx - 1.25, bx - 1.15, 6.25, 6.9, bz0 - 0.4, bz0 - 0.38, 0x202226); C.add(bx - 1.2, bx - 0.8, 6.28, 6.36, bz0 - 0.4, bz0 - 0.38, 0x202226);
+    /* edificio de la estación al fondo: según la forma elegida (torre de reloj de ladrillo, sala de cristal o apeadero de madera) */
+    const bz0 = z0 + W + 2.2, fzOut = V3.Dis.TREN[q.fm || V3.Dis.DEF.tren](C, { bz0, lc });
     /* bancos y luminarias del andén, papelera, señal de la estación */
     for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, 0x8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, 0x363c44); }
     for (const x of [-34, 34]) { C.pil(x, z0 + 4.5, H, H + 3.4, 0.04, 0x4a5058); C.add(x - 0.9, x + 0.9, H + 3.0, H + 3.8, z0 + 4.45, z0 + 4.55, 0x1d4f9a, 'l'); C.add(x - 0.9, x + 0.9, H + 3.7, H + 3.8, z0 + 4.44, z0 + 4.56, lc, 'l'); }
@@ -172,7 +171,7 @@
     const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? 1 : -1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
     const Nx = nx * s, Nz = nz * s, P = parte('and', p.x, y, p.z, Nx, Nz, C, { puerta: z0 - 0.3, alto: H, lado: 1 });
     for (const x of [-26, -20, -15, -9, -4, 4, 9, 15, 20, 26]) slot(P, x, z0 + 1.1 + rnd() * 0.6, 0, -1); for (const x of [-12, 12, 22, -22]) slot(P, x + 0.2, zc + 1.0, 0, -1);
-    P.ent = [0, bz0 - 0.4]; P.sal = [0, bz0 - 0.4]; return P;
+    P.ent = [0, bz0 - 0.4]; P.sal = [0, bz0 - 0.4]; P.fz = fzOut; return P;
   }
   /* ---------- estación de carga: andén de mercancías con grúa pórtico, patio de contenedores, silos y almacén con muelle de carga ---------- */
   /* el lado contrario de la vía está libre: ninguna calle ni servicio encima */
@@ -373,7 +372,7 @@
     } else if (tipo === 'carga') {
       const c = j.calles.cercano(q.x, q.z, 60, (ch) => ch.cls === 'rail'); if (c) { est.partes.push(parteCarga(j, q, c, col)); if (otroLado(j, q, c, 19)) est.partes.push(parteCarga2(j, q, c, col)); }
     } else if (tipo === 'tren') {
-      const c = j.calles.cercano(q.x, q.z, 60, (ch) => ch.cls === 'rail'); if (c) { est.partes.push(parteAnden(j, q, c, col)); est.partes.push(parteAnden(j, q, c, col, true)); }
+      const c = j.calles.cercano(q.x, q.z, 60, (ch) => ch.cls === 'rail'); if (c) { est.partes.push(parteAnden(j, q, c, col)); est.partes.push(parteAnden(j, q, c, col, true)); camino(j, est, est.partes[0]); }
     } else if (tipo === 'metro' && q.sup) {
       est.sx = q.x; est.sz = q.z; est.tx = 1; est.tz = 0; est.sup = estacionSup(j, q.x, q.z, col); j.transporte.g.add(est.sup);
       const y0 = j.mundo.heightAt(q.x, q.z) + 1.0; /* dos andenes con pasajeros; el marco se reorienta con la estación (orientar) */
@@ -390,7 +389,16 @@
     for (const P of est.partes) G.add(P.g); q.est = est; q.mesh = G; j.transporte.g.add(G); if (est.sub) j.transporte.gSub.add(est.sub);
     return G;
   }
-  function quitar(j, q) { if (q && q.pin) { if (q.mesh) q.mesh.remove(q.pin); q.pin.material.map.dispose(); q.pin.material.dispose(); q.pin = null; } if (!q || !q.est) return; const e = q.est, iv = VIVOS.indexOf(q); if (iv >= 0) VIVOS.splice(iv, 1); /* que nadie la dibuje ya sin estación */ V3.Elev.quitar(j, e); if (q.mesh && q.mesh.parent) q.mesh.parent.remove(q.mesh); for (const P of e.partes) P.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (e.sup) { e.sup.parent && e.sup.parent.remove(e.sup); e.sup.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } if (e.sub) { e.sub.parent && e.sub.parent.remove(e.sub); e.sub.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } q.est = null; }
+  /* camino peatonal desde la puerta exterior de la estación hasta la acera de la calle más cercana (a menos de 220 m), siguiendo el terreno */
+  function camino(j, est, P) {
+    if (!P || P.fz == null) return; est.fa = 0.4; est.sin = 1; /* sin camino hasta la calle, casi nadie llega */ const sx = P.ox + P.nx * (P.fz + 7), sz = P.oz + P.nz * (P.fz + 7), c = j.calles.cercano(sx, sz, 220, (ch) => ch.cls === 'via' && ch.tp.carriles >= 1); if (!c) return;
+    const hx = sx - c.p.x, hz = sz - c.p.z, L = Math.hypot(hx, hz) || 1, ex = c.p.x + (hx / L) * (c.ch.hw + 0.5), ez = c.p.z + (hz / L) * (c.ch.hw + 0.5), D = Math.hypot(ex - sx, ez - sz); if (D < 1) return; est.sin = 0; est.min = D / 1.25 / 60; est.fa = est.min < 3 ? 1 : est.min < 5 ? 0.7 : 0.45; /* tiempo a pie desde la calle */
+    const n = Math.max(2, Math.ceil(D / 4)), w = 1.3, px = -(ez - sz) / D, pz = (ex - sx) / D, pos = [], col = [], idx = [], k = hex(0xbdb7a8);
+    for (let i = 0; i <= n; i++) { const t = i / n, x = sx + (ex - sx) * t, z = sz + (ez - sz) * t, y = j.mundo.heightAt(x, z) + 0.1; pos.push(x + px * w, y, z + pz * w, x - px * w, y, z - pz * w); col.push(k.r, k.g, k.b, k.r, k.g, k.b); if (i) { const a = (i - 1) * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const loc = (x, z, y) => [(x - P.ox) * P.tx + (z - P.oz) * P.tz, (x - P.ox) * P.nx + (z - P.oz) * P.nz, y]; P.cam = []; for (let i = n; i >= 0; i--) { const t = i / n, x = sx + (ex - sx) * t, z = sz + (ez - sz) * t; P.cam.push(loc(x, z, j.mundo.heightAt(x, z) + 0.15)); } P.camLen = D; /* de la calle a la puerta */
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals(); const m = new T.Mesh(g, new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); m.receiveShadow = true; j.transporte.g.add(m); (est.extra = est.extra || []).push(m);
+  }
+  function quitar(j, q) { if (q && q.pin) { if (q.mesh) q.mesh.remove(q.pin); q.pin.material.map.dispose(); q.pin.material.dispose(); q.pin = null; } if (!q || !q.est) return; const e = q.est, iv = VIVOS.indexOf(q); if (iv >= 0) VIVOS.splice(iv, 1); for (const m of e.extra || []) { if (m.parent) m.parent.remove(m); m.geometry.dispose(); m.material.dispose(); } /* que nadie la dibuje ya sin estación */ V3.Elev.quitar(j, e); if (q.mesh && q.mesh.parent) q.mesh.parent.remove(q.mesh); for (const P of e.partes) P.g.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); if (e.sup) { e.sup.parent && e.sup.parent.remove(e.sup); e.sup.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } if (e.sub) { e.sub.parent && e.sub.parent.remove(e.sub); e.sub.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } q.est = null; }
 
   /* ---------- marcador sobre cada parada o estación: icono de la línea y nombre, tamaño fijo en pantalla ---------- */
   const ICONO = { bus: '🚌', metro: '🚇', tren: '🚆', tranvia: '🚋', carga: '🚂', ferry: '⛴️', mono: '🚝', tele: '🚡' };
@@ -403,15 +411,17 @@
     const tex = new T.CanvasTexture(cv), sp = new T.Sprite(new T.SpriteMaterial({ map: tex, depthTest: false, transparent: true, sizeAttenuation: false })); sp.scale.set(0.1, 0.1, 1); sp.renderOrder = 20;
     const P = q.est && q.est.partes[0], y = (P ? P.oy : j.mundo.heightAt(q.x, q.z)) + (l.tipo === 'bus' ? 7 : 11); sp.position.set(P ? P.ox : q.x, y, P ? P.oz : q.z); q.pin = sp; q.mesh.add(sp);
   }
-  function pines(j) { const c = j.cam.position; for (const l of j.transporte.lineas.concat(j.transporte.cur ? [j.transporte.cur] : [])) for (const q of l.paradas) if (q.pin) { const d = Math.hypot(q.x - c.x, q.z - c.z, c.y - q.y); q.pin.visible = j.transporte.pinOk(l) && d > 40 && d < 3000; } }
+  function pines(j) { const c = j.cam.position, TR = j.transporte; for (const q of TR.todas().concat(TR.cocheras)) if (q.pin) { const d = Math.hypot(q.x - c.x, q.z - c.z, c.y - q.y); q.pin.visible = TR.pinOk(q) && d > 40 && d < 3000; } }
   /* ---------- pasajeros ---------- */
   const VIVOS = []; let VISTA = null;
   function hora(j) { const h = j.hora == null ? 12 : j.hora; return 1 + 1.6 * Math.exp(-((h - 8) ** 2) / 3) + 1.6 * Math.exp(-((h - 17.5) ** 2) / 4) - (h < 5.5 || h > 23 ? 0.85 : 0); }
   function nuevoW(P, a, b, op) { const q = Object.assign(V3.Gente.nuevo(false), { x: P.ox, y: P.oy, z: P.oz, hx: 1, hz: 0, mv: 1 }); const w = Object.assign({ p: q, a, b, t: 0, len: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), v: 1.15 + rnd() * 0.4 }, op || {}); P.w.push(w); return w; }
+  /* peatón que recorre varios puntos locales [lx,lz,y]: el camino exterior, la puerta y el andén */
+  function rutaW(P, pts, op) { const w = nuevoW(P, pts[0], pts[1], Object.assign({ ruta: pts, ri: 1 }, op || {})); return w; }
   function actualizarParte(j, l, q, P, dt, R) {
-    const pop = j.sim ? j.sim.pop : 0, rate = (0.06 + Math.min(0.5, pop / 18000)) * R * (q.carga || 1);
+    const pop = j.sim ? j.sim.pop : 0, rate = (0.06 + Math.min(0.5, pop / 18000)) * R * (q.carga || 1) * (q.est && q.est.fa != null ? q.est.fa : 1);
     const lat = (b) => (b.mesh.position.x - P.ox) * P.nx + (b.mesh.position.z - P.oz) * P.nz; /* de qué lado del andén está el vehículo */
-    if (P.slots.length) { P.acc += rate * dt; if (P.acc >= 1) { P.acc -= 1; if (P.n + P.w.filter((w) => w.llega).length < P.slots.length && P.w.length < 6) { const i = P.n + P.w.filter((w) => w.llega).length, s = P.slots[i]; nuevoW(P, P.ent, [s.lx, s.lz], { llega: s }); } } }
+    if (P.slots.length) { P.acc += rate * dt; if (P.acc >= 1) { P.acc -= 1; if (P.n + P.w.filter((w) => w.llega).length < P.slots.length && P.w.length < (P.cam ? 16 : 6)) { const i = P.n + P.w.filter((w) => w.llega).length, s = P.slots[i]; if (P.cam) rutaW(P, P.cam.concat([[0, P.fz + 0.6, P.oy], [P.ent[0], P.ent[1], P.oy], [s.lx, s.lz, P.oy]]), { llega: s }); else nuevoW(P, P.ent, [s.lx, s.lz], { llega: s }); } } }
     if (P.vias) { /* acceso de metro: goteo continuo, oleada que sale con el tren parado y otra que entra cuando se acerca */
       const e = q.est, gr = P.tipoAcc === 'escalera' || P.tipoAcc === 'ascensor' ? 1 : 2.4, tope = 12 * gr; let sale = 0.12, entra = 0.16;
       for (const b of l.buses || []) { const d = Math.hypot(b.mesh.position.x - e.sx, b.mesh.position.z - e.sz); if (b.wait > 0.2 && d < 34) sale = 1.1; else if (d > 34 && d < 140) entra = 0.7; }
@@ -424,20 +434,21 @@
     if (cerca && P.tipo !== 'ent' && P.tipo !== 'car') {
       P.bo += dt; P.al += dt;
       if (P.bo > 0.55 && P.n > 0 && P.w.length < 6) { P.bo = 0; const s = P.slots[--P.n]; nuevoW(P, [s.lx, s.lz], [s.lx, P.doorZ ? P.doorZ(s.lz) : P.puerta], { sube: 1 }); }
-      if (P.al > 0.8 && P.w.length < 6 && cerca.wait > 1) { P.al = 0; const x = (rnd() - 0.5) * (P.tipo === 'and' ? 20 : 5), dz = P.doorZ ? P.doorZ(rnd() < 0.5 ? -1 : 1) : P.puerta; nuevoW(P, [x, dz], P.ent, { baja: 1 }); }
+      if (P.al > 0.8 && P.w.length < 6 && cerca.wait > 1) { P.al = 0; const x = (rnd() - 0.5) * (P.tipo === 'and' ? 20 : 5), dz = P.doorZ ? P.doorZ(rnd() < 0.5 ? -1 : 1) : P.puerta; if (P.cam) rutaW(P, [[x, dz, P.oy], [P.ent[0], P.ent[1], P.oy], [0, P.fz + 0.6, P.oy]].concat(P.cam.slice().reverse()), { baja: 1 }); else nuevoW(P, [x, dz], P.ent, { baja: 1 }); }
     }
     for (const w of P.w) {
       w.t += w.v * dt / w.len; const t = Math.min(1, w.t), lx = w.a[0] + (w.b[0] - w.a[0]) * t, lz = w.a[1] + (w.b[1] - w.a[1]) * t, W = mundoA(P, lx, lz), q2 = w.p; q2.x = W[0]; q2.z = W[1]; q2.y = P.oy; q2.mv = 1; q2.ph += dt * w.v * 2.6;
       const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz) || 1; q2.hx = P.tx * dx / L + P.nx * dz / L; q2.hz = P.tz * dx / L + P.nz * dz / L;
       if (w.sink) { const k = w.sink > 0 ? Math.max(0, (t - 0.8) / 0.2) : Math.max(0, 1 - t / 0.25); q2.y -= k * 2.2 * (P.k || 1); if (k > 0.9) q2.y = -999; }
       if (w.sube || w.baja) { const k = w.sube ? Math.max(0, (t - 0.8) / 0.2) : 0; q2.y -= k * 2; }
-      if (t >= 1) { w.hecho = 1; if (w.llega) { P.n = Math.min(P.slots.length, P.n + 1); } }
+      if (w.ruta && w.a[2] != null) q2.y = w.a[2] + ((w.b[2] != null ? w.b[2] : w.a[2]) - w.a[2]) * t;
+      if (t >= 1) { if (w.ruta && w.ri < w.ruta.length - 1) { w.a = w.b; w.b = w.ruta[++w.ri]; w.t = 0; w.len = Math.max(0.5, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])); continue; } w.hecho = 1; if (w.llega) { P.n = Math.min(P.slots.length, P.n + 1); } }
     }
     P.w = P.w.filter((w) => !w.hecho);
   }
   function update(j, dt) {
     const T0 = j.transporte; if (!T0) return; const cam = j.camTarget; VISTA = T0.vista; VIVOS.length = 0; pines(j);
-    for (const l of T0.lineas) for (const q of l.paradas) { const e = q.est; if (!e) continue; const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > 420) continue; VIVOS.push(q); if (d > 220 && Math.random() < 0.6) continue; const R = hora(j); const sv = T0.vista === 'subte'; for (const P of e.partes) { if (!!P.sub !== sv) continue; actualizarParte(j, l, q, P, Math.min(dt, 0.2) * (d > 220 ? 2 : 1), R); } }
+    for (const q of T0.todas()) { const l = T0.lineas.find((o) => o.paradas.includes(q)) || T0._pseudo(q.tipo); const e = q.est; if (!e) continue; const d = Math.hypot(q.x - cam.x, q.z - cam.z); if (d > 420) continue; VIVOS.push(q); if (d > 220 && Math.random() < 0.6) continue; const R = hora(j); const sv = T0.vista === 'subte'; for (const P of e.partes) { if (!!P.sub !== sv) continue; actualizarParte(j, l, q, P, Math.min(dt, 0.2) * (d > 220 ? 2 : 1), R); } }
   }
   /* dibuja la gente (la llama Trafico._dibujar entre ini() y fin() de V3.Gente) */
   function gente(G, cam) {

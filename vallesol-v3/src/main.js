@@ -55,7 +55,7 @@
       this.camTarget.x += (-dx * cy - dy * sy * fv) * wpp; this.camTarget.z += (dx * sy - dy * cy * fv) * wpp; this._clampTarget(); }
     _zoomEn(f, p) { const d0 = this.camDist, d1 = V3.clamp(d0 * f, V3.Foto.on ? 14 : 70, this._maxDist()), h = this._pick(p) || (this.regVista && this.regVista.hay ? this.regVista.punto(p) : null); if (h && d1 < d0) { const k = (1 - d1 / d0) * 0.8; this.camTarget.x += (h.x - this.camTarget.x) * k; this.camTarget.z += (h.z - this.camTarget.z) * k; this._clampTarget(); } this.camDist = d1; }
     /* equivalentes táctiles del clic derecho / Esc / Enter */
-    _atrasToque() { const t = this.tool; if (!t) return; if (t.k === 'via' && (this.viaPts.length || this.dragVia)) this._viaAtras(); else if (t.k === 'parque') this.servicios.parqueAtras(); else if (t.k === 'lote' && this.lotePts.length) { this.lotePts.pop(); this._cursor(); } else if (t.k === 'bus' && this.transporte) this.transporte.terminar(); else this.deshacer(); }
+    _atrasToque() { const t = this.tool; if (!t) return; if (t.k === 'via' && (this.viaPts.length || this.dragVia)) this._viaAtras(); else if (t.k === 'parque') this.servicios.parqueAtras(); else if (t.k === 'lote' && this.lotePts.length) { this.lotePts.pop(); this._cursor(); } else if (t.k === 'bus' && this.transporte && this.transporte.cur) this.transporte.atras(); else this.deshacer(); }
     _finToque() { const t = this.tool; if (!t) return; if (t.k === 'inter') { if (this._icPend) { const h = this._icPend; this._icPend = null; this._interHacer(h); } else this.aviso('Toca el mapa para elegir dónde va el intercambio'); } else if (t.k === 'parque') this.servicios.parqueFin(); else if (t.k === 'via') this._viaFin(); else if (t.k === 'bus' && this.transporte) this.transporte.terminar(); else if (t.k === 'lote' && t.m === 'poly' && this.lotePts.length >= 3) this._loteCerrar(); else if (t.k === 'lote') { this.lotePts = []; this._cursor(); } }
     _botonesToque() {
       if (this._btnT || !(('ontouchstart' in window) || navigator.maxTouchPoints > 0)) return; const d = document.createElement('div'); d.id = 'toque'; this._btnT = d;
@@ -92,7 +92,7 @@
         else if (drag.mode === 'tool') this._toolDrag(p);
         last = p; });
       cv.addEventListener('pointerleave', () => { if (this.cur) this.cur.visible = false; });
-      cv.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { const estaba = toques.size; toques.delete(e.pointerId); if (estaba >= 2) { gest = null; if (toques.size === 1) { drag = { mode: 'pan' }; last = [...toques.values()][0]; moved = 99; } else drag = null; return; } } if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'via' && (this.viaPts.length || this.dragVia)) this._viaAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'parque') this.servicios.parqueAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'lote' && this.lotePts.length) { this.lotePts.pop(); this._cursor(); } if (drag && drag.mode === 'tool') this._toolUp(pos(e), moved < 6); else if (drag && moved < (e.pointerType === 'touch' ? 12 : 6) && !this.tool && e.button === 0) this._selecciona(pos(e)); this._pincelFin(); drag = null; });
+      cv.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { const estaba = toques.size; toques.delete(e.pointerId); if (estaba >= 2) { gest = null; if (toques.size === 1) { drag = { mode: 'pan' }; last = [...toques.values()][0]; moved = 99; } else drag = null; return; } } if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'via' && (this.viaPts.length || this.dragVia)) this._viaAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'bus' && this.transporte && this.transporte.cur) this.transporte.atras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'parque') this.servicios.parqueAtras(); if (e.button === 2 && moved < 6 && this.tool && this.tool.k === 'lote' && this.lotePts.length) { this.lotePts.pop(); this._cursor(); } if (drag && drag.mode === 'tool') this._toolUp(pos(e), moved < 6); else if (drag && moved < (e.pointerType === 'touch' ? 12 : 6) && !this.tool && e.button === 0) this._selecciona(pos(e)); this._pincelFin(); drag = null; });
       cv.addEventListener('pointercancel', (e) => { if (e && e.pointerId !== undefined) toques.delete(e.pointerId); gest = null; this._pincelFin(); drag = null; });
       cv.addEventListener('wheel', (e) => { e.preventDefault(); this._zoomEn(1 + Math.sign(e.deltaY) * 0.12, pos(e)); }, { passive: false });
       this.keys = {};
@@ -117,7 +117,7 @@
         if (e.ctrlKey || e.metaKey || e.altKey) return;
         const k = e.key.toLowerCase();
         if (mov[k]) { this.keys[k] = true; if (k.startsWith('arrow')) e.preventDefault(); }
-        if (k === 'escape') { if (this._escCancel) this._escCancel = false; else { this.setTool(null); V3.UI.cerrar(); } }
+        if (k === 'escape') { if (this.tool && this.tool.k === 'bus' && this.transporte && this.transporte.cur && this.transporte.cur.paradas.length) this.transporte.atras(); else if (this._escCancel) this._escCancel = false; else { this.setTool(null); V3.UI.cerrar(); } }
         if (k === 'enter' && this.tool && this.tool.k === 'bus' && this.transporte) this.transporte.terminar();
         if (k === 'n' && !e.repeat && !e.ctrlKey && !e.metaKey && this.nombres && !this.cargando && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { this.nombres.alternar(); }
         if ((k === 'x' || k === 't') && !e.repeat && this.transporte && !this.cargando) this.transporte.setVista(k === 'x' ? 'subte' : 'transporte'); if (k === 'v' && !e.repeat && this.mundo && !this.cargando) this.vistaCobertura(); if (k === 'l' && !e.repeat && this.mundo && !this.cargando) this.setLineas((this.lineasModo || 0) + 1);
@@ -781,7 +781,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       else if (t.k === 'gota') { if (first) this._gota(h); }
       else if (t.k === 'nombrar') { if (first && this.nombres) this.nombres.panel(x, z); }
       else if (t.k === 'inter') { if (first) { if (this._tactil) { this.hoverPt = h; this._icPend = h; this._interPrev(); this.aviso('Ajusta con ⟲ ⟳ − + y pulsa ✓ para construir'); } else this._interHacer(h); } }
-      else if (t.k === 'bus') { if (first) this.transporte.clic(x, z, t.tipo); }
+      else if (t.k === 'bus') { if (first) this.transporte.clic(x, z, t.tipo, t.modo); }
       else if (t.k === 'ciudadano') { if (first) { V3.Ciud.clic(this, x, z); if (V3.Ciud.p) setTimeout(() => { if (this.tool && this.tool.k === 'ciudadano') this.setTool(null); }, 0); } }
       else if (t.k === 'manejar') { if (first) V3.Manejo.clic(this, t.v, x, z); }
       else if (t.k === 'desastre') { if (first) V3.Des.clic(this, t.t, x, z); }

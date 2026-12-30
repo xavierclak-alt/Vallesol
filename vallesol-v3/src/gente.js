@@ -90,12 +90,10 @@
     cuadro: cajas([[-0.45, 0.45, 0.36, 0.4, -0.02, 0.02], [-0.24, -0.2, 0.36, 0.86, -0.02, 0.02], [0.36, 0.4, 0.36, 0.96, -0.02, 0.02], [0.33, 0.45, 0.94, 0.98, -0.21, 0.21, [0.2, 0.2, 0.2]], [-0.32, -0.1, 0.86, 0.9, -0.05, 0.05, [0.2, 0.2, 0.2]], [-0.08, 0.08, 0.3, 0.34, -0.12, 0.12, [0.25, 0.25, 0.25]]]),
     rueda: anillo(0.34, 0.3, 0.03, 16),
     rad: cajas([[-0.33, 0.33, -0.008, 0.008, -0.004, 0.004]]),
-    pcuerpo: cajas([[-0.3, 0.28, 0.28, 0.52, -0.1, 0.1], [0.26, 0.42, 0.4, 0.64, -0.08, 0.08], [0.4, 0.52, 0.42, 0.52, -0.04, 0.04, [0.2, 0.2, 0.2]], [0.3, 0.36, 0.62, 0.72, -0.08, -0.03], [0.3, 0.36, 0.62, 0.72, 0.03, 0.08], [-0.4, -0.3, 0.44, 0.56, -0.02, 0.02]]),
-    ppata: cajas([[-0.035, 0.035, -0.3, 0, -0.035, 0.035]]),
     corr: cajas([[0, 1, -0.006, 0.006, -0.006, 0.006]]),
     coche: cajas([[-0.3, 0.35, 0.3, 0.42, -0.2, 0.2], [-0.3, -0.26, 0.42, 0.82, -0.2, 0.2], [-0.3, 0.2, 0.7, 0.82, -0.2, 0.2], [-0.35, -0.3, 0.42, 0.95, -0.17, 0.17, [0.2, 0.2, 0.2]], [-0.28, -0.2, 0.08, 0.32, -0.23, -0.2, [0.15, 0.15, 0.15]], [-0.28, -0.2, 0.08, 0.32, 0.2, 0.23, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, -0.23, -0.2, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, 0.2, 0.23, [0.15, 0.15, 0.15]]]),
   };
-  const CAP = { cab: 1, ojos: 1, barba: 1, rizo: 1, mono: 1, col: 1, cint: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4, pcuerpo: 1, ppata: 4, corr: 1, coche: 1 };
+  const CAP = { cab: 1, ojos: 1, barba: 1, rizo: 1, mono: 1, col: 1, cint: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4,   corr: 1, coche: 1 };
   const MAXF = V3.Perfil.ligero ? 300 : 800; /* APK: menos gente a la vez */
 
   /* ---------- tipos de persona ----------
@@ -107,6 +105,29 @@
     const q = new Int16Array(u.buffer), p = new Float32Array(q.length); for (let i = 0; i < q.length; i++) p[i] = q[i] * 0.4167 / 5000;
     const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(p, 3)); ge.computeVertexNormals();
     const col = new Float32Array(p.length).fill(1); ge.setAttribute('color', new T.BufferAttribute(col, 3)); GEO['h' + sx + po + r] = ge; CAP['h' + sx + po + r] = 1;
+  }
+  /* pose sentada (5): se deriva de la pose parada doblando las piernas por la cadera (muslo hacia adelante) y la rodilla (pierna hacia abajo) */
+  if (V3.GenteDatos) for (const sx of ['m', 'f']) for (const r of RMOD) {
+    const src = GEO['h' + sx + '0' + r], ge = src.clone(), a = ge.attributes.position.array, K = -0.42;
+    if (r === 'pan' || r === 'zap') for (let i = 0; i < a.length; i += 3) {
+      const x = a[i], y = a[i + 1]; if (y >= 0) continue;
+      if (y > K) { a[i] = -y; a[i + 1] = x - 0.09; } else { a[i] = -K + x; a[i + 1] = -0.09 + (y - K); }
+    }
+    ge.attributes.position.needsUpdate = true; ge.computeVertexNormals(); GEO['h' + sx + '5' + r] = ge; CAP['h' + sx + '5' + r] = 1;
+  }
+  /* animales (CC0 Quaternius): cuerpo + 4 patas con pivote en la cadera/hombro; las patas se balancean al caminar */
+  const ANI = {};
+  if (V3.AnimalesDatos) for (const nom in V3.AnimalesDatos) {
+    const A = V3.AnimalesDatos[nom], rec = { H: A.H, patas: [] };
+    for (const k in A.parts) {
+      const P = A.parts[k], bin = atob(P.p), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      const q = new Int16Array(u.buffer), pos = new Float32Array(q.length), col = new Float32Array(q.length), ci = atob(P.c);
+      for (let i = 0; i < q.length; i++) pos[i] = q[i] / 1000;
+      for (let t = 0; t < ci.length; t++) { const c = P.pal[ci.charCodeAt(t)]; for (let v = 0; v < 3; v++) { const o = t * 9 + v * 3; col[o] = Math.pow(c[0], 0.45); col[o + 1] = Math.pow(c[1], 0.45); col[o + 2] = Math.pow(c[2], 0.45); } }
+      const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.BufferAttribute(pos, 3)); ge.setAttribute('color', new T.BufferAttribute(col, 3)); ge.computeVertexNormals();
+      const id = 'an' + nom + k; GEO[id] = ge; CAP[id] = k === 'b' ? 60 : 60; if (k === 'b') rec.b = id; else rec.patas.push({ id, pv: P.pv, d: +k[1] });
+    }
+    ANI[nom] = rec;
   }
   const PERF = {
     adulto: { w: 24, s: 1, vel: 1, cad: 4.4 }, ofi: { w: 11, s: 1, vel: 1.1, cad: 4.4 }, estu: { w: 9, s: 0.94, vel: 1.05, cad: 4.6 }, nino: { w: 7, s: 0.6, vel: 0.9, cad: 6.4 },
@@ -133,7 +154,7 @@
   }
   /* avanza la fase del paso según lo que se recorre: pasos sincronizados con la velocidad */
   function avanza(p, dt, v) {
-    const P = PERF[p.tipo] || PERF.adulto, mueve = p.st === 'w' || p.st === 'c' || p.st === 'x' || p.st === 'i' || p.st === 'o';
+    const P = PERF[p.tipo] || PERF.adulto, mueve = p.st === 'w' || p.st === 'c' || p.st === 'x' || p.st === 'i' || p.st === 'o' || p.st === 'bq';
     p.mv += ((mueve ? 1 : 0) - p.mv) * Math.min(1, dt * 7); if (mueve) p.ph += dt * v * P.cad;
   }
 
@@ -199,7 +220,7 @@
     const cx = rx(0, 0.58, lean), cy = y + ry(0, 0.58, lean), mang = (L.mang || f.tipo === 'obr') ? tc : L.piel, hand = [];
     let hy, hxx;
     if (usa) { /* modelo real: pose según la fase del paso; cadera a 0,83 m */
-      const cic = (((ph % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2), po = mv < 0.3 ? 0 : 1 + ((cic * 4) | 0) % 4, pre = 'h' + (L.gen ? 'f' : 'm') + po, top = L.abr && !f.bake ? L.abr : tc;
+      const cic = (((ph % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2)) / (Math.PI * 2), po = f.pose === 'sentado' ? 5 : mv < 0.3 ? 0 : 1 + ((cic * 4) | 0) % 4, pre = 'h' + (L.gen ? 'f' : 'm') + po, top = L.abr && !f.bake ? L.abr : tc;
       yaw(tw * 0.5);
       put(pre + 'cam', 0, y, 0, lean, top); put(pre + 'ant', 0, y, 0, lean, (L.mang || f.tipo === 'obr' || L.abr) ? top : L.piel); put(pre + 'pan', 0, y, 0, lean, L.pan);
       put(pre + 'piel', 0, y, 0, lean, L.piel); put(pre + 'pelo', 0, y, 0, lean, L.pelo); put(pre + 'zap', 0, y, 0, lean, L.zap);
@@ -228,11 +249,14 @@
     if (f.tipo === 'coche') { const rb = Math.abs(Math.sin(ph)) * 0.012 * mv; put('coche', 0.78, 0.02 + rb, 0, 0, L.coche); }
     if (f.tipo === 'perro') {
       /* el perro va al lado, un poco adelante; patas en oposición y cola que se mueve */
-      const px = 0.55, pz = 0.78, ps2 = Math.sin(ph * 1.05) * 0.7 * mv, dz = Math.sin(ph * 0.5 + 1) * 0.04 * mv;
-      put('pcuerpo', px, 0 + Math.abs(Math.sin(ph * 2.1)) * 0.015 * mv, pz + dz, 0, L.perro);
-      for (const [dx, dzz, sg] of [[0.22, 0.07, 1], [0.22, -0.07, -1], [-0.22, 0.07, -1], [-0.22, -0.07, 1]]) put('ppata', px + dx, 0.3, pz + dzz + dz, ps2 * sg, L.perro);
+      const sen = f.pose === 'sentado', px = sen ? 0 : 0.55, pz = sen ? 1.6 : 0.78, ps2 = Math.sin(ph * 1.05) * 0.7 * mv, dz = Math.sin(ph * 0.5 + 1) * 0.04 * mv;
+      const PG = ANI.Pug, rb = Math.abs(Math.sin(ph * 2.1)) * 0.012 * mv;
+      if (PG) { if (sen) { /* echado junto a la banca: panza al suelo, patas de delante estiradas */
+          const baja = -0.23; put(PG.b, px, -baja, pz, 0, WHT);
+          for (const p of PG.patas) { if (p.d < 2) put(p.id, px + p.pv[0] + 0.02, p.pv[1] - baja - 0.02, pz + p.pv[2], 1.45, WHT); else put(p.id, px + p.pv[0], p.pv[1] - baja, pz + p.pv[2], 0, WHT, 1, 0.3, 1); } }
+        else { put(PG.b, px, rb, pz + dz, 0, WHT); for (const p of PG.patas) put(p.id, px + p.pv[0], p.pv[1] + rb, pz + dz + p.pv[2], (p.d === 0 || p.d === 3 ? ps2 : -ps2) * 0.8, WHT); } }
       /* correa: de la mano al cuello del perro */
-      const hx0 = hD[0], hy0 = hD[1], hz0 = hD[2], tx = px + 0.3, ty = 0.5, tz = pz + dz, dxl = tx - hx0, dyl = ty - hy0, dzl = tz - hz0;
+      const hx0 = hD[0], hy0 = hD[1], hz0 = hD[2], tx = px + 0.25, ty = sen ? 0.4 : 0.32, tz = pz + dz, dxl = tx - hx0, dyl = ty - hy0, dzl = tz - hz0;
       const len = Math.hypot(dxl, dyl, dzl), cs = S.corr; if (cs.n < cs.cap) { const i = cs.n++, A = cs.a, o = i * 16, ux = dxl / len, uy = dyl / len, uz = dzl / len;
         const wx = ux * fx - uz * fz, wz = ux * fz + uz * fx, wy = uy, lx = Math.hypot(wx, wz) || 1, sxl = len * bk; A[o] = wx * sxl; A[o + 1] = wy * sxl; A[o + 2] = wz * sxl; A[o + 3] = 0; A[o + 4] = -wy * wx / lx * bk; A[o + 5] = lx * bk; A[o + 6] = -wy * wz / lx * bk; A[o + 7] = 0; A[o + 8] = -wz / lx * bk; A[o + 9] = 0; A[o + 10] = wx / lx * bk; A[o + 11] = 0;
         A[o + 12] = bx + bk * (hx0 * fx - hz0 * fz); A[o + 13] = by + bk * hy0; A[o + 14] = bz + bk * (hx0 * fz + hz0 * fx); A[o + 15] = 1; cs.m.setColorAt(i, NEGRO); }
@@ -268,6 +292,13 @@
   }
   /* devuelve true si el peatón lo gobierna este módulo en este paso (entrando o saliendo) */
   function vida(t, p, dt) {
+    if (p.st === 'bq' || p.st === 'bs') { /* a la banca de la calle: camina, se sienta un rato y sigue */
+      const b = p.banca;
+      if (p.st === 'bq') { const dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz), st = Math.min(d, p.v * p.esc * 0.9 * dt); if (d > 0.01) { p.hx = dx / d; p.hz = dz / d; p.x += p.hx * st; p.z += p.hz * st; } if (d < 0.25) { p.st = 'bs'; p.pose = 'sentado'; p.sit = 8 + rnd() * 18; p.hx = b.fx; p.hz = b.fz; p.y = b.y - 0.78; p.x -= b.fx * 0.1; p.z -= b.fz * 0.1; } return true; }
+      p.sit -= dt; p.hx = b.fx; p.hz = b.fz; p.y = b.y - 0.78; b.ocupada = t.t;
+      if (p.sit <= 0) { b.ocupada = 0; p.pose = null; const v = p.vuelta; p.st = 'w'; t._pEnCadena(p, v.ch, v.dir, v.c, v.d); t._pPos(p); p.chk = 20 + rnd() * 20; }
+      return true;
+    }
     if (p.st === 'i' || p.st === 'o') {
       const g = p.st === 'i' ? p.puerta : { x: p.tx, z: p.tz, y: p.ty }, tx = p.st === 'i' ? g.x + g.nx * 0.12 : g.x, tz = p.st === 'i' ? g.z + g.nz * 0.12 : g.z, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), v = p.v * p.esc * 0.9, st = Math.min(d, v * dt);
       if (d > 0.01) { p.hx = dx / d; p.hz = dz / d; p.x += p.hx * st; p.z += p.hz * st; p.y += ((p.st === 'i' ? g.y : g.y) - p.y) * Math.min(1, st / Math.max(0.3, d)); }
@@ -279,6 +310,7 @@
     if (p.st === 'w' && !p.bici && p.tipo !== 'obr') {
       p.chk -= dt; if (p.chk > 0) return false; p.chk = 0.8 + rnd() * 0.6;
       const d = puertaCerca(t, p); if (d && rnd() < 0.2 && t.dentro.length < 200) { p.puerta = d; p.vuelta = { ch: p.ch, dir: p.dir, c: p.c, d: p.d }; p.st = 'i'; }
+      else if (!d && p.tipo !== 'nino' && rnd() < 0.08) { const bn = V3.Usos.bancaCerca(t, p); if (bn) { bn.ocupada = t.t; p.banca = bn; p.vuelta = { ch: p.ch, dir: p.dir, c: p.c, d: p.d }; p.st = 'bq'; } }
     }
     return false;
   }
@@ -381,5 +413,12 @@
   }
   /* vista subterránea: las figuras se dibujan por encima del terreno */
   function xray(on) { if (lam.depthTest === !on) return; lam.depthTest = !on; lam.transparent = on; lam.needsUpdate = true; if (S) for (const k in S) S[k].m.renderOrder = on ? 11 : 4; if (SPR && SPR.mat) { SPR.mat.depthTest = !on; SPR.m.renderOrder = on ? 11 : 4; } }
-  V3.Gente = { lod, ligero, cfg: () => SPR, xray, nuevo, avanza, ini, fin, fig, vida, dentro, PERF, NOMBRE, put: () => 0, olvidar() { idx = null; } }; /* olvidar: suelta la ciudad anterior al cambiar de mapa */
+  /* dibuja un animal: a = {e:'Cow'|'Sheep'|'Pug'|'Pig'|'Horse', x,y,z, hx,hz (rumbo), ph (fase de paso), mv (0 quieto, 1 camina), esc, cab (0..1 cabeza baja pastando)} */
+  function animal(a) {
+    const R = ANI[a.e]; if (!R) return; const hl = Math.hypot(a.hx, a.hz) || 1; f0x = a.hx / hl; f0z = a.hz / hl; fx = f0x; fz = f0z; bx = a.x; by = a.y; bz = a.z; bk = a.esc || 1; pase = 0;
+    const sw = Math.sin(a.ph) * 0.55 * a.mv, rb = Math.abs(Math.sin(a.ph * 2)) * 0.012 * a.mv;
+    put(R.b, 0, rb, 0, a.pit || 0, WHT);
+    for (const p of R.patas) put(p.id, p.pv[0], p.pv[1] + rb, p.pv[2], (p.d === 0 || p.d === 3 ? sw : -sw), WHT);
+  }
+  V3.Gente = { animal, ANI, lod, ligero, cfg: () => SPR, xray, nuevo, avanza, ini, fin, fig, vida, dentro, PERF, NOMBRE, put: () => 0, olvidar() { idx = null; } }; /* olvidar: suelta la ciudad anterior al cambiar de mapa */
 })();

@@ -86,7 +86,7 @@
         if (pa && !lote) {
           if (girar) { this._paradaGirar(j, pa); return; }
           if (j.transporte.cur) { j.aviso('Termina primero la línea que estás trazando'); return; }
-          this.mv = { t: 'p', l: pa.l, i: pa.i, m: t.m }; this._barra(j, true); for (const b of this.bar.querySelectorAll('button')) b.style.display = b.dataset.a === 'ok' || b.dataset.a === 'no' ? '' : 'none'; $('mvTxt').textContent = 'Mueve la parada junto a la calle (o la vía) y suelta · Esc cancela'; this.cursor(j, t, h); return;
+          this.mv = { t: 'p', q: pa.q, m: t.m }; this._barra(j, true); for (const b of this.bar.querySelectorAll('button')) b.style.display = b.dataset.a === 'ok' || b.dataset.a === 'no' ? '' : 'none'; $('mvTxt').textContent = 'Mueve la parada junto a la calle (o la vía) y suelta · Esc cancela'; this.cursor(j, t, h); return;
         }
         if (!lote) { j.aviso('Haz clic en un servicio, una parada o un edificio'); return; }
         if (!this._loteUnico(j, lote)) { j.aviso(lote.estado === 'obra' ? 'Espera a que termine la obra' : 'Solo se mueven o giran edificios de un solo lote (no manzanas ni lotes unidos)'); return; }
@@ -94,7 +94,7 @@
         this.mv = { t: 'l', lote, p: lote.parcelas[0], rot: 0, m: t.m }; this._barra(j, true); $('mvTxt').textContent = 'Elige otra parcela libre de la misma zona · Esc cancela'; for (const b of this.bar.querySelectorAll('button')) b.style.display = b.dataset.a === 'ok' || b.dataset.a === 'no' ? '' : 'none'; this.cursor(j, t, h); return;
       }
       const mv = this.mv;
-      if (mv.t === 'p') { if (this._paradaMover(j, mv.l, mv.i, h.x, h.z)) this.cancelar(j); return; }
+      if (mv.t === 'p') { if (this._paradaMover(j, mv.q, h.x, h.z)) this.cancelar(j); return; }
       if (mv.t === 's') {
         const S = this._sitio(j, mv.it, mv.pegado && mv.ax != null ? mv.ax : h.x, mv.pegado && mv.az != null ? mv.az : h.z, mv.rot); if (!S.ok) { j.aviso(S.razon); return; }
         if (this._mover(j, mv.it, S)) { j.aviso(mv.it.def.n + ' movido'); this.cancelar(j); }
@@ -104,25 +104,15 @@
       }
     },
     _paradaEn(j, x, z) {
-      let best = null, bd = 7; for (const l of j.transporte.lineas) l.paradas.forEach((q, i) => { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = { l, i }; } }); return best;
+      let best = null, bd = 7; for (const q of j.transporte.todas()) { const d = Math.hypot(q.x - x, q.z - z); if (d < bd) { bd = d; best = { q }; } } return best;
     },
-    /* mueve una parada reutilizando la colocación normal (que la pega a la calle o a la vía) sobre una línea provisional */
-    _paradaMover(j, l, i, x, z) {
-      const TR = j.transporte, old = l.paradas[i], tipo = l.tipo || 'bus', dinero0 = j.sim.dinero; if (!old) return false;
-      if (l.paradas.some((q, k) => k !== i && Math.hypot(q.x - x, q.z - z) < 30)) { j.aviso('Las paradas de una línea van separadas al menos 30 m'); return false; }
-      TR.cur = { id: -1, tipo, c: l.c, paradas: [] }; let ok = false; j._sinTramo = 1; try { ok = TR.clic(x, z, tipo); } finally { j._sinTramo = 0; var tmp = TR.cur; TR.cur = null; }
-      const nq = tmp && tmp.paradas[0]; if (!ok || !nq) { j.sim.dinero = dinero0; return false; }
-      const otra = l.paradas.find((q, k) => k !== i); if ((tipo === 'tren' || tipo === 'carga') && otra && otra.ch !== nq.ch) { V3.Estaciones.quitar(j, nq); j.sim.dinero = dinero0; j.aviso('Las estaciones de una línea de tren van sobre la misma vía'); return false; }
-      if (l.paradas.some((q, k) => k !== i && Math.hypot(q.x - nq.x, q.z - nq.z) < 30)) { V3.Estaciones.quitar(j, nq); j.sim.dinero = dinero0; j.aviso('Las paradas de una línea van separadas al menos 30 m'); return false; }
-      V3.Estaciones.quitar(j, old); j.sim.dinero = dinero0; nq.nombre = old.nombre; nq.espera = old.espera;
-      if (old.sup) { V3.Estaciones.quitar(j, nq); nq.sup = true; TR._parada(l, nq); } else V3.Estaciones.marcador(j, l, nq);
-      l.paradas[i] = nq; if (nq.sup === undefined && old.sup) nq.sup = true; TR._ruta(l); if (l.sinRuta && V3.Elev.es(tipo)) { V3.Estaciones.quitar(j, nq); l.paradas[i] = old; TR._parada(l, old); TR._ruta(l); j.aviso(V3.Elev.porque[tipo] + ': la estación vuelve a su sitio'); return false; } if (tipo === 'tele') j.manz.recalc(); TR._cambio(); j.aviso('Parada movida'); return true;
-    },
+    /* mueve una parada (suelta o compartida) reutilizando la colocación normal, que la pega a la calle o a la vía */
+    _paradaMover(j, q, x, z) { return j.transporte.moverParada(q, x, z); },
     _paradaGirar(j, pa) {
-      if (V3.Elev.es(pa.l.tipo)) { j.aviso('Esta estación se orienta sola según su línea'); return; }
-      const q = pa.l.paradas[pa.i], c = j.calles.cercano(q.x, q.z, 40, (ch) => ch.cls === (['tren', 'carga'].includes(pa.l.tipo || 'bus') ? 'rail' : 'via')); if (!c) { j.aviso('No encuentro la calle de esta parada'); return; }
+      if (V3.Elev.es(pa.q.tipo)) { j.aviso('Esta estación se orienta sola según su línea'); return; }
+      const q = pa.q, c = j.calles.cercano(q.x, q.z, 40, (ch) => ch.cls === (['tren', 'carga'].includes(q.tipo || 'bus') ? 'rail' : 'via')); if (!c) { j.aviso('No encuentro la calle de esta parada'); return; }
       const sg = (q.x - c.p.x) * -c.p.tz + (q.z - c.p.z) * c.p.tx, off = Math.abs(sg) || 4, nx = -c.p.tz * (sg >= 0 ? 1 : -1), nz = c.p.tx * (sg >= 0 ? 1 : -1);
-      if (this._paradaMover(j, pa.l, pa.i, c.p.x - nx * off, c.p.z - nz * off)) j.aviso('Parada pasada al otro lado de la calle');
+      if (this._paradaMover(j, pa.q, c.p.x - nx * off, c.p.z - nz * off)) j.aviso('Parada pasada al otro lado de la calle');
     },
     _motivoParcela(j, mv, p2) {
       const p = mv.p; if (!p2 || p2 === p) return 'Elige otra parcela libre'; if (p2.estado !== 'vacio') return 'Esa parcela ya está ocupada';
@@ -165,7 +155,7 @@
       if (!mv) {
         if (j.servicios) j.servicios.ocultarFantasma();
         const it = j.servicios.en(h.x, h.z, 0.5), pa = !it && j.transporte ? this._paradaEn(j, h.x, h.z) : null;
-        if (pa) { const q = pa.l.paradas[pa.i]; this._poly(j, this._circ(q.x, q.z, 4), [0.4, 0.75, 1], 0.5); return true; }
+        if (pa) { const q = pa.q; this._poly(j, this._circ(q.x, q.z, 4), [0.4, 0.75, 1], 0.5); return true; }
         if (it) { this._poly(j, V3.obbCorners(it, 0.6), [0.4, 0.75, 1], 0.45); return true; }
         const l = j._loteEn(h.x, h.z); if (l && l.poly && V3.insidePoly(l.poly, h.x, h.z)) this._poly(j, l.poly, this._loteUnico(j, l) ? [0.4, 0.75, 1] : [1, 0.6, 0.3], 0.45); else this._poly(j, null);
         return true;
