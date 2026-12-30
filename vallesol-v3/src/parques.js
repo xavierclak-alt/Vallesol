@@ -118,10 +118,8 @@
     const pp = (id, lu, lv, phi, o) => { const q = Q(lu, lv); V3.Props.poner(E.mb('plain'), id, q[0], y0, q[1], -th + (phi || 0), o); }; /* objeto del catálogo común (props.js); phi 0 = su frente mira a +v */
     const arbol = (lu, lv, kind, s) => { const q = Q(lu, lv); J.arboles.add(q[0], q[1], kind, s, it.ownerId); };
     const madera = C(V3.PAL.c_7a5a3a), metal = C(V3.PAL.c_5c636b), blanco = C(V3.PAL.blanco), c = CAT[p.e], rng = V3.rng((it.uid * 977 + Math.round(p.u * 10) * 31 + Math.round(p.v * 10)) | 0), hw = c.w / 2, hd = c.d / 2;
+    if (V3.ParqueObj && V3.ParqueObj.dibujar(p.e, { E, y0, Q, th, rng, hw, hd, c, p })) return; /* forma de cada objeto: parquesobjetos.js */
     switch (p.e) {
-      case 'banca': pp('banca', 0, 0, Math.PI); break;
-      case 'farola': pp('farola', 0, 0, 0); break;
-      case 'papelera': pp('papelera', 0, 0, 0); break;
       case 'mesa': box(-1.2, 1.2, -0.42, 0.42, 0.72, 0.8, madera); for (const s of [-1, 1]) { box(-1.2, 1.2, s * 0.9 - 0.18, s * 0.9 + 0.18, 0.42, 0.5, madera); for (const u of [-0.9, 0.9]) box(u - 0.06, u + 0.06, s * 0.9 - 0.14, s * 0.9 + 0.14, 0, 0.42, metal); } for (const u of [-0.9, 0.9]) box(u - 0.07, u + 0.07, -0.3, 0.3, 0, 0.72, madera); break;
       case 'arbol': arbol(0, 0, 0, 1.05 + rng() * 0.2); break;
       case 'conifera': arbol(0, 0, 1, 1.05 + rng() * 0.2); break;
@@ -133,10 +131,6 @@
       case 'glorieta': { disc(0, 0, 3.4, 0.12, C(V3.PAL.c_cfc9ba), 12); const rp = []; for (let k = 0; k < 6; k++) { const a = k / 6 * 6.2832; cyl(Math.cos(a) * 3, Math.sin(a) * 3, 0.14, 3.2, blanco); rp.push(k); } const q = Q(0, 0); E.cone(q[0], y0 + 3.2, q[1], 4.3, 1.9, C(V3.PAL.c_4a8f8a)); cyl(0, 0, 0.08, 0.9, metal, 0.08, 5.1); for (const a of [0.5, 2.6, 4.7]) box(Math.cos(a) * 2.4 - 0.5, Math.cos(a) * 2.4 + 0.5, Math.sin(a) * 2.4 - 0.2, Math.sin(a) * 2.4 + 0.2, 0.4, 0.5, madera); break; }
       case 'estatua': box(-1.5, 1.5, -1.5, 1.5, 0, 0.35, C(V3.PAL.c_cfc9ba)); box(-1, 1, -1, 1, 0.35, 1.9, C(V3.PAL.c_d8d2c4)); cyl(0, 0, 0.42, 1.6, C(V3.PAL.c_5f8a72), 0.3, 1.9); { const q = Q(0, 0); E.dome(q[0], y0 + 3.5, q[1], 0.38, C(V3.PAL.c_5f8a72)); } break;
       case 'plaza': for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) flat(-hw + i * 3, -hw + (i + 1) * 3, -hd + j * 3, -hd + (j + 1) * 3, 0.1, (i + j) % 2 ? C(V3.PAL.c_cfc5b0) : C(V3.PAL.c_b9ad98)); break;
-      case 'infantil': { flat(-hw, hw, -hd, hd, 0.1, C(V3.PAL.c_d9c48f)); box(-hw, hw, -hd, -hd + 0.2, 0, 0.25, madera); box(-hw, hw, hd - 0.2, hd, 0, 0.25, madera); box(-hw, -hw + 0.2, -hd, hd, 0, 0.25, madera); box(hw - 0.2, hw, -hd, hd, 0, 0.25, madera);
-        for (const v of [-0.9, 0.9]) pp('columpio', -3, v, Math.PI / 2); /* columpios y tobogán: modelos comunes de props.js */
-        pp('tobogan', 2.7, 1.5, Math.PI / 2);
-        box(-1, 1, -3.1, -2.7, 0.35, 0.45, C(V3.PAL.c_2a9d5a)); box(-0.1, 0.1, -3.0, -2.8, 0, 0.35, metal); break; }
       case 'baloncesto': { flat(-hw, hw, -hd, hd, 0.1, C(V3.PAL.c_3c6e9a)); flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.11, C(V3.PAL.c_4f86b4)); const L = (u0, u1, v0, v1) => flat(u0, u1, v0, v1, 0.13, blanco); L(-hw + 1, hw - 1, -hd + 1, -hd + 1.15); L(-hw + 1, hw - 1, hd - 1.15, hd - 1); L(-hw + 1, -hw + 1.15, -hd + 1, hd - 1); L(hw - 1.15, hw - 1, -hd + 1, hd - 1); L(-hw + 1, hw - 1, -0.07, 0.07); disc(0, 0, 2, 0.13, blanco, 16); disc(0, 0, 1.85, 0.135, C(V3.PAL.c_4f86b4), 16);
         for (const s of [-1, 1]) { const v = s * (hd - 1.4); L(-2.4, 2.4, v - 0.07 + (s > 0 ? -4.6 : 4.6) * 0.0, v + 0.07); cyl(0, s * (hd - 0.6), 0.09, 3.3, metal); box(-0.9, 0.9, s * (hd - 1.15) - 0.05, s * (hd - 1.15) + 0.05, 2.9, 4.0, C(V3.PAL.c_e8eef2)); disc(0, s * (hd - 1.55), 0.3, 3.05, C(V3.PAL.c_ff7a2a), 10); } break; }
       case 'futbol': { for (let i = 0; i < 8; i++) flat(-hw, hw, -hd + i * 5, -hd + (i + 1) * 5, 0.1, i % 2 ? C(V3.PAL.c_3d8f3f) : C(V3.PAL.c_46a047)); const L = (u0, u1, v0, v1) => flat(u0, u1, v0, v1, 0.13, blanco); L(-hw, hw, -hd, -hd + 0.15); L(-hw, hw, hd - 0.15, hd); L(-hw, -hw + 0.15, -hd, hd); L(hw - 0.15, hw, -hd, hd); L(-hw, hw, -0.07, 0.07); disc(0, 0, 3.2, 0.13, blanco, 18); disc(0, 0, 3.05, 0.135, C(V3.PAL.c_43994a), 18);
@@ -256,7 +250,7 @@
       const J = this.j, S0 = r.poly ? this._parqueVerPoly(r) : this._parqueVer(r); if (!S0.ok) { J.aviso(S0.razon || 'No se puede crear el parque aquí'); return false; }
       if (!J.sim.puede(S0.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(S0.costo) + ')'); return false; }
       const foto = J._foto(S0.costo); let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
-      J.sim.gasto(S0.costo); V3.Sitio.nivelar(J, S0, S0.y0 - 0.05);
+      J.sim.gasto(S0.costo); V3.Sitio.nivelar(J, S0, S0.y0 - 0.05, { mas: 2 * J.mundo.CS + 4, margen: 6 }); /* el terreno son nodos cada CS m: se nivela un nodo más allá del borde, o la cuesta de fuera asoma sobre el césped */
       const it = this._crearParque({ id: J.tool && J.tool.campus ? 'campusLibre' : 'parqueLibre', x: S0.x, z: S0.z, rot: S0.rot, w: S0.w, d: S0.d, y0: S0.y0, poly: S0.poly }); J.manz.recalc(); J.edificios.dirtyOverlay = true; this.calcular(J.sim.pop, J.sim.empleos);
       J.aviso((J.tool && J.tool.campus ? 'Campus de ' : 'Parque de ') + (S0.poly ? Math.round(S0.area) + ' m²' : Math.round(S0.w) + '×' + Math.round(S0.d) + ' m') + ' creado' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : '') + ' · traza caminos y coloca elementos para que suba de nivel');
       J._obraServicio('Parque', foto, it);
