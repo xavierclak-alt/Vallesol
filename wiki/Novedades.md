@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Isla Mayor, una ciudad inspirada en Nueva York
+![Isla Mayor con sus paradas y estaciones](img/isla-mayor.jpg)
+
+Nueva región de 9 mapas (las 81 parcelas) con nombres inventados: Isla Mayor Centro, Altos del Norte, Puerto Sur, Costa Este, Ribera Oeste y más. Se arma con las mismas reglas del jugador: las calles pasan por el trazador de vías, las cuadras se llenan con «Cuadra entera» y los estilos de manzana del panel, y los edificios crecen con el simulador (pide avenidas de 4 carriles para torres y servicios cerca). Se abre desde la pantalla de inicio, en «Isla Mayor (como Nueva York)». También se aceleró la herramienta de lotes en ciudades grandes.
+
 ## 30 de diciembre de 2026 · Más objetos en el catálogo común
 Fuente, glorieta, pérgola, quiosco, monumento, flores, seto, estanque y la zona infantil completa (arenero, balancín y caballito) también salen del catálogo, y las plazas de cada región usan la misma fuente y el mismo monumento que los parques.
 Hidrante, buzón, bolardo, marquesina de bus, mesa de pícnic, barras de gimnasio y baños públicos también salen de `props.js` (hechos por código con medidas reales, porque no hay modelos libres buenos). Se ven igual en calles y parques.
