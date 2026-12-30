@@ -7,7 +7,7 @@
   const A = { it: [], humo: null, t: 0, em: [] };
   const mat = (c, o) => new T.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
   const basic = (c, o) => new T.MeshBasicMaterial(Object.assign({ color: c }, o || {}));
-  const M = { blanco: mat(0xf4f4f0), gris: mat(0x9aa3ab), oscuro: mat(0x2a2e32), rojoLuz: basic(0xff2a1a), verdeLuz: basic(0x35e070), ambarLuz: basic(0xffb030) };
+  const M = { blanco: mat(V3.PAL.blanco), gris: mat(0x9aa3ab), oscuro: mat(0x2a2e32), rojoLuz: basic(0xff2a1a), verdeLuz: basic(0x35e070), ambarLuz: basic(0xffb030) };
   const mesh = (geo, m, sombra) => { const o = new T.Mesh(geo, m); o.castShadow = !!sombra; return o; };
   /* vuelve a crear el humo si la escena se limpió */
   function asegurarHumo(J) {
@@ -71,46 +71,21 @@
       if (m === 'cultural' && def.c && def.c.tipo === 'puerto' && !def.c.sub) { /* un buque llega, atraca, descarga y zarpa (ciclo de 2 min); las grúas mueven el carro sobre el buque */
         const vc = hd - 7.8, cu = -hw * 0.12, g = ancla(0, vc, y0), nave = new T.Group(); g.add(nave); const cols = [0xc0392b, 0x2a6fb0, 0xe0a030, 0x2e8a5a, 0xe8e4da, 0x7a3a8a, 0x3a4a5a];
         const bx = (w, h, d, x, y, z, c) => { const o = mesh(new T.BoxGeometry(w, h, d), mat(c), true); o.position.set(x, y, z); nave.add(o); return o; };
-        { const sh = new T.Shape(); sh.moveTo(-62, 0); sh.bezierCurveTo(-58, 3.4, -46, 6.8, -30, 6.8); sh.lineTo(54, 6.8); sh.bezierCurveTo(60, 6.8, 62, 5.2, 62, 3.4); sh.lineTo(62, -3.4); sh.bezierCurveTo(62, -5.2, 60, -6.8, 54, -6.8); sh.lineTo(-30, -6.8); sh.bezierCurveTo(-46, -6.8, -58, -3.4, -62, 0);
-          const hg = new T.ExtrudeGeometry(sh, { depth: 8.4, bevelEnabled: true, bevelSize: 0.5, bevelThickness: 0.5, bevelSegments: 3, curveSegments: 14 }); hg.rotateX(-Math.PI / 2); const ho = mesh(hg, mat(0x2a3a56), true); ho.position.y = -5.2; nave.add(ho);
-          const fr = new T.Shape(); fr.moveTo(-62, 0); fr.bezierCurveTo(-58, 3.5, -46, 7, -30, 7); fr.lineTo(54, 7); fr.bezierCurveTo(60, 7, 63, 5.4, 63, 3.4); fr.lineTo(63, -3.4); fr.bezierCurveTo(63, -5.4, 60, -7, 54, -7); fr.lineTo(-30, -7); fr.bezierCurveTo(-46, -7, -58, -3.5, -62, 0);
-          const rg = new T.ExtrudeGeometry(fr, { depth: 0.4, bevelEnabled: false, curveSegments: 14 }); rg.rotateX(-Math.PI / 2); const ro = mesh(rg, mat(0xb03a30), true); ro.position.y = 0.6; nave.add(ro);
-          const bb = mesh(new T.SphereGeometry(2.2, 14, 10), mat(0xb03a30), true); bb.scale.set(2.2, 1, 1); bb.position.set(-62, -3.6, 0); nave.add(bb); } bx(96, 0.5, 12, -10, 3.6, 0, 0x6a5a46);
+        { const bq = V3.Veh.suelto('buque'); bq.rotation.y = -Math.PI / 2; bq.position.y = -3.3; nave.add(bq); } /* casco, puente y chimenea: buque de V3.Veh (proa hacia -x) */
         for (let u = -52; u < 36; u += 6.4) for (let v = -4.4; v <= 4.4; v += 3) { const n = 1 + (Math.abs((u | 0) + Math.round(v) + 90) % 3); for (let l = 0; l < n; l++) bx(6, 2.6, 2.8, u, 4.4 + l * 2.6, v, cols[Math.abs(((u | 0) >> 1) + Math.round(v) + l + 20) % cols.length]); }
-        { const ps = new T.Shape(); ps.moveTo(0, 0); ps.lineTo(18, 0); ps.lineTo(18, 11); ps.lineTo(2, 11); ps.lineTo(0, 9); ps.closePath(); const pg = new T.ExtrudeGeometry(ps, { depth: 12, bevelEnabled: true, bevelSize: 0.25, bevelThickness: 0.25, bevelSegments: 1 }); pg.translate(0, 0, -6); const po = mesh(pg, mat(0xf2f2ee), true); po.position.set(39, 4, 0); nave.add(po);
-          for (let k = 0; k < 3; k++) bx(0.12, 1.6, 12.1, 40.2 + k * 0, 12.2 + k * 2.4 - 1, 0, 0x2a3a46);
-          const pt = mesh(new T.BoxGeometry(4, 3.4, 14), mat(0xd8dce0), true); pt.position.set(41.5, 16.7, 0); nave.add(pt);
-          const ch = mesh(new T.CylinderGeometry(2.1, 2.6, 6, 18), mat(0xb03a30), true); ch.position.set(52, 18, 0); nave.add(ch); const ct = mesh(new T.CylinderGeometry(2.15, 2.15, 1, 18), mat(0x20242a), true); ct.position.set(52, 21.3, 0); nave.add(ct);
-          const ma = mesh(new T.CylinderGeometry(0.12, 0.2, 9, 8), mat(0xc8ccd0), true); ma.position.set(-52, 8.4, 0); nave.add(ma);
-          for (const s of [-1, 1]) { const bt = mesh(new T.CylinderGeometry(0.9, 0.9, 3.2, 12), mat(0xe8e4da), true); bt.rotation.x = Math.PI / 2; bt.position.set(20, 5.2, s * 6.8); nave.add(bt); } }
         const trol = [-hw * 0.5, hw * 0.1, hw * 0.55].map((u) => { const o = mesh(new T.BoxGeometry(2.4, 2, 3), mat(0x3a4048), true), c = mesh(new T.BoxGeometry(0.3, 3, 0.3), mat(0x3a4048)); g.add(o); o.add(c); c.position.y = -2.4; o.userData.u = u; return o; });
         rec.tareas.push((tt) => { const c = (tt % 120) / 120, uB = cu, uF = hw + 90; let u; if (c < 0.22) { const k = c / 0.22; u = uB + (uF - uB) * (1 - k) * (1 - k); } else if (c < 0.84) u = uB; else { const k = (c - 0.84) / 0.16; u = uB + (uF - uB) * k * k; } nave.position.set(u, 0, 0); nave.visible = true;
           const at = c >= 0.22 && c < 0.84; trol.forEach((o, i) => { o.position.set(o.userData.u, 24.1, (hd - 17 + (at ? 4 + 8 * (0.5 + 0.5 * Math.sin(tt * 0.5 + i * 2)) : 2)) - vc); }); });
       }
       if (m === 'cultural' && def.c && def.c.tipo === 'aeropuerto') { /* un avión despega y otro aterriza por la pista, cada minuto (+ baliza roja en la torre) */
         const vr = hd - 26, u0 = -hw + 24, u1 = hw - 24, g = ancla(0, vr, y0 + 0.2), av = new T.Group(); g.add(av);
-        const add = (geo, m, x, y, z) => { const o = mesh(geo, m, true); o.position.set(x, y, z); av.add(o); return o; }, azul = mat(0x2a5aa0), gris = mat(0xb8bec4), osc = mat(0x1c2630);
-        const peq = def.c.sub === 'peq', helice = new T.Group();
-        if (peq) { /* avioneta de hélice, 11 m: ala alta, tren fijo y hélice que gira */
-          add(new T.BoxGeometry(9.4, 2.2, 1.8), M.blanco, -0.4, 2.3, 0); add(new T.BoxGeometry(1.6, 1.5, 1.6), M.blanco, 5.0, 2.0, 0); add(new T.BoxGeometry(4.2, 1.2, 0.9), M.blanco, -6.2, 2.7, 0); add(new T.BoxGeometry(9.4, 0.3, 1.86), azul, -0.4, 1.7, 0); add(new T.BoxGeometry(3.4, 0.7, 1.9), osc, 1.2, 2.9, 0);
-          add(new T.BoxGeometry(1.4, 0.24, 16), M.blanco, 0.6, 3.5, 0); add(new T.BoxGeometry(1.5, 0.28, 1.6), azul, 0.6, 3.5, 7.4); add(new T.BoxGeometry(1.5, 0.28, 1.6), azul, 0.6, 3.5, -7.4); add(new T.BoxGeometry(1.4, 0.2, 5.2), M.blanco, -6.8, 2.9, 0); add(new T.BoxGeometry(1.3, 2.4, 0.2), azul, -6.7, 4.0, 0);
-          for (const z of [-0.9, 0.9]) { add(new T.BoxGeometry(0.14, 1.6, 0.14), gris, 0.6, 2.2, z * 1.6); add(new T.BoxGeometry(0.5, 0.7, 0.3), osc, 1.2, 0.35, z * 1.8); } add(new T.BoxGeometry(0.4, 0.5, 0.3), osc, 5.0, 0.35, 0);
-          const cu = mesh(new T.BoxGeometry(0.4, 0.4, 0.4), gris, true); cu.position.set(5.9, 2.0, 0); av.add(cu); helice.position.set(6.1, 2.0, 0); av.add(helice); const h1 = mesh(new T.BoxGeometry(0.12, 3.6, 0.28), osc, true), h2 = mesh(new T.BoxGeometry(0.12, 0.28, 3.6), osc, true); helice.add(h1); helice.add(h2); }
-        else {
-        add(new T.BoxGeometry(27, 3.6, 3.6), M.blanco, -1.5, 3.6, 0); add(new T.BoxGeometry(4.5, 2.6, 2.6), M.blanco, 14.2, 3.4, 0); add(new T.BoxGeometry(1.8, 1.4, 1.6), M.blanco, 17.2, 3.4, 0); add(new T.BoxGeometry(7, 2.6, 2.6), M.blanco, -17, 4.2, 0); add(new T.BoxGeometry(4, 1.4, 1.4), M.blanco, -22, 4.3, 0);
-          add(new T.BoxGeometry(25, 0.5, 3.64), azul, -1.5, 2.6, 0); add(new T.BoxGeometry(25, 0.4, 3.64), osc, -1.5, 4.6, 0); add(new T.BoxGeometry(3, 0.8, 2.64), osc, 14.6, 4.2, 0);
-          for (const s of [-1, 1]) { const sh = new T.Shape(); sh.moveTo(3, 1.7 * s); sh.lineTo(-4, 1.7 * s); sh.lineTo(-11, 17.5 * s); sh.lineTo(-8, 17.5 * s); sh.closePath(); const ge = new T.ExtrudeGeometry(sh, { depth: 0.4, bevelEnabled: false }); ge.rotateX(Math.PI / 2); const w = mesh(ge, gris, true); w.position.set(0, 3.0, 0); av.add(w);
-            add(new T.BoxGeometry(3.4, 0.3, 0.4), azul, -9.5, 4.4, 17.5 * s); add(new T.BoxGeometry(6.5, 2.1, 2.3), gris, 0.7, 2.2, 6 * s); add(new T.BoxGeometry(0.4, 1.7, 2.0), osc, 4.1, 2.2, 6 * s);
-            const sh2 = new T.Shape(); sh2.moveTo(-19, 1.3 * s); sh2.lineTo(-22, 1.3 * s); sh2.lineTo(-26, 6.5 * s); sh2.lineTo(-24, 6.5 * s); sh2.closePath(); const g2 = new T.ExtrudeGeometry(sh2, { depth: 0.3, bevelEnabled: false }); g2.rotateX(Math.PI / 2); const e = mesh(g2, gris, true); e.position.set(0, 5.1, 0); av.add(e); }
-          add(new T.BoxGeometry(7, 3.6, 0.5), azul, -19.5, 7.4, 0); add(new T.BoxGeometry(4, 3, 0.5), azul, -22.5, 9.2, 0);
-        }
-        const luz = mesh(new T.SphereGeometry(0.5, 6, 4), M.rojoLuz); luz.position.set(0, 5.6, 0); av.add(luz); av.scale.setScalar(peq ? 1 : 0.92);
-        if (peq) rec.tareas.push((tt) => { helice.rotation.x = tt * 40; });
+        const peq = def.c.sub === 'peq', vh = V3.Veh.suelto(peq ? 'avioneta' : 'jet', peq ? 0x2a5aa0 : [0x2a5aa0, V3.PAL.rojo, 0x2e8a5a][(def.c.k || 0) % 3]); vh.rotation.y = Math.PI / 2; av.add(vh); /* aeronaves de V3.Veh, no cajas propias */
+        const luz = mesh(new T.SphereGeometry(0.5, 6, 4), M.rojoLuz); luz.position.set(0, 5.6, 0); av.add(luz); av.scale.setScalar(peq ? 1 : 1.1);
         rec.tareas.push((tt) => { const c = (tt % 60) / 60; let u, y, vis = true; if (c < 0.42) { const k = c / 0.42; u = u0 + (u1 - u0) * k * k * 1.05; y = k > 0.62 ? (k - 0.62) * (k - 0.62) * 260 : 0; av.rotation.z = k > 0.62 ? 0.18 : 0; } else if (c > 0.55 && c < 0.97) { const k = (c - 0.55) / 0.42; u = u1 - (u1 - u0) * (1 - (1 - k) * (1 - k)) * 0.95 + 60 * (1 - k); y = Math.max(0, (1 - k * 1.6)) * 38; av.rotation.z = y > 0 ? -0.08 : 0; av.rotation.y = Math.PI; } else vis = false; if (c <= 0.42) av.rotation.y = 0; av.visible = vis; if (vis) av.position.set(u, y + 1.6, 0); luz.visible = (tt % 1.4) < 0.4; });
       }
       if (m === 'civico' || m === 'ayuntamiento' || (m === 'cultural' && def.c && def.c.flag != null)) { /* bandera al viento */
         const g = ancla(hw - 2.5, -hd + 2.5, y0), mastil = mesh(new T.CylinderGeometry(0.1, 0.13, 14, 6), M.gris, true); mastil.position.y = 7; g.add(mastil);
-        const geo = new T.PlaneGeometry(3.2, 1.9, 8, 1), cols = { escuela: 0x3a6fc0, universidad: 0x7a2a3a, hospital: 0xf0f0f0, policia: 0x1a3a7a, bomberos: 0xc8372d }, tipo = def.c && def.c.tipo, bn = mesh(geo, basic(cols[tipo] || (def.c && def.c.flag) || (m === 'ayuntamiento' ? 0xe0b030 : 0xd04a3a), { side: T.DoubleSide })); bn.position.set(1.7, 12.9, 0); g.add(bn);
+        const geo = new T.PlaneGeometry(3.2, 1.9, 8, 1), cols = { escuela: 0x3a6fc0, universidad: 0x7a2a3a, hospital: 0xf0f0f0, policia: 0x1a3a7a, bomberos: V3.PAL.rojo }, tipo = def.c && def.c.tipo, bn = mesh(geo, basic(cols[tipo] || (def.c && def.c.flag) || (m === 'ayuntamiento' ? 0xe0b030 : 0xd04a3a), { side: T.DoubleSide })); bn.position.set(1.7, 12.9, 0); g.add(bn);
         const p0 = geo.attributes.position, base = Float32Array.from(p0.array);
         rec.tareas.push((tt, dt, V) => { for (let i = 0; i < p0.count; i++) { const x = base[i * 3], k = (x + 1.6) / 3.2; p0.array[i * 3 + 2] = Math.sin(x * 2.2 - tt * 4.5) * 0.38 * k; p0.array[i * 3 + 1] = base[i * 3 + 1] - k * 0.12 * Math.sin(tt * 3.1 + x); } p0.needsUpdate = true; g.rotation.y = -it.rot + Math.sin(tt * 0.4) * 0.25 + V.dirViento; });
       }

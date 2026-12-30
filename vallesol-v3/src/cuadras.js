@@ -92,7 +92,7 @@
     let a = i0, b = i0; while (b - a < m - 2 && C[(((a - 1) % m) + m) % m]) a--; while (b - a < m - 2 && C[(((b + 1) % m) + m) % m]) b++;
     const V = []; for (let i = 0; i < m; i++) V.push(P[(((a + i) % m) + m) % m]); const nf = b - a + 2, poly = U.inset(V, 0.12) || V, z = R() < 0.5;
     const pie = { poly, nf, ciega: (i) => { const q = mira(poly[i], poly[(i + 1) % m]); return q < 0.7; } }, sub = { ...lote, poly, polyLote: lote.poly, fuera: (p, q) => { const v = fuera(p, q), l = dist(p, q) || 1; return { dx: (q[0] - p[0]) / l, dz: (q[1] - p[1]) / l, nx: v[0], nz: v[1], l }; } };
-    const pinta = (k) => col(pick(R, V3.PINTURAS[k] || [0xffffff])), bajo = com ? { facBase: 'vidrio', tintBase: col(0xa9cdee), gh: 4.6, fh: 3.6 } : { gh: 4, fh: 3.2 }, MV = U.MV();
+    const pinta = (k) => col(pick(R, V3.PINTURAS[k] || [0xffffff])), bajo = com ? { facBase: 'vidrio', tintBase: col(V3.PAL.vidrioAzul), gh: 4.6, fh: 3.6 } : { gh: 4, fh: 3.2 }, MV = U.MV();
     if (!alta) { const fk = com ? pick(R, U.FL(['piedra', 'ladrillo', 'estuco', 'concreto', 'ladrillo'])) : o.palR, bajas = o.sc === 1 || V3.esHilera({ ...lote, esquina: false, esq: false }); E.info.tipo = 'muro'; return U.perimetral(E, sub, R, { fac: fk, tint: pinta(fk), prof, pisos: bajas ? 3 : (com ? 4 : 4) + Math.floor(o.hb * 3) + (R() < 0.25 ? 1 : 0) + (com && z ? 1 : 0) + (esquina && R() < 0.5 ? 1 : 0), ...bajo, pie }); }
     /* densidad alta: basamento que llena el frente y, encima, la torre retirada de la acera */
     const cabeT = W >= 17 && D >= 19 && lote.area >= 380, fp = com ? pick(R, U.FL(['piedra', 'piedra', 'concreto', 'ladrillo', 'vidrio'])) : pick(R, U.FL(['ladrillo', 'piedra', 'estuco', 'ladrillo'])), bm = { fac: fp, tint: pinta(fp), prof, ...bajo, pie };

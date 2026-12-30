@@ -109,7 +109,7 @@
     },
     dibujar(ch, mb, caja) {
       const arr = (a, b, c, d, col) => { const ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]); if (ny > 0) mb.quad(a, b, c, d, col, 1, 1); else mb.quad(a, d, c, b, col, 1, 1); }, dos = (a, b, c, d, col) => { mb.quad(a, b, c, d, col, 1, 1); mb.quad(b, a, d, c, col, 1, 1); };
-      const asf = V3.col('asfalto'), ace = V3.col('acera'), bor = V3.col('bordillo'), bla = V3.col('lineaBlanca'), los = V3.tint('concreto', -0.16), ran = new T.Color(0x24221f), riel = new T.Color(0xd4d9dd), junta = V3.tint('concreto', -0.42), tac = new T.Color(0xe3b52f), met = V3.col('metal'), blanco = new T.Color(0xf4f4f0), rojo = new T.Color(0xc4281f), negro = new T.Color(0x202326), ama = new T.Color(0xf0b71e), hw = ch.hw, lf = LF(ch), h1 = -hc(ch, -1), h2 = hc(ch, 1), av = ch.hw - Math.max(-h1, h2) > 0.4;
+      const asf = V3.col('asfalto'), ace = V3.col('acera'), bor = V3.col('bordillo'), bla = V3.col('lineaBlanca'), los = V3.tint('concreto', -0.16), ran = new T.Color(0x24221f), riel = new T.Color(0xd4d9dd), junta = V3.tint('concreto', -0.42), tac = new T.Color(0xe3b52f), met = V3.col('metal'), blanco = new T.Color(V3.PAL.blanco), rojo = new T.Color(0xc4281f), negro = new T.Color(0x202326), ama = new T.Color(0xf0b71e), hw = ch.hw, lf = LF(ch), h1 = -hc(ch, -1), h2 = hc(ch, 1), av = ch.hw - Math.max(-h1, h2) > 0.4;
       const en = (s, o, y) => { const q = samp(ch, s); return [q.x - q.tz * o, q.y + y, q.z + q.tx * o]; };
       for (const q of ch.pasos) {
         const r = q.rail, rq = samp(r, q.rs), rt = [rq.tx, rq.tz], rn = [-rq.tz, rq.tx];
@@ -173,7 +173,7 @@
       for (const [o, c] of [[bra, cap], [luz, capL]]) { o.instanceColor = new T.InstancedBufferAttribute(new Float32Array(c * 3), 3); o.frustumCulled = false; o.count = 0; g.add(o); } bra.castShadow = true; C.scene.add(g); this.mallas = { g, bra, luz, cap, capL }; this.pinta();
     },
     pinta() {
-      const m = this.mallas; if (!m) return; const M = new T.Matrix4(), RO = this._ro || (this._ro = [new T.Color(0xc4281f), new T.Color(0xf4f4f0), new T.Color(0xff2a18), new T.Color(0x3a0f0c)]); let n = 0, k = 0; const c = m.bra.instanceMatrix.array, pon = (o, i, x, y, z, ux, uy, uz, wx, wy, wz, dx, dz, a, b, d, col) => { M.set(ux * a, wx * b, dx * d, x, uy * a, wy * b, 0, y, uz * a, wz * b, dz * d, z, 0, 0, 0, 1); o.setMatrixAt(i, M); o.setColorAt(i, col); };
+      const m = this.mallas; if (!m) return; const M = new T.Matrix4(), RO = this._ro || (this._ro = [new T.Color(0xc4281f), new T.Color(V3.PAL.blanco), new T.Color(0xff2a18), new T.Color(0x3a0f0c)]); let n = 0, k = 0; const c = m.bra.instanceMatrix.array, pon = (o, i, x, y, z, ux, uy, uz, wx, wy, wz, dx, dz, a, b, d, col) => { M.set(ux * a, wx * b, dx * d, x, uy * a, wy * b, 0, y, uz * a, wz * b, dz * d, z, 0, 0, 0, 1); o.setMatrixAt(i, M); o.setColorAt(i, col); };
       for (const b of this.bar) {
         if (!V3.Vista.ve(b.x, b.y + 3, b.z, 16)) continue; const an = (1 - sm(b.q.ang)) * 1.45, ca = Math.cos(an), sa = Math.sin(an), ux = b.vx * ca, uz = b.vz * ca, wx = -b.vx * sa, wz = -b.vz * sa, X = b.x + b.dx * 0.16, Z = b.z + b.dz * 0.16, Y = b.y + 1.05, N = Math.ceil(b.L), l = b.L / N;
         for (let i = 0; i < N; i++) { const s = (i + 0.5) * l; pon(m.bra, n++, X + ux * s, Y + sa * s, Z + uz * s, ux, sa, uz, wx, ca, wz, b.dx, b.dz, l, 0.13 - 0.004 * i, 0.06, RO[i & 1]); }

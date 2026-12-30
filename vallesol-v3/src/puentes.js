@@ -29,7 +29,7 @@
 
   const P = V3.Puentes = {};
   const hex = (n) => V3.col(n);
-  const COL = { talud: hex(0x6c7a42), piedra: hex(0xb9b2a0), piedraOsc: hex(0x8d8778), madera: hex(0x6f4f37), maderaOsc: hex(0x57402e), acero: hex(0x5b7280), azul: hex(0x4d6d8c), naranja: hex(0xb8472c), cable: hex(0xe1ded3), vidrio: hex(0xa9cdee), metal: hex(0x9aa3ab) };
+  const COL = { talud: hex(0x6c7a42), piedra: hex(0xb9b2a0), piedraOsc: hex(0x8d8778), madera: hex(0x6f4f37), maderaOsc: hex(0x57402e), acero: hex(0x5b7280), azul: hex(0x4d6d8c), naranja: hex(0xb8472c), cable: hex(0xe1ded3), vidrio: hex(V3.PAL.vidrioAzul), metal: hex(0x9aa3ab) };
   /* estilo del tablero por tipo: canto (m), forma, color, si lleva parapeto */
   const TABLERO = {
     viga: { d: 1.1 }, cajon: { d: 2.4, taper: true }, arco_concreto: { d: 0.9 }, arcos_piedra: { d: 1.0, sinCostado: true, col: COL.piedra, parCol: COL.piedra },

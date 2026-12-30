@@ -35,14 +35,14 @@
 
   function modelar(E, def, SV, H) {
     const { x, z, rot, w, d } = SV, { P, R, y0, mb } = H, hw = w / 2, hd = d / 2, c = def.c, tipo = c.tipo;
-    const piedra = 'piedra', claro = C(0xefe9da), gris = V3.col('concreto'), met = V3.col('metal'), blanco = C(0xf2f2ee);
+    const piedra = 'piedra', claro = C(0xefe9da), gris = V3.col('concreto'), met = V3.col('metal'), blanco = C(V3.PAL.blanco);
     const fy = V3.clamp(d * 0.2, 4, 10), pas = V3.tint('hojaClara', -0.08), cem = V3.tint('concreto', 0.25);
     const cil = (u, v, r, h, col, rt, yy) => { const p = P(u, v); E.cyl(p[0], yy == null ? y0 : yy, p[1], r, h, col, rt); };
     const tree = (u, v, s) => { const p = P(u, v); E.tree(p[0], p[1], s || 0.9); };
     const puerta = (poly, o) => { try { E.door(poly, 0, 0.5, o || {}); } catch (e) { /* sin puerta */ } };
     const pasto = (u0, u1, v0, v1) => E.flat(R(u0, u1, v0, v1), y0 + 0.06, pas);
     const paseo = (u0, u1, v0, v1) => E.flat(R(u0, u1, v0, v1), y0 + 0.1, cem);
-    const mastil = (u, v, h, col) => { cil(u, v, 0.14, h || 11, C(0x8a9097)); const a = P(u, v), b = P(u + 1.7, v); mb.quad([a[0], y0 + (h || 11) - 0.1, a[1]], [b[0], y0 + (h || 11) - 0.1, b[1]], [b[0], y0 + (h || 11) - 1.7, b[1]], [a[0], y0 + (h || 11) - 1.7, a[1]], col, 1, 1); };
+    const mastil = (u, v, h, col) => { cil(u, v, 0.14, h || 11, C(V3.PAL.metal)); const a = P(u, v), b = P(u + 1.7, v); mb.quad([a[0], y0 + (h || 11) - 0.1, a[1]], [b[0], y0 + (h || 11) - 0.1, b[1]], [b[0], y0 + (h || 11) - 1.7, b[1]], [a[0], y0 + (h || 11) - 1.7, a[1]], col, 1, 1); };
     const fila = (n, u0, u1, v, h, r, base) => { for (let i = 0; i < n; i++) cil(n === 1 ? (u0 + u1) / 2 : u0 + (u1 - u0) * i / (n - 1), v, r || 0.7, h, claro, null, base); };
     const escalera = (u0, u1, v0, n, alto) => { for (let i = 0; i < n; i++) E.box(R(u0 - i * 0.3, u1 + i * 0.3, v0 - (n - i) * 0.55, v0 + 0.3), y0, y0 + alto * (i + 1) / n, V3.tint('concreto', 0.32)); };
     const equipos = (u, v, n) => { for (let i = 0; i < n; i++) E.box(R(u + i * 3 - 1.2, u + i * 3 + 1.2, v - 1, v + 1), y0 + 0.2, y0 + 1.5, C(0xb8bec4)); };
