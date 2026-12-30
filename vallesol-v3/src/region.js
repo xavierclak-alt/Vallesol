@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const V3 = window.V3;
-  const PC = 160, CS = 8, PSZ = PC * CS, WL = 5, RN = 9, KMAX = 5; /* parcela = 1280 m; el mapa jugable es un cuadrado K×K de parcelas (K 1..KMAX) dentro de la región, que tiene reg.rn × reg.rn (9 si no dice otra cosa) */
+  const PC = 160, CS = 8, PSZ = PC * CS, WL = 5, RN = 9, KMAX = V3.Perfil.id === 'apk' ? 5 : 9; /* parcela = 1280 m; el mapa jugable es un cuadrado K×K de parcelas (K 1..KMAX) dentro de la región, que tiene reg.rn × reg.rn (9 si no dice otra cosa) */
   V3.CFG = { CELLS: PC, CS, SZ: PSZ, WL, RN, RS: PSZ * RN, PC, PSZ, KP: 1, KMAX, on: [], setK(k) { k = Math.max(1, Math.min(KMAX, k | 0)); this.KP = k; this.CELLS = PC * k; this.SZ = PSZ * k; for (const f of this.on) f(); }, /* tamaño de la región abierta */ setRN(n) { this.RN = n; this.RS = PSZ * n; } };
 
   /* tipos de mundo: cambian la forma del terreno de toda la región */

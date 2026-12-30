@@ -56,7 +56,7 @@
       }
       const g = this.mesh.geometry;
       g.attributes.position.needsUpdate = g.attributes.normal.needsUpdate = g.attributes.color.needsUpdate = true;
-      g.computeBoundingSphere(); g.computeBoundingBox();
+      g.boundingSphere = null; g.boundingBox = null; /* se recalculan solos al usarse: antes se hacía en cada edificio (103 mil vértices por vez) */
       this.minimapDirty = true;
     }
     /* borde de maqueta: paredes de tierra hasta el fondo */
