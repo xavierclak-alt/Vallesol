@@ -269,10 +269,10 @@
   /* devuelve true si el peatón lo gobierna este módulo en este paso (entrando o saliendo) */
   function vida(t, p, dt) {
     if (p.st === 'i' || p.st === 'o') {
-      const g = p.st === 'i' ? p.puerta : { x: p.tx, z: p.tz, y: p.ty }, tx = p.st === 'i' ? g.x + g.nx * 0.12 : g.x, tz = p.st === 'i' ? g.z + g.nz * 0.12 : g.z, dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), v = p.v * p.esc * 0.9, st = Math.min(d, v * dt);
+      const g = p.st === 'i' ? p.puerta : { x: p.tx, z: p.tz, y: p.ty }; let tx = p.st === 'i' ? g.x + g.nx * 0.12 : g.x, tz = p.st === 'i' ? g.z + g.nz * 0.12 : g.z; /* los que bajan de un auto rodean el capó (vias) antes de ir a la puerta o de volver al auto */ while (p.vias && p.vias.length && Math.hypot(p.vias[0].x - p.x, p.vias[0].z - p.z) < 0.5) p.vias.shift(); if (p.vias && p.vias.length) { tx = p.vias[0].x; tz = p.vias[0].z; } const dx = tx - p.x, dz = tz - p.z, d = Math.hypot(dx, dz), v = p.v * p.esc * 0.9, st = Math.min(d, v * dt);
       if (d > 0.01) { p.hx = dx / d; p.hz = dz / d; p.x += p.hx * st; p.z += p.hz * st; p.y += ((p.st === 'i' ? g.y : g.y) - p.y) * Math.min(1, st / Math.max(0.3, d)); }
-      if (d < 0.3) {
-        if (p.st === 'i') { p.dead = 1; if (t.dentro.length < 220) t.dentro.push({ p, t: 6 + rnd() * 28, ref: t.ref, puerta: p.puerta, vuelta: p.vuelta }); } else { const v2 = p.vuelta; t._pEnCadena(p, v2.ch, v2.dir, v2.c, v2.d); t._pPos(p); p.chk = 6 + rnd() * 10; }
+      if (d < 0.3 && !(p.vias && p.vias.length)) {
+        if (p.st === 'i') { p.dead = 1; if (t.dentro.length < 220) t.dentro.push({ p, t: 6 + rnd() * 28, ref: t.ref, puerta: p.puerta, vuelta: p.vuelta }); } else if (p.vis && !p.vis.m.fin) { p.dead = 1; p.vis.m.vuelven++; /* vuelve a su auto */ } else { const v2 = p.vuelta; t._pEnCadena(p, v2.ch, v2.dir, v2.c, v2.d); t._pPos(p); p.chk = 6 + rnd() * 10; }
       }
       return true;
     }
@@ -287,7 +287,7 @@
     const D = t.dentro; for (let i = D.length - 1; i >= 0; i--) {
       const r = D[i]; r.t -= dt; if (r.t > 0) continue; D.splice(i, 1); if (r.ref !== t.ref || t.peds.length > 330) continue;
       const p = r.p, v = r.vuelta; p.dead = 0; t._pEnCadena(p, v.ch, v.dir, v.c, v.d); t._pPos(p); const d = r.puerta; p.tx = p.x; p.tz = p.z; p.ty = p.y; p.vuelta = v;
-      p.x = d.x + d.nx * 0.12; p.z = d.z + d.nz * 0.12; p.y = d.y; p.st = 'o'; p.hx = d.nx; p.hz = d.nz; t.peds.push(p);
+      if (p.vis && !p.vis.m.fin) { p.vias = p.vis.vias ? p.vis.vias.slice().reverse() : null; p.tx = p.vis.px; p.tz = p.vis.pz; p.ty = p.vis.y; } p.x = d.x + d.nx * 0.12; p.z = d.z + d.nz * 0.12; p.y = d.y; p.st = 'o'; p.hx = d.nx; p.hz = d.nz; t.peds.push(p);
     }
   }
 

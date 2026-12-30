@@ -2,6 +2,16 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Puertas de verdad en los vehículos
+
+Las puertas ya no son cajas pegadas: ahora son parte del modelo. La carrocería tiene el hueco con su interior y la puerta (con su ventana) gira o se desliza. Vale para autos, taxis, patrullas, camionetas, camiones, bomberos, basura, autobús, tranvía y vagones.
+
+![Puertas reales](img/vehiculos-puertas-reales.jpg)
+
+## 30 de diciembre de 2026 · Los autos llegan a un destino real
+Al llegar a su destino, el auto ya no desaparece. Elige una plaza del parqueo del edificio (o un hueco libre de la calle), la reserva y entra de reversa. Se abren las puertas (del lado libre, no contra la pared), baja la gente (una o dos personas, con los mismos peatones del juego), rodea el auto y camina a la puerta del edificio, entra, sale al rato y vuelve al auto. Entonces se cierran las puertas y el auto sale de frente a la calle. Si no hay dónde parquear, el auto se detiene un momento en su carril con las intermitentes, deja a la gente y sigue. Las puertas solo se dibujan cuando la cámara está cerca.
+
+![Auto con la puerta abierta en la entrada de una casa](img/autos-puertas-abiertas.jpg)
 ## 30 de diciembre de 2026 · Región completa jugable en computadora
 En computadora puedes comprar parcelas hasta tener la región entera (9×9 = 81) como un solo mapa jugable. En la app de Android el límite sigue en 5×5 mientras se mide en teléfonos reales. Un mapa tan grande lleno de edificios pide mucha memoria: si el juego va lento baja solo la calidad gráfica.
 

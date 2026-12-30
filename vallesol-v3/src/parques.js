@@ -164,7 +164,7 @@
       J.arboles.removeOwner(it.ownerId); it._sm = null;
       const E = dibujar(J, it); it.plazas = E.info && Array.isArray(E.info.plazas) ? E.info.plazas : null; /* parqueos del campus: los llenan los autos del juego */
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), k === 'plain' ? V3.mat.plain : V3.mat.facade[k]); me.castShadow = me.receiveShadow = true; it.group.add(me); }
-      J.arboles.dirty = true; const m = medir(it); it.st = m; it.def.mant = m.mant; it.def.r = m.r; it._mt = { cap: m.cap, cal: m.cal, r: 0, prod: 0, mant: 0, esp: 0, n: 0 }; it._d = undefined; this._cm = null; this.modV = (this.modV || 0) + 1;
+      J.arboles.dirty = true; const m = medir(it); it.st = m; it.def.mant = m.mant; it.def.r = m.r; it._mt = { ing: 0, cap: m.cap, cal: m.cal, r: 0, prod: 0, mant: 0, esp: 0, n: 0 }; it._d = undefined; this._cm = null; this.modV = (this.modV || 0) + 1;
       if (!sinCalc) this.calcular(J.sim.pop, J.sim.empleos);
     },
     _mx() { return this.j.tool && this.j.tool.campus ? 180 : MAX; }, _pc() { return this.j.tool && this.j.tool.campus ? 4 : PCOSTO; },
