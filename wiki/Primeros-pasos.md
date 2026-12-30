@@ -19,7 +19,7 @@ Una región se genera a partir de una **semilla**: la misma semilla da siempre e
 La región ya trae terreno, ríos, autopistas, tren y carreteras trazados, con puentes donde hace falta.
 
 ## 3. Elegir tu parcela
-La región se divide en parcelas. Eliges la parcela inicial y compras las demás con dinero. Por rendimiento, el mapa jugable es de máximo 5×5 parcelas a la vez.
+La región se divide en parcelas. Eliges la parcela inicial y compras las demás con dinero. El mapa jugable puede crecer hasta la región completa (9×9 = 81 parcelas) en computadora; en la app de Android el máximo es 5×5 parcelas por rendimiento.
 
 ## 4. Tu primera ciudad
 1. **Traza una calle** desde el menú Transporte (por ejemplo «Calle con estacionamiento»). Ver [Calles y vías](Calles-y-vias.md).
