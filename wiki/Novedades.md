@@ -3,7 +3,7 @@
 Todas las imágenes son capturas del propio juego.
 
 ## 30 de diciembre de 2026 · Más objetos en el catálogo común
-Fuente, glorieta, pérgola, quiosco y monumento también salen del catálogo, y las plazas de cada región usan la misma fuente y el mismo monumento que los parques.
+Fuente, glorieta, pérgola, quiosco, monumento, flores, seto, estanque y la zona infantil completa (arenero, balancín y caballito) también salen del catálogo, y las plazas de cada región usan la misma fuente y el mismo monumento que los parques.
 Hidrante, buzón, bolardo, marquesina de bus, mesa de pícnic, barras de gimnasio y baños públicos también salen de `props.js` (hechos por código con medidas reales, porque no hay modelos libres buenos). Se ven igual en calles y parques.
 
 ## 30 de diciembre de 2026 · Bancas, farolas, papeleras, columpios y toboganes unificados

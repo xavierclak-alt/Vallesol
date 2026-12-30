@@ -26,7 +26,7 @@
     paralelas: { n: 'Barras paralelas', col: { a: P.c_5c636b, b: P.c_7a5a3a }, fn: () => paralelas() },
     banos: { n: 'Baños públicos', col: { a: P.c_c9c5ba, b: P.c_4a5058, c: P.c_2a5fa8 }, fn: () => banos() },
     fuente: { n: 'Fuente de piedra', multi: (g, X) => {
-      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng } = X;
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
 
           g(lathe([[0, 0], [3.35, 0], [3.35, 0.62], [3.5, 0.66], [3.5, 0.82], [3.12, 0.82], [3.1, 0.68], [3.0, 0.6], [0, 0.6]], 28), 0, 0, 0, 0, piedra);
           g(lathe([[3.5, 0.66], [3.5, 0.5], [3.38, 0.5]], 28), 0, 0, 0, 0, piedraO);
@@ -41,7 +41,7 @@
           for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; g(lathe([[0.13, 0], [0.13, 0.35], [0.09, 0.5], [0, 0.55]], 8, true), Math.cos(a) * 3.3, 0.82, Math.sin(a) * 3.3, 0, piedraC); }
     } },
     estatua: { n: 'Monumento', multi: (g, X) => {
-      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng } = X;
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
 
           g(caja(3.2, 0.3, 3.2), 0, 0, 0, 0, piedraO); g(caja(2.6, 0.3, 2.6), 0, 0.3, 0, 0, piedraC); g(caja(2.0, 1.1, 2.0), 0, 0.6, 0, 0, piedra); g(caja(2.3, 0.16, 2.3), 0, 1.7, 0, 0, piedraC); g(caja(1.9, 0.1, 1.9), 0, 1.86, 0, 0, piedraO);
           const y = 1.96; g(barra([-0.17, y, 0], [-0.17, y + 0.95, 0], 0.11), 0, 0, 0, 0, bronce); g(barra([0.17, y, 0], [0.17, y + 0.95, 0], 0.11), 0, 0, 0, 0, bronce);
@@ -51,7 +51,7 @@
           
     } },
     glorieta: { n: 'Glorieta', multi: (g, X) => {
-      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng } = X;
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
 
           g(lathe([[0, 0], [3.6, 0], [3.6, 0.2], [3.3, 0.2], [0, 0.2]], 6), 0, 0, 0, PI / 6, piedraC);
           for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2, b = (k + 1) / 6 * PI * 2, x0 = Math.cos(a) * 3.1, z0 = Math.sin(a) * 3.1, x1 = Math.cos(b) * 3.1, z1 = Math.sin(b) * 3.1;
@@ -64,7 +64,7 @@
           
     } },
     pergola: { n: 'Pérgola', multi: (g, X) => {
-      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng } = X;
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
 
           for (const u of [-3.4, -1.1, 1.1, 3.4]) for (const v of [-1.5, 1.5]) { g(lathe([[0.2, 0], [0.2, 0.12], [0.13, 0.2], [0.13, 2.6], [0.19, 2.7], [0.19, 2.85]], 8, true), u, 0, v, 0, blanco); }
           for (const v of [-1.5, 1.5]) g(caja(7.8, 0.28, 0.2), 0, 2.85, v, 0, blanco);
@@ -74,13 +74,62 @@
           
     } },
     quiosco: { n: 'Quiosco de comida', multi: (g, X) => {
-      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng } = X;
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
 
           const c = d.c; g(caja(c.w - 0.8, 2.7, c.d - 0.7), 0, 0, 0.15, 0, col('e9d9b0')); g(caja(c.w - 0.4, 0.2, c.d - 0.3), 0, 2.7, 0.1, 0, col('d9453a'));
           g(caja(c.w - 1.6, 1.1, 0.12), 0, 1.0, -hd + 0.46, 0, col('3a4a58')); g(caja(c.w - 1.0, 0.07, 0.5), 0, 0.98, -hd + 0.25, 0, madera); g(caja(c.w - 1.2, 1.0, 0.08), 0, 0, -hd + 0.3, 0, maderaO);
           const n = Math.max(4, Math.round((c.w - 0.4) / 0.5)); for (let i = 0; i < n; i++) { const u = -(c.w - 0.4) / 2 + (c.w - 0.4) * (i + 0.5) / n; g(caja((c.w - 0.4) / n, 0.04, 1.3), u, 2.35, -hd + 0.75, { rx: 0.45 }, i % 2 ? blanco : col('d9453a')); g(bola(0.15, 6), u, 2.05, -hd + 0.18, 0, i % 2 ? blanco : col('d9453a')); }
           g(lathe([[0.12, 0], [0.09, 0.4], [0, 0.45]], 8, true), 0, 3.0, 0.1, PI, col('e8c9a0')); g(bola(0.22, 8), 0, 3.55, 0.1, 0, col('e0507a')); g(bola(0.17, 8), 0, 3.85, 0.1, 0, col('f4f0e6'));
           
+    } },
+    flores: { n: 'Jardín de flores', tam: { w: 6, d: 6 }, multi: (g, X) => {
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
+
+          const c = d.c, W = c.w - 0.2, D = c.d - 0.2;
+          for (const [u, v, w, dd] of [[0, -D / 2, W, 0.3], [0, D / 2, W, 0.3], [-W / 2, 0, 0.3, D], [W / 2, 0, 0.3, D]]) g(caja(w + 0.1, 0.34, dd + 0.1), u, 0, v, 0, piedraO);
+          g(caja(W - 0.3, 0.3, D - 0.3), 0, 0, 0, 0, col('5a4030'));
+          const cols = [col('e0507a'), col('f2c94c'), col('b06ae0'), col('ff8a3c'), col('f4f0e6')];
+          for (let i = 0; i < 70; i++) { const u = (rng() - 0.5) * (W - 0.6), v = (rng() - 0.5) * (D - 0.6), h = 0.28 + rng() * 0.45; g(barra([0, 0.28, 0], [0, h + 0.28, 0], 0.012, 4), u, 0, v, 0, hoja(1)); g(bola(0.09 + rng() * 0.05, 5), u, h + 0.3, v, 0, cols[(i * 7 + ((rng() * 3) | 0)) % 5]); if (i % 3 === 0) g(bola(0.2, 6), u + 0.1, 0.35, v, 0, hoja(i)); }
+    } },
+    seto: { n: 'Seto', tam: { w: 6, d: 1.1 }, multi: (g, X) => {
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
+
+          const L = d.c.w, ne = Math.max(2, Math.round(L / 0.8)); g(caja(L - 0.4, 0.6, d.c.d * 0.7), 0, 0.2, 0, 0, hoja(0));
+          for (let i = 0; i < ne; i++) { const u = -L / 2 + 0.4 + (L - 0.8) * i / (ne - 1), r = 0.55 + rng() * 0.12; g(bola(r, 8), u, 0.65 + rng() * 0.12, (rng() - 0.5) * 0.15, 0, hoja(i)); }
+    } },
+    estanque: { n: 'Estanque', tam: { w: 13, d: 13 }, multi: (g, X) => {
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
+      const E = { flat: (pl, y, c) => flat(pl, y, c) }, Q = (u, v) => [u, v], y0 = 0;
+
+          const r = 6.2, o = [], a = []; for (let k = 0; k < 18; k++) { const t = k / 18 * PI * 2, rr = r * (1 + 0.1 * Math.sin(t * 3 + d.p.u)); o.push(Q(Math.cos(t) * rr, Math.sin(t) * rr)); a.push(Q(Math.cos(t) * (rr - 0.8), Math.sin(t) * (rr - 0.8))); }
+          E.flat(o, y0 + 0.1, col('9d9a90')); E.flat(a, y0 + 0.13, col('3a8fb0'));
+          for (let k = 0; k < 26; k++) { const t = k / 26 * PI * 2 + rng() * 0.1, rr = r * (1 + 0.1 * Math.sin(t * 3 + d.p.u)) - 0.1 + rng() * 0.5, s = 0.35 + rng() * 0.35; g(bola(1, 6), Math.cos(t) * rr, 0.15, Math.sin(t) * rr, { ry: rng() * 6 }, [piedraO, piedraC, col('9d9a90')][k % 3]); const gg = bola(1, 6); gg.scale(s * 1.3, s * 0.7, s); g(gg, Math.cos(t) * rr, 0.1 + s * 0.3, Math.sin(t) * rr, { ry: rng() * 6 }, [piedraO, piedraC, col('9d9a90')][k % 3]); }
+          for (let k = 0; k < 9; k++) { const t = k * 0.85 + rng(), rr = 4.0 + rng() * 1.3, h = 1.3 + rng() * 0.7, u = Math.cos(t) * rr, v = Math.sin(t) * rr; g(barra([0, 0.1, 0], [(rng() - 0.5) * 0.2, h, (rng() - 0.5) * 0.2], 0.03, 4), u, 0, v, 0, col('6f8a3c')); if (k % 2 === 0) g(barra([0, h - 0.05, 0], [0, h + 0.3, 0], 0.07, 5), u, 0, v, 0, col('6b4e36')); }
+          for (const [u, v, s] of [[1.5, 0.5, 0.5], [-1.8, -1.5, 0.42], [0.4, -2.4, 0.38]]) { const lp = lathe([[0, 0], [s, 0], [s, 0.03]], 10); g(lp, u, 0.15, v, 0, col('4f9a52')); g(bola(0.1, 5), u + 0.1, 0.2, v, 0, col('f4f0e6')); }
+    } },
+    balancin: { n: 'Balancín', multi: (g, X) => {
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
+      const rojo = col('d9453a'), azul = col('2a6fb0'), amar = col('f2c94c'), verde = col('2a9d5a'), negro = col('1c1c1e');
+    g(caja(0.3, 0.45, 0.3), 0, 0.1, 0, 0, metal); g(caja(0.12, 0.7, 0.1), 0, 0.1, 0, 0, metal);
+    g(caja(3.0, 0.09, 0.3), 0, 0.55, 0, { rz: 0.17 }, verde);
+    for (const s of [-1, 1]) { g(caja(0.3, 0.04, 0.3), s * 1.3, 0.55 + s * -0.21 + 0.25, 0, 0, madera); g(barra([0, 0, 0], [0, 0.28, 0], 0.015, 4), s * 1.05, 0.55 - s * 0.19 + 0.12, 0, 0, metal); }
+    } },
+    caballito: { n: 'Caballito de resorte', multi: (g, X) => {
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
+      const rojo = col('d9453a'), azul = col('2a6fb0'), amar = col('f2c94c'), verde = col('2a9d5a'), negro = col('1c1c1e');
+    const cu = 0, cv = 0;
+    g(lathe([[0.3, 0], [0.28, 0.04], [0.1, 0.06]], 10), cu, 0.1, cv, 0, rojo);
+    for (let i = 0; i < 4; i++) g(arco(0, 0.18 + i * 0.1, 0.09, 0, PI * 2, 0.018, 8, 4, 'xz'), cu, 0.1, cv, 0, metal);
+    g(barra([-0.35, 0.62, 0], [0.35, 0.68, 0], 0.15, 7), cu, 0.1, cv, 0, amar); g(barra([0.35, 0.68, 0], [0.55, 1.0, 0], 0.09, 7), cu, 0.1, cv, 0, amar); g(bola(0.12, 7), cu + 0.6, 1.1, cv, 0, amar);
+    g(caja(0.3, 0.04, 0.3), cu - 0.05, 0.78, cv, 0, azul); g(barra([0, 0, -0.18], [0, 0, 0.18], 0.015, 4), cu + 0.45, 1.05, cv, 0, metal);
+    } },
+    arenero: { n: 'Arenero', tam: { w: 11, d: 8 }, multi: (g, X) => {
+      const { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, hd, d, rng, flat } = X;
+      const E = { flat: (pl, y, c) => flat(pl, y, c) }, Q = (u, v) => [u, v], y0 = 0;
+      const hw = 5.5;
+    E.flat([Q(-hw, -hd), Q(hw, -hd), Q(hw, hd), Q(-hw, hd)], y0 + 0.1, col('d9c48f'));
+    for (let u = -hw + 0.5; u < hw; u += 1.0) { g(barra([-0.5, 0, 0], [0.5, 0, 0], 0.13, 7), u, 0.15, -hd + 0.1, 0, maderaO); g(barra([-0.5, 0, 0], [0.5, 0, 0], 0.13, 7), u, 0.15, hd - 0.1, 0, maderaO); }
+    for (let v = -hd + 0.5; v < hd; v += 1.0) { g(barra([0, 0, -0.5], [0, 0, 0.5], 0.13, 7), -hw + 0.1, 0.15, v, 0, maderaO); g(barra([0, 0, -0.5], [0, 0, 0.5], 0.13, 7), hw - 0.1, 0.15, v, 0, maderaO); }
     } },
     farola_brazo: { n: 'Farola de brazo', col: { a: P.c_3b4046, c: P.c_fff0b0 }, fn: () => farolaBrazo(7.2, 1.7, 0.1, 0.42) },
     farola_led: { n: 'Farola LED', col: { a: P.c_4a5058, c: P.c_f6e8b8 }, fn: () => farolaBrazo(8, 1.5, 0.09, 0.85) },
@@ -164,8 +213,9 @@
     const g = (geo, u, h, v, o, c) => { o = o || {}; eu.set(o.rx || 0, -(o.ry || 0), o.rz || 0, 'YXZ'); qe.setFromEuler(eu); const k = c.getHex(); (cubos[k] || (cubos[k] = [])).push([geo, new T.Matrix4().compose(new T.Vector3(u, h, v), qe, un)]); };
     const madera = col('7a5a3a'), maderaO = col('6b4e36'), hierro = col('3b4046'), metal = col('5c636b'), blanco = col('e8eef2');
     const piedra = col('d8d6ce'), piedraO = col('b7b2a4'), piedraC = col('cfc9ba'), agua = col('4aa8c8'), chorro = col('bfe8ff'), bronce = col('5f8a72');
-    const hoja = (k) => col(['2f6a36', '2f8a3a', '3a8a5a', '4f9a48'][k % 4]), c = { w: 4.6, d: 3.6 }, hd = c.d / 2, d = { c };
-    CAT[id].multi(g, { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, c, hd, d, rng });
+    const hoja = (k) => col(['2f6a36', '2f8a3a', '3a8a5a', '4f9a48'][k % 4]), c = CAT[id].tam || { w: 4.6, d: 3.6 }, hd = c.d / 2, d = { c, p: { u: 0 } };
+    const flat = (poly, y, cc) => { let cx = 0, cz = 0; for (const q of poly) { cx += q[0]; cz += q[1]; } cx /= poly.length; cz /= poly.length; let ar = 0; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; ar += a[0] * b[1] - b[0] * a[1]; } const pos = []; for (let i = 0; i < poly.length; i++) { const a = poly[i], b = poly[(i + 1) % poly.length]; if (ar >= 0) pos.push(cx, y, cz, b[0], y, b[1], a[0], y, a[1]); else pos.push(cx, y, cz, a[0], y, a[1], b[0], y, b[1]); } (cubos[cc.getHex()] || (cubos[cc.getHex()] = [])).push([plana(new Float32Array(pos)), new T.Matrix4()]); };
+    CAT[id].multi(g, { lathe, tubo, barra, arco, caja, bola, canal, col, madera, maderaO, hierro, metal, blanco, piedra, piedraO, piedraC, agua, chorro, bronce, hoja, c, hd, d, rng, flat });
     const o = {}; for (const k in cubos) { const pos = []; const v = new T.Vector3(); for (const [geo, M] of cubos[k]) { const ng = geo.index ? geo.toNonIndexed() : geo, pa = ng.attributes.position; for (let i = 0; i < pa.count; i++) { v.fromBufferAttribute(pa, i).applyMatrix4(M); pos.push(v.x, v.y, v.z); } } o[k] = plana(new Float32Array(pos)); }
     return o;
   }
