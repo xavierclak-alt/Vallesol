@@ -109,7 +109,7 @@
         case 'buzon': V3.Props.poner(H.mb, 'buzon', x, y, z, Math.atan2(-ex, -ez), { col: { a: h } }); break;
         case 'papelera': V3.Props.poner(H.mb, 'papelera', x, y, z, 0, { s: 0.8, col: { a: h, b: NEG } }); break;
         case 'bolardo': for (let i = -3; i <= 3; i++) V3.Props.poner(H.mb, 'bolardo', x + tx * i * 1.5 + ex * 0.25, y, z + tz * i * 1.5 + ez * 0.25, 0, { col: { a: h, b: CLA } }); break;
-        case 'banco': V3.Props.poner(H.mb, 'banca', x, y, z, Math.atan2(-ex, -ez), { col: { a: h, b: NEG } }); break;
+        case 'banco': V3.Usos && V3.Usos.registrar(x, z, y + 0.45, -ex, -ez); V3.Props.poner(H.mb, 'banca', x, y, z, Math.atan2(-ex, -ez), { col: { a: h, b: NEG } }); break;
         case 'bici': for (let i = -2; i <= 2; i++) { for (const d of [-0.3, 0.3]) b(i * 0.7, d, 0, 0.8, 0.025, 0.025, n); b(i * 0.7, 0, 0.76, 0.81, 0.025, 0.32, n); if (i % 2 === 0) { b(i * 0.7 + 0.2, 0, 0.5, 0.58, 0.03, 0.5); for (const d of [-0.42, 0.42]) b(i * 0.7 + 0.2, d, 0.02, 0.6, 0.025, 0.27, n); } } break;
         case 'expendedora': b(0, -0.1, 0, 1.85, 0.5, 0.36); b(0, -0.47, 0.75, 1.7, 0.42, 0.01, col(V3.PAL.c_bcd4dc)); b(0, -0.48, 0.3, 0.5, 0.36, 0.01, n); break;
         case 'puesto': if (w < 2.1) return M.pieza(H, 'papelera', h, x, z, y, tx, tz, ex, ez, w); b(0, 0, 0, 0.95, 0.9, 0.4, col(V3.PAL.c_d8d2c4)); for (const a of [-0.95, 0.95]) for (const d of [-0.4, 0.4]) b(a, d, 0, 2.2, 0.03, 0.03, n); b(0, 0, 2.2, 2.28, 1.1, 0.62); b(0, -0.62, 1.98, 2.2, 1.1, 0.02, col(CLA)); break;

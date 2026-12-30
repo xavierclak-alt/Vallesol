@@ -4,13 +4,15 @@
   'use strict';
   const T = THREE, V3 = window.V3;
   const TIPOS = { bus: { n: 'Autobús', r: 150, costoP: 1200, mantL: 45, mantP: 12, rider: 0.3, ic: '🚌' }, metro: { n: 'Metro', r: 250, costoP: 6000, mantL: 150, mantP: 60, rider: 0.45, ic: '🚇' }, tren: { n: 'Tren', r: 300, costoP: 8000, mantL: 200, mantP: 80, rider: 0.5, ic: '🚆' }, carga: { n: 'Tren de carga', r: 300, costoP: 10000, mantL: 260, mantP: 90, rider: 0, ic: '🚂' }, tranvia: { n: 'Tranvía', r: 220, costoP: 2500, mantL: 90, mantP: 30, rider: 0.4, ic: '🚋' }, ferry: { n: 'Ferry', r: 320, costoP: 7000, mantL: 130, mantP: 70, rider: 0.35, ic: '⛴️' }, mono: { n: 'Monorriel', r: 270, costoP: 9000, costoM: 45, mantL: 180, mantP: 80, rider: 0.45, ic: '🚝' }, tele: { n: 'Teleférico', r: 240, costoP: 5000, costoM: 15, mantL: 90, mantP: 50, rider: 0.35, ic: '🚡' } }; /* costoM = Ⓥ por metro de viga o de cable */
+  /* cocheras: cada línea de estos tipos puede llevar 2 vehículos sin cochera; más allá, cada vehículo ocupa una plaza de cochera */
+  const COCHERA = { bus: { n: 'Cochera de autobuses', costo: 8000, cap: 10, mant: 25, veh: 'bus' }, tranvia: { n: 'Cochera de tranvías', costo: 10000, cap: 6, mant: 30, veh: 'tranvia' }, metro: { n: 'Talleres de metro', costo: 20000, cap: 8, mant: 60, veh: 'vagon' }, tren: { n: 'Talleres de trenes', costo: 25000, cap: 6, mant: 70, veh: 'locomotora' } }, SIN_COCHERA = 2;
   const COL = [V3.PAL.c_e0553a, V3.PAL.c_3a8fe0, V3.PAL.c_e0b43a, V3.PAL.c_4ad06a, V3.PAL.c_b05ae0, V3.PAL.c_3ad0c8];
   const COSTO_PARADA = 1200, R_PEATON = 150;
   /* carriles de la calle entre dos nodos: el de afuera (marcha normal) y el de adentro (emergencias; sin separador, casi por el centro) */
   const carril = (G, a, b) => { const e = a == null ? null : (G.adj[a] || []).find((q) => q[0] === b), tp = e && e[2] && e[2].tp, L = tp ? [...(tp.carrilesB || []), ...(tp.carrilesF || [])].map(Math.abs) : []; if (!L.length) return { ce: 2.4, ci: 0.7 }; const mi = Math.min(...L), ma = Math.max(...L); return { cr: e[2], ce: ma || 0, ci: mi > 2.3 ? mi - 0.3 : Math.min(mi, 0.8) }; };
   const EJES = { bus: 3.2, tranvia: 7.5, metro: 17, mono: 2.9, ferry: 7 }; /* del centro a cada eje */
   class Transporte {
-    constructor(j) { this.j = j; this.lineas = []; this.cur = null; this.nid = 1; this.g = new T.Group(); j.scene.add(this.g); this.gSub = new T.Group(); this.gSub.visible = false; j.scene.add(this.gSub); this.xray = false; this.bmat = {}; this.n = 0; this.tr = { rider: 0, ing: 0, mant: 0 }; this.flujo = { n: 0, max: 0 }; this.sgeo = new T.BoxGeometry(2.2, 0.35, 3.4); this.pgeo = new T.BoxGeometry(0.25, 2.6, 0.25); }
+    constructor(j) { this.j = j; this.lineas = []; this.libres = []; this.cocheras = []; this.cnt = {}; this.cur = null; this.nid = 1; this.g = new T.Group(); j.scene.add(this.g); this.gSub = new T.Group(); this.gSub.visible = false; j.scene.add(this.gSub); this.xray = false; this.bmat = {}; this.n = 0; this.tr = { rider: 0, ing: 0, mant: 0 }; this.flujo = { n: 0, max: 0 }; this.sgeo = new T.BoxGeometry(2.2, 0.35, 3.4); this.pgeo = new T.BoxGeometry(0.25, 2.6, 0.25); }
     _mat(c) { return this.bmat[c] || (this.bmat[c] = new T.MeshLambertMaterial({ color: c })); }
     /* ---------- paradas ---------- */
     /* una parada de bus o tranvía no va dentro del cruce: se corre por la misma calle hasta dejar libre la bocacalle */
@@ -21,35 +23,115 @@
       let u = 0; for (let i = 0; i + 1 < P.length; i++) { const dx = P[i + 1].x - P[i].x, dz = P[i + 1].z - P[i].z, d = Math.hypot(dx, dz); if (u + d >= t && d > 0) { const f = (t - u) / d; return { ...c, i, p: { ...c.p, x: P[i].x + dx * f, z: P[i].z + dz * f, y: P[i].y + (P[i + 1].y - P[i].y) * f, tx: dx / d, tz: dz / d } }; } u += d; }
       return c;
     }
-    clic(x, z, tipo) {
-      tipo = tipo || 'bus'; const J = this.j, S = J.servicios, TP = TIPOS[tipo]; S._grafo(); if (this.cur && this.cur.tipo !== tipo) this.terminar();
+    /* ---------- cocheras ---------- */
+    /* vehículos permitidos por línea según las cocheras del tipo: 2 gratis por línea, el resto sale de las plazas de las cocheras */
+    permitidos(tipo) {
+      const m = new Map(), C = COCHERA[tipo]; let pool = this.cocheras.filter((c) => c.tipo === tipo).length * (C ? C.cap : 0);
+      for (const l of this.lineas) { if (l.tipo !== tipo) continue; if (!C) { m.set(l, 99); continue; } const want = l.nv || 99, ok = Math.max(1, Math.min(want, SIN_COCHERA + pool)); pool -= Math.max(0, ok - SIN_COCHERA); m.set(l, ok); }
+      return m;
+    }
+    infoCochera(tipo) { const C = COCHERA[tipo]; if (!C) return null; const n = this.cocheras.filter((c) => c.tipo === tipo).length, ls = this.lineas.filter((l) => l.tipo === tipo), usados = ls.reduce((s, l) => s + Math.max(0, ((l.buses || []).length || l.nv || 0) - SIN_COCHERA), 0); return { n, cap: n * C.cap, usados, base: SIN_COCHERA }; }
+    _recapa(tipo) { for (const l of this.lineas) if (l.tipo === tipo) { this._quitaVeh(l); this._ruta(l); } this._cambio(); }
+    _ponerCochera(x, z, tipo) {
+      const J = this.j, C = COCHERA[tipo]; if (!C) { J.aviso('Este transporte no usa cochera'); return false; }
+      const s = this._sitio(x, z, tipo === 'tren' ? 'tren' : 'bus'); if (!s) return false; if (!J.sim.puede(C.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(C.costo) + ')'); return false; }
+      const o = { x: s.px + s.nx * 10, z: s.pz + s.nz * 10, rot: Math.atan2(-s.nx, s.nz), w: 24, d: 16 }; if (V3.Sitio.choca(J, o, 0.5)) { J.aviso('No cabe la cochera ahí (24 × 16 m): busca un solar libre junto a la calle'); return false; }
+      const y = J.mundo.heightAt(s.px, s.pz) + 0.2; V3.Sitio.preparar(J, o, y); J.sim.gasto(C.costo);
+      const c = { tipo, x: o.x, z: o.z, nx: s.nx, nz: s.nz, y, o, nombre: C.n, pago: C.costo }; this.cocheras.push(c); this._construyeCochera(c); this._recapa(tipo);
+      J.aviso(C.n + ': +' + C.cap + ' plazas de vehículo (cada línea ya puede llevar ' + SIN_COCHERA + ' sin cochera)'); return true;
+    }
+    _construyeCochera(c) {
+      const J = this.j, C = COCHERA[c.tipo], G = new T.Group(), mc = (col) => this._mat(col), box = (w, h, d, x, y, z, col) => { const m = new T.Mesh(new T.BoxGeometry(w, h, d), mc(col)); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; G.add(m); return m; };
+      box(24, 0.15, 16, 0, 0.08, 0, V3.PAL.c_4a5058); box(24, 5.2, 6, 0, 2.7, 5, V3.PAL.c_b8bec6); box(24.4, 0.4, 6.4, 0, 5.5, 5, V3.PAL.c_6a7480); box(5, 3.6, 0.3, -6, 1.9, 1.9, V3.PAL.c_39434f); box(5, 3.6, 0.3, 0, 1.9, 1.9, V3.PAL.c_39434f); box(5, 3.6, 0.3, 6, 1.9, 1.9, V3.PAL.c_39434f);
+      for (let i = 0; i < 3; i++) { const v = V3.Veh.suelto(C.veh, V3.PAL.c_e0b43a, false); v.position.set((i - 1) * 1.5, 0.15, -6.2 + i * 3.4); v.rotation.y = Math.PI / 2; G.add(v); }
+      G.position.set(c.x, c.y, c.z); G.rotation.y = Math.atan2(c.nx, c.nz); this.g.add(G); c.mesh = G; V3.Estaciones.marcador(J, { tipo: c.tipo, c: V3.PAL.c_8a98a8 }, c);
+    }
+    _quitaCochera(c) { const i = this.cocheras.indexOf(c); if (i < 0) return; this.cocheras.splice(i, 1); V3.Sitio.liberar(this.j, c.o); if (c.pin) { c.mesh.remove(c.pin); c.pin.material.map.dispose(); c.pin.material.dispose(); } this.g.remove(c.mesh); c.mesh.traverse((q) => { if (q.geometry) q.geometry.dispose(); }); this._recapa(c.tipo); }
+    _pseudo(tipo) { return { tipo, c: V3.PAL.c_8a98a8, paradas: [] }; }
+    /* todas las paradas del juego: las sueltas y las de cada línea (una parada puede estar en varias líneas) */
+    todas() { const s = new Set(this.libres); for (const l of this.lineas) for (const q of l.paradas) s.add(q); if (this.cur) for (const q of this.cur.paradas) s.add(q); return [...s]; }
+    _usada(q) { return this.lineas.some((l) => l.paradas.includes(q)) || !!(this.cur && this.cur.paradas.includes(q)); }
+    /* una parada que ya no está en ninguna línea queda suelta (gris) */
+    _suelta(q) { if (this._usada(q) || this.libres.includes(q)) return; this.libres.push(q); V3.Estaciones.marcador(this.j, this._pseudo(q.tipo), q); }
+    _sitio(x, z, tipo) {
+      const J = this.j, S = J.servicios; S._grafo();
       let px, pz, nx = 0, nz = 1, node = null, chId = null, ci = 0;
       if (V3.Elev.es(tipo)) { const q = V3.Elev.sitio(J, tipo, x, z); if (typeof q === 'string') { J.aviso(q); return false; } px = q.x; pz = q.z; nx = q.nx; nz = q.nz; if (q.node != null) { node = q.node; chId = q.ch; } }
       else if (tipo === 'metro') { if (!J.mundo.propia(x, z) || J.mundo.heightAt(x, z) <= V3.CFG.WL + 0.3) { J.aviso('Pon la estación de metro en tierra firme de tu terreno'); return false; } px = x; pz = z; const c = J.calles.cercano(x, z, 40, (ch) => ch.cls === 'via'); if (c) { const p = c.p, n1 = -p.tz, n2 = p.tx, side = ((x - p.x) * n1 + (z - p.z) * n2) >= 0 ? 1 : -1; px = p.x + n1 * side * Math.max(1.5, c.ch.hw - 1.3); pz = p.z + n2 * side * Math.max(1.5, c.ch.hw - 1.3); nx = n1 * side; nz = n2 * side; } if (J.tool && J.tool.sup) { px = x; pz = z; nx = 0; nz = 1; } }
       else if (tipo === 'tranvia') { let c = J.calles.cercano(x, z, 45, (ch) => ch.cls === 'via' && ch.tp.tranvia); if (!c) { J.aviso('Pon la parada en una calle con carril de tranvía'); return false; } c = this._fueraCruce(c); const ix = S.G.ids.get(c.ch.id); if (!ix) { J.aviso('Pon la parada en una calle con carril de tranvía'); return false; } const p = c.p; px = p.x; pz = p.z; nx = -p.tz; nz = p.tx; node = ix[c.i]; chId = c.ch.id; }
-      else if ((tipo === 'tren' || tipo === 'carga')) { const c = J.calles.cercano(x, z, 45, (ch) => ch.cls === 'rail'); if (!c) { J.aviso('Pon la estación junto a una vía de tren'); return false; } const p = c.p, n1 = -p.tz, n2 = p.tx, side = ((x - p.x) * n1 + (z - p.z) * n2) >= 0 ? 1 : -1; px = p.x + n1 * side * (c.ch.hw + 3); pz = p.z + n2 * side * (c.ch.hw + 3); nx = n1 * side; nz = n2 * side; chId = c.ch.id; ci = c.i; if (this.cur && this.cur.paradas[0] && this.cur.paradas[0].ch !== chId) { J.aviso('Las estaciones de una línea de tren van en la misma vía'); return false; } }
+      else if ((tipo === 'tren' || tipo === 'carga')) { const c = J.calles.cercano(x, z, 45, (ch) => ch.cls === 'rail'); if (!c) { J.aviso('Pon la estación junto a una vía de tren'); return false; } const p = c.p, n1 = -p.tz, n2 = p.tx, side = ((x - p.x) * n1 + (z - p.z) * n2) >= 0 ? 1 : -1; px = p.x + n1 * side * (c.ch.hw + 3); pz = p.z + n2 * side * (c.ch.hw + 3); nx = n1 * side; nz = n2 * side; chId = c.ch.id; ci = c.i; }
       else { let c = J.calles.cercano(x, z, 45, (ch) => ch.cls === 'via' && ch.tp.carriles >= 2); if (!c) { J.aviso('Pon la parada junto a una calle'); return false; } { const p = c.p, sg = (x - p.x) * -p.tz + (z - p.z) * p.tx, n = this._fueraCruce(c); if (n !== c) { const o = sg >= 0 ? 1 : -1; x = n.p.x - n.p.tz * o; z = n.p.z + n.p.tx * o; c = n; } } const ix = S.G.ids.get(c.ch.id); if (!ix) { J.aviso('Pon la parada junto a una calle'); return false; } const p = c.p; nx = -p.tz; nz = p.tx; const side = ((x - p.x) * nx + (z - p.z) * nz) >= 0 ? 1 : -1, off = Math.max(1.5, c.ch.hw - 1.3); px = p.x + nx * side * off; pz = p.z + nz * side * off; nx *= side; nz *= side; node = ix[c.i]; chId = c.ch.id; }
+      return { px, pz, nx, nz, node, chId, ci };
+    }
+    /* PASO 1: poner una parada suelta (sin línea) */
+    _ponerParada(x, z, tipo, deLinea) {
+      const J = this.j, TP = TIPOS[tipo], s = this._sitio(x, z, tipo); if (!s) return false;
+      if (this.todas().some((q) => q.tipo === tipo && Math.hypot(q.x - s.px, q.z - s.pz) < 30)) { J.aviso('Ya hay una parada a menos de 30 m: úsala al crear la línea'); return false; }
+      const costo = TP.costoP; if (!J.sim.puede(costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(costo) + ')'); return false; }
+      if (tipo === 'tele') { const p = J.manz.parcelaEn(s.px, s.pz); if (p && p.zona) J._quitarZona(s.px, s.pz, 9); }
+      J.sim.gasto(costo); const n = (this.cnt[tipo] = (this.cnt[tipo] || 0) + 1);
+      const q = { tipo, pago: costo, x: s.px, z: s.pz, node: s.node, ch: s.chId, ci: s.ci, nx: s.nx, nz: s.nz, nombre: (tipo === 'bus' || tipo === 'tranvia' ? 'Parada ' : tipo === 'ferry' ? 'Muelle ' : 'Estación ') + n, ...(deLinea ? { nueva: true } : null), ...(V3.Dis.tiene(tipo) ? { fm: V3.Dis.DEF[tipo] } : null), ...(tipo === 'metro' && J.tool && J.tool.sup ? { sup: true } : null), ...(tipo === 'metro' && V3.Estaciones.disDef !== 'clasico' ? { dis: V3.Estaciones.disDef } : null) };
+      if (tipo === 'metro' && !q.sup) { const A = V3.Accesos; q.acc = A.elegir(J, q, A.def) || undefined; const no = !q.acc; if (no) q.acc = A.elegir(J, q, 'escalera') || undefined; if (no && A.def !== 'auto') J.aviso('No hay solar libre para «' + A.TIPOS[A.def].n + '» junto a la calle: se puso una escalera en la acera'); }
+      const ps = this._pseudo(tipo); ps.paradas.push(q); this.libres.push(q); this._parada(ps, q); this._cambio();
+      if (!deLinea) J.aviso(TP.n + ': «' + q.nombre + '» colocada. Cuando tengas varias, crea la línea tocándolas en orden.'); return q;
+    }
+    /* PASO 2: tocar paradas ya colocadas, en orden, para armar la línea */
+    _elegir(x, z, tipo) {
+      const J = this.j; if (this.cur && this.cur.tipo !== tipo) this.terminar();
+      let q = null, bd = 22; for (const s of this.todas()) if (s.tipo === tipo) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; q = s; } }
+      if (!q) { q = this._ponerParada(x, z, tipo, true); if (!q) return false; } /* clic en la calle: crea la parada ahí y la une a la línea */
       if (!this.cur) this.cur = { id: this.nid++, tipo, c: tipo === 'ferry' ? [V3.PAL.c_e0553a, V3.PAL.c_e0b43a, V3.PAL.c_b05ae0][this.lineas.length % 3] : COL[this.lineas.length % COL.length], paradas: [] };
       const l = this.cur, last = l.paradas[l.paradas.length - 1];
-      if (last && Math.hypot(last.x - x, last.z - z) < 14 && l.paradas.length >= 2) { this.terminar(); return true; }
-      if (l.paradas.some((q) => Math.hypot(q.x - px, q.z - pz) < 30)) { J.aviso('Las paradas de una línea van separadas al menos 30 m'); return false; }
-      const costo = TP.costoP + (TP.costoM && last && !J._sinTramo ? Math.round(TP.costoM * Math.hypot(last.x - px, last.z - pz)) : 0); if (!J.sim.puede(costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(costo) + ')'); return false; }
-      if (tipo === 'tele') { const p = J.manz.parcelaEn(px, pz); if (p && p.zona) J._quitarZona(px, pz, 9); }
-      J.sim.gasto(costo); l.paradas.push({ pago: costo, x: px, z: pz, node, ch: chId, ci, nx, nz, ...(tipo === 'metro' && J.tool && J.tool.sup ? { sup: true } : null), ...(tipo === 'metro' && V3.Estaciones.disDef !== 'clasico' ? { dis: V3.Estaciones.disDef } : null) }); { const q = l.paradas[l.paradas.length - 1]; if (tipo === 'metro' && !q.sup) { const A = V3.Accesos; q.acc = A.elegir(J, q, A.def) || undefined; const no = !q.acc; if (no) q.acc = A.elegir(J, q, 'escalera') || undefined; if (no && A.def !== 'auto') J.aviso('No hay solar libre para «' + A.TIPOS[A.def].n + '» junto a la calle: se puso una escalera en la acera'); } } this._parada(l, l.paradas[l.paradas.length - 1]);
-      J.aviso(TP.n + ': ' + (tipo === 'ferry' ? 'muelle ' : tipo === 'metro' || tipo === 'tren' || tipo === 'carga' || V3.Elev.es(tipo) ? 'estación ' : 'parada ') + l.paradas.length + ' (Enter, doble clic en la última o «Terminar línea» en Líneas)'); return true;
+      if (q === l.paradas[0] && l.paradas.length >= 3 && tipo === 'bus') { l.cerrada = true; this.terminar(); return true; } /* tocar la primera parada cierra la línea en círculo */
+      if (last === q) { if (l.paradas.length >= 2) { this.terminar(); return true; } return false; }
+      if (l.paradas.includes(q)) { J.aviso('Esa parada ya está en la línea'); return false; }
+      if ((tipo === 'tren' || tipo === 'carga') && last && last.ch !== q.ch) { J.aviso('Las estaciones de una línea de tren van en la misma vía'); return false; }
+      const k = this.libres.indexOf(q); if (k >= 0) this.libres.splice(k, 1);
+      const comp = this.lineas.some((o) => o.paradas.includes(q)); l.paradas.push(q); if (!comp) V3.Estaciones.marcador(J, l, q); this._previa();
+      J.aviso('Línea: ' + l.paradas.length + ' paradas' + (comp ? ' (esta es transbordo)' : '') + ' · toca la última otra vez, Enter o «Terminar línea» para cerrar · clic derecho o Esc quita la última'); return true;
     }
+    clic(x, z, tipo, modo) { tipo = tipo || 'bus'; if (modo === 'cochera') return this._ponerCochera(x, z, tipo); return modo === 'parada' ? this._ponerParada(x, z, tipo) : this._elegir(x, z, tipo); }
+    /* mueve una parada (suelta o de varias líneas) pegándola a la calle o a la vía; las líneas que la usan se rehacen */
+    moverParada(q, x, z) {
+      const J = this.j, tipo = q.tipo, s = this._sitio(x, z, tipo); if (!s) return false;
+      if (this.todas().some((o) => o !== q && o.tipo === tipo && Math.hypot(o.x - s.px, o.z - s.pz) < 30)) { J.aviso('Las paradas van separadas al menos 30 m'); return false; }
+      const lins = this.lineas.filter((l) => l.paradas.includes(q)); if ((tipo === 'tren' || tipo === 'carga') && lins.some((l) => l.paradas.some((o) => o !== q && o.ch !== s.chId))) { J.aviso('Las estaciones de una línea de tren van sobre la misma vía'); return false; }
+      const sup = q.sup; V3.Estaciones.quitar(J, q); Object.assign(q, { x: s.px, z: s.pz, node: s.node, ch: s.chId, ci: s.ci, nx: s.nx, nz: s.nz }); if (sup) q.sup = true;
+      const l0 = lins[0] || this._pseudo(tipo); this._quitaVehL(lins); this._parada(l0, q); for (const l of lins) this._ruta(l);
+      if (lins.some((l) => l.sinRuta) && V3.Elev.es(tipo)) { J.aviso(V3.Elev.porque[tipo] + ': conviene volver a poner la parada'); }
+      if (tipo === 'tele') J.manz.recalc(); this._cambio(); J.aviso('Parada movida'); return true;
+    }
+    /* quita la última parada de la línea que se está trazando (si la parada se creó para esta línea, se demuele y se devuelve su costo) */
+    atras() {
+      const l = this.cur; if (!l) return false; const q = l.paradas.pop(); if (!l.paradas.length) this.cur = null;
+      if (q) { if (q.nueva && !this._usada(q)) { this.j.sim.devuelve(q.pago || 0); V3.Estaciones.quitar(this.j, q); this._cambio(); } else this._suelta(q); }
+      this._previa(); this.j.aviso(l.paradas.length ? 'Parada quitada de la línea' : 'Línea cancelada'); return true;
+    }
+    /* cinta provisional de la línea que se traza: sigue las calles entre paradas consecutivas */
+    _previa() {
+      const J = this.j, T3 = T; if (this._pv) { this.g.remove(this._pv); this._pv.geometry.dispose(); this._pv.material.dispose(); this._pv = null; }
+      const l = this.cur; if (!l || l.paradas.length < 2) return; const G = J.servicios._grafo(), pts = [], vial = l.tipo === 'bus' || l.tipo === 'tranvia';
+      for (let i = 0; i + 1 < l.paradas.length; i++) { const a = l.paradas[i], b = l.paradas[i + 1]; let cam = null; if (vial && a.node != null && b.node != null) cam = this._camino(G, a.node, b.node, l.tipo === 'tranvia' ? (ch) => ch.tp.tranvia : null); if (cam && cam.length > 1) for (const n of cam) pts.push(G.pt[n]); else { pts.push({ x: a.x, z: a.z }, { x: b.x, z: b.z }); } }
+      const arr = []; for (const p of pts) arr.push(p.x, J.mundo.heightAt(p.x, p.z) + 1.4, p.z); const g = new T3.BufferGeometry(); g.setAttribute('position', new T3.Float32BufferAttribute(arr, 3));
+      this._pv = new T3.Line(g, new T3.LineBasicMaterial({ color: l.c, depthTest: false, transparent: true })); this._pv.renderOrder = 19; this._pv.frustumCulled = false; this.g.add(this._pv);
+    }
+    _quitaVehL(ls) { for (const l of ls) this._quitaVeh(l); }
     _parada(l, q) {
       q.y = this.j.mundo.heightAt(q.x, q.z) + 0.2; if (!q.nombre) q.nombre = (l.tipo === 'bus' ? 'Parada ' : l.tipo === 'tranvia' ? 'Parada ' : l.tipo === 'ferry' ? 'Muelle ' : 'Estación ') + (l.paradas.indexOf(q) + 1); V3.Estaciones.construir(this.j, l, q); V3.Estaciones.marcador(this.j, l, q);
     }
     terminar() {
-      const l = this.cur; this.cur = null; if (!l) return;
-      if (l.paradas.length < 2) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(TIPOS[l.tipo || 'bus'].costoP); } if (l.paradas.length) this.j.aviso('Una línea necesita al menos 2 paradas: cancelada y reembolsada'); return; }
-      if (!l.nombre) l.nombre = TIPOS[l.tipo || 'bus'].n + ' ' + (this.lineas.filter((q) => (q.tipo || 'bus') === (l.tipo || 'bus')).length + 1); l.paradas.forEach((q, i) => { if (/^(Parada|Estación|Muelle) \d+$/.test(q.nombre || '')) q.nombre = (l.tipo === 'bus' || l.tipo === 'tranvia' ? 'Parada ' : l.tipo === 'ferry' ? 'Muelle ' : 'Estación ') + (i + 1); V3.Estaciones.marcador(this.j, l, q); });
-      if (l.tipo === 'tranvia') { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(TIPOS.tranvia.costoP); } this.j.aviso('Las paradas de tranvía deben estar unidas por calles con carril de tranvía: línea cancelada y reembolsada'); return; } this.lineas.push(l); }
-      else if (V3.Elev.es(l.tipo)) { this._ruta(l); if (l.sinRuta) { for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(q.pago || TIPOS[l.tipo].costoP); } this._quitaVeh(l); this.j.aviso(V3.Elev.porque[l.tipo] + ': línea cancelada y reembolsada'); return; } this.lineas.push(l); if (l.tipo === 'tele') this.j.manz.recalc(); }
-      else { this.lineas.push(l); this._ruta(l); } this.j.aviso(TIPOS[l.tipo || 'bus'].n + ': línea ' + this.lineas.length + ' creada con ' + l.paradas.length + ' paradas'); this._cambio();
+      const l = this.cur; this.cur = null; this._previa(); if (!l) return; for (const q of l.paradas) q.nueva = false; const J = this.j, tipo = l.tipo || 'bus', TP = TIPOS[tipo], ret = () => { for (const q of l.paradas) this._suelta(q); };
+      if (l.paradas.length < 2) { ret(); if (l.paradas.length) J.aviso('Una línea necesita al menos 2 paradas: se conservan las paradas'); return; }
+      let cm = 0; if (TP.costoM && !J._sinTramo) for (let k = 0; k + 1 < l.paradas.length; k++) cm += Math.round(TP.costoM * Math.hypot(l.paradas[k].x - l.paradas[k + 1].x, l.paradas[k].z - l.paradas[k + 1].z));
+      if (cm && !J.sim.puede(cm)) { J.aviso('No tienes Ⓥ suficiente para la viga o el cable (' + V3.fmtMoney(cm) + '): se conservan las paradas'); ret(); return; }
+      if (!l.nombre) l.nombre = TP.n + ' ' + (this.lineas.filter((q) => (q.tipo || 'bus') === tipo).length + 1);
+      if (tipo === 'tranvia') { this._ruta(l); if (l.sinRuta) { ret(); J.aviso('Las paradas de tranvía deben estar unidas por calles con carril de tranvía: línea cancelada (se conservan las paradas)'); return; } this.lineas.push(l); }
+      else if (V3.Elev.es(tipo)) { this._ruta(l); if (l.sinRuta) { this._quitaVeh(l); ret(); J.aviso(V3.Elev.porque[tipo] + ': línea cancelada (se conservan las estaciones)'); return; } this.lineas.push(l); if (tipo === 'tele') J.manz.recalc(); }
+      else { this.lineas.push(l); this._ruta(l); } if (cm) J.sim.gasto(cm);
+      for (const q of l.paradas) if (q.pin && !this.lineas.some((o) => o !== l && o.paradas.includes(q))) V3.Estaciones.marcador(J, l, q);
+      J.aviso(TP.n + ': línea ' + this.lineas.length + ' creada con ' + l.paradas.length + ' paradas' + (cm ? ' (viga o cable ' + V3.fmtMoney(cm) + ')' : '')); this._cambio();
     }
-    _cambio() { this.n++; const S = this.j.servicios; if (S) { S.calcular(this.j.sim.pop, this.j.sim.empleos); } }
+    _cambio() { this.n++; const tf = this.j.trafico; if (tf && tf.chV && tf._estacionados) tf._estacionados(); const S = this.j.servicios; if (S) { S.calcular(this.j.sim.pop, this.j.sim.empleos); } }
     /* ---------- edición de líneas (panel de líneas) ---------- */
     nVeh(l) { return (l.buses || []).length; }
     setVeh(l, n) { l.nv = Math.max(1, Math.min(V3.Elev.tope(l.tipo), n)); this._ruta(l); this._cambio(); if (l.buses && l.buses.length && l.buses.length < l.nv && l.buses[0].fr) { l.nv = l.buses.length; this.j.aviso('En esta línea no caben más trenes: alárgala para poner otro'); } }
@@ -58,24 +140,35 @@
     renombrarParada(l, q, nombre) { q.nombre = String(nombre || '').slice(0, 24) || q.nombre; V3.Estaciones.marcador(this.j, l, q); }
     /* continuar una línea ya hecha: se pueden agregar más paradas al final; Enter la termina */
     editar(l) {
-      if (this.cur) this.terminar(); const i = this.lineas.indexOf(l); if (i < 0) return false; this.lineas.splice(i, 1); this._quitaVeh(l); if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this.j.setTool({ k: 'bus', tipo: l.tipo || 'bus' }); this.cur = l; this._cambio(); this.j.aviso('Editando «' + (l.nombre || 'línea') + '»: haz clic para añadir paradas al final (Enter termina)'); return true;
+      if (this.cur) this.terminar(); const i = this.lineas.indexOf(l); if (i < 0) return false; this.lineas.splice(i, 1); this._quitaVeh(l); if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this.j.setTool({ k: 'bus', tipo: l.tipo || 'bus' }); l.cerrada = false; this.cur = l; this._previa(); this._cambio(); this.j.aviso('Editando «' + (l.nombre || 'línea') + '»: haz clic para añadir paradas al final (Enter termina)'); return true;
     }
     quitarLinea(l) {
-      const TP = TIPOS[l.tipo || 'bus']; if (l === this.cur) this.cur = null; else { const i = this.lineas.indexOf(l); if (i < 0) return; this.lineas.splice(i, 1); }
-      for (const q of l.paradas) { V3.Estaciones.quitar(this.j, q); this.j.sim.devuelve(Math.round(TP.costoP * 0.5)); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); this.j.aviso('Línea eliminada (se devolvió la mitad del costo de las paradas)'); this._cambio();
+      if (l === this.cur) this.cur = null; else { const i = this.lineas.indexOf(l); if (i < 0) return; this.lineas.splice(i, 1); }
+      if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); for (const q of l.paradas) this._suelta(q); this.j.aviso('Línea eliminada: las paradas se conservan'); this._cambio();
     }
     /* cambia una estación de metro entre subterránea y de superficie: se reconstruye la estación y se recalcula la ruta */
     cambiarDis(l, q, d) { if ((l.tipo || 'bus') !== 'metro' || !V3.Estaciones.DIS[d]) return; this._quitaVeh(l); V3.Estaciones.quitar(this.j, q); q.dis = d === 'clasico' ? undefined : d; this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); }
     /* cambia el tipo de acceso de una estación; si no cabe, se queda el que tenía */
     cambiarAcc(l, q, t) { if ((l.tipo || 'bus') !== 'metro' || q.sup) return false; const prev = q.acc; V3.Estaciones.quitar(this.j, q); const a = V3.Accesos.elegir(this.j, q, t); q.acc = a || prev; this._quitaVeh(l); this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); if (!a) this.j.aviso('No cabe ahí «' + V3.Accesos.TIPOS[t].n + '»: hace falta un solar libre, sin zonificar, junto a la calle'); return !!a; }
     cambiarSup(l, q) { if ((l.tipo || 'bus') !== 'metro') return; this._quitaVeh(l); V3.Estaciones.quitar(this.j, q); q.sup = q.sup ? undefined : true; this._parada(l, q); if (l !== this.cur) this._ruta(l); this._cambio(); }
+    /* cambia el diseño de una parada (marquesina, refugio, estación) y la reconstruye */
+    cambiarForma(q, fm) {
+      if (!V3.Dis.tiene(q.tipo) || !V3.Dis.FORMAS[q.tipo][fm]) return false; const lins = this.lineas.filter((l) => l.paradas.includes(q)); V3.Estaciones.quitar(this.j, q); q.fm = fm; this._parada(lins[0] || this._pseudo(q.tipo), q); for (const l of lins) { this._quitaVeh(l); this._ruta(l); } this._cambio(); return true;
+    }
+    setPrecio(l, p) { l.precio = Math.max(0.5, Math.min(6, Math.round((+p || 2) * 2) / 2)); this._cambio(); }
+    setHorario(l, h) { l.hor = h === 'dia' || h === 'noche' ? h : undefined; this._cambio(); }
     setEspera(q, n) { q.espera = Math.max(2, Math.min(30, +n || 4)); }
-    quitarParadaDe(l, k) { const q = l.paradas[k]; if (!q) return; this.demolerParada(q.x, q.z, 3); }
+    /* saca una parada de una línea (la parada se conserva); si la línea queda con menos de 2 paradas, se cancela */
+    quitarParadaDe(l, k) { const q = l.paradas[k]; if (!q) return; l.paradas.splice(k, 1); this._recorta(l); this._suelta(q); this._cambio(); }
+    _recorta(l) {
+      if (l.paradas.length >= 2) { if (l !== this.cur) this._ruta(l); return; }
+      if (l === this.cur) this.cur = null; else { const i = this.lineas.indexOf(l); if (i >= 0) this.lineas.splice(i, 1); } if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; } this._quitaVeh(l); for (const q of l.paradas) this._suelta(q); this.j.aviso('La línea «' + (l.nombre || '') + '» se canceló: le quedaban menos de 2 paradas');
+    }
+    /* demoler una parada la quita de todas las líneas que la usan */
     demolerParada(x, z, r) {
-      for (const l of [...this.lineas, ...(this.cur ? [this.cur] : [])]) { const i = l.paradas.findIndex((q) => Math.hypot(q.x - x, q.z - z) < Math.max(r, 12)); if (i < 0) continue; V3.Estaciones.quitar(this.j, l.paradas[i]); l.paradas.splice(i, 1);
-        if (l.paradas.length < 2) { for (const q of l.paradas) V3.Estaciones.quitar(this.j, q); if (l === this.cur) this.cur = null; else this.lineas.splice(this.lineas.indexOf(l), 1); if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); } this._quitaVeh(l); } else if (l !== this.cur) this._ruta(l);
-        this.j.aviso('Parada demolida'); this._cambio(); return true; }
-      return false;
+      let q = null, bd = Math.max(r, 12); for (const s of this.todas()) { const d = Math.hypot(s.x - x, s.z - z); if (d < bd) { bd = d; q = s; } }
+      if (!q) { let c = null, cd = Math.max(r, 14); for (const k of this.cocheras) { const d = Math.hypot(k.x - x, k.z - z); if (d < cd) { cd = d; c = k; } } if (c) { this._quitaCochera(c); this.j.aviso('Cochera demolida'); return true; } return false; } for (const l of [...this.lineas, ...(this.cur ? [this.cur] : [])]) { const i = l.paradas.indexOf(q); if (i < 0) continue; l.paradas.splice(i, 1); this._recorta(l); }
+      const k = this.libres.indexOf(q); if (k >= 0) this.libres.splice(k, 1); V3.Estaciones.quitar(this.j, q); this.j.aviso('Parada demolida'); this._cambio(); return true;
     }
     /* ---------- ruta por la red de calles ---------- */
     /* veto: nodo por el que no se puede salir de a (para no volver por donde se vino) */
@@ -161,7 +254,8 @@
         if (idx.length) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: l.c, transparent: true, opacity: 0.8, depthWrite: false, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 })); m.renderOrder = 4; m.frustumCulled = false; this.g.add(m); l.rm = m; m.visible = this.vistaActual() === 'transporte'; }
       }
       const el = V3.Elev.es(tipo); if (el && !l.sinRuta) { l.via = V3.Elev.obra(this.j, l, pts); if (l.via) this.g.add(l.via); }
-      const nb = el ? (l.sinRuta ? 0 : l.nv ? Math.max(1, Math.min(V3.Elev.tope(tipo), l.nv)) : V3.Elev.nVeh(tipo, len)) : l.nv ? Math.max(1, Math.min(8, l.nv)) : Math.max(1, Math.min(4, Math.round(len / (tipo === 'tranvia' ? 300 : 450))));
+      const nb0 = el ? (l.sinRuta ? 0 : l.nv ? Math.max(1, Math.min(V3.Elev.tope(tipo), l.nv)) : V3.Elev.nVeh(tipo, len)) : l.nv ? Math.max(1, Math.min(8, l.nv)) : Math.max(1, Math.min(4, Math.round(len / (tipo === 'tranvia' ? 300 : 450))));
+      const nb = el || !COCHERA[tipo] ? nb0 : Math.max(1, Math.min(nb0, this.permitidos(tipo).get(l) || SIN_COCHERA)); /* sin cochera: 2 vehículos por línea */
       let nt = nb; /* en vías férreas solo circulan los trenes que caben sin tocarse */
       for (let i = 0; i < nt; i++) {
         const b = el ? V3.Elev.reparte(tipo, i, nb, len) : { s: len * i / nb, dir: 1, wait: 0 };
@@ -175,7 +269,7 @@
     }
     /* ---------- vistas: normal, de transporte (rutas y marcadores) y subterránea (túneles, estaciones y trenes del metro) ---------- */
     vistaActual() { return this.vista || (this.j.tool && this.j.tool.k === 'bus' ? 'transporte' : null); }
-    pinOk(l) { const v = this.vistaActual(); return v === 'transporte' || (v === 'subte' && l.tipo === 'metro'); }
+    pinOk(l) { const v = this.vistaActual(); return v === 'transporte' || (v === 'subte' && l.tipo === 'metro'); } /* l: línea o parada (ambas traen tipo) */
     setVista(v) { this.vista = this.vista === v ? null : v; const n = { transporte: 'Vista de transporte: rutas y paradas de todas las líneas (T o botón para salir)', subte: 'Vista subterránea: túneles, estaciones y trenes del metro (X o botón para salir)' }; this.j.aviso(this.vista ? n[this.vista] : 'Vista normal'); this._vistas(); return this.vista; }
     _vistas() {
       const v = this.vistaActual(); if (v !== this._vv) { this._vv = v; for (const l of this.lineas.concat(this.cur ? [this.cur] : [])) if (l.rm) l.rm.visible = v === 'transporte'; }
@@ -251,7 +345,7 @@
       const tf = this.j.trafico; if (!tf || !tf.listo()) return; const n = l.paradas.length;
       if (l._lg !== tf.gen || l._ln !== l.pts) {
         l._lg = tf.gen; l._ln = l.pts; l.par = l.paradas.map((q) => { const p = tf.puntoVia(q.x, q.z, 1); if (p) { const a = p.ch.pts, i = Math.min(a.length - 2, Math.max(0, a.findIndex((u) => u.s >= p.s) - 1)), t = a[Math.max(0, i)]; p.dir = (-t.tz * q.nx + t.tx * q.nz) * V3.mano >= 0 ? 1 : -1; } return p; }); let mx = 0; for (let i = 1; i < n; i++) mx = Math.max(mx, Math.hypot(l.paradas[i].x - l.paradas[i - 1].x, l.paradas[i].z - l.paradas[i - 1].z));
-        l.circ = n > 2 && Math.hypot(l.paradas[0].x - l.paradas[n - 1].x, l.paradas[0].z - l.paradas[n - 1].z) < mx * 1.25; const ok = l.par.every(Boolean), Z = ok ? tf.lazo(l.circ ? l.par : l.par.concat(l.par.slice(1, -1).reverse()), 1) : null; if (Z) this._cinta(l, Z); else if (ok && !l.sinVuelta) this.j.aviso('🚌 ' + (l.nombre || 'Línea ' + l.id) + ': los autobuses no tienen por dónde dar la vuelta. Pon una rotonda o cierra la calle con otra.'); l.sinVuelta = ok && !Z;
+        l.circ = !!l.cerrada || n > 2 && Math.hypot(l.paradas[0].x - l.paradas[n - 1].x, l.paradas[0].z - l.paradas[n - 1].z) < mx * 1.25; const ok = l.par.every(Boolean), Z = ok ? tf.lazo(l.circ ? l.par : l.par.concat(l.par.slice(1, -1).reverse()), 1) : null; if (Z) this._cinta(l, Z); else if (ok && !l.sinVuelta) this.j.aviso('🚌 ' + (l.nombre || 'Línea ' + l.id) + ': los autobuses no tienen por dónde dar la vuelta. Pon una rotonda o cierra la calle con otra.'); l.sinVuelta = ok && !Z;
       }
       const sig = (b) => { if (l.circ) b.k = (b.k + 1) % n; else { if (b.k + b.sen < 0 || b.k + b.sen >= n) b.sen = -b.sen; b.k += b.sen; } };
       for (const b of l.buses) {
@@ -307,9 +401,13 @@
       this._pbk = k; return (this._pb = 1 + 0.4 * (b ? a / b : 0));
     }
     economia(L, pb) {
-      let rider = 0, mant = 0; for (const l of this.lineas) { const TP = TIPOS[l.tipo || 'bus']; mant += TP.mantL + TP.mantP * l.paradas.length; }
+      let rider = 0, mant = 0; for (const l of this.lineas) { const TP = TIPOS[l.tipo || 'bus']; l.cost = (TP.mantL + TP.mantP * l.paradas.length) * (l.hor === 'dia' || l.hor === 'noche' ? 0.7 : 1); mant += l.cost; }
       for (const l of L) { const b = l.srv && l.srv.bus || 0; if (b > 0) rider += ((l.info.pop || 0) * 0.3 + (l.info.emp || 0) * 0.2) * b * (this.lineas.some((q) => q.tipo === 'metro' || q.tipo === 'tren' || q.tipo === 'tranvia' || V3.Elev.es(q.tipo)) ? 1.25 : 1); }
-      const carga = this._carga(L); mant *= (pb && pb.tr != null ? pb.tr : 1); rider *= V3.Ord.k(this.j.sim, 'viajeros') * this.prioBus(); this.tr = { rider, ing: rider * 0.9 * V3.Ord.k(this.j.sim, 'pasaje') + carga, mant, carga, pleno: rider * 0.9 }; return this.tr;
+      const carga = this._carga(L); const km = pb && pb.tr != null ? pb.tr : 1; mant *= km; rider *= V3.Ord.k(this.j.sim, 'viajeros') * this.prioBus();
+      /* reparto entre líneas (más vehículos y más horas = más pasajeros) y efecto del precio del billete: más caro, menos gente (Ⓥ2 = tarifa base) */
+      const lins = this.lineas.filter((l) => l.tipo !== 'carga'); let W = 0; for (const l of lins) { l._w = Math.max(1, this.nVeh(l)) * (l.hor === 'dia' ? 0.75 : l.hor === 'noche' ? 0.4 : 1); W += l._w; }
+      let pas = 0, pleno = 0; for (const l of lins) { const p = l.precio == null ? 2 : l.precio, f = Math.max(0.35, Math.min(1.3, 1.5 - 0.25 * p)), n = W ? rider * l._w / W * f : 0; l.pas = Math.round(n); l.ing = n * (p / 2) * 0.9 * V3.Ord.k(this.j.sim, 'pasaje'); l.cost *= km; pas += n; pleno += n * (p / 2) * 0.9; }
+      this.tr = { rider: pas, ing: pleno * V3.Ord.k(this.j.sim, 'pasaje') + carga, mant, carga, pleno }; return this.tr;
     }
     /* trenes de carga: cada estación de carga recoge lo que produce la industria a 300 m (empleos industriales) y lo que mueve un puerto cercano; el ingreso crece con los trenes de la línea. Un puerto con estación de carga rinde más (it.conTren) */
     _carga(L) {
@@ -334,8 +432,22 @@
     problemas() { if (!this.j.servicios.G) return []; return (this.corredores.lista() || []).slice(0, 3).map((c) => ({ ic: '🚗', t: 'Atasco en ' + c.nombre + ' (' + Math.round(c.max * 100) + ' % de su capacidad)', x: c.x, z: c.z, g: c.max > 1.3 ? 2 : 1, traf: true })); }
     /* cada pocos segundos: el cable del teleférico sube si creció un edificio debajo */
     revisarCables(dt) { if ((this._rc = (this._rc || 0) + dt) < 8) return; this._rc = 0; const L = this.lineas.filter((l) => l.tipo === 'tele'); if (!L.length) return; const l = L[(this._ri = ((this._ri || 0) + 1) % L.length)]; if (V3.Elev.revisar(this.j, l)) this._ruta(l); }
-    toSave() { return this.lineas.map((l) => ({ t: l.tipo && l.tipo !== 'bus' ? l.tipo : undefined, c: l.c, n: l.nombre, nv: l.nv, p: l.paradas.map((q) => [+q.x.toFixed(1), +q.z.toFixed(1), q.node, q.ch, +q.nx.toFixed(3), +q.nz.toFixed(3), q.nombre, q.espera, q.sup ? 1 : 0, q.dis, q.acc ? [q.acc.t, q.acc.o, q.acc.s] : undefined]) })); }
-    fromSave(a) { if (!Array.isArray(a)) return; const S = this.j.servicios, G = S._grafo(); for (const s of a) { if (!s || !Array.isArray(s.p) || s.p.length < 2) continue; const tipo = s.t || 'bus', l = { id: this.nid++, tipo, c: s.c, paradas: [], nombre: s.n, nv: s.nv }; for (const [x, z, node, ch, nx, nz, nom, esp, sup, dis, acc] of s.p) { let q; if (tipo === 'bus' || tipo === 'tranvia') { const c = this.j.calles.cercano(x, z, 30, (q2) => q2.cls === 'via' && (tipo === 'bus' || q2.tp.tranvia)); const ix = c && G.ids.get(c.ch.id); if (!ix) continue; const n = this._fueraCruce(c); q = { x, z, node: ix[n.i], ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (n !== c) { const cp = c.p, np = n.p, dd = Math.hypot(np.x - cp.x, np.z - cp.z), sg = (x - cp.x) * -cp.tz + (z - cp.z) * cp.tx; if (dd < 40) { q.x = np.x - np.tz * sg; q.z = np.z + np.tx * sg; if (tipo === 'bus') { const o = sg >= 0 ? 1 : -1; q.nx = -np.tz * o; q.nz = np.tx * o; } } else q.node = ix[c.i]; } } else if ((tipo === 'tren' || tipo === 'carga')) { const c = this.j.calles.cercano(x, z, 60, (q2) => q2.cls === 'rail'); if (!c) continue; q = { x, z, node: null, ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; } else { q = { x, z, node: null, ch: null, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (sup) q.sup = true; if (dis && V3.Estaciones.DIS[dis]) q.dis = dis; if (Array.isArray(acc) && V3.Accesos.TIPOS[acc[0]]) q.acc = { t: acc[0], o: +acc[1] || 0, s: acc[2] < 0 ? -1 : 1 }; } l.paradas.push(q); this._parada(l, q); } if (l.paradas.length >= 2) { this.lineas.push(l); this._ruta(l); } else for (const q of l.paradas) V3.Estaciones.quitar(this.j, q); } }
+    toSave() {
+      const ps = this.todas(); return { ps: ps.map((q) => [+q.x.toFixed(1), +q.z.toFixed(1), q.node, q.ch, +q.nx.toFixed(3), +q.nz.toFixed(3), q.nombre, q.espera, q.sup ? 1 : 0, q.dis, q.acc ? [q.acc.t, q.acc.o, q.acc.s] : undefined, q.tipo, q.fm]), ls: this.lineas.map((l) => ({ t: l.tipo && l.tipo !== 'bus' ? l.tipo : undefined, c: l.c, n: l.nombre, nv: l.nv, ce: l.cerrada ? 1 : undefined, pr: l.precio, ho: l.hor, i: l.paradas.map((q) => ps.indexOf(q)) })), cnt: this.cnt, co: this.cocheras.map((c) => [+c.x.toFixed(1), +c.z.toFixed(1), +c.nx.toFixed(3), +c.nz.toFixed(3), c.tipo, c.pago]) };
+    }
+    _cargaParada(tipo, a) {
+      const G = this.j.servicios._grafo(), [x, z, node, ch, nx, nz, nom, esp, sup, dis, acc] = a; let q;
+      if (tipo === 'bus' || tipo === 'tranvia') { const c = this.j.calles.cercano(x, z, 30, (q2) => q2.cls === 'via' && (tipo === 'bus' || q2.tp.tranvia)); const ix = c && G.ids.get(c.ch.id); if (!ix) return null; const n = this._fueraCruce(c); q = { x, z, node: ix[n.i], ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (n !== c) { const cp = c.p, np = n.p, dd = Math.hypot(np.x - cp.x, np.z - cp.z), sg = (x - cp.x) * -cp.tz + (z - cp.z) * cp.tx; if (dd < 40) { q.x = np.x - np.tz * sg; q.z = np.z + np.tx * sg; if (tipo === 'bus') { const o = sg >= 0 ? 1 : -1; q.nx = -np.tz * o; q.nz = np.tx * o; } } else q.node = ix[c.i]; } }
+      else if (tipo === 'tren' || tipo === 'carga') { const c = this.j.calles.cercano(x, z, 60, (q2) => q2.cls === 'rail'); if (!c) return null; q = { x, z, node: null, ch: c.ch.id, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; }
+      else { q = { x, z, node: null, ch: null, nx: nx || 0, nz: nz || 1, nombre: nom, espera: esp }; if (sup) q.sup = true; if (dis && V3.Estaciones.DIS[dis]) q.dis = dis; if (Array.isArray(acc) && V3.Accesos.TIPOS[acc[0]]) q.acc = { t: acc[0], o: +acc[1] || 0, s: acc[2] < 0 ? -1 : 1 }; }
+      if (V3.Dis.tiene(tipo)) q.fm = V3.Dis.FORMAS[tipo][a[12]] ? a[12] : V3.Dis.DEF[tipo]; q.tipo = tipo; return q;
+    }
+    fromSave(a) {
+      if (!a) return; if (Array.isArray(a)) { /* formato anterior: cada línea traía sus propias paradas */ const o = { ps: [], ls: [] }; for (const s of a) { if (!s || !Array.isArray(s.p) || s.p.length < 2) continue; const i = []; for (const p of s.p) { i.push(o.ps.length); { const r = Array.from({ length: 11 }, (_, k) => p[k]); r.push(s.t || 'bus'); o.ps.push(r); } } o.ls.push({ t: s.t, c: s.c, n: s.nombre || s.n, nv: s.nv, i }); } a = o; }
+      if (!Array.isArray(a.ps)) return; this.cnt = a.cnt || {}; const qs = a.ps.map((p) => { const tipo = p[11] || 'bus', q = this._cargaParada(tipo, p); if (!q) return null; if (!q.nombre) q.nombre = (tipo === 'bus' || tipo === 'tranvia' ? 'Parada ' : tipo === 'ferry' ? 'Muelle ' : 'Estación ') + (this.cnt[tipo] = (this.cnt[tipo] || 0) + 1); const ps = this._pseudo(tipo); ps.paradas.push(q); this._parada(ps, q); this.libres.push(q); return q; });
+      for (const [x, z, nx, nz, tipo, pago] of a.co || []) { if (!COCHERA[tipo]) continue; const o = { x, z, rot: Math.atan2(-nx, nz), w: 24, d: 16 }, c = { tipo, x, z, nx, nz, y: this.j.mundo.heightAt(x - nx * 10, z - nz * 10) + 0.2, o, nombre: COCHERA[tipo].n, pago }; V3.Sitio.ocupar(this.j, o); this.cocheras.push(c); this._construyeCochera(c); }
+      for (const s of a.ls || []) { const tipo = s.t || 'bus', l = { id: this.nid++, tipo, c: s.c, paradas: (s.i || []).map((k) => qs[k]).filter(Boolean), nombre: s.n, nv: s.nv, cerrada: !!s.ce, precio: s.pr, hor: s.ho }; if (l.paradas.length < 2) continue; for (const q of l.paradas) { const k = this.libres.indexOf(q); if (k >= 0) { this.libres.splice(k, 1); V3.Estaciones.marcador(this.j, l, q); } } this.lineas.push(l); this._ruta(l); }
+    }
   }
   V3.Transporte = Transporte;
   /* ---------- vida urbana: camiones de basura que recorren las calles e incendios que apagan los bomberos ---------- */
