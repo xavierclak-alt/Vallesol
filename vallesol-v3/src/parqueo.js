@@ -93,7 +93,7 @@
   function bajan(T, m) {
     const mod = m.mod, S = m.S, f = { x: S.hx, z: S.hz }, r = { x: -S.hz, z: S.hx }, W = (mod.W || 1.9) / 2 + 0.55, puerta = puertaDe(m.l, S);
     let n = 1 + (rnd() < 0.45 ? 1 : 0); if (!puerta || T.peds.length > 300 || !V3.Gente) n = 0; /* bajan por el lado de la acera, por la puerta delantera y la trasera */
-    let sd = puerta && (puerta.x - S.x) * r.x + (puerta.z - S.z) * r.z < 0 ? -1 : 1, rodea = false; if (m.i >= 0) { /* en un lote la pared suele quedar del lado de la puerta del edificio: se abre la puerta del lado libre y la gente rodea el capó */ sd = (m.l.cx - S.x) * r.x + (m.l.cz - S.z) * r.z > 0 ? -1 : 1; rodea = true; } const xs = [mod.L * 0.1, mod.L * 0.1 - 1.02]; m.ps = n ? xs.slice(0, n).map((x) => [sd, x]) : [];
+    let sd = puerta && (puerta.x - S.x) * r.x + (puerta.z - S.z) * r.z < 0 ? -1 : 1, rodea = false; if (m.i >= 0) { /* en un lote la pared suele quedar del lado de la puerta del edificio: se abre la puerta del lado libre y la gente rodea el capó */ sd = (m.l.cx - S.x) * r.x + (m.l.cz - S.z) * r.z > 0 ? -1 : 1; rodea = true; } const xs = [mod.L * 0.1, mod.L * 0.1 - 1.02]; const PX = V3.Veh.X[mod.id] && V3.Veh.X[mod.id].pu, esp = V3.mano < 0 ? -1 : 1; if (PX) { /* el modelo dice dónde están sus puertas (de delante hacia atrás) */ const ds = PX.map((p, j) => [p, j]).filter(([p]) => !p.lado || p.lado === sd * esp); if (ds.length) xs.splice(0, xs.length, ...ds.map(([p]) => (p.x0 + p.x1) / 2 + 0.5)); m.ps = n ? xs.slice(0, n).map((x, k) => [sd, ds.length ? ds[Math.min(k, ds.length - 1)][1] : 0]) : []; } else m.ps = n ? xs.slice(0, n).map((x) => [sd, 0]) : [];
     const ac = m.ch.acs && m.ch.acs.length ? m.ch.acs[0] : 0;
     const fr = mod.L / 2 + 1.1, vias = [{ x: S.x + f.x * fr + r.x * sd * W, z: S.z + f.z * fr + r.z * sd * W }, { x: S.x + f.x * fr - r.x * sd * W, z: S.z + f.z * fr - r.z * sd * W }];
     for (let k = 0; k < n; k++) {
@@ -150,8 +150,10 @@
     },
     dibujar(T, cnt, cam, fx, M, A) {
       if (!T.mn) return; for (const c of T.mn) {
-        const m = T.mod[c.kind]; if (!m || !V3.Vista.ve(c.x, c.y, c.z, 30)) continue; const d2 = (c.x - cam.x) ** 2 + (c.y - cam.y) ** 2 + (c.z - cam.z) ** 2, q = d2 < 40000 ? 0 : 1, o = q ? m.lejos : m.cerca, i = cnt[c.kind][q]++; if (i >= (q ? 500 : 300)) { cnt[c.kind][q]--; continue; }
-        T._mat(M, 0, c.x, c.y + 0.02, c.z, c.hx, 0, c.hz, 1, 1, 1); o.instanceMatrix.array.set(A, i * 16); o.setColorAt(i, c.col); fx.coche(A, m, !!c.fr, c.giro === 2 ? 2 : (c.tipo === 'out' ? -1 : 1) * (c.giro || 0) * V3.mano, null); if (c.pu > 0.02 && d2 < 2500) fx.puerta(A, m, c.pu, c.ps, c.col);
+        const m = T.mod[c.kind]; if (!m || !V3.Vista.ve(c.x, c.y, c.z, 30)) continue; const d2 = (c.x - cam.x) ** 2 + (c.y - cam.y) ** 2 + (c.z - cam.z) ** 2, X0 = V3.Veh.X[m.id];
+        if (c.pu > 0.02 && d2 < 3600 && X0 && X0.pu && c.ps && c.ps.length) { /* con las puertas partidas del modelo */ T._mat(M, 0, c.x, c.y + 0.02, c.z, c.hx, 0, c.hz, 1, 1, 1); fx.puertas(A, m.id, c.col, c.ps.map((p) => [p[0], p[1], c.pu])); fx.coche(A, m, !!c.fr, c.giro === 2 ? 2 : (c.tipo === 'out' ? -1 : 1) * (c.giro || 0) * V3.mano, null); continue; }
+        const q = d2 < 40000 ? 0 : 1, o = q ? m.lejos : m.cerca, i = cnt[c.kind][q]++; if (i >= (q ? 500 : 300)) { cnt[c.kind][q]--; continue; }
+        T._mat(M, 0, c.x, c.y + 0.02, c.z, c.hx, 0, c.hz, 1, 1, 1); o.instanceMatrix.array.set(A, i * 16); o.setColorAt(i, c.col); fx.coche(A, m, !!c.fr, c.giro === 2 ? 2 : (c.tipo === 'out' ? -1 : 1) * (c.giro || 0) * V3.mano, null); 
       }
     },
   };

@@ -314,7 +314,49 @@
     { id: 'triciclo', n: 'Autorickshaw', ic: '🛺', f: triciclo, L: 2.6, W: 1.3, H: 1.75, v: 0.82, p: 0, hf: 1.32, hb: 1.31, fa: [0.67, 0.05], ca: [0.66, 0.52] },
     { id: 'avioneta', n: 'Avioneta', ic: '🛩️', f: avioneta, L: 10.5, W: 16, H: 4.6, p: 0, fa: [0.9, 0.5], ca: [0.1, 0.5] },
   ];
+  /* puertas de cada modelo (ver cortarPuertas): rectángulos del costado en el sistema del modelo; tipo 'corre' = se desliza hacia atrás */
+  const PU = (a, b, c, y0, y1) => [{ x0: a, x1: b, y0, y1 }, { x0: c, x1: a - 0.01, y0, y1 }];
+  const PUERTAS = {
+    sedan: PU(-0.12, 0.86, -0.93, 0.3, 1.4), taxi: PU(-0.12, 0.86, -0.93, 0.3, 1.4), patrulla: PU(-0.12, 0.86, -0.93, 0.3, 1.4), compacto: PU(-0.14, 0.9, -0.86, 0.3, 1.44), suv: PU(-0.1, 0.94, -0.94, 0.36, 1.62), pickup: PU(0.02, 0.98, -0.88, 0.4, 1.72),
+    deportivo: [{ x0: -0.5, x1: 0.66, y0: 0.26, y1: 1.15 }], furgon: [{ x0: 0.55, x1: 1.25, y0: 0.42, y1: 1.6 }], ambulancia: [{ x0: 0.8, x1: 1.5, y0: 0.42, y1: 1.7 }], guagua: [{ x0: 0.65, x1: 1.35, y0: 0.42, y1: 1.6 }],
+    tranvia: [10, 0.5, -10].map((c) => ({ x0: c - 0.75, x1: c + 0.75, y0: 0.5, y1: 2.4, tipo: 'corre' })), vagon: [7.8, 0, -7.8].map((c) => ({ x0: c - 0.65, x1: c + 0.65, y0: 1.0, y1: 2.95, tipo: 'corre' })),
+    camion: [{ x0: 2.2, x1: 3.1, y0: 1.0, y1: 2.3 }], chasis: [{ x0: 2.2, x1: 3.1, y0: 1.0, y1: 2.3 }], basura: [{ x0: 2.4, x1: 3.3, y0: 1.0, y1: 2.3 }], bomberos: [{ x0: 1.95, x1: 3.6, y0: 1.0, y1: 2.45 }],
+    bus: [{ x0: 3.85, x1: 4.85, y0: 0.4, y1: 2.5, lado: 1, tipo: 'corre' }, { x0: -0.4, x1: 0.6, y0: 0.4, y1: 2.5, lado: 1, tipo: 'corre' }],
+  };
+  for (const m of L) if (PUERTAS[m.id]) m.pu = PUERTAS[m.id];
   const X = {}; for (const m of L) X[m.id] = m;
+  /* ---------- puertas de verdad ----------
+     Cada modelo con puertas declara `pu: [{x0, x1, y0, y1, lado, tipo, bis}]` (en el sistema del modelo: X adelante, Z derecha). Para dibujar una puerta abierta se parte la
+     carrocería por ese rectángulo: lo de dentro (costado, vidrio, manija, espejo…) pasa a ser la hoja, que gira sobre su bisagra o se desliza, y en la carrocería queda un
+     hueco con el interior oscuro. Los autos que no abren puertas siguen usando el modelo entero. */
+  const INT = C(0x2b2d31, 0.08), INT2 = C(0x1a1b1d, 0.05);
+  function parte(P, ax, val, ge) { const din = [], fue = [], n = P.length; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], sg = ge ? 1 : -1, da = (a[ax] - val) * sg, db = (b[ax] - val) * sg, ia = da >= 0, ib = db >= 0; (ia ? din : fue).push(a); if (ia !== ib) { const t = da / (da - db), I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; din.push(I); fue.push(I); } } return [din, fue]; }
+  function abanico(P, f, sal) { for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1], e = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) * Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]); if (e > 1e-9) sal.push({ v: [a, b, c], n: f.n, k: f.k }); } }
+  function cortarPuertas(mod, specs) {
+    const hojas = []; let rest = mod.t; const cav = new Mod();
+    specs.forEach((sp, j) => { for (const s of sp.lado ? [sp.lado] : [1, -1]) {
+      const next = [], leaf = []; let az = 0, zs = 0;
+      for (const f of rest) {
+        if (!(f.n[2] * s > 0.4 && f.v.every((p) => p[2] * s > 0.2))) { next.push(f); continue; }
+        let inner = f.v; const fuera = []; for (const [ax, val, ge] of [[0, sp.x0, true], [0, sp.x1, false], [1, sp.y0, true], [1, sp.y1, false]]) { const [i, o] = parte(inner, ax, val, ge); if (o.length >= 3) fuera.push(o); inner = i; if (inner.length < 3) { inner = null; break; } }
+        for (const o of fuera) abanico(o, f, next); if (inner) { abanico(inner, f, leaf); if (f.n[2] * s > 0.9) { const a = Math.abs((inner[1][0] - inner[0][0]) * (inner[2][1] - inner[0][1]) - (inner[2][0] - inner[0][0]) * (inner[1][1] - inner[0][1])); for (const p of inner) { zs += Math.abs(p[2]) * a; az += a; } } }
+      }
+      rest = next; if (!leaf.length) continue; const zi = az ? zs / az : 0.9, bis = sp.bis === 't' ? sp.x0 : sp.x1, ls = new Mod(), cz = zi + 0.0;
+      for (const f of leaf) { const v = f.v.map((p) => [p[0] - bis, p[1], p[2] - s * zi]); ls.t.push({ v, n: f.n, k: f.k }); ls.t.push({ v: [[v[0][0], v[0][1], v[0][2] - s * 0.07], [v[2][0], v[2][1], v[2][2] - s * 0.07], [v[1][0], v[1][1], v[1][2] - s * 0.07]], n: f.n.map((q) => -q), k: INT }); }
+      /* interior del hueco: fondo, umbral, dintel y jambas */
+      const zin = s * (zi - 0.42), zo = s * zi, C0 = [(sp.x0 + sp.x1) / 2, (sp.y0 + sp.y1) / 2, (zin + zo) / 2], fa = (a, b, c, d, k) => { const m = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4, (a[2] + b[2] + c[2] + d[2]) / 4]; cav.q(a, b, c, d, k, [m[0] + (m[0] - C0[0]), m[1] + (m[1] - C0[1]), m[2] + (m[2] - C0[2])]); };
+      fa([sp.x0, sp.y0, zin], [sp.x1, sp.y0, zin], [sp.x1, sp.y1, zin], [sp.x0, sp.y1, zin], INT2); fa([sp.x0, sp.y0, zin], [sp.x1, sp.y0, zin], [sp.x1, sp.y0, zo], [sp.x0, sp.y0, zo], INT); fa([sp.x0, sp.y1, zin], [sp.x1, sp.y1, zin], [sp.x1, sp.y1, zo], [sp.x0, sp.y1, zo], INT2); fa([sp.x0, sp.y0, zin], [sp.x0, sp.y1, zin], [sp.x0, sp.y1, zo], [sp.x0, sp.y0, zo], INT2); fa([sp.x1, sp.y0, zin], [sp.x1, sp.y1, zin], [sp.x1, sp.y1, zo], [sp.x1, sp.y0, zo], INT2);
+      hojas.push({ m: ls, j, s, xh: bis, zs: s * zi, tipo: sp.tipo || 'giro', hinge: sp.bis === 't' ? -1 : 1, dx: sp.x1 - sp.x0, xc: (sp.x0 + sp.x1) / 2 });
+    } });
+    const cuerpo = new Mod(); cuerpo.t = rest.concat(cav.t); return { cuerpo, hojas };
+  }
+  const cacheP = {};
+  /* geometrías con puertas de un modelo: carrocería con huecos + una hoja por puerta y lado */
+  function geoP(id) {
+    const k = id + (V3.mano < 0 ? 'i' : ''); if (cacheP[k]) return cacheP[k]; const X0 = X[id], esp = V3.mano < 0, P = cortarPuertas(X0.f(true), X0.pu);
+    return (cacheP[k] = { cuerpo: P.cuerpo.geo(null, esp), hojas: P.hojas.map((h) => ({ g: h.m.geo(null, esp), j: h.j, s: esp ? -h.s : h.s, xh: h.xh, zs: esp ? -h.zs : h.zs, tipo: h.tipo, hinge: h.hinge, dx: h.dx, xc: h.xc })) });
+  }
+
   /* más blancos, negros y grises que colores vivos, como en una calle real */
   const PINTURA = [0xf0f0ec, 0xf0f0ec, 0xf0f0ec, 0x1d1f22, 0x1d1f22, 0x1d1f22, 0x5c6268, 0x5c6268, 0x868c92, 0xb9bec2, 0xb9bec2, 0x274b86, 0x1c2f52, 0x9c211c, 0x9c211c, 0xb8892e, 0x35523f, 0x6b4a33, 0x5a1f2c, 0x4a7fa0].map((h) => new T.Color(h));
 
@@ -345,13 +387,10 @@
       this.haz = inst(plano(13, 6, 6.6), add(textura(128, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, v = Math.abs(y / h - 0.5) * 2, an = 0.22 + u * 0.75, f = Math.max(0, 1 - (v / an) ** 2) * Math.min(1, u * 9) * (1 - u) ** 1.5, i = (y * w + x) * 4, b = 255 * f * 0.7; im.data[i] = b; im.data[i + 1] = b * 0.92; im.data[i + 2] = b * 0.74; im.data[i + 3] = 255; } c.putImageData(im, 0, 0); })), 400);
       const disco = textura(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = '#000'; c.fillRect(0, 0, 64, 64); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }); this.halo = inst(plano(26, 26, 0), add(disco), 60);
       this.spr = Array.from({ length: 24 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: disco, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.visible = false; sc.add(s); return s; });
-      { /* puertas que se abren (solo en los autos que se paran junto a un edificio): hoja con color de pintura y su vidrio, con la bisagra en el borde delantero */
-        const hoja = new T.BoxGeometry(0.98, 0.58, 0.05); hoja.translate(-0.49, 0, 0); const vid = new T.BoxGeometry(0.8, 0.3, 0.056); vid.translate(-0.5, 0.42, 0);
-        this.pta = inst(hoja, new T.MeshLambertMaterial(), 40); this.pvi = inst(vid, new T.MeshLambertMaterial({ color: 0x1b2530 }), 40); this.pta.castShadow = true; this.np = 0;
-      }
+      this.pvs = {};
       this.agua = inst(new T.SphereGeometry(0.28, 5, 4), new T.MeshBasicMaterial({ color: 0xcfe8f6, transparent: true, opacity: 0.55, depthWrite: false }), 440);
     }
-    ini() { this.np = 0; this.n = 0; this.nh = 0; this.nz = 0; this.ns = 0; this.na = 0; this.no = V3.nightK || 0; this.t = performance.now() / 1000; }
+    ini() { for (const r of Object.values(this.pvs)) r.n = 0; this.n = 0; this.nh = 0; this.nz = 0; this.ns = 0; this.na = 0; this.no = V3.nightK || 0; this.t = performance.now() / 1000; }
     _p(o, i, M, x, y, z, c, s) { const a = o.instanceMatrix.array, k = i * 16; for (let q = 0; q < 12; q++) a[k + q] = M[q] * (q % 4 === 3 ? 0 : s || 1); a[k + 12] = M[12] + M[0] * x + M[4] * y + M[8] * z; a[k + 13] = M[13] + M[1] * x + M[5] * y + M[9] * z; a[k + 14] = M[14] + M[2] * x + M[6] * y + M[10] * z; a[k + 15] = 1; o.setColorAt(i, c); }
     l(M, x, y, z, c, s) { if (this.n < 2600) this._p(this.led, this.n++, M, x, y, z, c, s); }
     /* M = matriz (16) con X adelante; m = modelo; giro: 1 derecha, -1 izquierda, 2 ambas */
@@ -365,29 +404,26 @@
         if (on) { const e = 0.25 + 0.75 * this.no; if (this.nh < 60) { K.t1 = (K.t1 || new T.Color()).copy(c).multiplyScalar(e * 0.55); this._p(this.halo, this.nh++, M, x, 0.05, 0, K.t1); } const q = this.spr[this.ns++]; if (q) { q.visible = true; q.material.color.copy(c); q.material.opacity = 0.55 + 0.45 * this.no; const w = [0, 1, 2].map((i) => M[12 + i] + M[i] * x + M[4 + i] * (y + 0.05) + M[8 + i] * z * lado); q.position.set(w[0], w[1], w[2]); const r = 3.4 + 2.4 * this.no; q.scale.set(r, r, 1); } }
       }
     }
-    /* puerta abierta u (0-1) en los lados indicados (+1 derecha, -1 izquierda del auto); M = matriz del auto con X adelante */
-    puerta(M, m, u, lados, col) {
-      const W = (m.W || 1.9) / 2, ph = Math.min(1.1, u * 1.15);
-      for (const [s, hx] of lados) {
-        if (this.np >= 40) return; const c = Math.cos(s * ph), sn = Math.sin(s * ph);
-        for (const o of [this.pta, this.pvi]) {
-          const a = o.instanceMatrix.array, k = this.np * 16;
-          a[k] = c * M[0] - sn * M[8]; a[k + 1] = c * M[1] - sn * M[9]; a[k + 2] = c * M[2] - sn * M[10]; a[k + 3] = 0; a[k + 4] = M[4]; a[k + 5] = M[5]; a[k + 6] = M[6]; a[k + 7] = 0;
-          a[k + 8] = sn * M[0] + c * M[8]; a[k + 9] = sn * M[1] + c * M[9]; a[k + 10] = sn * M[2] + c * M[10]; a[k + 11] = 0;
-          const y = 0.52 + (o === this.pta ? 0.0 : 0.0), z = s * (W + 0.01);
-          a[k + 12] = M[12] + M[0] * hx + M[4] * y + M[8] * z; a[k + 13] = M[13] + M[1] * hx + M[5] * y + M[9] * z; a[k + 14] = M[14] + M[2] * hx + M[6] * y + M[10] * z; a[k + 15] = 1;
-          o.setColorAt(this.np, o === this.pta ? col : K.gr);
-        }
-        this.np++;
-      }
+    /* auto con las puertas partidas del modelo: carrocería con huecos + una hoja por puerta; abre = [[lado, puerta, u 0-1], …] (lado +1 = derecha) */
+    puertas(M, id, col, abre) {
+      const P = geoP(id); let r = this.pvs[id];
+      if (!r) { const mk = (g) => { const o = new T.InstancedMesh(g, mat, 24); o.frustumCulled = false; o.count = 0; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); this.j.scene.add(o); return o; }; r = this.pvs[id] = { c: mk(P.cuerpo), h: P.hojas.map((h) => mk(h.g)), n: 0 }; }
+      if (r.n >= 24) return; const i = r.n++; r.c.instanceMatrix.array.set(M, i * 16); r.c.setColorAt(i, col);
+      P.hojas.forEach((h, q) => {
+        let u = 0; for (const a of abre) if (a[0] === h.s && a[1] === h.j) u = a[2]; const a = r.h[q].instanceMatrix.array, k = i * 16; let c = 1, sn = 0, tx = 0, tz = 0;
+        if (h.tipo === 'corre') { tx = -(h.dx - 0.08) * Math.max(0, (u - 0.2) / 0.8); tz = h.s * 0.13 * Math.min(1, u * 5); } else { const ph = Math.min(1.15, u * 1.2) * h.s * h.hinge; c = Math.cos(ph); sn = Math.sin(ph); }
+        a[k] = c * M[0] - sn * M[8]; a[k + 1] = c * M[1] - sn * M[9]; a[k + 2] = c * M[2] - sn * M[10]; a[k + 3] = 0; a[k + 4] = M[4]; a[k + 5] = M[5]; a[k + 6] = M[6]; a[k + 7] = 0; a[k + 8] = sn * M[0] + c * M[8]; a[k + 9] = sn * M[1] + c * M[9]; a[k + 10] = sn * M[2] + c * M[10]; a[k + 11] = 0;
+        const x = h.xh + tx, z = h.zs + tz; a[k + 12] = M[12] + M[0] * x + M[8] * z; a[k + 13] = M[13] + M[1] * x + M[9] * z; a[k + 14] = M[14] + M[2] * x + M[10] * z; a[k + 15] = 1; r.h[q].setColorAt(i, col);
+      });
     }
     /* chorro de agua desde (x,y,z) hasta el fuego */
     chorro(a, b) { const d = Math.hypot(b.x - a.x, b.z - a.z), h = Math.max(3, d * 0.25), M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; for (let i = 0; i < 110 && this.na < 440; i++) { const u = (i / 110 + this.t * 0.9) % 1, r = Math.sin(i * 7.3) * u * 0.9; this._p(this.agua, this.na++, M, a.x + (b.x - a.x) * u + r, a.y + (b.y - a.y) * u + Math.sin(u * Math.PI) * h, a.z + (b.z - a.z) * u + Math.cos(i * 5.1) * u * 0.9, K.gr, 0.45 + u * 1.2); } }
-    fin() { for (const [o, n] of [[this.pta, this.np], [this.pvi, this.np], [this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
+    fin() { for (const r of Object.values(this.pvs)) { V3.sube(r.c, r.n); for (const o of r.h) V3.sube(o, r.n); } for (const [o, n] of [[this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
     /* vehículos sueltos: servicios en ronda o en emergencia y líneas de bus y tren */
     sueltos() {
       const j = this.j, ct = j.cam.position, uno = (g, freno, sir) => { const m = g.userData.veh; if (!m || !g.visible || !V3.Vista.ve(g.position.x, g.position.y, g.position.z, 40)) return; const lj = (g.position.x - ct.x) ** 2 + (g.position.y - ct.y) ** 2 + (g.position.z - ct.z) ** 2 > 60000 ? 1 : 0, k = m.id + lj + (V3.mano < 0 ? 'i' : ''); let f = this.flota[k]; if (!f) { const o = new T.InstancedMesh(geo(m.id, !lj), mat, 64); o.frustumCulled = false; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); j.scene.add(o); f = this.flota[k] = { o, n: 0 }; } if (f.n >= 64) return;
-        g.updateMatrixWorld(); const w = g.matrixWorld.elements, e = this._e || (this._e = new Float32Array(16)); for (let i = 0; i < 4; i++) { e[i] = w[8 + i]; e[4 + i] = w[4 + i]; e[8 + i] = -w[i]; e[12 + i] = w[12 + i]; } /* el modelo mira a +X y el objeto a +Z */ f.o.instanceMatrix.array.set(e, f.n * 16); f.o.setColorAt(f.n++, g.userData.col); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); };
+        g.updateMatrixWorld(); const w = g.matrixWorld.elements, e = this._e || (this._e = new Float32Array(16)); for (let i = 0; i < 4; i++) { e[i] = w[8 + i]; e[4 + i] = w[4 + i]; e[8 + i] = -w[i]; e[12 + i] = w[12 + i]; } /* el modelo mira a +X y el objeto a +Z */ const ab = g.userData.abre; if (ab && ab.u > 0.02 && m.pu && !lj) { /* puertas que se abren en la parada */ const esp = V3.mano < 0 ? -1 : 1, ls = []; m.pu.forEach((p, j) => { if (!p.lado || p.lado * esp === ab.s) ls.push([ab.s, j, ab.u]); }); if (ls.length) { this.puertas(e, m.id, g.userData.col, ls); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); return; } }
+        f.o.instanceMatrix.array.set(e, f.n * 16); f.o.setColorAt(f.n++, g.userData.col); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); };
       for (const f of Object.values(this.flota)) f.n = 0;
       if (j.vida) { for (const m of j.vida.movs) uno(m.mesh, m.wait > 0 || m.mesh.userData.freno, m.sirena && (m.dir > 0 || m.wait > 0) ? m : null); for (const l of j.vida.fuegos) { const f = l.fuego, m = f && f.cam; if (f && f.llego && m && !m.dead && f.mesh) { const p = m.mesh.position; if (Math.hypot(p.x - l.cx, p.z - l.cz) < 90) this.chorro({ x: p.x, y: p.y + 2.8, z: p.z }, f.mesh.position); } } }
       if (j.transporte) for (const l of j.transporte.lineas) for (const b of l.buses || []) for (const me of b.cars || [b.mesh]) uno(me, b.wait > 0 || me.userData.freno, null);
@@ -398,5 +434,5 @@
   }
   /* vehículos fijos que un edificio o servicio pide con E.info.veh = [{id, x, y, z, r, col?, esc?}]; r = ángulo hacia donde mira (atan2(dx, dz)) */
   function colocar(grupo, lista) { const r = []; for (const v of lista || []) { const m = suelto(v.id, v.col); m.position.set(v.x, v.y, v.z); m.rotation.y = v.r || 0; if (v.esc) m.scale.setScalar(v.esc); grupo.add(m); r.push(m); } return r; }
-  V3.Veh = { colocar, L, X, PINTURA, geo, suelto, Efectos, Mod, mat };
+  V3.Veh = { colocar, L, X, PINTURA, geo, geoP, suelto, Efectos, Mod, mat };
 })();
