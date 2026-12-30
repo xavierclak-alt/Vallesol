@@ -242,7 +242,9 @@
     colocacion(x, z, def) {
       const J = this.j, C = J.calles, m = J.mundo, w = def.w, d = def.d;
       const near = C.cercano(x, z, 110, (c) => c.cls === 'via' && !c.nivel && !V3.esCallejon(c));
-      if (!near) return { ok: false, razon: 'Debe estar junto a una calle', x, z, rot: 0, w, d, y0: m.heightAt(x, z) + 0.2 };
+      if (!near) { /* sin calle cerca: el edificio se coloca libre (como en Cities: Skylines) y se une a la red cuando una calle llegue hasta él */
+        if (def.hidro) return { ok: false, razon: 'La represa va en la orilla de un río, cerca de una calle', x, z, rot: 0, w, d, y0: m.heightAt(x, z) + 0.2 };
+        const S0 = { x, z, rot: this.rotLibre || 0, w, d }, r0 = this._motivo(S0, def); S0.y0 = m.heightAt(x, z) + 0.2; S0.ok = !r0; S0.razon = r0; S0.def = def; S0.sinCalle = true; return S0; }
       const p = near.p, ch = near.ch, ln = [-p.tz, p.tx], lado = ((x - p.x) * ln[0] + (z - p.z) * ln[1]) >= 0 ? 1 : -1, rot = lado > 0 ? Math.atan2(p.tz, p.tx) : Math.atan2(-p.tz, -p.tx), vx = lado * ln[0], vz = lado * ln[1];
       const mk = (extra) => { const off = ch.hw + 0.8 + d / 2 + extra; return { x: p.x + vx * off, z: p.z + vz * off, rot, w, d }; };
       let S = null, razon = '';
@@ -333,7 +335,7 @@
       const pr = V3.Premios.tiene(J, id), costo = V3.Premios.costo(J, def); if (!J.sim.puede(costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(costo) + ')'); return false; }
       const foto = J._foto(costo); let nd = 0; if (S.derriba) { nd = S.derriba.lotes; J._quitarZona(0, 0, 0, S.derriba.parcelas); }
       J.sim.gasto(costo); this._nivelar(S, def);
-      const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (this.planMod(it).length ? ' · tócalo para ampliarlo' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._obraServicio(def.n, foto, it);
+      const it = this._crear({ id, x: S.x, z: S.z, rot: S.rot, y0: S.y0, L: S.L, ac: S.ac }); J.manz.recalc(); J.edificios.dirtyOverlay = true; J.aviso(def.n + ' construido' + (S.sinCalle ? ' sin calle: traza una calle hasta él para conectarlo' : '') + (this.planMod(it).length ? ' · tócalo para ampliarlo' : '') + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : (S.derriba ? ' (quitó la zona)' : ''))); J._obraServicio(def.n, foto, it);
       if (pr) { /* regalo: se gasta al colocarlo y vuelve si se deshace; el siguiente ya costaría, así que se suelta la herramienta */ const u = J.undo[J.undo.length - 1], f = u.fn; V3.Premios.suma(J, id, -1); u.fn = () => { const h = this.items.includes(it); f(); if (h) V3.Premios.suma(J, id, 1); }; if (!V3.Premios.tiene(J, id)) J.setTool(null); }
       return true;
     }

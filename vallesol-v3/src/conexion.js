@@ -30,12 +30,19 @@
       const sal = (j.vecinos && j.vecinos.con) || [];
       for (const e of sal) { if (e.cls === 'rail') continue; for (const c of cs) { const a = c.pts[0], b = c.pts[c.pts.length - 1]; if (Math.hypot(a.x - e.x, a.z - e.z) < 30 || Math.hypot(b.x - e.x, b.z - e.z) < 30) { anclas.add(raiz(c.na)); n++; break; } } }
       for (const it of j.servicios.items) if ((it.id === 'aeropuerto' || it.id === 'aerodromo')) { const c = K.cercano(it.x, it.z, 90, esVia); if (c) { anclas.add(raiz(c.ch.na)); n++; } }
-      this.ok = new Set(cs.filter((c) => anclas.has(raiz(c.na))).map((c) => c.id)); this.nAnclas = n; this.v = K.version + '/' + j.servicios.items.length + '/' + sal.length;
+      /* una estación de tren sobre una vía férrea que sale del mapa también es una salida: la calle más cercana (a menos de 90 m) queda conectada */
+      { const SZ = V3.CFG.SZ, B = 14, fuera = (q) => q.x < B || q.z < B || q.x > SZ - B || q.z > SZ - B, T = j.transporte, ests = [];
+        for (const l of (T && T.lineas) || []) if (l.tipo === 'tren') for (const q of l.paradas || []) ests.push(q);
+        for (const q of (T && T.ps) || []) if ((q.tipo || q.t) === 'tren') ests.push(q); /* estaciones sueltas, sin línea */
+        const rieles = ests.length ? K.chains.filter((c) => c.cls === 'rail' && c.pts && c.pts.length > 1 && (fuera(c.pts[0]) || fuera(c.pts[c.pts.length - 1]))) : [];
+        const dSeg = (q, a, b) => { const vx = b.x - a.x, vz = b.z - a.z, L = vx * vx + vz * vz || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.z - a.z) * vz) / L)); return Math.hypot(q.x - a.x - t * vx, q.z - a.z - t * vz); };
+        for (const q of ests) { if (!rieles.some((c) => { for (let i = 1; i < c.pts.length; i++) if (dSeg(q, c.pts[i - 1], c.pts[i]) < 30) return true; return false; })) continue; const c = K.cercano(q.x, q.z, 90, esVia); if (c) { anclas.add(raiz(c.ch.na)); n++; } } }
+      this.ok = new Set(cs.filter((c) => anclas.has(raiz(c.na))).map((c) => c.id)); this.nAnclas = n; this.v = K.version + '/' + j.servicios.items.length + '/' + sal.length + '/' + (j.transporte ? j.transporte.n : 0);
     },
     /* cada pocos segundos: recalcula la red, mide qué parte de la ciudad queda aislada y avisa */
     update(j, dt) {
       this._t += dt; if (this._t < 2 || !j.calles || !j.servicios || !j.edificios || !j.sim) return; this._t = 0;
-      const k = j.calles.version + '/' + j.servicios.items.length + '/' + ((j.vecinos && j.vecinos.con) || []).length; if (k !== this.v) this.recalcular(j);
+      const k = j.calles.version + '/' + j.servicios.items.length + '/' + ((j.vecinos && j.vecinos.con) || []).length + '/' + (j.transporte ? j.transporte.n : 0); if (k !== this.v) this.recalcular(j);
       if (this.nuevo && j.vecinos && j.vecinos.t < 99) { this.nuevo = false; this._regalo(j); }
       let w = 0, ai = 0; for (const l of j.edificios.lotes.values()) { if (!l.info || (l.estado !== 'listo' && l.estado !== 'abandonado')) continue; const q = (l.info.pop || 0) + 0.5 * (l.info.emp || 0) + 1; w += q; if (!this.lote(j, l)) ai += q; }
       const frac = w ? ai / w : 0, hoy = j.sim.fecha; this.frac = frac;

@@ -31,7 +31,7 @@
       const mz = this.j.manz, ed = this.j.edificios; let hechos = 0;
       /* agrupa parcelas vacías zonificadas en lotes contiguos de la misma manzana/zona y construye unas pocas por tick */
       const B = { 1: [[0, 0], [0, 0], [0, 0]], 2: [[0, 0], [0, 0], [0, 0]], 3: [[0, 0], [0, 0], [0, 0]] }; let cand = [];
-      for (const p of mz.parcelas) { if (!p.zona || p.estado !== 'vacio' || p.sinAcceso || !V3.Conexion.parcela(this.j, p)) continue; const b = B[p.zona] && B[p.zona][(p.dens || 1) - 1]; if (b) b[0]++; if (!this._densOk(p)) { if (b) b[1]++; continue; } if (!(p.espera > this.fecha)) cand.push(p); } /* sin calle que conecte, o sin valor del suelo, no se construye */
+      this.aisladas = 0; for (const p of mz.parcelas) { if (!p.zona || p.estado !== 'vacio' || p.sinAcceso) continue; const b = B[p.zona] && B[p.zona][(p.dens || 1) - 1]; if (!V3.Conexion.parcela(this.j, p)) { this.aisladas++; if (b) { b[0]++; b[1]++; } p.motivo = 'Sin conexión con el exterior'; continue; } if (p.motivo === 'Sin conexión con el exterior') p.motivo = null; if (b) b[0]++; if (!this._densOk(p)) { if (b) b[1]++; continue; } if (!(p.espera > this.fecha)) cand.push(p); } /* sin calle que conecte, o sin valor del suelo, no se construye */
       this.bloq = B; /* parcelas vacías y bloqueadas por tipo y nivel: el panel de demanda lo explica */
       /* crecimiento ponderado: los servicios cercanos, las vías principales y los vecinos ya construidos atraen edificios (orden aleatorio ponderado) */
       if (cand.length > 160) { /* con miles de parcelas libres basta comparar una muestra al azar: por tick se construyen 3 como mucho */
@@ -137,7 +137,8 @@
         else out.push(z === 2 ? 'Hay comercios de sobra para esta población' : 'Hay industria de sobra para esta población');
         if (this.impuestos[z][i] > 10) out.push('Los impuestos (' + this.impuestos[z][i] + ' %) la frenan');
       } else if (d < 0.2) out.push('Demanda baja: crece despacio');
-      if (b && b[0] > 0 && b[1] >= Math.max(1, b[0] * 0.5)) out.push('🔒 ' + b[1] + ' de ' + b[0] + ' parcelas no pueden crecer: pide más valor del suelo (servicios cerca, luz y agua) o una avenida de 4 carriles');
+      if (this.aisladas > 0 && b && b[0] > 0) out.push('🔌 Sin conexión con el exterior: ' + this.aisladas + ' parcelas zonificadas no crecen. Une tus calles a una carretera que llegue al borde del mapa, o coloca el aeródromo que tienes en Premios 🎁 junto a una calle');
+      else if (b && b[0] > 0 && b[1] >= Math.max(1, b[0] * 0.5)) out.push('🔒 ' + b[1] + ' de ' + b[0] + ' parcelas no pueden crecer: pide más valor del suelo (servicios cerca, luz y agua) o una avenida de 4 carriles');
       return out;
     }
     /* préstamos: cuota diaria = amortización (1/120 del capital) + interés sobre lo que falta */
