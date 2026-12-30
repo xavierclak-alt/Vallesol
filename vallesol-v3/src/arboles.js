@@ -6,9 +6,9 @@
   const SPECIES = ['roble', 'conifera', 'palma', 'otono', 'ceiba', 'arbusto', 'pino', 'sombrilla1', 'sombrilla2', 'sombrilla3', 'cipres', 'acacia', 'cerezo', 'jacaranda', 'bambu', 'olivo']; /* las sombrillas de playa van aquí para compartir instancias, guardado y talado */
 
   function addGeo(mb, geo, m, col, hoja) {
-    geo = geo.index ? geo : geo;
+    if (!mb.vert && mb.raw) mb = mb.raw; /* el filtro de pasos a nivel solo cambia quads: lo suelto va a la malla real */
     const p = geo.attributes.position, n = geo.attributes.normal, idx = geo.index;
-    const base = mb.p.length / 3, v = new T.Vector3(), nn = new T.Vector3(), nm = new T.Matrix4().extractRotation(m);
+    const base = mb.nv !== undefined ? mb.nv : mb.p.length / 3, v = new T.Vector3(), nn = new T.Vector3(), nm = new T.Matrix4().extractRotation(m);
     for (let i = 0; i < p.count; i++) {
       v.fromBufferAttribute(p, i).applyMatrix4(m); nn.fromBufferAttribute(n, i).applyMatrix4(nm).normalize();
       mb.vert(v.x, v.y, v.z, nn.x, nn.y, nn.z, hoja || 0, 0, col);

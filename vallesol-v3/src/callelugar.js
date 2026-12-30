@@ -96,12 +96,10 @@
   const M = V3.Mobil = {
     /* pieza que toca en este punto de la calle; siempre la misma para el mismo sitio */
     en(x, z) { const L = V3.urb().props; return L[Math.floor(V3.azar2(x, z) * L.length)]; },
+    /* la farola sale del catálogo común (props.js); aquí solo se elige el estilo del lugar y se gira hacia la calzada */
     farola(H, x, z, y, tx, tz, ex, ez) {
-      const u = V3.urb(), { mb, gl, caja, luz } = H, g = col(u.gris), k = u.farola;
-      if (k === 'clasica') { caja(mb, x, z, y, y + 0.7, 1, 0, 0.17, 0.17, g); caja(mb, x, z, y + 0.7, y + 4.3, 1, 0, 0.06, 0.06, g); caja(mb, x, z, y + 4.3, y + 4.4, 1, 0, 0.24, 0.24, g); caja(gl, x, z, y + 4.4, y + 4.95, 1, 0, 0.18, 0.18, luz); caja(mb, x, z, y + 4.95, y + 5.08, 1, 0, 0.27, 0.27, g); caja(mb, x, z, y + 5.08, y + 5.25, 1, 0, 0.1, 0.1, g); return; }
-      if (k === 'led') { caja(mb, x, z, y, y + 8, 1, 0, 0.09, 0.09, g); caja(mb, x + ex * 0.75, z + ez * 0.75, y + 7.9, y + 8.02, ex || 1, ez, 0.85, 0.05, g); caja(gl, x + ex * 1.35, z + ez * 1.35, y + 7.82, y + 7.9, ex || 1, ez, 0.42, 0.15, luz); return; }
-      if (k === 'poste') { /* poste de hormigón con transformador y la luz sujeta a él */ caja(mb, x, z, y, y + 9.4, 1, 0, 0.14, 0.14, g); for (const h of [8.9, 8.1]) caja(mb, x, z, y + h, y + h + 0.1, ex || 1, ez, 0.85, 0.06, g); caja(mb, x - ex * 0.05 + tx * 0.35, z - ez * 0.05 + tz * 0.35, y + 6.6, y + 7.5, 1, 0, 0.22, 0.22, col(V3.PAL.c_8a8f90)); caja(mb, x + ex * 0.6, z + ez * 0.6, y + 5.4, y + 5.48, ex || 1, ez, 0.6, 0.04, g); caja(gl, x + ex * 1.1, z + ez * 1.1, y + 5.28, y + 5.4, ex || 1, ez, 0.32, 0.12, luz); return; }
-      caja(mb, x, z, y, y + 7.2, 1, 0, 0.1, 0.1, g); caja(mb, x + ex * 0.9, z + ez * 0.9, y + 7, y + 7.2, ex || 1, ez, 1, 0.07, g); caja(gl, x + ex * 1.7, z + ez * 1.7, y + 6.78, y + 7, 1, 0, 0.42, 0.2, luz);
+      const u = V3.urb(), k = u.farola, id = k === 'clasica' ? 'farola' : 'farola_' + (k === 'led' || k === 'poste' ? k : 'brazo');
+      V3.Props.poner(H.mb, id, x, y, z, Math.atan2(ex, ez), { gl: H.gl, col: { a: u.gris, c: H.luz } });
     },
     /* w = ancho de la acera: las piezas grandes solo van donde queda paso */
     pieza(H, k, h, x, z, y, tx, tz, ex, ez, w) {
@@ -109,9 +107,9 @@
       switch (k) {
         case 'hidrante': b(0, 0, 0, 0.62, 0.12, 0.12); b(0, 0, 0.36, 0.5, 0.24, 0.08); b(0, 0, 0.62, 0.74, 0.08, 0.08); break;
         case 'buzon': b(0, 0, 0, 0.3, 0.05, 0.05, n); b(0, 0, 0.3, 1.25, 0.24, 0.2); b(0, 0, 1.25, 1.33, 0.27, 0.23); b(0, -0.205, 0.95, 1.02, 0.16, 0.01, n); break;
-        case 'papelera': b(0, 0, 0.12, 0.92, 0.2, 0.2); b(0, 0, 0.92, 1, 0.23, 0.23, n); break;
+        case 'papelera': V3.Props.poner(H.mb, 'papelera', x, y, z, 0, { s: 0.8, col: { a: h, b: NEG } }); break;
         case 'bolardo': for (let i = -3; i <= 3; i++) { b(i * 1.5, 0.25, 0, 0.85, 0.07, 0.07); b(i * 1.5, 0.25, 0.7, 0.77, 0.075, 0.075, col(CLA)); } break;
-        case 'banco': for (const a of [-0.7, 0.7]) b(a, 0, 0, 0.42, 0.05, 0.2, n); b(0, 0, 0.42, 0.5, 0.95, 0.24); b(0, 0.22, 0.62, 0.92, 0.95, 0.03); break;
+        case 'banco': V3.Props.poner(H.mb, 'banca', x, y, z, Math.atan2(-ex, -ez), { col: { a: h, b: NEG } }); break;
         case 'bici': for (let i = -2; i <= 2; i++) { for (const d of [-0.3, 0.3]) b(i * 0.7, d, 0, 0.8, 0.025, 0.025, n); b(i * 0.7, 0, 0.76, 0.81, 0.025, 0.32, n); if (i % 2 === 0) { b(i * 0.7 + 0.2, 0, 0.5, 0.58, 0.03, 0.5); for (const d of [-0.42, 0.42]) b(i * 0.7 + 0.2, d, 0.02, 0.6, 0.025, 0.27, n); } } break;
         case 'expendedora': b(0, -0.1, 0, 1.85, 0.5, 0.36); b(0, -0.47, 0.75, 1.7, 0.42, 0.01, col(V3.PAL.c_bcd4dc)); b(0, -0.48, 0.3, 0.5, 0.36, 0.01, n); break;
         case 'puesto': if (w < 2.1) return M.pieza(H, 'papelera', h, x, z, y, tx, tz, ex, ez, w); b(0, 0, 0, 0.95, 0.9, 0.4, col(V3.PAL.c_d8d2c4)); for (const a of [-0.95, 0.95]) for (const d of [-0.4, 0.4]) b(a, d, 0, 2.2, 0.03, 0.03, n); b(0, 0, 2.2, 2.28, 1.1, 0.62); b(0, -0.62, 1.98, 2.2, 1.1, 0.02, col(CLA)); break;

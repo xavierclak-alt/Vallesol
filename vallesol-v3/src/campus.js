@@ -19,8 +19,8 @@
     const rect = (u0, u1, v0, v1, mira) => { const p = R(u0, u1, v0, v1); return mira === 'l' ? [p[3], p[0], p[1], p[2]] : mira === 'r' ? [p[1], p[2], p[3], p[0]] : p; };
     /* camino: banda de ancho w entre dos puntos locales */
     const banda = (a, b, w, y, col) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; E.flat(L([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]), y0 + y, col); };
-    const banco = (u, v, horiz) => { const a = horiz ? [1.1, 0.35] : [0.35, 1.1]; E.box(R(u - a[0], u + a[0], v - a[1], v + a[1]), y0 + 0.4, y0 + 0.55, C(V3.PAL.c_7a5a3a)); for (const s of [-1, 1]) E.box(R(u + s * (a[0] - 0.12) - 0.08, u + s * (a[0] - 0.12) + 0.08, v - a[1], v + a[1]), y0, y0 + 0.4, gris); };
-    const farola = (u, v) => { cil(u, v, 0.1, 4.2, C(V3.PAL.c_3a4046)); E.box(R(u - 0.28, u + 0.28, v - 0.28, v + 0.28), y0 + 4.2, y0 + 4.6, C(V3.PAL.c_f6e8b8)); };
+    const banco = (u, v, horiz) => V3.Props.local(E, P, y0, 'banca', u, v, horiz ? 0 : -Math.PI / 2);
+    const farola = (u, v) => V3.Props.local(E, P, y0, 'farola', u, v, 0);
     const tejaR = C(V3.PAL.c_8a4a38), tejaV = C(V3.PAL.c_4f6f62), tejaG = C(V3.PAL.c_6c6f75);
 
     /* ---- suelo: cuadrángulo de césped, caminos y plaza de la fuente ---- */
@@ -169,8 +169,8 @@
     const rect = (u0, u1, v0, v1, m) => { const p = R(u0, u1, v0, v1); return m === 'l' ? [p[3], p[0], p[1], p[2]] : m === 'r' ? [p[1], p[2], p[3], p[0]] : m === 'b' ? [p[2], p[3], p[0], p[1]] : p; };
     const banda = (a, b, w, y, col) => { const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * w / 2, nz = dx / l * w / 2; E.flat(L([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]]), y0 + y, col); };
     const ell = (cu, cv, a, b, n) => Array.from({ length: n }, (_, i) => { const t = (i / n) * Math.PI * 2; return [cu + Math.cos(t) * a, cv + Math.sin(t) * b]; });
-    const banco = (u, v) => { box(u - 1.1, u + 1.1, v - 0.35, v + 0.35, 0.4, 0.55, C(V3.PAL.c_7a5a3a)); for (const s of [-1, 1]) box(u + s * 0.9 - 0.08, u + s * 0.9 + 0.08, v - 0.3, v + 0.3, 0, 0.4, gris); };
-    const farola = (u, v) => { cil(u, v, 0.1, 4.4, C(V3.PAL.c_3a4046)); box(u - 0.3, u + 0.3, v - 0.3, v + 0.3, 4.4, 4.8, C(V3.PAL.c_f6e8b8)); };
+    const banco = (u, v, horiz) => V3.Props.local(E, P, y0, 'banca', u, v, horiz ? 0 : -Math.PI / 2);
+    const farola = (u, v) => V3.Props.local(E, P, y0, 'farola', u, v, 0);
     /* losa de concreto con brise-soleil: aletas verticales delante de la fachada que mira a `m` */
     const losa = (u0, u1, v0, v1, pisos, m, o) => {
       o = o || {}; const H = pisos * 3.8, p = rect(u0, u1, v0, v1, m); E.block(p, y0, y0 + H, { fac: o.fac || 'concreto', tint: C(o.tint || V3.PAL.c_efece4), floorH: 3.8, azotea: true, parapeto: true }); E.base(p, y0); door(p, 0.5, o.puerta);
