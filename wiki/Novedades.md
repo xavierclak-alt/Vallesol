@@ -2,6 +2,13 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Parques: suelo parejo y objetos con forma real
+En las cuestas el terreno asomaba sobre el césped del parque y dejaba franjas de tierra sin pasto. Ahora el suelo se nivela un tramo más allá del borde, así que el césped cubre todo el contorno. Además, la fuente (dos tazas, chorros y cascada), la banca, la farola, la papelera, la mesa de pícnic, los juegos infantiles (columpios con cadenas, tobogán curvo con escalera, balancín, caballito), el monumento, la glorieta, la pérgola, las flores, el seto, el estanque y el quiosco tienen formas curvas y detalle en lugar de bloques.
+
+![Fuente, banca, mesa, juegos y monumento](img/parque-objetos-1.jpg)
+
+![Glorieta, pérgola, flores, estanque, quiosco y seto](img/parque-objetos-2.jpg)
+
 ## 30 de diciembre de 2026 · Todo usa los mismos vehículos
 Los autos de los parqueos, los camiones de los muelles, la industria, el puerto, el centro de correo, las obras y los repartos de las tiendas ya no son cajas sueltas: son los vehículos del juego (los mismos del tráfico). Los parqueos del campus y del puerto se llenan con los autos de siempre. Los aviones del aeropuerto, el helicóptero de las torres y el buque del puerto son ahora modelos nuevos de la misma familia (con la misma pintura y materiales). Además, el blanco, el asfalto, el vidrio azul y el rojo de muchos servicios salen de la paleta común.
 
