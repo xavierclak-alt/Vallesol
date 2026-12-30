@@ -14,10 +14,10 @@
       cv.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.cargando = true; V3.avisoGL('Se perdió el contexto 3D', 'El navegador o el controlador de vídeo cerró WebGL (memoria de vídeo agotada, cambio de GPU o suspensión). Intento recuperarlo solo; si no vuelve, recarga la página (la partida se autoguarda).', false); });
       cv.addEventListener('webglcontextrestored', () => { const el = document.getElementById('avisoGL'); if (el) el.remove(); this.cargando = false; V3.Seguro.recupera(this, 'Se perdió el vídeo'); V3.avisoGL('Contexto 3D recuperado', 'Si ves algo raro, recarga la página.', false); });
       this.renderer.setPixelRatio(Math.min(2, devicePixelRatio)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = 1; /* sombras suavizadas (PCF); el paquete no exporta la constante y con undefined salían a cuadros */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = 4; /* ACESFilmic: el bundle no exporta la constante */ this.renderer.toneMappingExposure = 1.05;
-      this.scene = new T.Scene(); this.scene.background = new T.Color(0xb4c6d4); this.scene.fog = new T.Fog(0xb4c6d4, 2600, 14000);
+      this.scene = new T.Scene(); this.scene.background = new T.Color(V3.PAL.c_b4c6d4); this.scene.fog = new T.Fog(V3.PAL.c_b4c6d4, 2600, 14000);
       this.cam = new T.PerspectiveCamera(32, innerWidth / innerHeight, 3, 30000);
-      this.hemi = new T.HemisphereLight(0xd0deee, 0x4a4234, 0.8); this.scene.add(this.hemi);
-      this.sun = new T.DirectionalLight(0xffe6c4, 2.1); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.7;
+      this.hemi = new T.HemisphereLight(V3.PAL.c_d0deee, V3.PAL.c_4a4234, 0.8); this.scene.add(this.hemi);
+      this.sun = new T.DirectionalLight(V3.PAL.c_ffe6c4, 2.1); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.7;
       const sc = this.sun.shadow.camera; sc.left = -SZ * 0.6; sc.right = SZ * 0.6; sc.top = SZ * 0.6; sc.bottom = -SZ * 0.6; sc.near = 50; sc.far = 2600;
       this.scene.add(this.sun); this.scene.add(this.sun.target); this.cielo = new V3.Cielo(this.scene); V3.Calidad.aplicar(this);
       this.modoDios = false; this.parDist = 96; this._parRef = null; this._gridG = null; this.hora = 14; this.horaCongelada = false; this.tool = null; this.perfilesCustom = []; this.nivelVia = 0;
@@ -184,8 +184,8 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const h = [H(i, j), H(i + 1, j), H(i + 1, j + 1), H(i, j + 1)], lo = Math.min(...h), hi = Math.max(...h); if (hi < WL) continue; const c = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]];
           for (let lv = Math.ceil(lo / step) * step; lv <= hi; lv += step) { if (lv <= WL + 0.2) continue; const pts = []; for (let e = 0; e < 4; e++) { const a = h[e], b = h[(e + 1) % 4]; if ((a - lv) * (b - lv) < 0) { const t = (lv - a) / (b - a), p = c[e], q = c[(e + 1) % 4]; pts.push([(p[0] + (q[0] - p[0]) * t) * CS, (p[1] + (q[1] - p[1]) * t) * CS]); } }
             const dst = Math.abs(lv % 20) < 1e-6 ? gruesa : fine; for (let k = 0; k + 1 < pts.length; k += 2) dst.push(pts[k][0], lv + L, pts[k][1], pts[k + 1][0], lv + L, pts[k + 1][1]); } }
-        if (fine.length) mk(fine, 0xffd37a, 0.55); if (gruesa.length) mk(gruesa, 0xffb03a, 0.95); }
-      if (this.lineasModo & 2) { const pos = [], S = V3.CFG.SZ, st = 32, sub = 8; for (let a = 0; a <= S; a += st) for (let b = 0; b < S; b += sub) { const b1 = Math.min(S, b + sub); pos.push(a, mu.heightAt(a, b) + L, b, a, mu.heightAt(a, b1) + L, b1, b, mu.heightAt(b, a) + L, a, b1, mu.heightAt(b1, a) + L, a); } mk(pos, 0xffffff, 0.3); }
+        if (fine.length) mk(fine, V3.PAL.c_ffd37a, 0.55); if (gruesa.length) mk(gruesa, V3.PAL.c_ffb03a, 0.95); }
+      if (this.lineasModo & 2) { const pos = [], S = V3.CFG.SZ, st = 32, sub = 8; for (let a = 0; a <= S; a += st) for (let b = 0; b < S; b += sub) { const b1 = Math.min(S, b + sub); pos.push(a, mu.heightAt(a, b) + L, b, a, mu.heightAt(a, b1) + L, b1, b, mu.heightAt(b, a) + L, a, b1, mu.heightAt(b1, a) + L, a); } mk(pos, V3.PAL.c_ffffff, 0.3); }
       this._lnM = g; this.scene.add(g); this._lineasVer = mu.ver;
     }
     irA(x, z) { this.camTarget.set(x, this.mundo.heightAt(V3.clamp(x, 0, SZ), V3.clamp(z, 0, SZ)), z); this._clampTarget(); this.camDist = Math.min(this.camDist, 320); }
@@ -270,7 +270,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const ING = [['Auto', '#7d8b93'], ['Económico', '#d9823b'], ['Estándar', '#4aa3d8'], ['Lujoso', '#a05ad8']];
       $('rzIng').innerHTML = ING.map((q, i) => `<button type="button" title="${['El juego decide según el entorno','Viviendas y locales sencillos, más baratos','Nivel medio','Acabados de lujo, valor del suelo alto'][i]}" class="ing${i ? '' : ' act'}" data-i="${i}" style="border-left-color:${q[1]}">${q[0]}</button>`).join('');
       $('rzIng').querySelectorAll('button').forEach((b) => b.onclick = () => { set('rzSocio', b.dataset.i); $('rzIng').querySelectorAll('button').forEach((x) => x.classList.toggle('act', x === b)); $('reglasZona').dispatchEvent(new Event('change')); });
-      const PAL = [null, 0xf0e3c4, 0xe8c9a0, 0xd9b9a6, 0xefd9d0, 0xf4f0e6, 0xdfe6d0, 0xa9cdee, 0x8d98a6, 0xb3392e];
+      const PAL = [null, V3.PAL.c_f0e3c4, V3.PAL.c_e8c9a0, V3.PAL.c_d9b9a6, V3.PAL.c_efd9d0, V3.PAL.c_f4f0e6, V3.PAL.c_dfe6d0, V3.PAL.c_a9cdee, V3.PAL.c_8d98a6, V3.PAL.c_b3392e];
       $('rzPal').innerHTML = PAL.map((c, i) => c == null ? `<button type="button" class="act" data-i="0">Auto</button>` : `<button type="button" class="sw" data-i="${i}" style="background:#${c.toString(16).padStart(6, '0')}"></button>`).join('');
       $('rzPal').querySelectorAll('button').forEach((b) => b.onclick = () => { V3.paletaLote = PAL[+b.dataset.i]; $('rzPal').querySelectorAll('button').forEach((x) => x.classList.toggle('act', x === b)); });
       V3.paletaLote = null;
@@ -327,9 +327,9 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     _lotePreview(dashL, h, T) { this._loteInfo = ''; const mal = this._lotePreview0(dashL, h, T), inf = $('rzInfo'); this._tipLote(mal); if (inf) { const q = this._loteInfo || ''; if (inf.textContent !== q) inf.textContent = q; inf.style.display = q ? '' : 'none'; } const el = $('rzAyuda'); if (el && this._rzBase != null) { const txt = mal ? '⚠ ' + mal : this._rzBase ? '💡 ' + this._rzBase : ''; if (el.textContent !== txt) el.textContent = txt; el.classList.toggle('mal', !!mal); el.style.display = txt ? '' : 'none'; } }
     _lotePreview0(dashL, h, T) {
-      if (this._entera()) { const L = h ? this._lotePolys(h) : [], c = new T.Color(0xfff2a8); for (const P of L) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; dashL(a[0], a[1], b[0], b[1], c, 0.4, 5, 3.4); } return h && !L.length ? 'Pon el cursor dentro de una manzana cerrada por calles y con terreno libre' : ''; }
+      if (this._entera()) { const L = h ? this._lotePolys(h) : [], c = new T.Color(V3.PAL.c_fff2a8); for (const P of L) for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; dashL(a[0], a[1], b[0], b[1], c, 0.4, 5, 3.4); } return h && !L.length ? 'Pon el cursor dentro de una manzana cerrada por calles y con terreno libre' : ''; }
       if (h && this.tool.m !== 'editar') h = this._loteSnap(h, this.lotePts.length);
-      const t = this.tool, ok = new T.Color(0xfff2a8), mal = new T.Color(0xff6a5a), pts = this.lotePts;
+      const t = this.tool, ok = new T.Color(V3.PAL.c_fff2a8), mal = new T.Color(V3.PAL.c_ff6a5a), pts = this.lotePts;
       for (const q of pts) dashL(q.x - 0.01, q.z, q.x + 0.01, q.z + 0.01, ok, 1.2, 1, 1);
       const polys = h ? this._lotePolys(h) : [];
       if (!polys.length) { const P = pts.concat(h ? [{ x: h.x, z: h.z }] : []); for (let i = 0; i + 1 < P.length; i++) dashL(P[i].x, P[i].z, P[i + 1].x, P[i + 1].z, ok, 0.35, 5, 3); if (t.m === 'poly' && P.length > 2) dashL(P[P.length - 1].x, P[P.length - 1].z, P[0].x, P[0].z, ok, 0.25, 6, 2); return ''; }
@@ -407,7 +407,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.lotePts = []; this.edificios.dirtyOverlay = true; this.needCost = true;
       /* despeja los árboles naturales dentro de cada lote nuevo y a 3 m de su borde (las copas son grandes) */
       const dEdge = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], dx = B[0] - A[0], dz = B[1] - A[1], L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / L2)); m = Math.min(m, Math.hypot(x - A[0] - u * dx, z - A[1] - u * dz)); } return m; };
-      const ok = this.manz.parcelas.filter((q) => q.manual && q.estado === 'vacio').map((q) => q.poly);
+      const ok = cambiadas.filter((q) => q.manual && q.estado === 'vacio').map((q) => q.poly); /* solo los lotes nuevos: recorrer todos los lotes del mapa por cada clic era lentísimo en ciudades grandes */
       this.arboles.removeIf((tx, tz, o, s) => o === 0 && ok.some((P) => V3.insidePoly(P, tx, tz) || dEdge(P, tx, tz) < 6 * s)); this.arboles.dirty = true;
       this.aviso(n === 1 ? 'Lote creado' : n + ' lotes creados' + (n < polys.length ? ' (' + (polys.length - n) + ' no valían: ' + motivo.toLowerCase() + ')' : '')); this._cursor();
     }
@@ -540,34 +540,34 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (!this.cur) { this.cur = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, depthTest: false, side: T.DoubleSide })); this.cur.renderOrder = 30; this.cur.frustumCulled = false; this.scene.add(this.cur); }
       this._previewDemoler(t, h);
       if (!t || !h) { this.cur.visible = false; return; }
-      let r = 6, c = new T.Color(0x7fe0d3);
-      if (t.k === 'via') { const tp = V3.TIPOS_VIA[t.tipo]; r = Math.max(4, (tp ? tp.hw : 3) + 1.5); if (sn) { r *= 1.25; c = new T.Color(0xbfeaff); } if (this.viaPts.length && this._viaOk === false) c = new T.Color(0xff6a5a); }
-      else if (t.k === 'distrito') { r = 40; c = new T.Color(t.n ? V3.Ambiente.DCOL[(t.n - 1) % 6] : 0xff8a7a); } else if (t.k === 'terreno') r = this.tamPincel || 26; else if (t.k === 'flora') r = (this.tamPincel || 28) / 2;
-      else if (t.k === 'demoler' || t.k === 'destruir') { r = t.m === 'edificio' ? 5 : 9; c = new T.Color(0xff6a5a); }
-      else if (t.k === 'lote') { r = 1.8; c = new T.Color(t.m === 'quitar' ? 0xff8a7a : t.zona === 1 ? 0x9cff7a : t.zona === 2 ? 0x7cc0ff : t.zona === 3 ? 0xffd966 : 0xfff2a8); }
-      else if (t.k === 'inter') { r = 14; c = new T.Color(0xc9a0ff); }
-      else if (t.k === 'inspeccionar') { r = 3.5; c = new T.Color(0x9fd8ff); }
-      else if (t.k === 'nombrar') { r = 4; c = new T.Color(0xffe08a); }
+      let r = 6, c = new T.Color(V3.PAL.c_7fe0d3);
+      if (t.k === 'via') { const tp = V3.TIPOS_VIA[t.tipo]; r = Math.max(4, (tp ? tp.hw : 3) + 1.5); if (sn) { r *= 1.25; c = new T.Color(V3.PAL.c_bfeaff); } if (this.viaPts.length && this._viaOk === false) c = new T.Color(V3.PAL.c_ff6a5a); }
+      else if (t.k === 'distrito') { r = 40; c = new T.Color(t.n ? V3.Ambiente.DCOL[(t.n - 1) % 6] : V3.PAL.c_ff8a7a); } else if (t.k === 'terreno') r = this.tamPincel || 26; else if (t.k === 'flora') r = (this.tamPincel || 28) / 2;
+      else if (t.k === 'demoler' || t.k === 'destruir') { r = t.m === 'edificio' ? 5 : 9; c = new T.Color(V3.PAL.c_ff6a5a); }
+      else if (t.k === 'lote') { r = 1.8; c = new T.Color(t.m === 'quitar' ? V3.PAL.c_ff8a7a : t.zona === 1 ? V3.PAL.c_9cff7a : t.zona === 2 ? V3.PAL.c_7cc0ff : t.zona === 3 ? V3.PAL.c_ffd966 : V3.PAL.c_fff2a8); }
+      else if (t.k === 'inter') { r = 14; c = new T.Color(V3.PAL.c_c9a0ff); }
+      else if (t.k === 'inspeccionar') { r = 3.5; c = new T.Color(V3.PAL.c_9fd8ff); }
+      else if (t.k === 'nombrar') { r = 4; c = new T.Color(V3.PAL.c_ffe08a); }
       const mb = new V3.MB(), N = 40, w = Math.max(0.35, r * 0.06), m = this.mundo, y = (x, z) => m.heightAt(x, z) + 0.7;
       for (let i = 0; i < N; i++) { const a0 = i / N * Math.PI * 2, a1 = (i + 1) / N * Math.PI * 2; const P = (a, rr) => [h.x + Math.cos(a) * rr, 0, h.z + Math.sin(a) * rr]; const q = (a, rr) => { const v = P(a, rr); v[1] = y(v[0], v[2]); return v; }; mb.quad(q(a0, r - w), q(a1, r - w), q(a1, r), q(a0, r), c, 1, 1); }
       const k = Math.min(r * 0.45, 6), cw = w * 0.9; const seg = (x0, z0, x1, z1) => { const dx = x1 - x0, dz = z1 - z0, l = Math.hypot(dx, dz) || 1, nx = -dz / l * cw, nz = dx / l * cw, n = 6; for (let i = 0; i < n; i++) { const f0 = i / n, f1 = (i + 1) / n, ax = x0 + dx * f0, az = z0 + dz * f0, bx = x0 + dx * f1, bz = z0 + dz * f1; mb.quad([ax - nx, y(ax, az), az - nz], [bx - nx, y(bx, bz), bz - nz], [bx + nx, y(bx, bz), bz + nz], [ax + nx, y(ax, az), az + nz], c, 1, 1); } };
       seg(h.x - k, h.z, h.x + k, h.z); seg(h.x, h.z - k, h.x, h.z + k);
       const vp = t.k === 'via' ? (this.viaPts.length ? this.viaPts : (this.dragVia && this.dragVia.a ? [this.dragVia.a] : [])) : [];
       if (vp.length) {
-        const a = vp[vp.length - 1], g = new T.Color(0xffe27a), disc = (x, z, rr) => { const M = 20; for (let i = 0; i < M; i++) { const a0 = i / M * 6.2832, a1 = (i + 1) / M * 6.2832, V = (an) => [x + Math.cos(an) * rr, y(x + Math.cos(an) * rr, z + Math.sin(an) * rr), z + Math.sin(an) * rr]; mb.quad([x, y(x, z), z], V(a0), V(a1), [x, y(x, z), z], g, 1, 1); } };
+        const a = vp[vp.length - 1], g = new T.Color(V3.PAL.c_ffe27a), disc = (x, z, rr) => { const M = 20; for (let i = 0; i < M; i++) { const a0 = i / M * 6.2832, a1 = (i + 1) / M * 6.2832, V = (an) => [x + Math.cos(an) * rr, y(x + Math.cos(an) * rr, z + Math.sin(an) * rr), z + Math.sin(an) * rr]; mb.quad([x, y(x, z), z], V(a0), V(a1), [x, y(x, z), z], g, 1, 1); } };
         for (let q = 0; q < vp.length - 1; q++) disc(vp[q].x, vp[q].z, this.viaModo === 'curva' && q === 1 ? 1.6 : 2.2);
         disc(a.x, a.z, this.viaModo === 'curva' && vp.length === 2 ? 1.8 : 3.2); disc(h.x, h.z, 2.2);
         const dx = h.x - a.x, dz = h.z - a.z, L = Math.hypot(dx, dz);
         if (L > 6) { const ux = dx / L, uz = dz / L, gw = 0.3, step = 5; for (let d = 3.2; d < L - 2.2; d += step) { const d1 = Math.min(d + step * 0.55, L - 2.2), ax = a.x + ux * d, az = a.z + uz * d, bx = a.x + ux * d1, bz = a.z + uz * d1, nx = -uz * gw, nz = ux * gw; mb.quad([ax - nx, y(ax, az) + 0.1, az - nz], [bx - nx, y(bx, bz) + 0.1, bz - nz], [bx + nx, y(bx, bz) + 0.1, bz + nz], [ax + nx, y(ax, az) + 0.1, az + nz], g, 1, 1); } }
       }
       if (esVia && this.viaPts.length) { /* guías de ángulo desde el último nodo: continuación y perpendicular a las vías que llegan ahí */
-        const A = this.viaPts[this.viaPts.length - 1], gs = this._guias(A), gc = new T.Color(0x6ec6ff), ga = new T.Color(0xeaf7ff);
+        const A = this.viaPts[this.viaPts.length - 1], gs = this._guias(A), gc = new T.Color(V3.PAL.c_6ec6ff), ga = new T.Color(V3.PAL.c_eaf7ff);
         for (const g of gs) { const act = this._guiaAct && Math.abs(this._guiaAct.dx * g.dx + this._guiaAct.dz * g.dz) > 0.9998 && this._guiaAct.dx * g.dx + this._guiaAct.dz * g.dz > 0, col = act ? ga : gc, gw = act ? 0.36 : 0.2, LL = 90;
           for (let d = 4; d < LL; d += 6) { const ax = A.x + g.dx * d, az = A.z + g.dz * d, bx = A.x + g.dx * (d + 3.2), bz = A.z + g.dz * (d + 3.2), nx = -g.dz * gw, nz = g.dx * gw; mb.quad([ax - nx, y(ax, az), az - nz], [bx - nx, y(bx, bz), bz - nz], [bx + nx, y(bx, bz), bz + nz], [ax + nx, y(ax, az), az + nz], col, 1, 1); } }
       }
       const dashL = (x0, z0, x1, z1, c, gw, st, on) => { const dx = x1 - x0, dz = z1 - z0, L = Math.hypot(dx, dz); if (L < 1) return; const ux = dx / L, uz = dz / L, nx = -uz * gw, nz = ux * gw; for (let d = 0; d < L; d += st) { const d1 = Math.min(d + on, L), ax = x0 + ux * d, az = z0 + uz * d, bx = x0 + ux * d1, bz = z0 + uz * d1; mb.quad([ax - nx, y(ax, az) + 0.1, az - nz], [bx - nx, y(bx, bz) + 0.1, bz - nz], [bx + nx, y(bx, bz) + 0.1, bz + nz], [ax + nx, y(ax, az) + 0.1, az + nz], c, 1, 1); } };
-      if (esVia && this.viaModo === 'grid' && this.viaPts.length === 2 && this._gridG) for (const [a, b] of this._gridG.lines) dashL(a.x, a.z, b.x, b.z, new T.Color(0x8ff0a4), 0.4, 8, 5);
-      if (esVia && !this.viaPts.length && this.parDist && t.tipo !== 'rail' && this.viaModo !== 'grid' && this.hoverPt) { const p = this._paralela(this.hoverPt, 16); if (p) { const D = this.parDist; dashL(p.a.x + p.nx * D - p.ux * 30, p.a.z + p.nz * D - p.uz * 30, p.b.x + p.nx * D + p.ux * 30, p.b.z + p.nz * D + p.uz * 30, new T.Color(p.cost < 8 ? 0xffe27a : 0xb89f4a), 0.35, 9, 5); } }
+      if (esVia && this.viaModo === 'grid' && this.viaPts.length === 2 && this._gridG) for (const [a, b] of this._gridG.lines) dashL(a.x, a.z, b.x, b.z, new T.Color(V3.PAL.c_8ff0a4), 0.4, 8, 5);
+      if (esVia && !this.viaPts.length && this.parDist && t.tipo !== 'rail' && this.viaModo !== 'grid' && this.hoverPt) { const p = this._paralela(this.hoverPt, 16); if (p) { const D = this.parDist; dashL(p.a.x + p.nx * D - p.ux * 30, p.a.z + p.nz * D - p.uz * 30, p.b.x + p.nx * D + p.ux * 30, p.b.z + p.nz * D + p.uz * 30, new T.Color(p.cost < 8 ? V3.PAL.c_ffe27a : V3.PAL.c_b89f4a), 0.35, 9, 5); } }
       this._mbPrev = mb;       if (t.k === 'lote' && t.m !== 'quitar') this._lotePreview(dashL, h, T);
       this.cur.geometry.dispose(); this.cur.geometry = mb.geometry(); this.cur.visible = true;
     }
@@ -621,7 +621,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     _anillosNodos() {
       if (!this.anillos) { this.anillos = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthTest: false, side: T.DoubleSide })); this.anillos.renderOrder = 25; this.anillos.frustumCulled = false; this.scene.add(this.anillos); this._ringVer = -1; }
       this.anillos.visible = true; if (this._ringVer === this.calles.version) return; this._ringVer = this.calles.version;
-      const mb = new V3.MB(), c = new T.Color(0x6ec6ff), m = this.mundo, N = 18;
+      const mb = new V3.MB(), c = new T.Color(V3.PAL.c_6ec6ff), m = this.mundo, N = 18;
       for (const n of this.calles.nodes.values()) {
         /* solo extremos y cruces; los nodos de paso de una curva (2 tramos iguales) no llevan aro, y tampoco los de puentes o túneles */
         const L = [...n.segs].map((sid) => this.calles.segs.get(sid)).filter(Boolean); if (!L.length) continue;
@@ -830,10 +830,10 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     _marcaSel(P, abierta) {
       if (this.servicios) this.servicios.quitaTiempo();
       if (this._selM) { this.scene.remove(this._selM); this._selM.geometry.dispose(); this._selM = null; } if (!P || P.length < 2) return;
-      const mb = new V3.MB(), m = this.mundo, c = new T.Color(0xffc83d), w = 0.55, n = P.length;
+      const mb = new V3.MB(), m = this.mundo, c = new T.Color(V3.PAL.c_ffc83d), w = 0.55, n = P.length;
       for (let i = 0; i < (abierta ? n - 1 : n); i++) { const a = P[i], b = P[(i + 1) % n], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz); if (L < 0.05) continue; const nx = -dz / L * w, nz = dx / L * w, k = Math.max(1, Math.ceil(L / 6)), y = (q, x, z) => (q[2] != null ? q[2] : m.heightAt(x, z)) + 0.8;
         for (let s = 0; s < k; s++) { const ax = a[0] + dx * s / k, az = a[1] + dz * s / k, bx = a[0] + dx * (s + 1) / k, bz = a[1] + dz * (s + 1) / k, ya = y(a, ax, az), yb = y(b, bx, bz); mb.quad([ax - nx, ya, az - nz], [bx - nx, yb, bz - nz], [bx + nx, yb, bz + nz], [ax + nx, ya, az + nz], c, 1, 1); } }
-      this._selM = new T.Mesh(mb.geometry(), new T.MeshBasicMaterial({ color: 0xffc83d, transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide })); this._selM.renderOrder = 29; this._selM.frustumCulled = false; this.scene.add(this._selM);
+      this._selM = new T.Mesh(mb.geometry(), new T.MeshBasicMaterial({ color: V3.PAL.c_ffc83d, transparent: true, opacity: 0.95, depthTest: false, side: T.DoubleSide })); this._selM.renderOrder = 29; this._selM.frustumCulled = false; this.scene.add(this._selM);
     }
     _inspeccionar(x, z) {
       const ZN = { 1: 'Residencial', 2: 'Comercial', 3: 'Industrial' }, DN = { 1: 'baja', 2: 'media', 3: 'alta' }, esc = (s) => String(s).replace(/[<>&]/g, ''), F = (n) => Math.round(n).toLocaleString('es'), fila = (a, b) => '<tr><td>' + a + '</td><td>' + b + '</td></tr>';
@@ -880,7 +880,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const q = V3.persDe(l) || {}, sel = (k, t, o) => '<label>' + t + '<select data-e="' + k + '"><option value="">Automático</option>' + Object.entries(o).map(([v, n]) => '<option value="' + v + '"' + (String(q[k]) === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>', hex = (n) => '#' + (n >>> 0).toString(16).padStart(6, '0');
       const mu = (k, t, L) => '<div class="edCol"><span>' + t + '</span><button data-c="' + k + '" data-v="" class="' + (q[k] == null ? 'act' : '') + '" title="Automático">A</button>' + L.map((n) => '<button data-c="' + k + '" data-v="' + n + '" class="' + (q[k] === n ? 'act' : '') + '" style="background:' + hex(n) + '" title="' + hex(n) + '"></button>').join('') + '</div>', M = {}; for (const k in V3.MOV) M[k] = V3.MOV[k].n;
       return '<details class="edEst"' + (this._edAb ? ' open' : '') + '><summary>Apariencia</summary>' + sel('m', 'Arquitectura', M) + sel('c', 'Techo', V3.TECHOS) + sel('f', 'Fachada', V3.FACHADAS) + (l.dens === 1 ? sel('v', 'Cerca', { 1: 'Con cerca', 0: 'Sin cerca' }) : '')
-        + mu('p', 'Pintura', [0xf4f0e6, 0xe9d3a8, 0xe0b080, 0xc98468, 0xa85a48, 0xb9c8a8, 0x8fb0a0, 0xa9c4d8, 0x7a8ea8, 0xc9c5bd, 0x6e6a66]) + mu('t', 'Tejado', [0xa85a40, 0x8a3a30, 0x6a4a3a, 0x3d4a52, 0x5a6a5a, 0x4f8a86, 0x8d8f93])
+        + mu('p', 'Pintura', [V3.PAL.c_f4f0e6, V3.PAL.c_e9d3a8, V3.PAL.c_e0b080, V3.PAL.c_c98468, V3.PAL.c_a85a48, V3.PAL.c_b9c8a8, V3.PAL.c_8fb0a0, V3.PAL.c_a9c4d8, V3.PAL.c_7a8ea8, V3.PAL.c_c9c5bd, V3.PAL.c_6e6a66]) + mu('t', 'Tejado', [V3.PAL.c_a85a40, V3.PAL.c_8a3a30, V3.PAL.c_6a4a3a, V3.PAL.c_3d4a52, V3.PAL.c_5a6a5a, V3.PAL.c_4f8a86, V3.PAL.c_8d8f93])
         + '<div class="edBot"><button data-a="cuadra" title="Edificios del mismo uso a menos de 90 m">Aplicar a la cuadra</button><button data-a="quitar">Volver a automático</button></div></details>';
     }
     _ligarEstilo(el, l) {
@@ -914,8 +914,8 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       if (this._derribarPorVia(plan, true) < 0) return; const foto = this._foto(plan.costo); this.sim.gasto(plan.costo); this._derribarPorVia(plan); this.calles.aplicar(plan); this.manz.recalc(); this.edificios.dirtyOverlay = true; this._obraLista('calle', foto);
     }
     _ghost(plan, b) {
-      if (!this.ghost) { this.ghost = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.4, depthTest: false, side: T.DoubleSide })); this.ghost.renderOrder = 20; this.ghost.frustumCulled = false; this.scene.add(this.ghost); }
-      const mb = new V3.MB(), tp = V3.TIPOS_VIA[plan.fantasma || (/^anillo/.test(plan.tipo) ? plan.tipo : this.tool.tipo)], col = plan.ok ? new T.Color(0x7fe0d3) : new T.Color(0xff6a5a);
+      if (!this.ghost) { this.ghost = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ color: V3.PAL.c_ffffff, transparent: true, opacity: 0.4, depthTest: false, side: T.DoubleSide })); this.ghost.renderOrder = 20; this.ghost.frustumCulled = false; this.scene.add(this.ghost); }
+      const mb = new V3.MB(), tp = V3.TIPOS_VIA[plan.fantasma || (/^anillo/.test(plan.tipo) ? plan.tipo : this.tool.tipo)], col = plan.ok ? new T.Color(V3.PAL.c_7fe0d3) : new T.Color(V3.PAL.c_ff6a5a);
       for (const pz of plan.piezas) { const a = pz.a, c = pz.b, dx = c.x - a.x, dz = c.z - a.z, l = Math.hypot(dx, dz) || 1, nx = -dz / l * tp.hw, nz = dx / l * tp.hw, y = this.mundo.heightAt((a.x + c.x) / 2, (a.z + c.z) / 2) + 0.5 + (plan.nivel > 0 ? 6.5 : plan.nivel < 0 ? -0.4 : 0); mb.quad([a.x - nx, y, a.z - nz], [c.x - nx, y, c.z - nz], [c.x + nx, y, c.z + nz], [a.x + nx, y, a.z + nz], col, 1, 1); }
       if (plan.piezas.length) { const e0 = plan.piezas[0].a, e1 = plan.piezas[plan.piezas.length - 1].b; for (const e of [e0, e1]) { const M = 18, y = this.mundo.heightAt(e.x, e.z) + 0.5 + (plan.nivel > 0 ? 0 : plan.nivel < 0 ? -0.4 : 0); for (let i = 0; i < M; i++) { const a0 = i / M * 6.2832, a1 = (i + 1) / M * 6.2832; mb.quad([e.x, y, e.z], [e.x + Math.cos(a0) * tp.hw, y, e.z + Math.sin(a0) * tp.hw], [e.x + Math.cos(a1) * tp.hw, y, e.z + Math.sin(a1) * tp.hw], [e.x, y, e.z], col, 1, 1); } } }
       this.ghost.geometry.dispose(); this.ghost.geometry = mb.empty ? new T.BufferGeometry() : mb.geometry(); this.ghost.material.color = col;
@@ -997,7 +997,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       }
       if (!idx.length) return;
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx);
-      this.bloqMesh = new T.Mesh(g, new T.MeshBasicMaterial({ color: 0x0b1c26, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false })); this.bloqMesh.renderOrder = 4; this.bloqMesh.frustumCulled = false; this.scene.add(this.bloqMesh);
+      this.bloqMesh = new T.Mesh(g, new T.MeshBasicMaterial({ color: V3.PAL.c_0b1c26, transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, fog: false })); this.bloqMesh.renderOrder = 4; this.bloqMesh.frustumCulled = false; this.scene.add(this.bloqMesh);
     }
     /* ¿se puede comprar la parcela global (gi, gj)? */
     planCompra(gi, gj) {
@@ -1112,9 +1112,9 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.sun.position.set(this.camTarget.x + Math.cos(ang) * 760, 120 + Math.max(30, el * 520 * (0.6 + 0.45 * so.y)), this.camTarget.z + Math.sin(ang) * 380 * so.lado); /* sol más bajo: sombras largas como en las referencias */
       const half = V3.clamp(this.camDist * 0.95 + 50, 90, 1600), sc = this.sun.shadow.camera; if (Math.abs(sc.right - half) > Math.min(8, half * 0.06)) { sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.updateProjectionMatrix(); }
       this.sun.target.position.copy(this.camTarget); const luzD = V3.smoothstep(-0.28, 0.3, el); this.sun.intensity = 0.95 + luzD * 1.65; /* la hora dorada dura más: el sol ilumina un rato aun muy bajo */ this.sun.shadow.radius = 1.8;
-      const L = this._lc || (this._lc = { warm: new T.Color(0xfff0d8), dusk: new T.Color(0xff9a5a), nightC: new T.Color(0x9db8e6), s0: new T.Color(0xaecbe0), s1: new T.Color(0x0e1c2a), s2: new T.Color(0xf0a060) }), warm = L.warm, dusk = L.dusk, nightC = L.nightC;
+      const L = this._lc || (this._lc = { warm: new T.Color(V3.PAL.c_fff0d8), dusk: new T.Color(V3.PAL.c_ff9a5a), nightC: new T.Color(V3.PAL.c_9db8e6), s0: new T.Color(V3.PAL.c_aecbe0), s1: new T.Color(V3.PAL.c_0e1c2a), s2: new T.Color(V3.PAL.c_f0a060) }), warm = L.warm, dusk = L.dusk, nightC = L.nightC;
       this.sun.color.copy(el < 0.25 && el > -0.25 ? dusk : warm).lerp(nightC, 1 - V3.smoothstep(-0.35, 0.02, el)); /* de noche, luz de luna */
-      this.hemi.intensity = 1.25 + luzD * 0.05 + V3.clamp(1 - Math.abs(el - 0.1) * 3, 0, 1) * 0.75; /* al amanecer y al atardecer el sol rasante apenas da en el suelo: lo compensa el cielo */ this.hemi.color.setHex(0xd0deee).lerp(L.s2, V3.clamp(1 - Math.abs(el) * 3, 0, 1) * 0.35); this.hemi.groundColor.setHex(0x4a4234).lerp(new T.Color(0x6a5030), day * 0.4);
+      this.hemi.intensity = 1.25 + luzD * 0.05 + V3.clamp(1 - Math.abs(el - 0.1) * 3, 0, 1) * 0.75; /* al amanecer y al atardecer el sol rasante apenas da en el suelo: lo compensa el cielo */ this.hemi.color.setHex(V3.PAL.c_d0deee).lerp(L.s2, V3.clamp(1 - Math.abs(el) * 3, 0, 1) * 0.35); this.hemi.groundColor.setHex(V3.PAL.c_4a4234).lerp(new T.Color(V3.PAL.c_6a5030), day * 0.4);
       const sky = this._sky || (this._sky = new T.Color()); sky.copy(L.s0).lerp(L.s1, night).lerp(L.s2, V3.clamp(1 - Math.abs(el) * 5, 0, 0.5) * 0.5);
       this.scene.background.copy(sky); this.scene.fog.color.copy(sky);
       V3.setNight(V3.smoothstep(0.25, -0.05, el)); V3.Calidad.luz(this, el, day);

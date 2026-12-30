@@ -20,14 +20,14 @@
     { id: 'vertedero', cat: 'ba', n: 'Vertedero', ic: '🗑️', w: 56, d: 44, costo: 14000, mant: 120, ba: 8000, m: 'vertedero' },
     { id: 'transferencia', cat: 'ba', n: 'Estación de transferencia', ic: '🚛', w: 44, d: 30, costo: 90000, mant: 900, ba: 60000, m: 'reciclaje' }, /* recoge mucha basura y la manda en camiones a un vertedero fuera de la ciudad */
     { id: 'reciclaje', cat: 'ba', n: 'Reciclaje', ic: '♻️', w: 36, d: 28, costo: 20000, mant: 180, ba: 5000, m: 'reciclaje' },
-    { id: 'policia', cat: 'se', n: 'Policía', ic: '🚓', w: 26, d: 18, costo: 12000, mant: 150, cob: 'pol', r: 170, m: 'civico', c: { fac: 'ladrillo', pisos: 2, tint: 0xd9c0b0, acento: 0x2a5ea8, tipo: 'policia' } },
-    { id: 'bomberos', cat: 'se', n: 'Bomberos', ic: '🚒', w: 30, d: 22, costo: 14000, mant: 170, cob: 'bom', r: 190, m: 'civico', c: { fac: 'ladrillo', pisos: 2, tint: 0xf0d8cc, acento: 0xc8372d, tipo: 'bomberos' } },
-    { id: 'primaria', cat: 'ed', n: 'Primaria', ic: '🏫', w: 40, d: 28, costo: 9000, mant: 110, cob: 'edu', r: 150, m: 'civico', c: { fac: 'estuco', pisos: 2, tint: 0xf4e7c4, acento: 0xe0a020, tipo: 'escuela' } },
-    { id: 'secundaria', cat: 'ed', n: 'Secundaria', ic: '🎓', w: 48, d: 32, costo: 18000, mant: 200, cob: 'edu', r: 220, m: 'civico', c: { fac: 'ladrillo', pisos: 3, tint: 0xffffff, acento: 0x2a7ab0, tipo: 'escuela' } },
-    { id: 'universidad', cat: 'ed', n: 'Universidad (campus)', ic: '🏛️', w: 120, d: 96, costo: 120000, mant: 760, cob: 'edu', r: 420, m: 'civico', c: { fac: 'piedra', pisos: 4, tint: 0xffffff, acento: 0x7a2a3a, tipo: 'universidad' } },
-    { id: 'consultorio', cat: 'sa', n: 'Consultorio', ic: '🩺', w: 20, d: 16, costo: 7000, mant: 90, cob: 'sal', r: 130, m: 'civico', c: { fac: 'estuco', pisos: 1, tint: 0xffffff, acento: 0xc8372d, tipo: 'salud' } },
-    { id: 'clinica', cat: 'sa', n: 'Clínica', ic: '🏥', w: 34, d: 24, costo: 24000, mant: 260, cob: 'sal', r: 230, m: 'civico', c: { fac: 'concreto', pisos: 3, tint: 0xf2f2ee, acento: 0xc8372d, tipo: 'salud' } },
-    { id: 'hospital', cat: 'sa', n: 'Hospital', ic: '🏥', w: 56, d: 40, costo: 70000, mant: 650, cob: 'sal', r: 400, m: 'civico', c: { fac: 'concreto', pisos: 6, tint: 0xffffff, acento: 0xc8372d, tipo: 'salud' } },
+    { id: 'policia', cat: 'se', n: 'Policía', ic: '🚓', w: 26, d: 18, costo: 12000, mant: 150, cob: 'pol', r: 170, m: 'civico', c: { fac: 'ladrillo', pisos: 2, tint: V3.PAL.c_d9c0b0, acento: V3.PAL.c_2a5ea8, tipo: 'policia' } },
+    { id: 'bomberos', cat: 'se', n: 'Bomberos', ic: '🚒', w: 30, d: 22, costo: 14000, mant: 170, cob: 'bom', r: 190, m: 'civico', c: { fac: 'ladrillo', pisos: 2, tint: V3.PAL.c_f0d8cc, acento: V3.PAL.rojo, tipo: 'bomberos' } },
+    { id: 'primaria', cat: 'ed', n: 'Primaria', ic: '🏫', w: 40, d: 28, costo: 9000, mant: 110, cob: 'edu', r: 150, m: 'civico', c: { fac: 'estuco', pisos: 2, tint: V3.PAL.c_f4e7c4, acento: V3.PAL.c_e0a020, tipo: 'escuela' } },
+    { id: 'secundaria', cat: 'ed', n: 'Secundaria', ic: '🎓', w: 48, d: 32, costo: 18000, mant: 200, cob: 'edu', r: 220, m: 'civico', c: { fac: 'ladrillo', pisos: 3, tint: V3.PAL.c_ffffff, acento: V3.PAL.c_2a7ab0, tipo: 'escuela' } },
+    { id: 'universidad', cat: 'ed', n: 'Universidad (campus)', ic: '🏛️', w: 120, d: 96, costo: 120000, mant: 760, cob: 'edu', r: 420, m: 'civico', c: { fac: 'piedra', pisos: 4, tint: V3.PAL.c_ffffff, acento: V3.PAL.c_7a2a3a, tipo: 'universidad' } },
+    { id: 'consultorio', cat: 'sa', n: 'Consultorio', ic: '🩺', w: 20, d: 16, costo: 7000, mant: 90, cob: 'sal', r: 130, m: 'civico', c: { fac: 'estuco', pisos: 1, tint: V3.PAL.c_ffffff, acento: V3.PAL.rojo, tipo: 'salud' } },
+    { id: 'clinica', cat: 'sa', n: 'Clínica', ic: '🏥', w: 34, d: 24, costo: 24000, mant: 260, cob: 'sal', r: 230, m: 'civico', c: { fac: 'concreto', pisos: 3, tint: V3.PAL.blanco, acento: V3.PAL.rojo, tipo: 'salud' } },
+    { id: 'hospital', cat: 'sa', n: 'Hospital', ic: '🏥', w: 56, d: 40, costo: 70000, mant: 650, cob: 'sal', r: 400, m: 'civico', c: { fac: 'concreto', pisos: 6, tint: V3.PAL.c_ffffff, acento: V3.PAL.rojo, tipo: 'salud' } },
     { id: 'plaza', cat: 'pa', n: 'Plaza', ic: '⛲', w: 28, d: 28, costo: 3000, mant: 20, cob: 'par', r: 90, m: 'parque', p: { tipo: 'plaza' } },
     { id: 'parque', cat: 'pa', n: 'Parque', ic: '🌳', w: 52, d: 52, costo: 9000, mant: 60, cob: 'par', r: 170, m: 'parque', p: { tipo: 'parque' } },
     { id: 'jardin', cat: 'pa', n: 'Jardín grande', ic: '🌷', w: 84, d: 64, costo: 20000, mant: 110, cob: 'par', r: 240, m: 'parque', p: { tipo: 'jardin' } },
@@ -64,23 +64,23 @@
     const quad3 = (a, b, c2, d2, col) => mb.quad(a, b, c2, d2, col, 1, 1);
     const cil = (u, v, r, h, col, rt, yy) => { const p = P(u, v); E.cyl(p[0], yy == null ? y0 : yy, p[1], r, h, col, rt); };
     /* puerta con entrada a nivel (E.door) + zona de ascenso accesible 2,4 × 1,5 m azul con símbolo junto a la puerta (ADA 503) */
-    const puerta = (poly) => { try { const c = E.door(poly, 0, 0.5, {}), dr = E.puertas[E.puertas.length - 1]; if (c && dr && !E.alzado) { const tx = dr.nz, tz = -dr.nx, pt = (u, v) => [dr.x + tx * u + dr.nx * v, dr.z + tz * u + dr.nz * v]; E.flat([pt(2.2, 0.9), pt(4.6, 0.9), pt(4.6, 2.4), pt(2.2, 2.4)], E.y0 + 0.09, C(0x2f6fd0)); E.flat([pt(3.3, 1.3), pt(3.5, 1.3), pt(3.5, 2.0), pt(3.3, 2.0)], E.y0 + 0.1, C(0xffffff)); } } catch (e) { /* sin puerta */ } };
-    const civ = def.m === 'civico' || def.m === 'ayuntamiento', fy = civ ? V3.clamp(d * 0.28, 5, 12) : 0, blanco = C(0xf2f2ee);
+    const puerta = (poly) => { try { const c = E.door(poly, 0, 0.5, {}), dr = E.puertas[E.puertas.length - 1]; if (c && dr && !E.alzado) { const tx = dr.nz, tz = -dr.nx, pt = (u, v) => [dr.x + tx * u + dr.nx * v, dr.z + tz * u + dr.nz * v]; E.flat([pt(2.2, 0.9), pt(4.6, 0.9), pt(4.6, 2.4), pt(2.2, 2.4)], E.y0 + 0.09, C(V3.PAL.c_2f6fd0)); E.flat([pt(3.3, 1.3), pt(3.5, 1.3), pt(3.5, 2.0), pt(3.3, 2.0)], E.y0 + 0.1, C(V3.PAL.c_ffffff)); } } catch (e) { /* sin puerta */ } };
+    const civ = def.m === 'civico' || def.m === 'ayuntamiento', fy = civ ? V3.clamp(d * 0.28, 5, 12) : 0, blanco = C(V3.PAL.blanco);
     const arbolEn = (u, v, sc) => { const p = P(u, v); E.tree(p[0], p[1], sc || 0.9); };
     if (S.sub && !civ && def.m !== 'parque') { /* el terreno lo pone reales.js */ } else if (!(civ || def.m === 'estadio' || def.m === 'eolica' || def.m === 'parque')) V3.Suelos.plano(E, R(-hw, hw, -hd, hd), y0 + 0.04, V3.tint('concreto', -0.1), V3.Suelos.PATIO, { m: P(0, 0), t: [cs, sn], n: [-sn, cs] }); else E.flat(R(-hw, hw, -hd, hd), y0 + 0.04, civ || def.m === 'estadio' || def.m === 'eolica' ? V3.tint('hojaClara', -0.05) : def.m === 'parque' ? pas : V3.tint('grava', 0.05)); /* terreno del predio */
     const parqueo = (u0, u1, v0, v1) => { E.flat(R(u0, u1, v0, v1), y0 + 0.08, asf); for (let u = u0 + 1.4; u < u1 - 0.5; u += 2.7) E.flat(R(u - 0.06, u + 0.06, v0 + 0.5, v1 - 0.5), y0 + 0.1, blanco); };
-    const cerca = (u0, v0, u1, v1) => { const a = P(u0, v0), b = P(u1, v1), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * 0.07, nz = dx / l * 0.07; E.box([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], y0, y0 + 2.2, C(0x9aa2a8)); };
+    const cerca = (u0, v0, u1, v1) => { const a = P(u0, v0), b = P(u1, v1), dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = -dz / l * 0.07, nz = dx / l * 0.07; E.box([[a[0] - nx, a[1] - nz], [b[0] - nx, b[1] - nz], [b[0] + nx, b[1] + nz], [a[0] + nx, a[1] + nz]], y0, y0 + 2.2, C(V3.PAL.c_9aa2a8)); };
     const vallaIndustrial = () => { cerca(-hw + 0.8, -hd + 0.8, -5, -hd + 0.8); cerca(5, -hd + 0.8, hw - 0.8, -hd + 0.8); cerca(hw - 0.8, -hd + 0.8, hw - 0.8, hd - 0.8); cerca(hw - 0.8, hd - 0.8, -hw + 0.8, hd - 0.8); cerca(-hw + 0.8, hd - 0.8, -hw + 0.8, -hd + 0.8); E.flat(R(-4.5, 4.5, -hd, -hd + 3), y0 + 0.09, asf); };
-    const torreElectrica = (u, v) => { for (const [du, dv] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) cil(u + du, v + dv, 0.22, 26, C(0x8a9097), 0.12); E.box(R(u - 4.5, u + 4.5, v - 0.25, v + 0.25), y0 + 22.5, y0 + 23, C(0x8a9097)); E.box(R(u - 3.2, u + 3.2, v - 0.25, v + 0.25), y0 + 18, y0 + 18.5, C(0x8a9097)); };
+    const torreElectrica = (u, v) => { for (const [du, dv] of [[-1.2, -1.2], [1.2, -1.2], [-1.2, 1.2], [1.2, 1.2]]) cil(u + du, v + dv, 0.22, 26, C(V3.PAL.metal), 0.12); E.box(R(u - 4.5, u + 4.5, v - 0.25, v + 0.25), y0 + 22.5, y0 + 23, C(V3.PAL.metal)); E.box(R(u - 3.2, u + 3.2, v - 0.25, v + 0.25), y0 + 18, y0 + 18.5, C(V3.PAL.metal)); };
     if (civ) { if (def.m !== 'ayuntamiento' && (!S.reg || fy > 8)) parqueo(-hw + 3, hw - 3, -hd + 1, -hd + fy - (S.reg ? 3.6 : 1.3)); E.flat(R(-1.3, 1.3, -hd, -hd + fy), y0 + 0.11, V3.tint('concreto', 0.3)); for (const [u, v] of def.c && def.c.tipo === 'universidad' ? [] : [[-hw + 3, -hd + fy + 3], [hw - 3, -hd + fy + 3], [-hw + 3, hd - 4], [hw - 3, hd - 4], [0, hd - 2.5]]) arbolEn(u, v, 0.95); }
     if (['termica', 'nuclear', 'vertedero', 'reciclaje', 'depuradora', 'bomba'].includes(def.m) && !S.sub) vallaIndustrial();
     switch (def.m) {
       case 'eolica': {
         if (w > 40) { /* aerogenerador de tamaño real: buje a 90 m y rotor de 100 m */
-          E.flat(R(-hw + 2, hw - 2, -hd, hd - 4), y0 + 0.07, V3.col('grava')); cil(0, 2, 6.5, 0.6, gris); cil(0, 2, 2.3, 88, C(0xf2f2ee), 1.4, y0 + 0.5); E.box(R(-2, 2, -3, 8.5), y0 + 88, y0 + 92, C(0xe6e6e2)); E.box(R(-0.6, 0.6, -0.5, -0.2), y0 + 0.6, y0 + 3, C(0x5a626a)); E.box(R(hw - 11, hw - 5, 4, 8), y0, y0 + 2.8, C(0x7f9a80)); break;
+          E.flat(R(-hw + 2, hw - 2, -hd, hd - 4), y0 + 0.07, V3.col('grava')); cil(0, 2, 6.5, 0.6, gris); cil(0, 2, 2.3, 88, C(V3.PAL.blanco), 1.4, y0 + 0.5); E.box(R(-2, 2, -3, 8.5), y0 + 88, y0 + 92, C(V3.PAL.c_e6e6e2)); E.box(R(-0.6, 0.6, -0.5, -0.2), y0 + 0.6, y0 + 3, C(V3.PAL.c_5a626a)); E.box(R(hw - 11, hw - 5, 4, 8), y0, y0 + 2.8, C(V3.PAL.c_7f9a80)); break;
         }
         for (const u of [-hw * 0.45, hw * 0.45]) {
-          cil(u, 0, 1.1, 36, C(0xf2f2ee), 0.5); const hubY = y0 + 36, hp = P(u, -1.6); E.box(R(u - 0.9, u + 0.9, -1.6 - 1.4, 1.8), hubY - 0.9, hubY + 0.9, C(0xe6e6e2));
+          cil(u, 0, 1.1, 36, C(V3.PAL.blanco), 0.5); const hubY = y0 + 36, hp = P(u, -1.6); E.box(R(u - 0.9, u + 0.9, -1.6 - 1.4, 1.8), hubY - 0.9, hubY + 0.9, C(V3.PAL.c_e6e6e2));
           /* las aspas giran: V3.Anim las crea como objetos móviles */
         }
         E.box(R(-hw * 0.9, -hw * 0.5, -3, 3), y0, y0 + 2.4, gris); break;
@@ -89,51 +89,51 @@
         E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.07, V3.col('grava'));
         const filas = Math.max(2, Math.floor((d - 8) / 5.5));
         for (let i = 0; i < filas; i++) { const v = -hd + 6 + i * 5.5, a = P(-hw + 3, v), b = P(hw - 3, v), c2 = P(hw - 3, v + 3.2), d2 = P(-hw + 3, v + 3.2);
-          quad3([a[0], y0 + 0.7, a[1]], [b[0], y0 + 0.7, b[1]], [c2[0], y0 + 2.4, c2[1]], [d2[0], y0 + 2.4, d2[1]], C(0x1f3f72)); quad3([a[0], y0 + 0.7, a[1]], [b[0], y0 + 0.7, b[1]], [b[0], y0, b[1]], [a[0], y0, a[1]], C(0x8a9097));
-          for (let k = 1; k < 8; k++) { const t = k / 8, p0 = [a[0] + (b[0] - a[0]) * t, y0 + 0.72, a[1] + (b[1] - a[1]) * t], p1 = [d2[0] + (c2[0] - d2[0]) * t, y0 + 2.42, d2[1] + (c2[1] - d2[1]) * t]; quad3(p0, [p0[0] + 0.12, p0[1], p0[2]], [p1[0] + 0.12, p1[1], p1[2]], p1, C(0xb8c4d6)); } }
+          quad3([a[0], y0 + 0.7, a[1]], [b[0], y0 + 0.7, b[1]], [c2[0], y0 + 2.4, c2[1]], [d2[0], y0 + 2.4, d2[1]], C(V3.PAL.c_1f3f72)); quad3([a[0], y0 + 0.7, a[1]], [b[0], y0 + 0.7, b[1]], [b[0], y0, b[1]], [a[0], y0, a[1]], C(V3.PAL.metal));
+          for (let k = 1; k < 8; k++) { const t = k / 8, p0 = [a[0] + (b[0] - a[0]) * t, y0 + 0.72, a[1] + (b[1] - a[1]) * t], p1 = [d2[0] + (c2[0] - d2[0]) * t, y0 + 2.42, d2[1] + (c2[1] - d2[1]) * t]; quad3(p0, [p0[0] + 0.12, p0[1], p0[2]], [p1[0] + 0.12, p1[1], p1[2]], p1, C(V3.PAL.c_b8c4d6)); } }
         E.box(R(hw - 9, hw - 3, -hd + 1, -hd + 5), y0, y0 + 3, gris); break;
       }
       case 'termica': {
-        const t = def.t, fr = R(-hw + 3, hw - 3, -hd + 4, -hd + 4 + d * 0.38); E.block(fr, y0, y0 + 13, { fac: t.fac, tint: C(0xffffff), floorH: 6.5, parapeto: false }); puerta(fr);
-        E.block(R(-hw * 0.5, hw * 0.4, -hd + d * 0.42, hd - 4), y0, y0 + 20, { fac: 'metal', tint: C(0xffffff), floorH: 10, parapeto: false });
-        for (let i = 0; i < t.chim; i++) { const u = -hw * 0.55 + (i + 0.5) * (hw * 1.1 / t.chim), v = hd - 7; cil(u, v, 2.0, 22, C(0xe9e5dc), 1.5); cil(u, v, 1.6, 14, C(t.pila ? 0x7a3a2a : 0xc8372d), 1.2, y0 + 22); cil(u, v, 1.15, 6, C(0xf2f2ee), 1.0, y0 + 36); }
-        for (let i = 0; i < t.tanques; i++) cil(-hw + 8 + i * 11, -hd + d * 0.3 + 11, 4.6, 8.5, C(0xdcdcd6), 4.4);
-        if (t.pila) for (let i = 0; i < 2; i++) { const p = P(hw - 11, hd - 9 - i * 12); E.cone(p[0], y0, p[1], 8, 7, C(0x26262a)); }
+        const t = def.t, fr = R(-hw + 3, hw - 3, -hd + 4, -hd + 4 + d * 0.38); E.block(fr, y0, y0 + 13, { fac: t.fac, tint: C(V3.PAL.c_ffffff), floorH: 6.5, parapeto: false }); puerta(fr);
+        E.block(R(-hw * 0.5, hw * 0.4, -hd + d * 0.42, hd - 4), y0, y0 + 20, { fac: 'metal', tint: C(V3.PAL.c_ffffff), floorH: 10, parapeto: false });
+        for (let i = 0; i < t.chim; i++) { const u = -hw * 0.55 + (i + 0.5) * (hw * 1.1 / t.chim), v = hd - 7; cil(u, v, 2.0, 22, C(V3.PAL.c_e9e5dc), 1.5); cil(u, v, 1.6, 14, C(t.pila ? V3.PAL.c_7a3a2a : V3.PAL.rojo), 1.2, y0 + 22); cil(u, v, 1.15, 6, C(V3.PAL.blanco), 1.0, y0 + 36); }
+        for (let i = 0; i < t.tanques; i++) cil(-hw + 8 + i * 11, -hd + d * 0.3 + 11, 4.6, 8.5, C(V3.PAL.c_dcdcd6), 4.4);
+        if (t.pila) for (let i = 0; i < 2; i++) { const p = P(hw - 11, hd - 9 - i * 12); E.cone(p[0], y0, p[1], 8, 7, C(V3.PAL.c_26262a)); }
         torreElectrica(hw * 0.78, hd - 4); torreElectrica(-hw * 0.78, hd - 4);
-        if (!t.pila && !t.tanques) for (let i = 0; i < 2; i++) E.box(R(hw - 16, hw - 5, -hd + 6 + i * 9, -hd + 12 + i * 9), y0, y0 + 6, C(0xb9c0c8)); break;
+        if (!t.pila && !t.tanques) for (let i = 0; i < 2; i++) E.box(R(hw - 16, hw - 5, -hd + 6 + i * 9, -hd + 12 + i * 9), y0, y0 + 6, C(V3.PAL.c_b9c0c8)); break;
       }
       case 'nuclear': {
-        const sala = R(-hw + 4, hw * 0.1, -hd + 5, -hd + 24); E.block(sala, y0, y0 + 16, { fac: 'concreto', tint: C(0xffffff), floorH: 8, parapeto: false }); puerta(sala);
-        const p = P(hw * 0.45, -hd + 14); const hc = S.sub ? 13 : 20; E.cyl(p[0], y0, p[1], 10, hc, C(0xd8d6ce)); E.dome(p[0], y0 + hc, p[1], 10, C(0xcfcdc5));
-        for (const u of [-hw * 0.45, hw * 0.05]) { const q = P(u, hd - 15); E.cyl(q[0], y0, q[1], 11, 46, C(0xe2e0d8), 7.5); E.cyl(q[0], y0 + 46, q[1], 7.9, 0.8, C(0xbdbab0), 7.9); }
+        const sala = R(-hw + 4, hw * 0.1, -hd + 5, -hd + 24); E.block(sala, y0, y0 + 16, { fac: 'concreto', tint: C(V3.PAL.c_ffffff), floorH: 8, parapeto: false }); puerta(sala);
+        const p = P(hw * 0.45, -hd + 14); const hc = S.sub ? 13 : 20; E.cyl(p[0], y0, p[1], 10, hc, C(V3.PAL.c_d8d6ce)); E.dome(p[0], y0 + hc, p[1], 10, C(V3.PAL.c_cfcdc5));
+        for (const u of [-hw * 0.45, hw * 0.05]) { const q = P(u, hd - 15); E.cyl(q[0], y0, q[1], 11, 46, C(V3.PAL.c_e2e0d8), 7.5); E.cyl(q[0], y0 + 46, q[1], 7.9, 0.8, C(V3.PAL.c_bdbab0), 7.9); }
         E.box(R(hw * 0.2, hw - 4, 4, 14), y0, y0 + 5, gris); torreElectrica(hw - 6, hd - 4); break;
       }
       case 'bateria': {
         const nu = Math.max(2, Math.round((w - 4) / 6.5)), nv = Math.max(1, Math.round((d - 4) / 8)), cu = (w - 4) / nu, cv = (d - 4) / nv;
-        for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) { const u0 = -hw + 2 + i * cu, v0 = -hd + 2 + k * cv; E.box(R(u0, u0 + cu - 1, v0, v0 + cv - 1.2), y0, y0 + 3.2, C((i + k) % 2 ? 0x3f8f5a : 0x4a6a8a)); E.box(R(u0 + 1, u0 + cu - 2, v0 + 1, v0 + cv - 2.2), y0 + 3.2, y0 + 3.6, C(0x8a9097)); }
+        for (let i = 0; i < nu; i++) for (let k = 0; k < nv; k++) { const u0 = -hw + 2 + i * cu, v0 = -hd + 2 + k * cv; E.box(R(u0, u0 + cu - 1, v0, v0 + cv - 1.2), y0, y0 + 3.2, C((i + k) % 2 ? V3.PAL.c_3f8f5a : V3.PAL.c_4a6a8a)); E.box(R(u0 + 1, u0 + cu - 2, v0 + 1, v0 + cv - 2.2), y0 + 3.2, y0 + 3.6, C(V3.PAL.metal)); }
         break;
       }
       case 'bomba': {
-        const b = R(-hw + 2, hw - 2, -hd + 2, 1); E.block(b, y0, y0 + 4.4, { fac: 'concreto', tint: C(0xffffff), floorH: 4.4, roof: C(0x5a6a78) }); puerta(b);
-        cil(hw - 4, hd - 4, 2.2, 5.5, C(0x4a79a8), 2.2); cil(-hw + 4, hd - 4, 0.8, 7, C(0x8a9097)); E.box(R(-hw + 2, hw - 2, 1.5, 3), y0, y0 + 0.9, C(0x6f8fb0)); break;
+        const b = R(-hw + 2, hw - 2, -hd + 2, 1); E.block(b, y0, y0 + 4.4, { fac: 'concreto', tint: C(V3.PAL.c_ffffff), floorH: 4.4, roof: C(V3.PAL.c_5a6a78) }); puerta(b);
+        cil(hw - 4, hd - 4, 2.2, 5.5, C(V3.PAL.c_4a79a8), 2.2); cil(-hw + 4, hd - 4, 0.8, 7, C(V3.PAL.metal)); E.box(R(-hw + 2, hw - 2, 1.5, 3), y0, y0 + 0.9, C(V3.PAL.c_6f8fb0)); break;
       }
       case 'torre': {
-        cil(0, 0, 2.3, 17, C(0xd6d9dc), 2.0); cil(0, 0, 6.4, 6.5, C(0x5c97c8), 6.4, y0 + 17); { const pt = P(0, 0); E.cone(pt[0], y0 + 23.5, pt[1], 6.8, 3, C(0xd6d9dc)); } E.box(R(-4, 4, -hd + 1, -hd + 5), y0, y0 + 2.6, gris);
-        for (const [u, v] of [[-hw + 1.2, -hd + 1.2], [hw - 1.2, -hd + 1.2], [-hw + 1.2, hd - 1.2], [hw - 1.2, hd - 1.2]]) cil(u, v, 0.15, 1.6, C(0x8a9097)); break;
+        cil(0, 0, 2.3, 17, C(V3.PAL.c_d6d9dc), 2.0); cil(0, 0, 6.4, 6.5, C(V3.PAL.c_5c97c8), 6.4, y0 + 17); { const pt = P(0, 0); E.cone(pt[0], y0 + 23.5, pt[1], 6.8, 3, C(V3.PAL.c_d6d9dc)); } E.box(R(-4, 4, -hd + 1, -hd + 5), y0, y0 + 2.6, gris);
+        for (const [u, v] of [[-hw + 1.2, -hd + 1.2], [hw - 1.2, -hd + 1.2], [-hw + 1.2, hd - 1.2], [hw - 1.2, hd - 1.2]]) cil(u, v, 0.15, 1.6, C(V3.PAL.metal)); break;
       }
       case 'depuradora': {
-        const b = R(-hw + 3, -hw + 17, -hd + 3, -hd + 13); E.block(b, y0, y0 + 6, { fac: 'concreto', tint: C(0xffffff), floorH: 6, roof: C(0x4a79a8) }); puerta(b);
-        for (let i = 0; i < 3; i++) { const u = -hw * 0.1 + i * 9.5 - 4, v = hd - 9.5; cil(u, v, 4.6, 2.6, C(0xcfd2d4), 4.6); cil(u, v, 4.1, 0.2, C(0x2f8fa8), 4.1, y0 + 2.6); }
-        for (let i = 0; i < 2; i++) cil(-hw + 8 + i * 9.5, hd - 9, 4.6, 2.6, C(0xcfd2d4), 4.6), cil(-hw + 8 + i * 9.5, hd - 9, 4.1, 0.2, C(0x3a8f6a), 4.1, y0 + 2.6); break;
+        const b = R(-hw + 3, -hw + 17, -hd + 3, -hd + 13); E.block(b, y0, y0 + 6, { fac: 'concreto', tint: C(V3.PAL.c_ffffff), floorH: 6, roof: C(V3.PAL.c_4a79a8) }); puerta(b);
+        for (let i = 0; i < 3; i++) { const u = -hw * 0.1 + i * 9.5 - 4, v = hd - 9.5; cil(u, v, 4.6, 2.6, C(V3.PAL.c_cfd2d4), 4.6); cil(u, v, 4.1, 0.2, C(V3.PAL.c_2f8fa8), 4.1, y0 + 2.6); }
+        for (let i = 0; i < 2; i++) cil(-hw + 8 + i * 9.5, hd - 9, 4.6, 2.6, C(V3.PAL.c_cfd2d4), 4.6), cil(-hw + 8 + i * 9.5, hd - 9, 4.1, 0.2, C(V3.PAL.c_3a8f6a), 4.1, y0 + 2.6); break;
       }
       case 'vertedero': {
         E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.col('tierraOscura'));
-        for (const [u, v, r, h] of [[-hw * 0.25, hd * 0.2, 17, 9], [hw * 0.3, hd * 0.1, 14, 7], [0, hd * 0.55, 11, 5.5]]) { const p = P(u, v); E.cone(p[0], y0, p[1], r, h, C(0x6f6a5a)); }
-        const sh = R(-hw + 3, -hw + 17, -hd + 3, -hd + 11); E.block(sh, y0, y0 + 4, { fac: 'metal', tint: C(0xffffff), floorH: 4, roof: C(0x5a6068) }); puerta(sh); break;
+        for (const [u, v, r, h] of [[-hw * 0.25, hd * 0.2, 17, 9], [hw * 0.3, hd * 0.1, 14, 7], [0, hd * 0.55, 11, 5.5]]) { const p = P(u, v); E.cone(p[0], y0, p[1], r, h, C(V3.PAL.c_6f6a5a)); }
+        const sh = R(-hw + 3, -hw + 17, -hd + 3, -hd + 11); E.block(sh, y0, y0 + 4, { fac: 'metal', tint: C(V3.PAL.c_ffffff), floorH: 4, roof: C(V3.PAL.c_5a6068) }); puerta(sh); break;
       }
       case 'reciclaje': {
-        const b = R(-hw + 3, hw - 3, -hd + 3, 4); E.block(b, y0, y0 + 8, { fac: 'metal', tint: C(0xcfe2d0), floorH: 8, roof: C(0x5a7a5a) }); puerta(b);
-        [0x2a7ab0, 0x3d9a4a, 0xe0a020, 0xc8372d].forEach((c, i) => E.box(R(-hw + 4 + i * 6, -hw + 8.5 + i * 6, 7, 11), y0, y0 + 2.6, C(c))); break;
+        const b = R(-hw + 3, hw - 3, -hd + 3, 4); E.block(b, y0, y0 + 8, { fac: 'metal', tint: C(V3.PAL.c_cfe2d0), floorH: 8, roof: C(V3.PAL.c_5a7a5a) }); puerta(b);
+        [V3.PAL.c_2a7ab0, V3.PAL.c_3d9a4a, V3.PAL.c_e0a020, V3.PAL.rojo].forEach((c, i) => E.box(R(-hw + 4 + i * 6, -hw + 8.5 + i * 6, 7, 11), y0, y0 + 2.6, C(c))); break;
       }
       case 'uasd': V3.Campus.uasd({ E, P, R, hw, hd, y0, blanco, met, gris }); break;
       case 'civico': {
@@ -141,24 +141,24 @@
         if (c.tipo === 'universidad' && w >= 110 && d >= 88) { V3.Campus.dibujar({ E, P, R, hw, hd, y0, blanco, met, gris }); break; }
         if (S.reg && c.tipo === 'escuela' && V3.Regional.planta(E, def, S, { P, R, y0, hw, hd, fy, puerta })) break;
         if (c.tipo === 'escuela' || c.tipo === 'universidad') {
-          const ala = R(-hw + 2, hw - 2, -hd + fy, -hd + fy + dd * 0.4); const teja = C(c.tipo === 'escuela' ? 0x4f8580 : 0x7a5548), ala2 = (p) => { E.facade(p, y0, y0 + H, c.fac, tint, fh); E.hip(p, y0 + H, 2.6, teja); }; ala2(ala); puerta(ala);
+          const ala = R(-hw + 2, hw - 2, -hd + fy, -hd + fy + dd * 0.4); const teja = C(c.tipo === 'escuela' ? V3.PAL.c_4f8580 : V3.PAL.c_7a5548), ala2 = (p) => { E.facade(p, y0, y0 + H, c.fac, tint, fh); E.hip(p, y0 + H, 2.6, teja); }; ala2(ala); puerta(ala);
           { const p = R(-3.6, 3.6, -hd + fy - 2.4, -hd + fy + 0.6); E.gable([p[1], p[2], p[3], p[0]], y0 + 4.2, 1.7, teja, tint); for (const u of [-3.2, 3.2]) cil(u, -hd + fy - 2.1, 0.28, 4.2, blanco); } /* pórtico de entrada */
           ala2(R(-hw + 2, -hw + 2 + w * 0.22, -hd + fy + dd * 0.3, hd - 3)); ala2(R(hw - 2 - w * 0.22, hw - 2, -hd + fy + dd * 0.3, hd - 3));
-          E.flat(R(-hw + 2 + w * 0.22, hw - 2 - w * 0.22, -hd + fy + dd * 0.4, hd - 3), y0 + 0.08, C(c.tipo === 'escuela' ? 0xd0764a : 0x7fae5a)); if (c.tipo === 'escuela') { const u0 = -hw + 2 + w * 0.22 + 1, u1 = hw - 2 - w * 0.22 - 1, v0 = -hd + fy + dd * 0.4 + 1, v1 = hd - 4; for (const [a, b, e, f2] of [[u0, u1, v0, v0 + 0.12], [u0, u1, v1 - 0.12, v1], [u0, u0 + 0.12, v0, v1], [u1 - 0.12, u1, v0, v1], [(u0 + u1) / 2 - 0.06, (u0 + u1) / 2 + 0.06, v0, v1]]) E.flat(R(a, b, e, f2), y0 + 0.1, blanco); }
-          if (c.tipo === 'universidad') { const p = P(0, -hd + fy + dd * 0.2); E.cyl(p[0], y0 + H, p[1], 5, 6, C(0xe6dccb)); E.dome(p[0], y0 + H + 6, p[1], 5, C(0x5c97c8)); }
+          E.flat(R(-hw + 2 + w * 0.22, hw - 2 - w * 0.22, -hd + fy + dd * 0.4, hd - 3), y0 + 0.08, C(c.tipo === 'escuela' ? V3.PAL.c_d0764a : V3.PAL.c_7fae5a)); if (c.tipo === 'escuela') { const u0 = -hw + 2 + w * 0.22 + 1, u1 = hw - 2 - w * 0.22 - 1, v0 = -hd + fy + dd * 0.4 + 1, v1 = hd - 4; for (const [a, b, e, f2] of [[u0, u1, v0, v0 + 0.12], [u0, u1, v1 - 0.12, v1], [u0, u0 + 0.12, v0, v1], [u1 - 0.12, u1, v0, v1], [(u0 + u1) / 2 - 0.06, (u0 + u1) / 2 + 0.06, v0, v1]]) E.flat(R(a, b, e, f2), y0 + 0.1, blanco); }
+          if (c.tipo === 'universidad') { const p = P(0, -hd + fy + dd * 0.2); E.cyl(p[0], y0 + H, p[1], 5, 6, C(V3.PAL.c_e6dccb)); E.dome(p[0], y0 + H + 6, p[1], 5, C(V3.PAL.c_5c97c8)); }
         } else {
           E.block(fac, y0, y0 + H, { fac: c.fac, tint, floorH: fh, azotea: c.tipo !== 'salud' }); puerta(fac);
-          if (c.tipo === 'salud') { const dr = E.puertas[E.puertas.length - 1]; if (dr) { const tx = dr.nz, tz = -dr.nx, pt = (u, v) => [dr.x + tx * u + dr.nx * v, dr.z + tz * u + dr.nz * v]; E.flat([pt(-9, 0.5), pt(-3.5, 0.5), pt(-3.5, 6), pt(-9, 6)], E.y0 + 0.08, C(0xc9333a)); E.flat([pt(-9, 0.5), pt(-3.5, 0.5), pt(-3.5, 1), pt(-9, 1)], E.y0 + 0.09, C(0xffffff)); E.box([pt(-9.2, 0.4), pt(-3.3, 0.4), pt(-3.3, 6.2), pt(-9.2, 6.2)], y0 + 4.2, y0 + 4.5, C(0xdadde0)); } } /* bahía de ambulancias cubierta, 5,5 × 5,5 m, junto a la entrada (urgencias) */
+          if (c.tipo === 'salud') { const dr = E.puertas[E.puertas.length - 1]; if (dr) { const tx = dr.nz, tz = -dr.nx, pt = (u, v) => [dr.x + tx * u + dr.nx * v, dr.z + tz * u + dr.nz * v]; E.flat([pt(-9, 0.5), pt(-3.5, 0.5), pt(-3.5, 6), pt(-9, 6)], E.y0 + 0.08, C(V3.PAL.c_c9333a)); E.flat([pt(-9, 0.5), pt(-3.5, 0.5), pt(-3.5, 1), pt(-9, 1)], E.y0 + 0.09, C(V3.PAL.c_ffffff)); E.box([pt(-9.2, 0.4), pt(-3.3, 0.4), pt(-3.3, 6.2), pt(-9.2, 6.2)], y0 + 4.2, y0 + 4.5, C(V3.PAL.c_dadde0)); } } /* bahía de ambulancias cubierta, 5,5 × 5,5 m, junto a la entrada (urgencias) */
                     if (c.tipo === 'salud') E.block(R(-hw + 4, hw * 0.45, hd * 0.42, hd - 4), y0 + H, y0 + H + fh * 2, { fac: c.fac, tint, floorH: fh }); /* torre de hospitalización retranqueada */
           else if (c.pisos > 1) E.block(R(-hw * 0.72, hw * 0.3, -hd + fy + 2.5, hd * 0.05), y0 + H, y0 + H + fh, { fac: c.fac, tint, floorH: fh });
         }
-        if (c.tipo !== 'escuela' && c.tipo !== 'universidad' && !(c.sub && c.pisos === 1) && c.sub !== 'cuartel') for (let i = 0; i < 3; i++) E.box(R(-hw * 0.5 + i * hw * 0.5 - 1.4, -hw * 0.5 + i * hw * 0.5 + 1.4, hd * 0.2 - 1, hd * 0.2 + 1), y0 + H + 0.9, y0 + H + 2.1, C(0xb8bec4)); /* equipos de azotea */
+        if (c.tipo !== 'escuela' && c.tipo !== 'universidad' && !(c.sub && c.pisos === 1) && c.sub !== 'cuartel') for (let i = 0; i < 3; i++) E.box(R(-hw * 0.5 + i * hw * 0.5 - 1.4, -hw * 0.5 + i * hw * 0.5 + 1.4, hd * 0.2 - 1, hd * 0.2 + 1), y0 + H + 0.9, y0 + H + 2.1, C(V3.PAL.c_b8bec4)); /* equipos de azotea */
         /* acento de color en el frente y detalle propio */
         if (c.tipo !== 'escuela' && c.tipo !== 'universidad') { const a0 = P(-hw + 2, -hd + fy - 0.42), a1 = P(hw - 2, -hd + fy - 0.42); quad3([a0[0], y0 + H - 0.2, a0[1]], [a1[0], y0 + H - 0.2, a1[1]], [a1[0], y0 + H + 0.9, a1[1]], [a0[0], y0 + H + 0.9, a0[1]], ac); }
-        if (c.tipo === 'salud') { E.box(R(-2.6, 2.6, -0.7, 0.7), y0 + H + 1, y0 + H + 1.4, ac); E.box(R(-0.7, 0.7, -2.6, 2.6), y0 + H + 1, y0 + H + 1.4, ac); E.box(R(-6, 6, -hd + fy - 4.5, -hd + fy + 0.2), y0 + 3.4, y0 + 3.7, gris); for (const u of [-5.5, 5.5]) cil(u, -hd + fy - 4.2, 0.2, 3.4, gris); const hp = P(hw * 0.35, 0); E.flat(circ(hp[0], hp[1], 4.2, 16), y0 + H + 0.12, C(0x3a4a58)); E.box(R(hw * 0.35 - 2, hw * 0.35 - 1.5, -1.8, 1.8), y0 + H + 0.12, y0 + H + 0.2, blanco); E.box(R(hw * 0.35 + 1.5, hw * 0.35 + 2, -1.8, 1.8), y0 + H + 0.12, y0 + H + 0.2, blanco); E.box(R(hw * 0.35 - 2, hw * 0.35 + 2, -0.25, 0.25), y0 + H + 0.12, y0 + H + 0.2, blanco); }
-        if (c.tipo === 'bomberos') { const np = c.ptas || 3, a0 = c.sub === 'reten' ? 9 : 5, an = (w - 5 - a0) / np; for (let i = 0; i < np; i++) E.box(R(-hw + a0 + i * an, -hw + a0 + i * an + an - 1.4, -hd + fy - 0.4, -hd + fy + 0.2), y0, y0 + 3.6, ac); if (!c.sub) cil(hw - 5, 0, 1.8, H + 7, C(0xd8d2c4), 1.5); }
-        if (c.tipo === 'policia') { cil(hw * 0.5, 0, 0.18, H + 6, C(0x8a9097)); E.box(R(-hw * 0.3, hw * 0.3, -hd + fy - 0.5, -hd + fy), y0 + 2.4, y0 + 3.1, ac); }
-        if (c.tipo === 'escuela' || c.tipo === 'universidad') { cil(0, -hd + 1.4, 0.16, 7, C(0x8a9097)); }
+        if (c.tipo === 'salud') { E.box(R(-2.6, 2.6, -0.7, 0.7), y0 + H + 1, y0 + H + 1.4, ac); E.box(R(-0.7, 0.7, -2.6, 2.6), y0 + H + 1, y0 + H + 1.4, ac); E.box(R(-6, 6, -hd + fy - 4.5, -hd + fy + 0.2), y0 + 3.4, y0 + 3.7, gris); for (const u of [-5.5, 5.5]) cil(u, -hd + fy - 4.2, 0.2, 3.4, gris); const hp = P(hw * 0.35, 0); E.flat(circ(hp[0], hp[1], 4.2, 16), y0 + H + 0.12, C(V3.PAL.c_3a4a58)); E.box(R(hw * 0.35 - 2, hw * 0.35 - 1.5, -1.8, 1.8), y0 + H + 0.12, y0 + H + 0.2, blanco); E.box(R(hw * 0.35 + 1.5, hw * 0.35 + 2, -1.8, 1.8), y0 + H + 0.12, y0 + H + 0.2, blanco); E.box(R(hw * 0.35 - 2, hw * 0.35 + 2, -0.25, 0.25), y0 + H + 0.12, y0 + H + 0.2, blanco); }
+        if (c.tipo === 'bomberos') { const np = c.ptas || 3, a0 = c.sub === 'reten' ? 9 : 5, an = (w - 5 - a0) / np; for (let i = 0; i < np; i++) E.box(R(-hw + a0 + i * an, -hw + a0 + i * an + an - 1.4, -hd + fy - 0.4, -hd + fy + 0.2), y0, y0 + 3.6, ac); if (!c.sub) cil(hw - 5, 0, 1.8, H + 7, C(V3.PAL.c_d8d2c4), 1.5); }
+        if (c.tipo === 'policia') { cil(hw * 0.5, 0, 0.18, H + 6, C(V3.PAL.metal)); E.box(R(-hw * 0.3, hw * 0.3, -hd + fy - 0.5, -hd + fy), y0 + 2.4, y0 + 3.1, ac); }
+        if (c.tipo === 'escuela' || c.tipo === 'universidad') { cil(0, -hd + 1.4, 0.16, 7, C(V3.PAL.metal)); }
         if (c.sub) V3.Seg.dibuja(c.sub, { E, P, R, y0, hw, hd, fy, H, ac });
         else if (S.reg) V3.Regional.adorno(E, def, S, { P, R, y0, hw, hd, fy });
         break;
@@ -169,61 +169,61 @@
       }
       case 'ayuntamiento': {
         if (S.reg && V3.Regional.planta(E, def, S, { P, R, y0, hw, hd, fy, puerta })) break;
-        const b = R(-hw + 3, hw - 3, -hd + fy, hd - 3); E.block(b, y0, y0 + 14, { fac: 'piedra', tint: C(0xffffff), floorH: 4.6 }); puerta(b);
-        for (let i = 0; i < 6; i++) cil(-hw + 8 + i * ((w - 16) / 5), -hd + fy - 1.2, 0.9, 9, C(0xefe9da)); E.box(R(-hw + 6, hw - 6, -hd + fy - 2.8, -hd + fy + 0.2), y0 + 9, y0 + 10, C(0xd8d2c0)); E.box(R(-hw + 5, hw - 5, -hd + fy - 2.8, -hd + fy - 1.8), y0, y0 + 0.5, C(0xd8d2c0));
-        const p = P(0, 0); E.cyl(p[0], y0 + 14, p[1], 6, 4, C(0xe6dccb)); E.dome(p[0], y0 + 18, p[1], 6, C(0x4a8f8a)); cil(0, 0, 0.15, 8, C(0x8a9097), 0.15, y0 + 23); break;
+        const b = R(-hw + 3, hw - 3, -hd + fy, hd - 3); E.block(b, y0, y0 + 14, { fac: 'piedra', tint: C(V3.PAL.c_ffffff), floorH: 4.6 }); puerta(b);
+        for (let i = 0; i < 6; i++) cil(-hw + 8 + i * ((w - 16) / 5), -hd + fy - 1.2, 0.9, 9, C(V3.PAL.c_efe9da)); E.box(R(-hw + 6, hw - 6, -hd + fy - 2.8, -hd + fy + 0.2), y0 + 9, y0 + 10, C(V3.PAL.c_d8d2c0)); E.box(R(-hw + 5, hw - 5, -hd + fy - 2.8, -hd + fy - 1.8), y0, y0 + 0.5, C(V3.PAL.c_d8d2c0));
+        const p = P(0, 0); E.cyl(p[0], y0 + 14, p[1], 6, 4, C(V3.PAL.c_e6dccb)); E.dome(p[0], y0 + 18, p[1], 6, C(V3.PAL.c_4a8f8a)); cil(0, 0, 0.15, 8, C(V3.PAL.metal), 0.15, y0 + 23); break;
       }
       case 'estadio': {
         if (def.id === 'polideportivo') { /* pabellón cubierto (bóveda de chapa, lucernario y portada de vidrio) con cancha exterior cercada, medidas de un polideportivo municipal */
           const bx = (a0, a1, v0, v1, y1, y2, k) => E.box(R(a0, a1, v0, v1), y0 + y1, y0 + y2, k), cc = (k) => C(k);
           E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.tint('concreto', 0.05));
-          const h0 = -hw + 3, h1 = hw - 27, v0 = -hd + 9, v1 = hd - 4, cuerpo = R(h0, h1, v0, v1); E.plainWalls(cuerpo, y0, y0 + 9, cc(0xe4e0d6)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 0, 1.5, cc(0x8a9097)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 7.2, 8.0, cc(0x2a5aa0)); for (let u = h0 + 4; u < h1 - 3; u += 7) bx(u, u + 0.35, v0 - 0.1, v1 + 0.1, 1.5, 7.2, cc(0xcfcac0));
-          V3.Boveda(E, P, h0 - 0.4, h1 + 0.4, v0 - 0.4, v1 + 0.4, y0 + 9, 7.5, cc(0xb7c0c8), 14); bx(h0 + 4, h1 - 4, (v0 + v1) / 2 - 1.4, (v0 + v1) / 2 + 1.4, 16.2, 16.9, cc(0x4a7a9a)); for (const u of [h0 + 8, (h0 + h1) / 2, h1 - 8]) bx(u, u + 0.3, v0 - 0.3, v1 + 0.3, 9, 9.3, cc(0x8a949c));
-          bx(h0 + 2, h1 - 2, v0 - 0.15, v0 + 0.05, 4.5, 8.2, cc(0x2a3a4a)); /* franja de ventanas altas */
-          const ent = R(-hw + 12, -hw + 32, -hd + 3.5, v0 + 0.4); E.block(ent, y0, y0 + 4.6, { fac: 'vidrio', tint: cc(0xbfd8e8), floorH: 4.6, roof: cc(0xd8dce0) }); try { E.door(ent, 0, 0.5, { porche: true }); } catch (e) { /* sin puerta */ } bx(-hw + 10, -hw + 34, -hd + 1, -hd + 6, 4.7, 5.0, cc(0xf2f2ee)); for (const u of [-hw + 10.5, -hw + 33.5]) bx(u, u + 0.4, -hd + 1, -hd + 1.4, 0, 4.7, cc(0x6a727a));
-          bx(-hw + 14, -hw + 30, v0 - 0.3, v0 + 0.1, 6.5, 8.4, cc(0x2a5aa0));
+          const h0 = -hw + 3, h1 = hw - 27, v0 = -hd + 9, v1 = hd - 4, cuerpo = R(h0, h1, v0, v1); E.plainWalls(cuerpo, y0, y0 + 9, cc(V3.PAL.c_e4e0d6)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 0, 1.5, cc(V3.PAL.metal)); bx(h0 - 0.06, h1 + 0.06, v0 - 0.06, v1 + 0.06, 7.2, 8.0, cc(V3.PAL.c_2a5aa0)); for (let u = h0 + 4; u < h1 - 3; u += 7) bx(u, u + 0.35, v0 - 0.1, v1 + 0.1, 1.5, 7.2, cc(V3.PAL.c_cfcac0));
+          V3.Boveda(E, P, h0 - 0.4, h1 + 0.4, v0 - 0.4, v1 + 0.4, y0 + 9, 7.5, cc(V3.PAL.c_b7c0c8), 14); bx(h0 + 4, h1 - 4, (v0 + v1) / 2 - 1.4, (v0 + v1) / 2 + 1.4, 16.2, 16.9, cc(V3.PAL.c_4a7a9a)); for (const u of [h0 + 8, (h0 + h1) / 2, h1 - 8]) bx(u, u + 0.3, v0 - 0.3, v1 + 0.3, 9, 9.3, cc(V3.PAL.c_8a949c));
+          bx(h0 + 2, h1 - 2, v0 - 0.15, v0 + 0.05, 4.5, 8.2, cc(V3.PAL.c_2a3a4a)); /* franja de ventanas altas */
+          const ent = R(-hw + 12, -hw + 32, -hd + 3.5, v0 + 0.4); E.block(ent, y0, y0 + 4.6, { fac: 'vidrio', tint: cc(V3.PAL.c_bfd8e8), floorH: 4.6, roof: cc(V3.PAL.c_d8dce0) }); try { E.door(ent, 0, 0.5, { porche: true }); } catch (e) { /* sin puerta */ } bx(-hw + 10, -hw + 34, -hd + 1, -hd + 6, 4.7, 5.0, cc(V3.PAL.blanco)); for (const u of [-hw + 10.5, -hw + 33.5]) bx(u, u + 0.4, -hd + 1, -hd + 1.4, 0, 4.7, cc(V3.PAL.c_6a727a));
+          bx(-hw + 14, -hw + 30, v0 - 0.3, v0 + 0.1, 6.5, 8.4, cc(V3.PAL.c_2a5aa0));
           /* cancha exterior: piso de color, líneas, aros, cerca y reflectores */
-          const c0 = hw - 24, c1 = hw - 3, w0 = -hd + 10, w1 = hd - 5; E.flat(R(c0, c1, w0, w1), y0 + 0.12, cc(0xb5543a)); E.flat(R(c0 + 1.5, c1 - 1.5, w0 + 2, w1 - 2), y0 + 0.14, cc(0x3a6a9a));
+          const c0 = hw - 24, c1 = hw - 3, w0 = -hd + 10, w1 = hd - 5; E.flat(R(c0, c1, w0, w1), y0 + 0.12, cc(V3.PAL.c_b5543a)); E.flat(R(c0 + 1.5, c1 - 1.5, w0 + 2, w1 - 2), y0 + 0.14, cc(V3.PAL.c_3a6a9a));
           const ln = (a0, a1, v00, v11) => E.flat(R(a0, a1, v00, v11), y0 + 0.16, blanco), mu = (c0 + c1) / 2, mv = (w0 + w1) / 2; ln(c0 + 1.5, c1 - 1.5, mv - 0.08, mv + 0.08); ln(c0 + 1.5, c0 + 1.65, w0 + 2, w1 - 2); ln(c1 - 1.65, c1 - 1.5, w0 + 2, w1 - 2); ln(c0 + 1.5, c1 - 1.5, w0 + 2, w0 + 2.15); ln(c0 + 1.5, c1 - 1.5, w1 - 2.15, w1 - 2);
-          for (const sg of [-1, 1]) { const vv = sg < 0 ? w0 + 3 : w1 - 3; bx(mu - 0.06, mu + 0.06, vv - 0.06, vv + 0.06, 0, 3.0, cc(0x6a727a)); bx(mu - 0.9, mu + 0.9, vv + sg * 0.1 - 0.05, vv + sg * 0.1 + 0.05, 2.9, 3.9, cc(0xf2f2ee)); bx(mu - 0.25, mu + 0.25, vv + sg * 0.15, vv + sg * 0.55, 2.95, 3.0, cc(0xd8661c)); }
-          for (const [a0, a1, b0, b1] of [[c0, c1, w0, w0 + 0.1], [c0, c1, w1 - 0.1, w1], [c0, c0 + 0.1, w0, w1], [c1 - 0.1, c1, w0, w1]]) bx(a0, a1, b0, b1, 0, 3.2, cc(0x7a828a));
-          for (const [u, v] of [[c0 - 0.5, w0 + 3], [c0 - 0.5, w1 - 3], [c1 + 0.2, mv]]) { cil(u, v, 0.18, 10, C(0x8a9097), 0.14); bx(u - 1.2, u + 1.2, v - 0.6, v + 0.6, 10, 10.5, cc(0x3a4048)); bx(u - 1.0, u + 1.0, v - 0.5, v + 0.5, 9.9, 10, cc(0xfff1c8)); }
+          for (const sg of [-1, 1]) { const vv = sg < 0 ? w0 + 3 : w1 - 3; bx(mu - 0.06, mu + 0.06, vv - 0.06, vv + 0.06, 0, 3.0, cc(V3.PAL.c_6a727a)); bx(mu - 0.9, mu + 0.9, vv + sg * 0.1 - 0.05, vv + sg * 0.1 + 0.05, 2.9, 3.9, cc(V3.PAL.blanco)); bx(mu - 0.25, mu + 0.25, vv + sg * 0.15, vv + sg * 0.55, 2.95, 3.0, cc(V3.PAL.c_d8661c)); }
+          for (const [a0, a1, b0, b1] of [[c0, c1, w0, w0 + 0.1], [c0, c1, w1 - 0.1, w1], [c0, c0 + 0.1, w0, w1], [c1 - 0.1, c1, w0, w1]]) bx(a0, a1, b0, b1, 0, 3.2, cc(V3.PAL.c_7a828a));
+          for (const [u, v] of [[c0 - 0.5, w0 + 3], [c0 - 0.5, w1 - 3], [c1 + 0.2, mv]]) { cil(u, v, 0.18, 10, C(V3.PAL.metal), 0.14); bx(u - 1.2, u + 1.2, v - 0.6, v + 0.6, 10, 10.5, cc(V3.PAL.c_3a4048)); bx(u - 1.0, u + 1.0, v - 0.5, v + 0.5, 9.9, 10, cc(V3.PAL.c_fff1c8)); }
           /* costillas de la bóveda, paneles solares, equipos, marcador, banderas, gradas, estacionamiento con coches y bicicletero */
           
-          bx(h1 - 14, h1 - 3, v0 - 0.4, v0 - 0.1, 5.6, 8.0, cc(0x15181c)); for (let i = 0; i < 8; i++) bx(h1 - 13 + i * 1.3, h1 - 12.2 + i * 1.3, v0 - 0.5, v0 - 0.4, 6.2 + (i % 3) * 0.3, 7.4, cc(0xe04a2a));
-          for (let i = 0; i < 3; i++) { const u = -hw + 10 + i * 8; cil(u, -hd + 8.2, 0.1, 8.2, C(0x8a9097), 0.08); bx(u + 0.1, u + 1.9, -hd + 8.1, -hd + 8.25, 5.6 + i * 0.1, 8.0, cc([0xc8372d, 0x2a5aa0, 0xe0b030][i])); }
-          bx(c0 + 2, c1 - 2, w1 - 1.6, w1 - 0.3, 0, 0.5, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.9, w1 - 0.3, 0.5, 1.0, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.6, w1 - 0.3, 1.0, 1.5, cc(0xb8bec4));
-          parqueo(-hw + 36, c0 - 1, -hd + 1.5, -hd + 8); for (let i = 0; i < 6; i++) { const u = -hw + 38.4 + i * 4.2; if (i === 2) continue; bx(u - 1.0, u + 1.0, -hd + 2.6, -hd + 7, 0.2, 0.9, cc([0xc0392b, 0x2a5aa0, 0xe8e4da, 0x2a2e32, 0x7a828a, 0xe0b030][i])); bx(u - 0.9, u + 0.9, -hd + 3.4, -hd + 6, 0.9, 1.4, cc(0x1c2630)); }
-          for (let i = 0; i < 5; i++) bx(-hw + 2 + i * 1.0, -hw + 2.1 + i * 1.0, -hd + 2, -hd + 4.2, 0, 0.9, cc(0x6a727a)); bx(-hw + 2, -hw + 6.1, -hd + 2, -hd + 2.1, 0.8, 0.9, cc(0x6a727a));
+          bx(h1 - 14, h1 - 3, v0 - 0.4, v0 - 0.1, 5.6, 8.0, cc(V3.PAL.c_15181c)); for (let i = 0; i < 8; i++) bx(h1 - 13 + i * 1.3, h1 - 12.2 + i * 1.3, v0 - 0.5, v0 - 0.4, 6.2 + (i % 3) * 0.3, 7.4, cc(V3.PAL.c_e04a2a));
+          for (let i = 0; i < 3; i++) { const u = -hw + 10 + i * 8; cil(u, -hd + 8.2, 0.1, 8.2, C(V3.PAL.metal), 0.08); bx(u + 0.1, u + 1.9, -hd + 8.1, -hd + 8.25, 5.6 + i * 0.1, 8.0, cc([V3.PAL.rojo, V3.PAL.c_2a5aa0, V3.PAL.c_e0b030][i])); }
+          bx(c0 + 2, c1 - 2, w1 - 1.6, w1 - 0.3, 0, 0.5, cc(V3.PAL.c_9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.9, w1 - 0.3, 0.5, 1.0, cc(V3.PAL.c_9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.6, w1 - 0.3, 1.0, 1.5, cc(V3.PAL.c_b8bec4));
+          V3.Reales.parqueo(E, P, -hw + 36, c0 - 1, -hd + 1.5, -hd + 8); /* parqueo común: las plazas las llena la simulación con autos reales */
+          for (let i = 0; i < 5; i++) bx(-hw + 2 + i * 1.0, -hw + 2.1 + i * 1.0, -hd + 2, -hd + 4.2, 0, 0.9, cc(V3.PAL.c_6a727a)); bx(-hw + 2, -hw + 6.1, -hd + 2, -hd + 2.1, 0.8, 0.9, cc(V3.PAL.c_6a727a));
           for (const [u, v] of [[-hw + 4, -hd + 6], [hw - 2.5, -hd + 6], [-hw + 36, -hd + 9.5]]) { const q = P(u, v); E.tree(q[0], q[1], 0.9); }
           break; }
         if (w > 150) { /* campo reglamentario de 105 × 68 m con gradas en anillo y cubierta */
           const n = 48, an = (rx, rz) => Array.from({ length: n }, (_, i) => { const a = (i / n) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return P(Math.sign(c) * Math.sqrt(Math.abs(c)) * rx, Math.sign(s) * Math.sqrt(Math.abs(s)) * rz); }), H = 24;
           const aro = (a, b, h0, h1, c) => { for (let i = 0; i < n; i++) { const j = (i + 1) % n; quad3([a[i][0], y0 + h0, a[i][1]], [a[j][0], y0 + h0, a[j][1]], [b[j][0], y0 + h1, b[j][1]], [b[i][0], y0 + h1, b[i][1]], c); } };
-          const o = an(hw - 6, hd - 6), g3 = an(hw - 8, hd - 8), g2 = an(hw - 21, hd - 21), g1 = an(hw - 22, hd - 22), g0 = an(61, 41.5), te = an(hw - 24, hd - 24), oc = an(hw - 5, hd - 5), ac = C(0xa04a3a), gr2 = C(0x7a8691);
-          E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.tint('concreto', 0.05)); E.facade(o, y0, y0 + H, 'concreto', C(0xe8e6e0), 6); aro(o, g3, H, H, gris);
-          for (let k = 0; k < 6; k++) { const a = an(hw - 8 - k * 2.17, hd - 8 - k * 2.17), b = an(hw - 8 - (k + 1) * 2.17, hd - 8 - (k + 1) * 2.17); aro(a, b, H - k * 1.6, H - (k + 1) * 1.6 + 0.4, k % 2 ? gr2 : C(0x8a96a1)); } aro(g2, g1, H - 9.4, H - 11, C(0xc9ccc8));
-          for (let k = 0; k < 6; k++) { const q = (t) => an((hw - 22) + (61 - hw + 22) * t, (hd - 22) + (41.5 - hd + 22) * t); aro(q(k / 6), q((k + 1) / 6), 12 - k * 1.8, 12 - (k + 1) * 1.8 + 0.4, k % 2 ? ac : C(0xb55a48)); }
-          aro(oc, te, H + 5, H + 7.5, C(0xeef0ee)); aro(te, oc, H + 7.1, H + 4.6, C(0xb8bec4)); for (let i = 0; i < n; i += 2) { const q = oc[i]; E.cyl(q[0], y0, q[1], 0.5, H + 5, C(0xd8dadc)); }
-          E.flat(g0, y0 + 0.2, C(0x3f9a44)); for (let i = 0; i < 10; i += 2) E.flat(R(-52.5 + i * 10.5, -42 + i * 10.5, -34, 34), y0 + 0.24, C(0x4aa84e));
+          const o = an(hw - 6, hd - 6), g3 = an(hw - 8, hd - 8), g2 = an(hw - 21, hd - 21), g1 = an(hw - 22, hd - 22), g0 = an(61, 41.5), te = an(hw - 24, hd - 24), oc = an(hw - 5, hd - 5), ac = C(V3.PAL.c_a04a3a), gr2 = C(V3.PAL.c_7a8691);
+          E.flat(R(-hw + 1, hw - 1, -hd + 1, hd - 1), y0 + 0.06, V3.tint('concreto', 0.05)); E.facade(o, y0, y0 + H, 'concreto', C(V3.PAL.c_e8e6e0), 6); aro(o, g3, H, H, gris);
+          for (let k = 0; k < 6; k++) { const a = an(hw - 8 - k * 2.17, hd - 8 - k * 2.17), b = an(hw - 8 - (k + 1) * 2.17, hd - 8 - (k + 1) * 2.17); aro(a, b, H - k * 1.6, H - (k + 1) * 1.6 + 0.4, k % 2 ? gr2 : C(V3.PAL.c_8a96a1)); } aro(g2, g1, H - 9.4, H - 11, C(V3.PAL.c_c9ccc8));
+          for (let k = 0; k < 6; k++) { const q = (t) => an((hw - 22) + (61 - hw + 22) * t, (hd - 22) + (41.5 - hd + 22) * t); aro(q(k / 6), q((k + 1) / 6), 12 - k * 1.8, 12 - (k + 1) * 1.8 + 0.4, k % 2 ? ac : C(V3.PAL.c_b55a48)); }
+          aro(oc, te, H + 5, H + 7.5, C(V3.PAL.c_eef0ee)); aro(te, oc, H + 7.1, H + 4.6, C(V3.PAL.c_b8bec4)); for (let i = 0; i < n; i += 2) { const q = oc[i]; E.cyl(q[0], y0, q[1], 0.5, H + 5, C(V3.PAL.c_d8dadc)); }
+          E.flat(g0, y0 + 0.2, C(V3.PAL.c_3f9a44)); for (let i = 0; i < 10; i += 2) E.flat(R(-52.5 + i * 10.5, -42 + i * 10.5, -34, 34), y0 + 0.24, C(V3.PAL.c_4aa84e));
           const li = (a, b, c, e) => E.flat(R(a, b, c, e), y0 + 0.28, blanco), rec = (a, b, c, e) => { li(a, b, c, c + 0.15); li(a, b, e - 0.15, e); li(a, a + 0.15, c, e); li(b - 0.15, b, c, e); };
           rec(-52.5, 52.5, -34, 34); li(-0.08, 0.08, -34, 34); for (const s of [-1, 1]) { rec(Math.min(s * 52.5, s * 36), Math.max(s * 52.5, s * 36), -20.15, 20.15); rec(Math.min(s * 52.5, s * 47), Math.max(s * 52.5, s * 47), -9.16, 9.16); for (const t of [-3.66, 3.66]) cil(s * 52.6, t, 0.08, 2.44, blanco); E.box(R(s * 52.6 - 0.07, s * 52.6 + 0.07, -3.7, 3.7), y0 + 2.4, y0 + 2.52, blanco); }
           for (let i = 0; i < 28; i++) { const t = (k) => { const a = k / 28 * 6.2832; return [Math.cos(a), Math.sin(a)]; }, a = t(i), b = t(i + 1); E.flat([P(a[0] * 9, a[1] * 9), P(a[0] * 9.15, a[1] * 9.15), P(b[0] * 9.15, b[1] * 9.15), P(b[0] * 9, b[1] * 9)], y0 + 0.28, blanco); }
-          for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { cil(u * (hw - 5), v * (hd - 5), 0.8, 42, C(0x8a9097), 0.5); E.box(R(u * (hw - 5) - 3.5, u * (hw - 5) + 3.5, v * (hd - 5) - 0.4, v * (hd - 5) + 0.4), y0 + 40, y0 + 45, C(0xf4f4ea)); for (let k = 0; k < 3; k++) arbolEn(u * (hw - 12 - k * 8), v * (hd - 3), 0.9); }
+          for (const [u, v] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { cil(u * (hw - 5), v * (hd - 5), 0.8, 42, C(V3.PAL.metal), 0.5); E.box(R(u * (hw - 5) - 3.5, u * (hw - 5) + 3.5, v * (hd - 5) - 0.4, v * (hd - 5) + 0.4), y0 + 40, y0 + 45, C(V3.PAL.c_f4f4ea)); for (let k = 0; k < 3; k++) arbolEn(u * (hw - 12 - k * 8), v * (hd - 3), 0.9); }
           puerta(R(-9, 9, -hd + 4.5, -hd + 7)); break;
         }
         const n = 18, mk = (r, k) => circ(x, z, r, n, 0), ex = hw, ez = hd;
         const ell = (rx, rz) => { const o = []; for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2, u = Math.cos(a) * rx, v = Math.sin(a) * rz; o.push(P(u, v)); } return o; };
         const outer = ell(ex - 2, ez - 2), mid = ell(ex * 0.8, ez * 0.8), inner = ell(ex * 0.56, ez * 0.56), campo = ell(ex * 0.5, ez * 0.5);
-        E.facade(outer, y0, y0 + 16, 'concreto', C(0xe8e6e0), 5.3);
-        for (const [a, b2, h0, h1, col] of [[outer, mid, 16, 11, 0x7a8691], [mid, inner, 11, 5, 0xa04a3a]]) for (let i = 0; i < n; i++) { const j2 = (i + 1) % n; quad3([a[i][0], y0 + h0, a[i][1]], [a[j2][0], y0 + h0, a[j2][1]], [b2[j2][0], y0 + h1, b2[j2][1]], [b2[i][0], y0 + h1, b2[i][1]], C(col)); }
-        for (let i = 0; i < n; i++) { const j2 = (i + 1) % n; quad3([inner[i][0], y0 + 5, inner[i][1]], [inner[j2][0], y0 + 5, inner[j2][1]], [campo[j2][0], y0 + 0.4, campo[j2][1]], [campo[i][0], y0 + 0.4, campo[i][1]], C(0x8f98a0)); }
-        E.flat(campo, y0 + 0.4, C(0x3f9a44)); for (const u of [-ex * 0.92, ex * 0.92]) for (const v of [-ez * 0.92, ez * 0.92]) cil(u, v, 0.5, 26, C(0x8a9097)); break;
+        E.facade(outer, y0, y0 + 16, 'concreto', C(V3.PAL.c_e8e6e0), 5.3);
+        for (const [a, b2, h0, h1, col] of [[outer, mid, 16, 11, V3.PAL.c_7a8691], [mid, inner, 11, 5, V3.PAL.c_a04a3a]]) for (let i = 0; i < n; i++) { const j2 = (i + 1) % n; quad3([a[i][0], y0 + h0, a[i][1]], [a[j2][0], y0 + h0, a[j2][1]], [b2[j2][0], y0 + h1, b2[j2][1]], [b2[i][0], y0 + h1, b2[i][1]], C(col)); }
+        for (let i = 0; i < n; i++) { const j2 = (i + 1) % n; quad3([inner[i][0], y0 + 5, inner[i][1]], [inner[j2][0], y0 + 5, inner[j2][1]], [campo[j2][0], y0 + 0.4, campo[j2][1]], [campo[i][0], y0 + 0.4, campo[i][1]], C(V3.PAL.c_8f98a0)); }
+        E.flat(campo, y0 + 0.4, C(V3.PAL.c_3f9a44)); for (const u of [-ex * 0.92, ex * 0.92]) for (const v of [-ez * 0.92, ez * 0.92]) cil(u, v, 0.5, 26, C(V3.PAL.metal)); break;
       }
       case 'torreV': {
-        const b = R(-hw + 5, hw - 5, -hd + 5, hd - 5); E.block(b, y0, y0 + 14, { fac: 'vidrio', tint: C(0xa9cdee), floorH: 4 }); puerta(b);
-        const t1 = R(-9, 9, -9, 9); E.block(t1, y0 + 14, y0 + 82, { fac: 'vidrio', tint: C(0xa9cdee), floorH: 3.8, parapeto: false }); E.block(R(-6, 6, -6, 6), y0 + 82, y0 + 120, { fac: 'vidrio', tint: C(0x8fd0e8), floorH: 3.8, parapeto: false });
-        const p = P(0, 0); E.cone(p[0], y0 + 120, p[1], 3.5, 22, C(0xdfe7ec)); break;
+        const b = R(-hw + 5, hw - 5, -hd + 5, hd - 5); E.block(b, y0, y0 + 14, { fac: 'vidrio', tint: C(V3.PAL.vidrioAzul), floorH: 4 }); puerta(b);
+        const t1 = R(-9, 9, -9, 9); E.block(t1, y0 + 14, y0 + 82, { fac: 'vidrio', tint: C(V3.PAL.vidrioAzul), floorH: 3.8, parapeto: false }); E.block(R(-6, 6, -6, 6), y0 + 82, y0 + 120, { fac: 'vidrio', tint: C(V3.PAL.c_8fd0e8), floorH: 3.8, parapeto: false });
+        const p = P(0, 0); E.cone(p[0], y0 + 120, p[1], 3.5, 22, C(V3.PAL.c_dfe7ec)); break;
       }
       default: if (V3.ModelosServ && V3.ModelosServ[def.m]) V3.ModelosServ[def.m](E, def, S, { P, R, y0, mb }); else if (V3.Civicos && V3.Civicos.modelar) V3.Civicos.modelar(E, def, S, { P, R, y0, mb }); break;
     }
@@ -276,14 +276,14 @@
     /* ---------- vista previa ---------- */
     mostrarFantasma(h, def, Sx) {
       if (!h || !def) { this.ocultarFantasma(); return; }
-      const S = Sx || this.colocacion(h.x, h.z, def); this.ghostInfo = S; const J = this.j, m = J.mundo, mb = new V3.MB(), col = S.ok ? (S.derriba ? C(0xffc24a) : C(0x6ee08a)) : C(0xff6a5a), cs = Math.cos(S.rot), sn = Math.sin(S.rot);
+      const S = Sx || this.colocacion(h.x, h.z, def); this.ghostInfo = S; const J = this.j, m = J.mundo, mb = new V3.MB(), col = S.ok ? (S.derriba ? C(V3.PAL.c_ffc24a) : C(V3.PAL.c_6ee08a)) : C(V3.PAL.c_ff6a5a), cs = Math.cos(S.rot), sn = Math.sin(S.rot);
       const P = (u, v) => { const x = S.x + cs * u - sn * v, z = S.z + sn * u + cs * v; return [x, m.heightAt(x, z) + 0.9, z]; };
       const hw = S.w / 2, hd = S.d / 2, N = 8;
       for (let i = 0; i < N; i++) for (let j2 = 0; j2 < N; j2++) mb.quad(P(-hw + S.w * i / N, -hd + S.d * j2 / N), P(-hw + S.w * (i + 1) / N, -hd + S.d * j2 / N), P(-hw + S.w * (i + 1) / N, -hd + S.d * (j2 + 1) / N), P(-hw + S.w * i / N, -hd + S.d * (j2 + 1) / N), col, 1, 1);
       if (S.L) { const q = (u, v) => { const x = S.x + cs * u - sn * v, z = S.z + sn * u + cs * v; return [x, Math.max(m.heightAt(x, z), WL) + 6, z]; }; mb.quad(q(9, hd), q(21, hd), q(21, hd + S.L), q(9, hd + S.L), col, 1, 1); if (S.ac > 1) mb.quad(P(-3, -hd - S.ac), P(3, -hd - S.ac), P(3, -hd), P(-3, -hd), col, 1, 1); } /* muro y acceso de la represa */
-      const bor = C(0xffffff), ln = (a, b) => { const A = P(a[0], a[1]), B = P(b[0], b[1]); mb.quad([A[0], A[1] + 0.3, A[2]], [B[0], B[1] + 0.3, B[2]], [B[0], B[1] + 1.6, B[2]], [A[0], A[1] + 1.6, A[2]], bor, 1, 1); };
+      const bor = C(V3.PAL.c_ffffff), ln = (a, b) => { const A = P(a[0], a[1]), B = P(b[0], b[1]); mb.quad([A[0], A[1] + 0.3, A[2]], [B[0], B[1] + 0.3, B[2]], [B[0], B[1] + 1.6, B[2]], [A[0], A[1] + 1.6, A[2]], bor, 1, 1); };
       ln([-hw, -hd], [hw, -hd]); ln([hw, -hd], [hw, hd]); ln([hw, hd], [-hw, hd]); ln([-hw, hd], [-hw, -hd]);
-      if (def.cob) { const u = S.ok && this.alcanceEn(S.x, S.z, def); if (u) this.pintaTiempo(u.a); else this.quitaTiempo(); } else if (def.r && S.ok) { const n = 48; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, q = (a, r) => { const x = S.x + Math.cos(a) * r, z = S.z + Math.sin(a) * r; return [x, m.heightAt(x, z) + 0.8, z]; }; mb.quad(q(a0, def.r - 0.7), q(a1, def.r - 0.7), q(a1, def.r), q(a0, def.r), C(0x9fd8ff), 1, 1); } }
+      if (def.cob) { const u = S.ok && this.alcanceEn(S.x, S.z, def); if (u) this.pintaTiempo(u.a); else this.quitaTiempo(); } else if (def.r && S.ok) { const n = 48; for (let i = 0; i < n; i++) { const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, q = (a, r) => { const x = S.x + Math.cos(a) * r, z = S.z + Math.sin(a) * r; return [x, m.heightAt(x, z) + 0.8, z]; }; mb.quad(q(a0, def.r - 0.7), q(a1, def.r - 0.7), q(a1, def.r), q(a0, def.r), C(V3.PAL.c_9fd8ff), 1, 1); } }
       this.ghost.geometry.dispose(); this.ghost.geometry = mb.geometry(); this.ghost.visible = true;
     }
     /* vista de cobertura: manchas con degradado por las vías alcanzadas (alcance real por calle, cae con la distancia y la saturación) */
@@ -350,6 +350,7 @@
       const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d, md: it.w === def.w0 ? null : def.md }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
       try { if ((!def.neg && !def.pieza) || def.imp) { V3.Regional.dibujar(E, it, () => modelar(E, def, it)); it.cu = V3.Regional.cuerpos(E, it); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
       if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas; it.puertas = E.puertas || [];
+      if (E.info && Array.isArray(E.info.veh)) V3.Veh.colocar(it.group, E.info.veh); /* vehículos fijos del modelo (aviones, camiones…) */
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
       J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); V3.Sitio.ocupar(J, it); return it;
     }
@@ -408,7 +409,7 @@
       for (const l of L) { const o = CS.get(l._c) || get(l._c), lu = (o.en.dem > 0 ? o.en.ratio : 1) * (this.apagon > 0 ? 0.3 : 1), ag = o.ag.dem > 0 ? o.ag.ratio : 1, al = o.al.dem > 0 ? o.al.ratio : 1; l.srv = { luz: lu, agua: ag, alc: al, pol: 0, bom: 0, edu: 0, sal: 0, par: 0, cul: 0, gob: 0, fun: 0, cor: 0, net: 0, ref: 0, cal: 0, qn: 0 }; const w = (l.info.pop || 0) + 0.5 * (l.info.emp || 0) || 1; fw += w * (0.4 + 0.6 * Math.min(lu, ag)) * (al < 0.5 ? 0.9 : 1); ft += w; }
       const tp = this.j.transporte; if (tp) { for (const l of L) l.srv.bus = tp.cobBus(l.cx, l.cz); const te = tp.economia(L, pb); r.transporte = { riders: te.rider, lineas: tp.lineas.length }; r.mant += te.mant; r.mantTr = te.mant; r.ingTr = te.ing; r.pasajesPleno = te.pleno; this._L = L; }
       { let mc = 0; for (const ch of this.G.chs) mc += (ch.tp.mant || 0) * ch.len * 3; mc *= (pb.cl == null ? 1 : pb.cl); r.mant += mc; r.mantCalles = mc; }
-      this.factorIng = ft ? fw / ft : 1; r.ingreso = (this.j.sim && this.j.sim.ingreso ? this.j.sim.ingreso() : pop * 1.1 + emp * 0.9) + (r.ingTr || 0) + this.items.reduce((a, i) => a + ((i.def.ing || 0) + (this.mod && i.mods ? this.mod(i).ing : 0)) * (i.conTren ? 1.6 : 1), 0);
+      this.factorIng = ft ? fw / ft : 1; r.ingreso = (this.j.sim && this.j.sim.ingreso ? this.j.sim.ingreso() : pop * 1.1 + emp * 0.9) + (r.ingTr || 0) + this.items.reduce((a, i) => a + ((i.def.ing || 0) + (this.mod && i.mods ? (this.mod(i).ing || 0) : 0)) * (i.conTren ? 1.6 : 1), 0);
       { const t = this.tarifas || (this.tarifas = { en: 100, ag: 100, ba: 100, pk: 100 }); let pk = 0; for (const l of L) pk += Array.isArray(l.info.plazas) ? l.info.plazas.length : 0; const sv = (g) => Math.min(1, g); const tr = { en: r.en.dem * 60 * t.en / 100 * this.factorIng, ag: r.ag.dem * 0.7 * t.ag / 100, ba: r.ba.dem * 0.04 * t.ba / 100, pk: pk * 0.5 * t.pk / 100 }; r.tarifa = tr; r.ingTar = tr.en + tr.ag + tr.ba + tr.pk; r.ingreso += r.ingTar; const sm = this.j.sim; r.deuda = sm.deudaPago ? sm.deudaPago() : 0; r.mant += r.deuda; }
       const DEM = { pol: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), bom: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), edu: (i) => 0.2 * (i.pop || 0), sal: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), par: (i) => i.pop || 0, cul: (i) => (i.pop || 0) + 0.3 * (i.emp || 0), gob: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), fun: (i) => i.pop || 0, cor: (i) => (i.pop || 0) + (i.emp || 0), net: (i) => (i.pop || 0) + (i.emp || 0), ref: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), cal: (i) => (i.pop || 0) + 0.5 * (i.emp || 0), qn: (i) => (i.pop || 0) + 0.5 * (i.emp || 0) };
       const kw = this.G.v + ':' + this.nid + ':' + this.items.length + ':' + (this.modV || 0) + ':' + (this.disV || 0) + ':' + ((am && am.distV) || 0) + ':' + this._fluidez();

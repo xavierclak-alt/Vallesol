@@ -4,7 +4,7 @@
   'use strict';
   const T = THREE, V3 = window.V3;
   const LADOS = [{ k: 'N', n: 'Norte', dx: 0, dz: -1 }, { k: 'E', n: 'Este', dx: 1, dz: 0 }, { k: 'S', n: 'Sur', dx: 0, dz: 1 }, { k: 'O', n: 'Oeste', dx: -1, dz: 0 }];
-  const COL = { auto: 0xe0a030, via: 0x4aa8ff, rail: 0xb070e0 };
+  const COL = { auto: V3.PAL.c_e0a030, via: V3.PAL.c_4aa8ff, rail: V3.PAL.c_b070e0 };
   class Vecinos {
     constructor(j) { this.j = j; this.g = new T.Group(); this.g.name = 'vecinos'; j.scene.add(this.g); this.con = []; this.t = 99; this.cuenta = {}; this.ingreso = 0; this.factor = 0; }
     /* ¿existe una parcela de la región al otro lado? (la región es RN×RN parcelas) */
@@ -14,7 +14,7 @@
       for (const c of j.calles.chains) { if (!c.pts || c.pts.length < 2) continue; const cls = c.cls === 'rail' ? 'rail' : c.cls === 'auto' ? 'auto' : 'via';
         for (const q of [c.pts[0], c.pts[c.pts.length - 1]]) { let l = null; if (q.x < B) l = 'O'; else if (q.x > SZ - B) l = 'E'; else if (q.z < B) l = 'N'; else if (q.z > SZ - B) l = 'S'; if (!l) continue;
           const lado = LADOS.find((s) => s.k === l); if (!this.hayLado(lado) && !V3.Horizonte.salida(q.x, q.z)) continue; if (con.some((o) => o.l === l && o.cls === cls && Math.hypot(o.x - q.x, o.z - q.z) < 24)) continue;
-          con.push({ l, cls, x: q.x, z: q.z, y: q.y, carriles: (c.tp && c.tp.carriles) || 2 }); } }
+          const hv = this.hayLado(lado); con.push({ oculto: !!(hv && V3.Horizonte.hecha(hv.x, hv.y)) /* el vecino ya es ciudad: cuenta, pero sin bandera */, l, cls, x: q.x, z: q.z, y: q.y, carriles: (c.tp && c.tp.carriles) || 2 }); } }
       this.con = con; V3.Horizonte.enlaces(j, con); this.cuenta = {}; for (const c of con) { const o = this.cuenta[c.l] || (this.cuenta[c.l] = { via: 0, auto: 0, rail: 0 }); o[c.cls]++; }
       const nVia = con.filter((c) => c.cls !== 'rail').length; this.factor = Math.min(1, nVia / 3 + (con.some((c) => c.cls === 'rail') ? 0.2 : 0));
       const pop = j.sim ? j.sim.pop : 0; const nv = Math.min(12, con.filter((c) => c.cls === 'via').length), na = Math.min(4, con.filter((c) => c.cls === 'auto').length), nr = Math.min(3, con.filter((c) => c.cls === 'rail').length); this.ingreso = Math.round((nv * 150 + na * 500 + nr * 700) * (1 + Math.min(3, pop / 20000)));
@@ -23,7 +23,7 @@
     _marcas() {
       while (this.g.children.length) { const o = this.g.children.pop(); if (o.geometry) o.geometry.dispose(); }
       if (!this._mat) this._mat = {}; const j = this.j;
-      for (const c of this.con) { const lado = LADOS.find((s) => s.k === c.l), col = COL[c.cls]; const m = this._mat[col] || (this._mat[col] = new T.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 }));
+      for (const c of this.con) { if (c.oculto) continue; const lado = LADOS.find((s) => s.k === c.l), col = COL[c.cls]; const m = this._mat[col] || (this._mat[col] = new T.MeshLambertMaterial({ color: col, emissive: col, emissiveIntensity: 0.35 }));
         const y = (Number.isFinite(c.y) ? c.y : j.mundo.heightAt(c.x, c.z)); const h = new T.Mesh(new T.CylinderGeometry(0.35, 0.35, 11, 6), m); h.position.set(c.x, y + 5.5, c.z);
         const fl = new T.Mesh(new T.ConeGeometry(2.4, 6, 4), m); fl.position.set(c.x + lado.dx * 3, y + 10.5, c.z + lado.dz * 3); fl.rotation.z = -lado.dx * Math.PI / 2; fl.rotation.x = lado.dz * Math.PI / 2; this.g.add(h, fl); }
     }

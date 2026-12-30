@@ -181,9 +181,9 @@
           /* doble vía: dos lechos de balasto independientes (a ±2,6 m del eje), cada uno con sus durmientes y sus dos rieles */
           strip(ch, -hw, hw, lf, grava);
           for (const sg of [-2.6, 2.6]) {
-            strip(ch, sg - 1.9, sg + 1.9, lf + 0.02, new T.Color(0x6b665e));
+            strip(ch, sg - 1.9, sg + 1.9, lf + 0.02, new T.Color(V3.PAL.c_6b665e));
             for (let i = 0; i < p.length - 1; i += 1) for (let k = 0; k < 4; k++) { const A = p[i], B = p[i + 1], f = k / 4, q = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, z: A.z + (B.z - A.z) * f, tx: A.tx, tz: A.tz }, q2 = { ...q, x: q.x + q.tx * 0.27, z: q.z + q.tz * 0.27 }, y = lf + 0.05; /* un durmiente cada 75 cm */ mb.quad(P3(q, sg - 1.35, y), P3(q, sg + 1.35, y), P3(q2, sg + 1.35, y), P3(q2, sg - 1.35, y), mad, 1, 1); }
-            strip(ch, sg - 0.86, sg - 0.58, lf + 0.13, new T.Color(0xc9ced3)); strip(ch, sg + 0.58, sg + 0.86, lf + 0.13, new T.Color(0xc9ced3));
+            strip(ch, sg - 0.86, sg - 0.58, lf + 0.13, new T.Color(V3.PAL.c_c9ced3)); strip(ch, sg + 0.58, sg + 0.86, lf + 0.13, new T.Color(V3.PAL.c_c9ced3));
           }
         } else {
           if (ch.pasos) mb = V3.Pasos.filtro(mbVia, ch); /* el tramo sobre la vía del tren lo dibuja pasos.js */
@@ -489,7 +489,7 @@
         }
       }
       /* ---------- mobiliario urbano: farolas, semáforos y señales de alto ---------- */
-      const gl = mbLuz.reset(), gris = V3.col('metal'), rojo = new T.Color(0xc8372d), verde = new T.Color(0x2fb24a), ambar = new T.Color(0xf2b630), blanco = new T.Color(0xf2f2ee), negro = new T.Color(0x23272b), luz = new T.Color(0xfff0b0);
+      const gl = mbLuz.reset(), gris = V3.col('metal'), rojo = new T.Color(V3.PAL.rojo), verde = new T.Color(V3.PAL.c_2fb24a), ambar = new T.Color(V3.PAL.c_f2b630), blanco = new T.Color(V3.PAL.blanco), negro = new T.Color(V3.PAL.c_23272b), luz = new T.Color(V3.PAL.c_fff0b0);
       const caja = (m, cx, cz, y0, y1, dx, dz, hl, hh, c) => {
         const ux = dx, uz = dz, vx = -dz, vz = dx, C = [[cx - ux * hl - vx * hh, cz - uz * hl - vz * hh], [cx + ux * hl - vx * hh, cz + uz * hl - vz * hh], [cx + ux * hl + vx * hh, cz + uz * hl + vz * hh], [cx - ux * hl + vx * hh, cz - uz * hl + vz * hh]];
         let ar = 0; for (let i = 0; i < 4; i++) { const a = C[i], b = C[(i + 1) % 4]; ar += a[0] * b[1] - b[0] * a[1]; } const fl = ar > 0;
@@ -561,7 +561,7 @@
             if (t === 0 || t === 2) { /* poste de madera con travesaño y transformador */ const [x, z] = en(p, sd * (hh + 0.6));
               caja(mb, x, z, y0, y0 + 8.5, 1, 0, 0.12, 0.12, mad); caja(mb, x, z, y0 + 7.8, y0 + 7.95, p.tx, p.tz, 0.1, 0.9, mad); caja(mb, x, z, y0 + 7.0, y0 + 7.1, p.tx, p.tz, 0.1, 0.6, mad);
               if (t === 0) caja(mb, x - p.tz * sd * 0.3, z + p.tx * sd * 0.3, y0 + 5.4, y0 + 6.5, 1, 0, 0.22, 0.22, gris);
-            } else if (t === 1 || t === 4) { /* contenedor */ const [x, z] = en(p, sd * (hh + 1.1)), col = t === 1 ? new T.Color(0x3b6b45) : new T.Color(0x35557a);
+            } else if (t === 1 || t === 4) { /* contenedor */ const [x, z] = en(p, sd * (hh + 1.1)), col = t === 1 ? new T.Color(V3.PAL.c_3b6b45) : new T.Color(V3.PAL.c_35557a);
               caja(mb, x, z, y0, y0 + 1.25, p.tx, p.tz, 1.1, 0.55, col); caja(mb, x, z, y0 + 1.25, y0 + 1.33, p.tx, p.tz, 1.15, 0.6, V3.tint('metal', -0.2));
               const [x2, z2] = en(p, sd * (hh + 1.0)); caja(mb, x2 + p.tx * 1.7, z2 + p.tz * 1.7, y0, y0 + 0.75, 1, 0, 0.25, 0.25, negro);
             } else { /* farol de pared con brazo corto */ const [x, z] = en(p, sd * (hh + 0.4)); caja(mb, x, z, y0, y0 + 4.2, 1, 0, 0.07, 0.07, gris); caja(mb, x + p.tz * sd * 0.25, z - p.tx * sd * 0.25, y0 + 4.0, y0 + 4.1, p.tx, p.tz, 0.07, 0.3, gris); caja(gl, x + p.tz * sd * 0.5, z - p.tx * sd * 0.5, y0 + 3.7, y0 + 4.0, 1, 0, 0.2, 0.2, luz); }
@@ -576,7 +576,7 @@
         const tira = (L) => { for (let i = 0; i < L.length - 1; i++) { let [d0, w0] = L[i], [d1, w1] = L[i + 1]; if (e) { [d0, w0, d1, w1] = [d1, w1, d0, w0]; } mb.quad(pt(d0, -w0, 0.16), pt(d0, w0, 0.16), pt(d1, w1, 0.16), pt(d1, -w1, 0.16), V3.col('acera'), 1, 1); mb.quad(pt(d0, w0, 0), pt(d1, w1, 0), pt(d1, w1, 0.16), pt(d0, w0, 0.16), V3.col('bordillo'), 1, 1); mb.quad(pt(d1, -w1, 0), pt(d0, -w0, 0), pt(d0, -w0, 0.16), pt(d1, -w1, 0.16), V3.col('bordillo'), 1, 1); } };
         const c0 = cut + 3.8, c1 = Math.min(cut + 15, ch.len * 0.45); tira([[c0, 0.05], [c0 + 0.35, w], [c0 + 3, w], [(c0 + c1) / 2 + 1.5, w * 0.7], [c1, 0.1]]); const a0 = Math.max(1.2, ring.hw + 0.9), a1 = cut + 0.6; if (a1 - a0 > 2.4) tira([[a0, 0.12], [a0 + 0.5, w * 1.15], [a1, w]]);
         for (const [d0, d1] of [[c1, Math.min(c1 + 9, ch.len * 0.48)]]) for (const sd of [-1, 1]) mb.quad(...(e ? [pt(d1, sd * 0.14 - 0.06, 0.035), pt(d1, sd * 0.14 + 0.06, 0.035), pt(d0, sd * 0.3 + 0.06, 0.035), pt(d0, sd * 0.3 - 0.06, 0.035)] : [pt(d0, sd * 0.3 - 0.06, 0.035), pt(d0, sd * 0.3 + 0.06, 0.035), pt(d1, sd * 0.14 + 0.06, 0.035), pt(d1, sd * 0.14 - 0.06, 0.035)]), amar, 1, 1);
-        const q = pt(c1 - 1.2, 0, 0.16), dx = Math.cos(m.a), dz = Math.sin(m.a); caja(mb, q[0], q[2], q[1], q[1] + 1.5, 1, 0, 0.035, 0.035, gris); caja(mb, q[0] + dx * 0.06, q[2] + dz * 0.06, q[1] + 1.05, q[1] + 1.6, dx, dz, 0.02, 0.27, new T.Color(0x1f5fa8)); /* señal de paso obligado */
+        const q = pt(c1 - 1.2, 0, 0.16), dx = Math.cos(m.a), dz = Math.sin(m.a); caja(mb, q[0], q[2], q[1], q[1] + 1.5, 1, 0, 0.035, 0.035, gris); caja(mb, q[0] + dx * 0.06, q[2] + dz * 0.06, q[1] + 1.05, q[1] + 1.6, dx, dz, 0.02, 0.27, new T.Color(V3.PAL.c_1f5fa8)); /* señal de paso obligado */
       };
       for (const n of noT) { /* bocas de callejón: relleno hasta la acera, línea y señal de alto para el que sale */
         const E = entr.get(n.id); if (!E) continue; for (const m of E.cal) {
@@ -657,7 +657,7 @@
     /* barrera central, barandas, pórticos de señales y carriles de aceleración/deceleración de una autopista */
     _autopistaExtras(ch, c) {
       const { mb, P3, strip, lf, hw, conc, SP } = c, p = ch.pts, n = p.length; if (n < 2) return;
-      const met = V3.col('metal'), blanco = V3.col('lineaBlanca'), azul = new T.Color(0x1f5fa8), blancoP = new T.Color(0xf2f2ee), asf = V3.col('asfalto');
+      const met = V3.col('metal'), blanco = V3.col('lineaBlanca'), azul = new T.Color(V3.PAL.c_1f5fa8), blancoP = new T.Color(V3.PAL.blanco), asf = V3.col('asfalto');
       /* barrera de concreto del centro: paredes laterales y cresta */
       for (let i = 0; i < n - 1; i++) {
         for (const sd of [-1, 1]) { const a = P3(p[i], sd * 1.3, lf), b = P3(p[i + 1], sd * 1.3, lf), a2 = P3(p[i], sd * 1.3, lf + 0.35), b2 = P3(p[i + 1], sd * 1.3, lf + 0.35), a3 = P3(p[i], sd * 0.4, lf + 0.85), b3 = P3(p[i + 1], sd * 0.4, lf + 0.85); mb.quad(a, b, b2, a2, conc, 1, 1); mb.quad(a2, b2, b3, a3, conc, 1, 1); }
@@ -705,7 +705,7 @@
           const s0 = (ch.cutA || 0) + 3, s1 = ch.len - (ch.cutB || 0) - 3; /* fuera de los cruces y sus cebras */
           let next = s0; for (const p of ch.pts) { if (p.s < next || p.s > s1 || p.bridge || p.tunel) continue; next = p.s + 7; 
             const x = p.x + p.tz * o, z = p.z - p.tx * o; L.push(x, p.y + 0.3, z); } } }
-      if (!L.length) return; const g = new T.SphereGeometry(0.55, 8, 4), m = new T.MeshBasicMaterial({ color: 0x3aa6e0 }), im = new T.InstancedMesh(g, m, L.length / 3), M = new T.Matrix4();
+      if (!L.length) return; const g = new T.SphereGeometry(0.55, 8, 4), m = new T.MeshBasicMaterial({ color: V3.PAL.c_3aa6e0 }), im = new T.InstancedMesh(g, m, L.length / 3), M = new T.Matrix4();
       for (let i = 0; i < L.length / 3; i++) { M.makeScale(1, 0.25, 1); M.setPosition(L[i * 3], L[i * 3 + 1], L[i * 3 + 2]); im.setMatrixAt(i, M); }
       im.frustumCulled = false; im.visible = !!this._pbVer; this._pb = im; this.scene.add(im);
     }

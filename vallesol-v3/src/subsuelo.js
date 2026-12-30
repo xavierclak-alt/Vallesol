@@ -23,7 +23,7 @@
       for (const f of [[0, 1, 3, 2], [4, 6, 7, 5], [0, 4, 5, 1], [2, 3, 7, 6], [0, 2, 6, 4], [1, 5, 7, 3]]) this.i.push(k + f[0], k + f[1], k + f[2], k + f[0], k + f[2], k + f[3]); }
     malla(mat, orden) { if (!this.n) return null; const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); g.computeVertexNormals(); const m = new T.Mesh(g, mat); m.frustumCulled = false; m.renderOrder = orden || 0; return m; } }
 
-  const matL = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: 0x303030 });
+  const matL = () => new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, emissive: V3.PAL.c_303030 });
   const matB = (op, depth) => new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: op, depthWrite: false, depthTest: !!depth, side: T.DoubleSide, fog: false });
   const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
   const GRIS = [0.5, 0.52, 0.56], ROJO = [1, 0.2, 0.18];
@@ -90,7 +90,7 @@
   function permitido(j, c) { return c.isLight || c === j.mundo.mesh || c === j.mundo.water || c === j.mundo.skirt || c === S.g || c === j.transporte.gSub || c.userData.gente || (j.sun && c === j.sun.target); }
   function entrar(j) {
     S.on = true; if (!S.g) { S.g = new T.Group(); S.g.renderOrder = 5; j.scene.add(S.g); } S.g.visible = true; S.key = ''; const m = j.mundo.mesh;
-    S.ter = { mat: m.material }; m.material = S.matSuelo || (S.matSuelo = new T.MeshLambertMaterial({ color: 0x2a2018, transparent: true, opacity: 0.2, depthWrite: false })); m.castShadow = false;
+    S.ter = { mat: m.material }; m.material = S.matSuelo || (S.matSuelo = new T.MeshLambertMaterial({ color: V3.PAL.c_2a2018, transparent: true, opacity: 0.2, depthWrite: false })); m.castShadow = false;
     S.bg = { bg: j.scene.background.clone(), fog: j.scene.fog }; j.transporte.gSub.visible = S.capas.metro; if (j.vista) { j.vista = null; } const sh = j.sun && j.sun.castShadow; S.sombra = sh; if (j.sun) j.sun.castShadow = false;
   }
   function salir(j) {
@@ -103,7 +103,7 @@
     if (!S.on) return;
     for (const c of j.scene.children) { if (c.visible && !permitido(j, c)) { c.visible = false; S.ocultos.add(c); } }
     j.transporte.gSub.visible = S.capas.metro; if (j.transporte.g) j.transporte.g.visible = false;
-    j.scene.background.setHex(0x1b1712); if (j.scene.fog) { j.scene.fog.near = 1e6; j.scene.fog.far = 2e6; }
+    j.scene.background.setHex(V3.PAL.c_1b1712); if (j.scene.fog) { j.scene.fog.near = 1e6; j.scene.fog.far = 2e6; }
     const now = performance.now(); if (now - S.t > 900 || !S.key) { S.t = now; if (!S.g.children.length || S.key !== firma(j)) construir(j); }
   }
   V3.Subsuelo = { frame, S, activa: () => S.on };

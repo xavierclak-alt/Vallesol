@@ -117,6 +117,17 @@
     m.bloque(-h, a, 0.34, H, w, { k, techo: o.techo, ch: 0.16, nariz: 0.62, lado: o.lado || { us: hi ? [0, 0.66, 0.7, 0.93, 1] : [0, 0.7, 1], vs: [0, 0.46, 0.92, 1], f: (i, j) => (j === 1 && i === (hi ? 2 : 1) ? VID : k) }, fr: { us: [0, 0.05, 0.95, 1], vs: [0, 0.46, 0.94, 1], f: (i, j) => (i === 1 && j === 1 ? VID : k) }, tr: { us: [0, 0.08, 0.46, 0.54, 0.92, 1], vs: [0, 0.55, 0.9, 1], f: (i, j) => (i % 2 && j === 1 ? VID : k) } });
     m.rueda(h - 1.05, w, 0.37, hi); m.rueda(-h + 1.1, w, 0.37, hi); frente(m, h, w, 0.4, 0.96, hi, { espejo: h - 1.25, ye: 1.2, kEsp: NEG }); if (hi) puertas(m, w, [h - 1.25, h - 2.15], 0.42, 1.15, [h - 2.05]); return m;
   }
+  function avioneta(hi, o) { /* avioneta de ala alta y hélice, 10,5 m; eje +X = morro. Solo se coloca (aeródromos), no circula */
+    o = o || {}; const h = 5.25, m = new Mod(), k = o.k || PIN, w = 0.9;
+    m.casco([{ x: -h, w: 0.1, b: 1.95, t: 2.25, cr: 0.02 }, { x: -h + 1.6, w: 0.34, b: 1.55, t: 2.55, cr: 0.04 }, { x: -1.6, w: 0.8, b: 1.0, t: 3.0, cr: 0.05 }, { x: 1.6, w, b: 0.95, t: 3.05, cr: 0.05 }, { x: 3.7, w: 0.72, b: 1.0, t: 2.75, cr: 0.04 }, { x: h - 0.25, w: 0.5, b: 1.2, t: 2.35, cr: 0.03 }, { x: h, w: 0.3, b: 1.4, t: 2.1 }], hi, () => k);
+    m.par(-1.7, 2.8, 2.0, 2.62, w * 0.78, w * 0.86, VID); m.par(2.8, 3.6, 2.2, 2.62, 0.6, 0.66, VID); /* ventanillas y parabrisas */
+    m.caja(-0.9, 1.5, 3.05, 3.2, -8.0, 8.0, BLA); m.caja(-0.9, 1.5, 3.05, 3.26, -8.0, -7.2, k); m.caja(-0.9, 1.5, 3.05, 3.26, 7.2, 8.0, k); /* ala con puntas de color */
+    m.caja(-h + 0.2, -h + 1.4, 2.3, 4.6, -0.09, 0.09, k); m.caja(-h + 0.1, -h + 1.1, 2.35, 2.5, -2.6, 2.6, BLA); /* deriva y estabilizador */
+    m.par(0.2, 0.35, 1.4, 3.05, 1.5, 1.58, BLA); m.par(0.1, 0.9, 0.5, 0.62, 1.4, 1.9, NEG); /* montantes y patas */
+    m.rueda(0.7, 1.75, 0.36, hi); m.rueda(3.3, 0.3, 0.3, hi); /* tren principal y de morro */
+    m.caja(h - 0.05, h + 0.12, 0.7, 3.6, -0.14, 0.14, NEG, 1); m.caja(h - 0.05, h + 0.12, 2.0, 2.2, -1.5, 1.5, NEG, 1); m.caja(h - 0.4, h + 0.04, 1.95, 2.45, -0.3, 0.3, PIN2); /* hélice y buje */
+    return m;
+  }
   const ventanas = (n, a, b, k, kv, franja) => ({ us: [0, ...Array.from({ length: n * 2 }, (_, i) => a + (b - a) * ((i >> 1) + (i & 1 ? 0.92 : 0)) / n), 1], vs: [0, 0.3, 0.38, 0.47, 0.86, 1], f: (i, j) => (j === 3 && i % 2 === 1 ? kv : j === 1 ? franja || k : k) });
   function autobus(hi, o) {
     o = o || {}; const L = o.L || 11, w = o.w || 1.27, H = o.H || 3.05, h = L / 2, k = o.k || PIN, m = new Mod(), fr = o.franja || PIN2; m.bloque(-h, h, 0.34, H, w, { k, ch: 0.2, nariz: 0.12, techo: o.techo || BLA, lado: hi ? ventanas(o.n || 7, 0.04, 0.95, k, VIDC, fr) : { us: [0, 0.04, 0.95, 1], vs: [0, 0.47, 0.86, 1], f: (i, j) => (i === 1 && j === 1 ? VIDC : k) }, fr: { us: o.cab && hi ? [0, 0.05, 0.48, 0.52, 0.95, 1] : [0, 0.05, 0.95, 1], vs: [0, 0.36, 0.84, 0.97, 1], f: (i, j) => (o.cab && hi ? (j === 1 && (i === 1 || i === 3) ? null : j === 1 && i === 2 ? NEG : j === 2 && i >= 1 && i <= 3 ? NEG : k) : i === 1 && j === 1 ? VID : i === 1 && j === 2 ? NEG : k) }, tr: { us: o.cab && hi ? [0, 0.05, 0.48, 0.52, 0.95, 1] : [0, 0.12, 0.88, 1], vs: [0, 0.5, 0.82, 1], f: (i, j) => (o.cab && hi ? (j === 1 && (i === 1 || i === 3) ? null : j === 1 && i === 2 ? NEG : k) : i === 1 && j === 1 ? VID : k) } });
@@ -141,6 +152,9 @@
     const R = C(0xc4201a, 0.5), R2 = C(0x9c1814, 0.35), AL = C(0xc8ccd0, 0.6); return camion(hi, { L: 8.2, lc: 2.5, k: R, hc: 2.6, eje: 1.9, def: BLA, caja(m, h, w, x1) {
       m.bloque(-h, x1, 0.6, 2.5, w + 0.04, { k: R, ch: 0.08, lado: { us: hi ? [0, 0.04, 0.3, 0.34, 0.62, 0.66, 0.95, 1] : [0, 0.04, 0.95, 1], vs: [0, 0.12, 0.22, 0.32, 0.84, 1], f: (i, j) => (j === 1 ? BLA : j === 3 && i % 2 ? AL : R) }, tr: { us: [0, 0.2, 0.8, 1], vs: [0, 0.3, 0.8, 1], f: (i, j) => (i === 1 && j === 1 ? AL : i === 1 ? R2 : BLA) } });
       /* escalera sobre el techo */ m.par(-h - 0.1, h - 1.2, 2.72, 2.84, 0.3, 0.38, AL); if (hi) for (let x = -h + 0.1; x < h - 1.2; x += 0.55) m.caja(x, x + 0.06, 2.74, 2.8, -0.34, 0.34, AL, 1); m.caja(-h + 0.3, -h + 0.7, 2.44, 2.74, -0.5, 0.5, NEG, 1); } });
+  }
+  function chasis(hi) { /* camión con la caja vacía (solo bastidor): obras le monta encima volquete, tambor o plataforma */
+    return camion(hi, { L: 7.2, eje: 1.5, caja(m, h, w, x1) { m.caja(-h, x1, 0.66, 1.15, -w * 0.95, w * 0.95, NEG, 1); } });
   }
   function patrulla(hi) {
     const A = C(0x1d3a78, 0.55), m = sedan(hi, { col: (x, k) => (x > -0.98 && x < 0.86 && k < 3 ? A : BLA), kCab: BLA }); m.caja(-0.38, -0.12, 1.45, 1.5, -0.6, 0.6, NEG, 1); m.caja(-0.38, -0.12, 1.5, 1.61, 0.1, 0.6, C(0x2a50d0, 0.6), 1); m.caja(-0.38, -0.12, 1.5, 1.61, -0.6, -0.1, C(0xc82020, 0.6), 1); if (hi) m.par(-0.85, 0.75, 0.56, 0.64, 0.915, 0.93, C(0xf0c840, 0.2)); return m;
@@ -232,6 +246,43 @@
     m.casco([{ x: -1.26, w: 0.62, b: 1.02, t: 1.5 }, { x: -0.95, w: 0.65, b: 1.3, t: 1.7 }, { x: 0.2, w: 0.64, b: 1.56, t: 1.74 }, { x: 0.78, w: 0.55, b: 1.56, t: 1.66 }], hi, () => CAP);
     m.casco([{ x: 0.02, w: 0.18, b: 0.66, t: 1.2 }, { x: 0.24, w: 0.18, b: 0.68, t: 1.18 }], 0, () => ROPA); m.casco([{ x: 0.02, w: 0.09, b: 1.24, t: 1.44 }, { x: 0.2, w: 0.09, b: 1.22, t: 1.44 }], 0, (i, k) => (k > 1 ? PEL : PIEL)); m.caja(1.22, 1.3, 0.58, 0.76, -0.1, 0.1, FARO, 1); m.par(-1.29, -1.25, 0.6, 0.72, 0.46, 0.58, ROJ); return m;
   }
+
+  /* ---------- aeronaves y buque: misma carrocería (Mod), pintura y materiales que los autos ---------- */
+  /* losa de ala o estabilizador: cuadrilátero [x, z] con espesor, a los dos lados */
+  function losa(m, P, y0, y1, k) {
+    for (const s of [1, -1]) { const A = P.map(([x, z]) => [x, z * s]), cx = A.reduce((a, q) => a + q[0], 0) / 4, cz = A.reduce((a, q) => a + q[1], 0) / 4, ref = [cx, (y0 + y1) / 2, cz], V = (q, y) => [q[0], y, q[1]];
+      m.q(V(A[0], y1), V(A[1], y1), V(A[2], y1), V(A[3], y1), k, ref); m.q(V(A[0], y0), V(A[1], y0), V(A[2], y0), V(A[3], y0), k, ref);
+      for (let i = 0; i < 4; i++) { const a = A[i], b = A[(i + 1) % 4]; m.q(V(a, y0), V(b, y0), V(b, y1), V(a, y1), k, ref); } }
+  }
+  function jet(hi) { /* reactor de pasajeros de 40 m: fuselaje blanco con franja de la aerolínea, alas en flecha, motores y deriva */
+    const m = new Mod(), B = () => BLA;
+    m.casco([{ x: -20, w: 0.35, b: 3.3, t: 4.4 }, { x: -15, w: 1.1, b: 2.4, t: 4.9 }, { x: -2, w: 1.8, b: 1.9, t: 5.5 }, { x: 10, w: 1.8, b: 1.9, t: 5.4 }, { x: 15, w: 1.3, b: 2.3, t: 5.0 }, { x: 19, w: 0.5, b: 2.9, t: 4.3 }, { x: 20.2, w: 0.2, b: 3.2, t: 3.9 }], hi, B);
+    m.par(-14, 15, 2.55, 2.9, 1.78, 1.84, PIN); m.par(-12, 12, 4.15, 4.5, 1.78, 1.84, VID); m.par(14.8, 17.2, 4.1, 4.7, 0.9, 1.1, VID); /* franja, ventanillas, cabina */
+    losa(m, [[2, 1.7], [-4, 1.7], [-12, 17.5], [-9, 17.5]], 2.6, 3.0, CROMO); losa(m, [[-17, 1.1], [-20, 1.1], [-24, 6.4], [-22, 6.4]], 4.3, 4.6, CROMO);
+    m.par(-11.8, -8.6, 3.0, 4.4, 17.3, 17.5, PIN);
+    m.par(-2.5, 4.5, 1.3, 3.0, 5.2, 6.9, CROMO); m.par(4.5, 4.9, 1.45, 2.85, 5.3, 6.8, NEG); /* motores bajo las alas */
+    m.caja(-23, -15.5, 4.4, 9.6, -0.22, 0.22, PIN, 1); m.caja(-20, -17, 9.6, 12, -0.2, 0.2, PIN, 1);
+    m.rueda(13.5, 0.35, 0.55, hi); m.caja(13.4, 13.6, 0.6, 2.5, -0.07, 0.07, NEG, 1); for (const x of [-1.5, -3.2]) { m.rueda(x, 1.5, 0.85, hi); m.par(x - 0.1, x + 0.1, 0.9, 2.4, 1.45, 1.55, NEG); } /* tren de aterrizaje */
+    return m;
+  }
+  function helicoptero(hi) { /* helicóptero de 11 m: cabina de burbuja, cola con rotor y patines (el rotor principal es otro modelo) */
+    const m = new Mod();
+    m.casco([{ x: -1.6, w: 0.9, b: 0.9, t: 2.4 }, { x: 1.2, w: 1.1, b: 0.85, t: 2.5 }, { x: 3.2, w: 0.85, b: 0.95, t: 2.0 }, { x: 3.9, w: 0.4, b: 1.1, t: 1.6 }], hi, () => BLA);
+    m.par(0.5, 3.4, 1.15, 2.2, 0.95, 1.12, VID); m.caja(-6.6, -1.5, 1.7, 2.05, -0.2, 0.2, BLA, 1); m.par(-6.6, -1.5, 1.5, 1.75, 0.1, 0.22, PIN); m.caja(-7.2, -6.3, 1.7, 3.2, -0.08, 0.08, PIN, 1);
+    for (const z of [1.1, -1.1]) { m.caja(-1.4, 3.2, 0.1, 0.22, z - 0.07, z + 0.07, NEG, 1); for (const x of [-0.6, 2.2]) m.caja(x - 0.05, x + 0.05, 0.22, 0.95, z - 0.05, z + 0.05, NEG, 1); }
+    m.caja(-0.2, 0.2, 2.5, 2.9, -0.2, 0.2, CROMO, 1);
+    return m;
+  }
+  function rotor(hi) { /* rotor principal: dos palas largas en el plano X-Z, centrado en el origen: gira sobre el eje Y */
+    const m = new Mod(); m.caja(-5.2, 5.2, -0.04, 0.04, -0.17, 0.17, NEG, 1); m.caja(-0.17, 0.17, -0.04, 0.04, -5.2, 5.2, NEG, 1); m.caja(-0.25, 0.25, -0.12, 0.12, -0.25, 0.25, CROMO, 1); return m;
+  }
+  function buque(hi) { /* buque portacontenedores de 130 m: casco con proa, puente a popa, chimenea y mástil */
+    const m = new Mod(), R = C(0xb03a30, 0.3), K = (i, k) => (k < 2 ? R : C(0x2a3a46, 0.2));
+    m.casco([{ x: -62, w: 6.6, b: 0.4, t: 6.2, cr: 0 }, { x: -50, w: 8.2, b: -1.4, t: 6.8, cr: 0 }, { x: 40, w: 8.2, b: -1.4, t: 6.8, cr: 0 }, { x: 56, w: 6.2, b: -0.8, t: 6.8, cr: 0 }, { x: 64, w: 2.0, b: 1.2, t: 6.8, cr: 0 }], hi, (i, k) => (k < 2 ? R : C(0x24303a, 0.2)));
+    m.caja(-58, -38, 6.8, 18, -7, 7, BLA); m.par(-56, -39, 9, 9.9, 7.01, 7.04, VID); m.par(-56, -39, 12, 12.9, 7.01, 7.04, VID); m.par(-56, -39, 15, 15.9, 7.01, 7.04, VID); m.caja(-52, -43, 18, 21, -7.6, 7.6, BLA); m.caja(-52, -43, 18.8, 20, -7.64, 7.64, VID);
+    m.caja(-46, -42, 21, 27, -2, 2, R); m.caja(-46, -42, 27, 28, -2.1, 2.1, NEG); m.caja(-62, -61.8, 7.2, 16, -0.1, 0.1, CROMO);
+    return m;
+  }
   const L = [
     { id: 'sedan', n: 'Sedán', ic: '🚗', f: sedan, L: 4.6, W: 1.84, H: 1.46, v: 1, p: 30, fa: [0.525, 0.64], ca: [0.6, 0.62] },
     { id: 'suv', n: 'Todoterreno', ic: '🚙', f: suv, L: 4.75, W: 1.96, H: 1.74, v: 0.95, p: 22, fa: [0.65, 0.7], ca: [0.7, 0.7] },
@@ -247,6 +298,11 @@
     { id: 'funebre', n: 'Carro fúnebre', f: funebre, L: 5.7, H: 1.84, fa: [0.7, 0.7], ca: [0.72, 0.72] },
     { id: 'bomberos', n: 'Camión de bomberos', f: bomberos, L: 8.2, H: 2.85, fa: [0.82, 0.85], ca: [0.71, 0.92], sir: [3.0, 2.72, 0.75], barra: 1 },
     { id: 'basura', n: 'Camión de basura', f: basura, L: 7.6, H: 2.9, fa: [0.82, 0.85], ca: [0.71, 0.92] },
+    { id: 'chasis', n: 'Camión de obra', f: chasis, L: 7.2, H: 1.5, fa: [0.82, 0.85], ca: [0.71, 0.92] },
+    { id: 'jet', n: 'Avión de pasajeros', f: jet, L: 40, H: 12, fa: [0.6, 0.5], ca: [0.6, 0.5] },
+    { id: 'helicoptero', n: 'Helicóptero', f: helicoptero, L: 11, H: 3.2, fa: [0.6, 0.5], ca: [0.6, 0.5] },
+    { id: 'rotor', n: 'Rotor', f: rotor, L: 10.4, H: 0.3, fa: [0.5, 0.5], ca: [0.5, 0.5] },
+    { id: 'buque', n: 'Buque de carga', f: buque, L: 130, H: 28, fa: [0.6, 0.5], ca: [0.6, 0.5] },
     { id: 'escolar', n: 'Autobús escolar', f: escolar, L: 8.3, H: 2.85, fa: [0.9, 0.66], ca: [0.85, 0.94] },
     { id: 'locomotora', n: 'Locomotora', f: locomotora, L: 20, H: 4.2, fa: [0.9, 0.6], ca: [0.9, 0.6] },
     { id: 'vagon', n: 'Tren', f: vagon, L: 26, H: 3.95, fa: [0.73, 1.1], ca: [0.85, 1.2] },
@@ -256,8 +312,52 @@
     { id: 'moto', n: 'Motor', ic: '🏍️', f: motor, L: 2.0, W: 0.75, H: 1.75, v: 1.1, p: 3, hf: 0.69, hb: 0.94, fa: [0.92, 0.05], ca: [0.76, 0.05] },
     { id: 'guagua', n: 'Guagua de ruta', ic: '🚐', f: guagua, L: 5.6, W: 2.04, H: 2.35, v: 0.92, p: 2, fa: [0.84, 0.7], ca: [0.86, 0.72] },
     { id: 'triciclo', n: 'Autorickshaw', ic: '🛺', f: triciclo, L: 2.6, W: 1.3, H: 1.75, v: 0.82, p: 0, hf: 1.32, hb: 1.31, fa: [0.67, 0.05], ca: [0.66, 0.52] },
+    { id: 'avioneta', n: 'Avioneta', ic: '🛩️', f: avioneta, L: 10.5, W: 16, H: 4.6, p: 0, fa: [0.9, 0.5], ca: [0.1, 0.5] },
   ];
+  /* puertas de cada modelo (ver cortarPuertas): rectángulos del costado en el sistema del modelo; tipo 'corre' = se desliza hacia atrás */
+  const PU = (a, b, c, y0, y1) => [{ x0: a, x1: b, y0, y1 }, { x0: c, x1: a - 0.01, y0, y1 }];
+  const PUERTAS = {
+    sedan: PU(-0.12, 0.86, -0.93, 0.3, 1.4), taxi: PU(-0.12, 0.86, -0.93, 0.3, 1.4), patrulla: PU(-0.12, 0.86, -0.93, 0.3, 1.4), compacto: PU(-0.14, 0.9, -0.86, 0.3, 1.44), suv: PU(-0.1, 0.94, -0.94, 0.36, 1.62), pickup: PU(0.02, 0.98, -0.88, 0.4, 1.72),
+    deportivo: [{ x0: -0.5, x1: 0.66, y0: 0.26, y1: 1.15 }], furgon: [{ x0: 0.55, x1: 1.25, y0: 0.42, y1: 1.6 }], ambulancia: [{ x0: 0.8, x1: 1.5, y0: 0.42, y1: 1.7 }], guagua: [{ x0: 0.65, x1: 1.35, y0: 0.42, y1: 1.6 }],
+    tranvia: [10, 0.5, -10].map((c) => ({ x0: c - 0.75, x1: c + 0.75, y0: 0.5, y1: 2.4, tipo: 'corre' })), vagon: [7.8, 0, -7.8].map((c) => ({ x0: c - 0.65, x1: c + 0.65, y0: 1.0, y1: 2.95, tipo: 'corre' })),
+    camion: [{ x0: 2.2, x1: 3.1, y0: 1.0, y1: 2.3 }], chasis: [{ x0: 2.2, x1: 3.1, y0: 1.0, y1: 2.3 }], basura: [{ x0: 2.4, x1: 3.3, y0: 1.0, y1: 2.3 }], bomberos: [{ x0: 1.95, x1: 3.6, y0: 1.0, y1: 2.45 }],
+    escolar: [{ x0: 1.75, x1: 2.55, y0: 0.45, y1: 2.3 }], funebre: [{ x0: 0.7, x1: 1.45, y0: 0.4, y1: 1.4 }, { x0: -0.1, x1: 0.65, y0: 0.4, y1: 1.4 }], locomotora: [{ x0: 7.0, x1: 8.2, y0: 1.0, y1: 3.5 }, { x0: -8.2, x1: -7.0, y0: 1.0, y1: 3.5, bis: 't' }],
+    bus: [{ x0: 3.85, x1: 4.85, y0: 0.4, y1: 2.5, lado: 1, tipo: 'corre' }, { x0: -0.4, x1: 0.6, y0: 0.4, y1: 2.5, lado: 1, tipo: 'corre' }],
+  };
+  for (const m of L) if (PUERTAS[m.id]) m.pu = PUERTAS[m.id];
   const X = {}; for (const m of L) X[m.id] = m;
+  /* ---------- puertas de verdad ----------
+     Cada modelo con puertas declara `pu: [{x0, x1, y0, y1, lado, tipo, bis}]` (en el sistema del modelo: X adelante, Z derecha). Para dibujar una puerta abierta se parte la
+     carrocería por ese rectángulo: lo de dentro (costado, vidrio, manija, espejo…) pasa a ser la hoja, que gira sobre su bisagra o se desliza, y en la carrocería queda un
+     hueco con el interior oscuro. Los autos que no abren puertas siguen usando el modelo entero. */
+  const INT = C(0x2b2d31, 0.08), INT2 = C(0x1a1b1d, 0.05);
+  function parte(P, ax, val, ge) { const din = [], fue = [], n = P.length; for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n], sg = ge ? 1 : -1, da = (a[ax] - val) * sg, db = (b[ax] - val) * sg, ia = da >= 0, ib = db >= 0; (ia ? din : fue).push(a); if (ia !== ib) { const t = da / (da - db), I = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; din.push(I); fue.push(I); } } return [din, fue]; }
+  function abanico(P, f, sal) { for (let i = 1; i + 1 < P.length; i++) { const a = P[0], b = P[i], c = P[i + 1], e = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) * Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) * Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]); if (e > 1e-9) sal.push({ v: [a, b, c], n: f.n, k: f.k }); } }
+  function cortarPuertas(mod, specs) {
+    const hojas = []; let rest = mod.t; const cav = new Mod();
+    specs.forEach((sp, j) => { for (const s of sp.lado ? [sp.lado] : [1, -1]) {
+      const next = [], leaf = []; let az = 0, zs = 0;
+      for (const f of rest) {
+        if (!(f.n[2] * s > 0.4 && f.v.every((p) => p[2] * s > 0.2))) { next.push(f); continue; }
+        let inner = f.v; const fuera = []; for (const [ax, val, ge] of [[0, sp.x0, true], [0, sp.x1, false], [1, sp.y0, true], [1, sp.y1, false]]) { const [i, o] = parte(inner, ax, val, ge); if (o.length >= 3) fuera.push(o); inner = i; if (inner.length < 3) { inner = null; break; } }
+        for (const o of fuera) abanico(o, f, next); if (inner) { abanico(inner, f, leaf); if (f.n[2] * s > 0.9) { const a = Math.abs((inner[1][0] - inner[0][0]) * (inner[2][1] - inner[0][1]) - (inner[2][0] - inner[0][0]) * (inner[1][1] - inner[0][1])); for (const p of inner) { zs += Math.abs(p[2]) * a; az += a; } } }
+      }
+      rest = next; if (!leaf.length) continue; const zi = az ? zs / az : 0.9, bis = sp.bis === 't' ? sp.x0 : sp.x1, ls = new Mod(), cz = zi + 0.0;
+      for (const f of leaf) { const v = f.v.map((p) => [p[0] - bis, p[1], p[2] - s * zi]); ls.t.push({ v, n: f.n, k: f.k }); ls.t.push({ v: [[v[0][0], v[0][1], v[0][2] - s * 0.07], [v[2][0], v[2][1], v[2][2] - s * 0.07], [v[1][0], v[1][1], v[1][2] - s * 0.07]], n: f.n.map((q) => -q), k: INT }); }
+      /* interior del hueco: fondo, umbral, dintel y jambas */
+      const zin = s * (zi - 0.42), zo = s * zi, C0 = [(sp.x0 + sp.x1) / 2, (sp.y0 + sp.y1) / 2, (zin + zo) / 2], fa = (a, b, c, d, k) => { const m = [(a[0] + b[0] + c[0] + d[0]) / 4, (a[1] + b[1] + c[1] + d[1]) / 4, (a[2] + b[2] + c[2] + d[2]) / 4]; cav.q(a, b, c, d, k, [m[0] + (m[0] - C0[0]), m[1] + (m[1] - C0[1]), m[2] + (m[2] - C0[2])]); };
+      fa([sp.x0, sp.y0, zin], [sp.x1, sp.y0, zin], [sp.x1, sp.y1, zin], [sp.x0, sp.y1, zin], INT2); fa([sp.x0, sp.y0, zin], [sp.x1, sp.y0, zin], [sp.x1, sp.y0, zo], [sp.x0, sp.y0, zo], INT); fa([sp.x0, sp.y1, zin], [sp.x1, sp.y1, zin], [sp.x1, sp.y1, zo], [sp.x0, sp.y1, zo], INT2); fa([sp.x0, sp.y0, zin], [sp.x0, sp.y1, zin], [sp.x0, sp.y1, zo], [sp.x0, sp.y0, zo], INT2); fa([sp.x1, sp.y0, zin], [sp.x1, sp.y1, zin], [sp.x1, sp.y1, zo], [sp.x1, sp.y0, zo], INT2);
+      hojas.push({ m: ls, j, s, xh: bis, zs: s * zi, tipo: sp.tipo || 'giro', hinge: sp.bis === 't' ? -1 : 1, dx: sp.x1 - sp.x0, xc: (sp.x0 + sp.x1) / 2 });
+    } });
+    const cuerpo = new Mod(); cuerpo.t = rest.concat(cav.t); return { cuerpo, hojas };
+  }
+  const cacheP = {};
+  /* geometrías con puertas de un modelo: carrocería con huecos + una hoja por puerta y lado */
+  function geoP(id) {
+    const k = id + (V3.mano < 0 ? 'i' : ''); if (cacheP[k]) return cacheP[k]; const X0 = X[id], esp = V3.mano < 0, P = cortarPuertas(X0.f(true), X0.pu);
+    return (cacheP[k] = { cuerpo: P.cuerpo.geo(null, esp), hojas: P.hojas.map((h) => ({ g: h.m.geo(null, esp), j: h.j, s: esp ? -h.s : h.s, xh: h.xh, zs: esp ? -h.zs : h.zs, tipo: h.tipo, hinge: h.hinge, dx: h.dx, xc: h.xc })) });
+  }
+
   /* más blancos, negros y grises que colores vivos, como en una calle real */
   const PINTURA = [0xf0f0ec, 0xf0f0ec, 0xf0f0ec, 0x1d1f22, 0x1d1f22, 0x1d1f22, 0x5c6268, 0x5c6268, 0x868c92, 0xb9bec2, 0xb9bec2, 0x274b86, 0x1c2f52, 0x9c211c, 0x9c211c, 0xb8892e, 0x35523f, 0x6b4a33, 0x5a1f2c, 0x4a7fa0].map((h) => new T.Color(h));
 
@@ -288,9 +388,10 @@
       this.haz = inst(plano(13, 6, 6.6), add(textura(128, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, v = Math.abs(y / h - 0.5) * 2, an = 0.22 + u * 0.75, f = Math.max(0, 1 - (v / an) ** 2) * Math.min(1, u * 9) * (1 - u) ** 1.5, i = (y * w + x) * 4, b = 255 * f * 0.7; im.data[i] = b; im.data[i + 1] = b * 0.92; im.data[i + 2] = b * 0.74; im.data[i + 3] = 255; } c.putImageData(im, 0, 0); })), 400);
       const disco = textura(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = '#000'; c.fillRect(0, 0, 64, 64); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }); this.halo = inst(plano(26, 26, 0), add(disco), 60);
       this.spr = Array.from({ length: 24 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: disco, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.visible = false; sc.add(s); return s; });
+      this.pvs = {};
       this.agua = inst(new T.SphereGeometry(0.28, 5, 4), new T.MeshBasicMaterial({ color: 0xcfe8f6, transparent: true, opacity: 0.55, depthWrite: false }), 440);
     }
-    ini() { this.n = 0; this.nh = 0; this.nz = 0; this.ns = 0; this.na = 0; this.no = V3.nightK || 0; this.t = performance.now() / 1000; }
+    ini() { for (const r of Object.values(this.pvs)) r.n = 0; this.n = 0; this.nh = 0; this.nz = 0; this.ns = 0; this.na = 0; this.no = V3.nightK || 0; this.t = performance.now() / 1000; }
     _p(o, i, M, x, y, z, c, s) { const a = o.instanceMatrix.array, k = i * 16; for (let q = 0; q < 12; q++) a[k + q] = M[q] * (q % 4 === 3 ? 0 : s || 1); a[k + 12] = M[12] + M[0] * x + M[4] * y + M[8] * z; a[k + 13] = M[13] + M[1] * x + M[5] * y + M[9] * z; a[k + 14] = M[14] + M[2] * x + M[6] * y + M[10] * z; a[k + 15] = 1; o.setColorAt(i, c); }
     l(M, x, y, z, c, s) { if (this.n < 2600) this._p(this.led, this.n++, M, x, y, z, c, s); }
     /* M = matriz (16) con X adelante; m = modelo; giro: 1 derecha, -1 izquierda, 2 ambas */
@@ -304,13 +405,26 @@
         if (on) { const e = 0.25 + 0.75 * this.no; if (this.nh < 60) { K.t1 = (K.t1 || new T.Color()).copy(c).multiplyScalar(e * 0.55); this._p(this.halo, this.nh++, M, x, 0.05, 0, K.t1); } const q = this.spr[this.ns++]; if (q) { q.visible = true; q.material.color.copy(c); q.material.opacity = 0.55 + 0.45 * this.no; const w = [0, 1, 2].map((i) => M[12 + i] + M[i] * x + M[4 + i] * (y + 0.05) + M[8 + i] * z * lado); q.position.set(w[0], w[1], w[2]); const r = 3.4 + 2.4 * this.no; q.scale.set(r, r, 1); } }
       }
     }
+    /* auto con las puertas partidas del modelo: carrocería con huecos + una hoja por puerta; abre = [[lado, puerta, u 0-1], …] (lado +1 = derecha) */
+    puertas(M, id, col, abre) {
+      const P = geoP(id); let r = this.pvs[id];
+      if (!r) { const mk = (g) => { const o = new T.InstancedMesh(g, mat, 24); o.frustumCulled = false; o.count = 0; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); this.j.scene.add(o); return o; }; r = this.pvs[id] = { c: mk(P.cuerpo), h: P.hojas.map((h) => mk(h.g)), n: 0 }; }
+      if (r.n >= 24) return; const i = r.n++; r.c.instanceMatrix.array.set(M, i * 16); r.c.setColorAt(i, col);
+      P.hojas.forEach((h, q) => {
+        let u = 0; for (const a of abre) if (a[0] === h.s && a[1] === h.j) u = a[2]; const a = r.h[q].instanceMatrix.array, k = i * 16; let c = 1, sn = 0, tx = 0, tz = 0;
+        if (h.tipo === 'corre') { tx = -(h.dx - 0.08) * Math.max(0, (u - 0.2) / 0.8); tz = h.s * 0.13 * Math.min(1, u * 5); } else { const ph = Math.min(1.15, u * 1.2) * h.s * h.hinge; c = Math.cos(ph); sn = Math.sin(ph); }
+        a[k] = c * M[0] - sn * M[8]; a[k + 1] = c * M[1] - sn * M[9]; a[k + 2] = c * M[2] - sn * M[10]; a[k + 3] = 0; a[k + 4] = M[4]; a[k + 5] = M[5]; a[k + 6] = M[6]; a[k + 7] = 0; a[k + 8] = sn * M[0] + c * M[8]; a[k + 9] = sn * M[1] + c * M[9]; a[k + 10] = sn * M[2] + c * M[10]; a[k + 11] = 0;
+        const x = h.xh + tx, z = h.zs + tz; a[k + 12] = M[12] + M[0] * x + M[8] * z; a[k + 13] = M[13] + M[1] * x + M[9] * z; a[k + 14] = M[14] + M[2] * x + M[10] * z; a[k + 15] = 1; r.h[q].setColorAt(i, col);
+      });
+    }
     /* chorro de agua desde (x,y,z) hasta el fuego */
     chorro(a, b) { const d = Math.hypot(b.x - a.x, b.z - a.z), h = Math.max(3, d * 0.25), M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; for (let i = 0; i < 110 && this.na < 440; i++) { const u = (i / 110 + this.t * 0.9) % 1, r = Math.sin(i * 7.3) * u * 0.9; this._p(this.agua, this.na++, M, a.x + (b.x - a.x) * u + r, a.y + (b.y - a.y) * u + Math.sin(u * Math.PI) * h, a.z + (b.z - a.z) * u + Math.cos(i * 5.1) * u * 0.9, K.gr, 0.45 + u * 1.2); } }
-    fin() { for (const [o, n] of [[this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
+    fin() { for (const r of Object.values(this.pvs)) { V3.sube(r.c, r.n); for (const o of r.h) V3.sube(o, r.n); } for (const [o, n] of [[this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
     /* vehículos sueltos: servicios en ronda o en emergencia y líneas de bus y tren */
     sueltos() {
       const j = this.j, ct = j.cam.position, uno = (g, freno, sir) => { const m = g.userData.veh; if (!m || !g.visible || !V3.Vista.ve(g.position.x, g.position.y, g.position.z, 40)) return; const lj = (g.position.x - ct.x) ** 2 + (g.position.y - ct.y) ** 2 + (g.position.z - ct.z) ** 2 > 60000 ? 1 : 0, k = m.id + lj + (V3.mano < 0 ? 'i' : ''); let f = this.flota[k]; if (!f) { const o = new T.InstancedMesh(geo(m.id, !lj), mat, 64); o.frustumCulled = false; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); j.scene.add(o); f = this.flota[k] = { o, n: 0 }; } if (f.n >= 64) return;
-        g.updateMatrixWorld(); const w = g.matrixWorld.elements, e = this._e || (this._e = new Float32Array(16)); for (let i = 0; i < 4; i++) { e[i] = w[8 + i]; e[4 + i] = w[4 + i]; e[8 + i] = -w[i]; e[12 + i] = w[12 + i]; } /* el modelo mira a +X y el objeto a +Z */ f.o.instanceMatrix.array.set(e, f.n * 16); f.o.setColorAt(f.n++, g.userData.col); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); };
+        g.updateMatrixWorld(); const w = g.matrixWorld.elements, e = this._e || (this._e = new Float32Array(16)); for (let i = 0; i < 4; i++) { e[i] = w[8 + i]; e[4 + i] = w[4 + i]; e[8 + i] = -w[i]; e[12 + i] = w[12 + i]; } /* el modelo mira a +X y el objeto a +Z */ const ab = g.userData.abre; if (ab && ab.u > 0.02 && m.pu && !lj) { /* puertas que se abren en la parada */ const esp = V3.mano < 0 ? -1 : 1, ls = []; m.pu.forEach((p, j) => { if (!p.lado || p.lado * esp === ab.s) ls.push([ab.s, j, ab.u]); }); if (ls.length) { this.puertas(e, m.id, g.userData.col, ls); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); return; } }
+        f.o.instanceMatrix.array.set(e, f.n * 16); f.o.setColorAt(f.n++, g.userData.col); if (!g.userData.sinLuz) this.coche(e, m, freno, g.userData.giro || 0, sir); };
       for (const f of Object.values(this.flota)) f.n = 0;
       if (j.vida) { for (const m of j.vida.movs) uno(m.mesh, m.wait > 0 || m.mesh.userData.freno, m.sirena && (m.dir > 0 || m.wait > 0) ? m : null); for (const l of j.vida.fuegos) { const f = l.fuego, m = f && f.cam; if (f && f.llego && m && !m.dead && f.mesh) { const p = m.mesh.position; if (Math.hypot(p.x - l.cx, p.z - l.cz) < 90) this.chorro({ x: p.x, y: p.y + 2.8, z: p.z }, f.mesh.position); } } }
       if (j.transporte) for (const l of j.transporte.lineas) for (const b of l.buses || []) for (const me of b.cars || [b.mesh]) uno(me, b.wait > 0 || me.userData.freno, null);
@@ -319,5 +433,7 @@
       for (const f of Object.values(this.flota)) V3.sube(f.o, f.n);
     }
   }
-  V3.Veh = { L, X, PINTURA, geo, suelto, Efectos, Mod, mat };
+  /* vehículos fijos que un edificio o servicio pide con E.info.veh = [{id, x, y, z, r, col?, esc?}]; r = ángulo hacia donde mira (atan2(dx, dz)) */
+  function colocar(grupo, lista) { const r = []; for (const v of lista || []) { const m = suelto(v.id, v.col); m.position.set(v.x, v.y, v.z); m.rotation.y = v.r || 0; if (v.esc) m.scale.setScalar(v.esc); grupo.add(m); r.push(m); } return r; }
+  V3.Veh = { colocar, L, X, PINTURA, geo, geoP, suelto, Efectos, Mod, mat };
 })();

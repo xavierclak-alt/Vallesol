@@ -9,6 +9,45 @@ Todas las imágenes son capturas del propio juego.
 ## 30 de diciembre de 2026 · Transporte: primero las paradas, luego las líneas
 Las paradas (y estaciones y muelles) ahora se colocan solas, antes de tener ninguna línea. Después armas cada línea tocando las paradas en orden, y una parada puede servir a varias líneas (transbordos). Funciona igual para bus, tranvía, metro, tren, tren de carga, ferry, monorriel y teleférico. Una parada de bus en una acera con parqueo pinta una bahía roja y quita los autos aparcados de ahí. Además, la herramienta de línea funciona como en Cities: Skylines: clic en una parada la reutiliza, clic en la calle crea una nueva, se cierra en círculo tocando la primera y el clic derecho quita la última. Cada línea tiene vehículos, precio del billete, horario e ingresos y costos propios. Cada línea lleva 2 vehículos sin cochera; para más hay que construir cocheras (bus, tranvía) o talleres (metro, tren). Además, paradas y estaciones con diseños distintos y formas reales (tejados a dos aguas, bóvedas de cristal, cubiertas curvas y onduladas): 4 de autobús, 3 de tranvía y 3 de tren. Ver [Transporte público](Transporte-publico).
 
+## 30 de diciembre de 2026 · Puertas de verdad en los vehículos
+
+Las puertas ya no son cajas pegadas: ahora son parte del modelo. La carrocería tiene el hueco con su interior y la puerta (con su ventana) gira o se desliza. Vale para autos, taxis, patrullas, camionetas, camiones, bomberos, basura, autobús, tranvía y vagones.
+
+![Puertas reales](img/vehiculos-puertas-reales.jpg)
+
+## 30 de diciembre de 2026 · Los autos llegan a un destino real
+Al llegar a su destino, el auto ya no desaparece. Elige una plaza del parqueo del edificio (o un hueco libre de la calle), la reserva y entra de reversa. Se abren las puertas (del lado libre, no contra la pared), baja la gente (una o dos personas, con los mismos peatones del juego), rodea el auto y camina a la puerta del edificio, entra, sale al rato y vuelve al auto. Entonces se cierran las puertas y el auto sale de frente a la calle. Si no hay dónde parquear, el auto se detiene un momento en su carril con las intermitentes, deja a la gente y sigue. Las puertas solo se dibujan cuando la cámara está cerca.
+
+![Auto con la puerta abierta en la entrada de una casa](img/autos-puertas-abiertas.jpg)
+
+## 30 de diciembre de 2026 · Isla Mayor, una ciudad inspirada en Nueva York
+![Isla Mayor con sus paradas y estaciones](img/isla-mayor.jpg)
+
+Nueva región de 9 mapas (las 81 parcelas) con nombres inventados: Isla Mayor Centro, Altos del Norte, Puerto Sur, Costa Este, Ribera Oeste y más. Se arma con las mismas reglas del jugador: las calles pasan por el trazador de vías, las cuadras se llenan con «Cuadra entera» y los estilos de manzana del panel, y los edificios crecen con el simulador (pide avenidas de 4 carriles para torres y servicios cerca). Se abre desde la pantalla de inicio, en «Isla Mayor (como Nueva York)». También se aceleró la herramienta de lotes en ciudades grandes.
+
+## 30 de diciembre de 2026 · Más objetos en el catálogo común
+Fuente, glorieta, pérgola, quiosco, monumento, flores, seto, estanque y la zona infantil completa (arenero, balancín y caballito) también salen del catálogo, y las plazas de cada región usan la misma fuente y el mismo monumento que los parques.
+Hidrante, buzón, bolardo, marquesina de bus, mesa de pícnic, barras de gimnasio y baños públicos también salen de `props.js` (hechos por código con medidas reales, porque no hay modelos libres buenos). Se ven igual en calles y parques.
+
+## 30 de diciembre de 2026 · Bancas, farolas, papeleras, columpios y toboganes unificados
+Cada objeto suelto tiene ahora un solo modelo, que se ve igual en calles, parques, campus, plazas y estaciones. Columpio, tobogán, banca y papelera vienen de modelos libres (CC0) aligerados; las farolas se arman con piezas comunes. Todo está en un catálogo (`props.js`) y no quedan copias sueltas de estos objetos en otros archivos.
+
+![Parque con columpios, tobogán, bancas y farola](img/props-parque.png)
+
+## 30 de diciembre de 2026 · Parques: suelo parejo y objetos con forma real
+En las cuestas el terreno asomaba sobre el césped del parque y dejaba franjas de tierra sin pasto. Ahora el suelo se nivela un tramo más allá del borde, así que el césped cubre todo el contorno. Además, la fuente (dos tazas, chorros y cascada), la banca, la farola, la papelera, la mesa de pícnic, los juegos infantiles (columpios con cadenas, tobogán curvo con escalera, balancín, caballito), el monumento, la glorieta, la pérgola, las flores, el seto, el estanque y el quiosco tienen formas curvas y detalle en lugar de bloques.
+
+![Fuente, banca, mesa, juegos y monumento](img/parque-objetos-1.jpg)
+
+![Glorieta, pérgola, flores, estanque, quiosco y seto](img/parque-objetos-2.jpg)
+
+## 30 de diciembre de 2026 · Todo usa los mismos vehículos
+Los autos de los parqueos, los camiones de los muelles, la industria, el puerto, el centro de correo, las obras y los repartos de las tiendas ya no son cajas sueltas: son los vehículos del juego (los mismos del tráfico). Los parqueos del campus y del puerto se llenan con los autos de siempre. Los aviones del aeropuerto, el helicóptero de las torres y el buque del puerto son ahora modelos nuevos de la misma familia (con la misma pintura y materiales). Además, el blanco, el asfalto, el vidrio azul y el rojo de muchos servicios salen de la paleta común.
+
+![Aviones del aeropuerto con los modelos nuevos](img/aviones-del-juego.jpg)
+
+![Camiones del juego en los muelles del correo](img/camiones-muelle-correo.jpg)
+
 ## 29 de diciembre de 2026 · Peatones más realistas
 Los peatones usan ahora un cuerpo humano real (CC0, de Quaternius) aligerado: proporciones realistas, pasos de verdad y ropa moderna que cambia de color por persona.
 
@@ -18,6 +57,9 @@ Los peatones ya no son cajas: tienen cuerpo redondeado con cabeza, cuello, hombr
 
 ![Multitud de peatones: modelos cerca y figuras planas lejos](img/peatones-multitud.jpg)
 ![Peatones en un cruce](img/peatones-calle.jpg)
+
+## 30 de diciembre de 2026 · Aeródromo, embarcadero y polideportivo con los sistemas comunes
+Los autos de los parqueos ya no son cajas: el parqueo es el mismo de los demás edificios (rayas y plazas donde la simulación aparca autos reales según la hora). Los aviones son un modelo nuevo del catálogo de vehículos (**avioneta** de ala alta con hélice), y camiones, bomberos y furgonetas salen del mismo catálogo que el tráfico. Cualquier edificio puede ahora poner vehículos fijos con esos modelos.
 
 ## 29 de diciembre de 2026 · Aeródromo y embarcadero: servicios en varios tamaños
 El aeropuerto deja de ser de un solo tamaño. El **aeródromo** (150×90 m) es el pequeño: pista de 23 m, terminal de dos pisos con marquesina, torre de 25 m, hangar abovedado, tres avionetas de hélice, estacionamiento y vehículos de tierra. Es el que se regala al empezar y se puede comprar desde el principio. El grande pasa a llamarse **Aeropuerto internacional**.

@@ -10,7 +10,7 @@
   const fase = (p) => { let n = FASES[0][1]; for (const f of FASES) if (p >= f[0]) n = f[1]; return n; };
   const lam = new T.MeshLambertMaterial({ vertexColors: true });
   const rgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
-  const COL = { tierra: rgb(0x7a5a3c), foso: rgb(0x4b3a2b), losa: rgb(0x9a9a96), hierro: rgb(0x4a3a36), conc: rgb(0xa8a8a2), andamio: rgb(0x8a929a), tabla: rgb(0xb08a54), valla: rgb(0xe8742a), vallaB: rgb(0xeeeeea), amar: rgb(0xf2c230), neg: rgb(0x2a2c30), gris: rgb(0x70747a), azul: rgb(0x2c5fa8), blanco: rgb(0xeeeeea), rojo: rgb(0xc23b2e), caja: rgb(0x9a7440), ladr: rgb(0xa8553a), viga: rgb(0x6a7a8a) };
+  const COL = { tierra: rgb(V3.PAL.c_7a5a3c), foso: rgb(V3.PAL.c_4b3a2b), losa: rgb(V3.PAL.c_9a9a96), hierro: rgb(V3.PAL.c_4a3a36), conc: rgb(V3.PAL.c_a8a8a2), andamio: rgb(V3.PAL.c_8a929a), tabla: rgb(V3.PAL.c_b08a54), valla: rgb(V3.PAL.c_e8742a), vallaB: rgb(V3.PAL.c_eeeeea), amar: rgb(V3.PAL.c_f2c230), neg: rgb(V3.PAL.c_2a2c30), gris: rgb(V3.PAL.c_70747a), azul: rgb(V3.PAL.c_2c5fa8), blanco: rgb(V3.PAL.c_eeeeea), rojo: rgb(V3.PAL.c_c23b2e), caja: rgb(V3.PAL.c_9a7440), ladr: rgb(V3.PAL.c_a8553a), viga: rgb(V3.PAL.c_6a7a8a) };
 
   /* ---------- constructor de mallas de cajas y prismas ---------- */
   class Cons {
@@ -43,20 +43,13 @@
   const rueda = (r, w) => G('rueda' + r + w, () => { const g = new T.CylinderGeometry(r, r, w, 10); g.rotateX(Math.PI / 2); const n = g.attributes.position.count, c = new Float32Array(n * 3).fill(0.12); g.setAttribute('color', new T.BufferAttribute(c, 3)); return g; });
   const cil = (r, l, col) => { const g = new T.CylinderGeometry(r, r, l, 12); g.rotateZ(Math.PI / 2); const n = g.attributes.position.count, c = new Float32Array(n * 3); for (let i = 0; i < n; i++) c.set(col, i * 3); g.setAttribute('color', new T.BufferAttribute(c, 3)); return g; };
 
-  function camion(tipo) {
-    const g = new T.Group(); const chas = G('chas', () => boxGeo(6.2, 0.5, 2.3, COL.neg)), cab = G('cab', () => boxGeo(1.9, 1.7, 2.3, COL.blanco));
-    parte(chas, 0, 0.95, 0, g); parte(cab, 2.1, 1.9, 0, g); parte(G('para', () => boxGeo(0.12, 0.7, 1.9, COL.neg)), 3.08, 2.15, 0, g);
-    for (const x of [-1.9, 0.6, 2.4]) for (const z of [-1.1, 1.1]) { parte(rueda(0.55, 0.4), x, 0.55, z, g); parte(G('cubo', () => boxGeo(0.34, 0.34, 0.06, COL.gris)), x, 0.55, z * 1.2, g); }
-    for (const x of [-1.9, 0.6]) for (const z of [-0.62, 0.62]) parte(rueda(0.55, 0.4), x, 0.55, z, g); /* ruedas dobles atrás */
-    for (const x of [-1.9, 0.6, 2.4]) for (const z of [-1.1, 1.1]) parte(G('guarda', () => boxGeo(1.4, 0.1, 0.6, COL.neg)), x, 1.2, z * 1.05, g); /* guardabarros */
-    parte(G('rejilla', () => boxGeo(0.1, 0.7, 1.7, COL.gris)), 3.12, 1.55, 0, g); parte(G('parach', () => boxGeo(0.4, 0.35, 2.4, COL.neg)), 3.2, 0.95, 0, g); parte(G('parach2', () => boxGeo(0.35, 0.3, 2.4, COL.neg)), -3.2, 0.95, 0, g);
-    for (const z of [-1, 1]) { parte(G('vent', () => boxGeo(1.0, 0.65, 0.05, COL.azul)), 2.3, 2.25, z * 1.17, g); parte(G('espejo', () => boxGeo(0.12, 0.55, 0.3, COL.neg)), 3.0, 2.1, z * 1.4, g); parte(G('faro', () => boxGeo(0.08, 0.2, 0.35, COL.blanco)), 3.15, 1.2, z * 0.8, g); parte(G('piloto', () => boxGeo(0.06, 0.2, 0.4, COL.rojo)), -3.22, 1.1, z * 0.9, g); parte(G('depos', () => cil(0.32, 1.3, [0.5, 0.52, 0.55])), 0.0, 0.85, z * 1.2, g); }
-    parte(G('visera', () => boxGeo(0.5, 0.08, 2.3, COL.neg)), 3.0, 2.8, 0, g); parte(G('escape', () => boxGeo(0.14, 1.9, 0.14, COL.gris)), 0.95, 2.25, 1.05, g);
+  function camion(tipo) { /* el camión es un vehículo del juego (V3.Veh: chasis de obra o camión de reparto); aquí solo se le monta la herramienta que se anima */
+    const g = new T.Group(), v = V3.Veh.suelto(tipo === 'furgon' ? 'camion' : 'chasis', V3.PAL.blanco); v.rotation.y = Math.PI / 2; g.add(v); /* el vehículo mira a +Z, la obra lo mueve hacia +X */
     const o = { g };
     if (tipo === 'volquete') { const piv = new T.Group(); piv.position.set(-2.9, 1.3, 0); g.add(piv); parte(G('cajon', () => boxGeo(5.0, 1.5, 2.2, COL.amar)), 2.5, 0.75, 0, piv); parte(G('carga', () => boxGeo(4.6, 0.3, 2.0, COL.tierra)), 2.5, 1.45, 0, piv); o.bed = piv; }
     else if (tipo === 'mezcla') { const piv = new T.Group(); piv.position.set(-0.6, 2.35, 0); piv.rotation.z = 0.2; g.add(piv); const d = new T.Mesh(G('tambor', () => cil(1.15, 4.6, COL.gris)), lam); d.castShadow = true; piv.add(d); parte(G('banda', () => boxGeo(4.4, 0.12, 0.5, COL.naranja || COL.valla)), 0, 1.1, 0, d); o.drum = d; }
     else if (tipo === 'plataforma') { parte(G('plat', () => boxGeo(5.6, 0.2, 2.3, COL.tabla)), -1.0, 1.3, 0, g); o.carga = new T.Group(); o.carga.position.set(-1.0, 1.4, 0); g.add(o.carga); for (let i = 0; i < 4; i++) parte(G('viga', () => boxGeo(5.0, 0.22, 0.28, COL.viga)), 0, 0.12 + i * 0.24, -0.7 + (i % 2) * 1.4, o.carga); for (let i = 0; i < 6; i++) parte(G('ladr', () => boxGeo(0.9, 0.5, 0.9, COL.ladr)), -1.6 + (i % 3) * 1.1, 0.25, -0.3 + ((i / 3) | 0) * 1.0, o.carga); }
-    else { parte(G('furg', () => boxGeo(3.6, 1.8, 2.2, COL.blanco)), -1.0, 2.2, 0, g); parte(G('furgf', () => boxGeo(3.62, 0.3, 2.22, COL.azul)), -1.0, 2.6, 0, g); }
+    /* 'furgon': el camión de reparto ya trae su caja */
     return o;
   }
   function excavadora() {
