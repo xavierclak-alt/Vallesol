@@ -19,6 +19,9 @@ Los peatones ya no son cajas: tienen cuerpo redondeado con cabeza, cuello, hombr
 ![Multitud de peatones: modelos cerca y figuras planas lejos](img/peatones-multitud.jpg)
 ![Peatones en un cruce](img/peatones-calle.jpg)
 
+## 30 de diciembre de 2026 · Aeródromo, embarcadero y polideportivo con los sistemas comunes
+Los autos de los parqueos ya no son cajas: el parqueo es el mismo de los demás edificios (rayas y plazas donde la simulación aparca autos reales según la hora). Los aviones son un modelo nuevo del catálogo de vehículos (**avioneta** de ala alta con hélice), y camiones, bomberos y furgonetas salen del mismo catálogo que el tráfico. Cualquier edificio puede ahora poner vehículos fijos con esos modelos.
+
 ## 29 de diciembre de 2026 · Aeródromo y embarcadero: servicios en varios tamaños
 El aeropuerto deja de ser de un solo tamaño. El **aeródromo** (150×90 m) es el pequeño: pista de 23 m, terminal de dos pisos con marquesina, torre de 25 m, hangar abovedado, tres avionetas de hélice, estacionamiento y vehículos de tierra. Es el que se regala al empezar y se puede comprar desde el principio. El grande pasa a llamarse **Aeropuerto internacional**.
 

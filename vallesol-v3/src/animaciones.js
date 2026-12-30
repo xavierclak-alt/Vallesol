@@ -79,10 +79,8 @@
       }
       if (m === 'cultural' && def.c && def.c.tipo === 'aeropuerto') { /* un avión despega y otro aterriza por la pista, cada minuto (+ baliza roja en la torre) */
         const vr = hd - 26, u0 = -hw + 24, u1 = hw - 24, g = ancla(0, vr, y0 + 0.2), av = new T.Group(); g.add(av);
-        const peq = def.c.sub === 'peq', helice = new T.Group(), vh = V3.Veh.suelto(peq ? 'avioneta' : 'jet', peq ? 0x2a5aa0 : [0x2a5aa0, V3.PAL.rojo, 0x2e8a5a][(def.c.k || 0) % 3]); vh.rotation.y = Math.PI / 2; av.add(vh); /* aeronaves de V3.Veh, no cajas propias */
-        if (peq) { const hv = V3.Veh.suelto('helice'); hv.rotation.y = Math.PI / 2; helice.add(hv); helice.position.set(6.1, 2.0, 0); av.add(helice); }
+        const peq = def.c.sub === 'peq', vh = V3.Veh.suelto(peq ? 'avioneta' : 'jet', peq ? 0x2a5aa0 : [0x2a5aa0, V3.PAL.rojo, 0x2e8a5a][(def.c.k || 0) % 3]); vh.rotation.y = Math.PI / 2; av.add(vh); /* aeronaves de V3.Veh, no cajas propias */
         const luz = mesh(new T.SphereGeometry(0.5, 6, 4), M.rojoLuz); luz.position.set(0, 5.6, 0); av.add(luz); av.scale.setScalar(peq ? 1 : 1.1);
-        if (peq) rec.tareas.push((tt) => { helice.rotation.x = tt * 40; });
         rec.tareas.push((tt) => { const c = (tt % 60) / 60; let u, y, vis = true; if (c < 0.42) { const k = c / 0.42; u = u0 + (u1 - u0) * k * k * 1.05; y = k > 0.62 ? (k - 0.62) * (k - 0.62) * 260 : 0; av.rotation.z = k > 0.62 ? 0.18 : 0; } else if (c > 0.55 && c < 0.97) { const k = (c - 0.55) / 0.42; u = u1 - (u1 - u0) * (1 - (1 - k) * (1 - k)) * 0.95 + 60 * (1 - k); y = Math.max(0, (1 - k * 1.6)) * 38; av.rotation.z = y > 0 ? -0.08 : 0; av.rotation.y = Math.PI; } else vis = false; if (c <= 0.42) av.rotation.y = 0; av.visible = vis; if (vis) av.position.set(u, y + 1.6, 0); luz.visible = (tt % 1.4) < 0.4; });
       }
       if (m === 'civico' || m === 'ayuntamiento' || (m === 'cultural' && def.c && def.c.flag != null)) { /* bandera al viento */

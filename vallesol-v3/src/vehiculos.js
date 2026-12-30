@@ -117,6 +117,17 @@
     m.bloque(-h, a, 0.34, H, w, { k, techo: o.techo, ch: 0.16, nariz: 0.62, lado: o.lado || { us: hi ? [0, 0.66, 0.7, 0.93, 1] : [0, 0.7, 1], vs: [0, 0.46, 0.92, 1], f: (i, j) => (j === 1 && i === (hi ? 2 : 1) ? VID : k) }, fr: { us: [0, 0.05, 0.95, 1], vs: [0, 0.46, 0.94, 1], f: (i, j) => (i === 1 && j === 1 ? VID : k) }, tr: { us: [0, 0.08, 0.46, 0.54, 0.92, 1], vs: [0, 0.55, 0.9, 1], f: (i, j) => (i % 2 && j === 1 ? VID : k) } });
     m.rueda(h - 1.05, w, 0.37, hi); m.rueda(-h + 1.1, w, 0.37, hi); frente(m, h, w, 0.4, 0.96, hi, { espejo: h - 1.25, ye: 1.2, kEsp: NEG }); if (hi) puertas(m, w, [h - 1.25, h - 2.15], 0.42, 1.15, [h - 2.05]); return m;
   }
+  function avioneta(hi, o) { /* avioneta de ala alta y hélice, 10,5 m; eje +X = morro. Solo se coloca (aeródromos), no circula */
+    o = o || {}; const h = 5.25, m = new Mod(), k = o.k || PIN, w = 0.9;
+    m.casco([{ x: -h, w: 0.1, b: 1.95, t: 2.25, cr: 0.02 }, { x: -h + 1.6, w: 0.34, b: 1.55, t: 2.55, cr: 0.04 }, { x: -1.6, w: 0.8, b: 1.0, t: 3.0, cr: 0.05 }, { x: 1.6, w, b: 0.95, t: 3.05, cr: 0.05 }, { x: 3.7, w: 0.72, b: 1.0, t: 2.75, cr: 0.04 }, { x: h - 0.25, w: 0.5, b: 1.2, t: 2.35, cr: 0.03 }, { x: h, w: 0.3, b: 1.4, t: 2.1 }], hi, () => k);
+    m.par(-1.7, 2.8, 2.0, 2.62, w * 0.78, w * 0.86, VID); m.par(2.8, 3.6, 2.2, 2.62, 0.6, 0.66, VID); /* ventanillas y parabrisas */
+    m.caja(-0.9, 1.5, 3.05, 3.2, -8.0, 8.0, BLA); m.caja(-0.9, 1.5, 3.05, 3.26, -8.0, -7.2, k); m.caja(-0.9, 1.5, 3.05, 3.26, 7.2, 8.0, k); /* ala con puntas de color */
+    m.caja(-h + 0.2, -h + 1.4, 2.3, 4.6, -0.09, 0.09, k); m.caja(-h + 0.1, -h + 1.1, 2.35, 2.5, -2.6, 2.6, BLA); /* deriva y estabilizador */
+    m.par(0.2, 0.35, 1.4, 3.05, 1.5, 1.58, BLA); m.par(0.1, 0.9, 0.5, 0.62, 1.4, 1.9, NEG); /* montantes y patas */
+    m.rueda(0.7, 1.75, 0.36, hi); m.rueda(3.3, 0.3, 0.3, hi); /* tren principal y de morro */
+    m.caja(h - 0.05, h + 0.12, 0.7, 3.6, -0.14, 0.14, NEG, 1); m.caja(h - 0.05, h + 0.12, 2.0, 2.2, -1.5, 1.5, NEG, 1); m.caja(h - 0.4, h + 0.04, 1.95, 2.45, -0.3, 0.3, PIN2); /* hélice y buje */
+    return m;
+  }
   const ventanas = (n, a, b, k, kv, franja) => ({ us: [0, ...Array.from({ length: n * 2 }, (_, i) => a + (b - a) * ((i >> 1) + (i & 1 ? 0.92 : 0)) / n), 1], vs: [0, 0.3, 0.38, 0.47, 0.86, 1], f: (i, j) => (j === 3 && i % 2 === 1 ? kv : j === 1 ? franja || k : k) });
   function autobus(hi, o) {
     o = o || {}; const L = o.L || 11, w = o.w || 1.27, H = o.H || 3.05, h = L / 2, k = o.k || PIN, m = new Mod(), fr = o.franja || PIN2; m.bloque(-h, h, 0.34, H, w, { k, ch: 0.2, nariz: 0.12, techo: o.techo || BLA, lado: hi ? ventanas(o.n || 7, 0.04, 0.95, k, VIDC, fr) : { us: [0, 0.04, 0.95, 1], vs: [0, 0.47, 0.86, 1], f: (i, j) => (i === 1 && j === 1 ? VIDC : k) }, fr: { us: o.cab && hi ? [0, 0.05, 0.48, 0.52, 0.95, 1] : [0, 0.05, 0.95, 1], vs: [0, 0.36, 0.84, 0.97, 1], f: (i, j) => (o.cab && hi ? (j === 1 && (i === 1 || i === 3) ? null : j === 1 && i === 2 ? NEG : j === 2 && i >= 1 && i <= 3 ? NEG : k) : i === 1 && j === 1 ? VID : i === 1 && j === 2 ? NEG : k) }, tr: { us: o.cab && hi ? [0, 0.05, 0.48, 0.52, 0.95, 1] : [0, 0.12, 0.88, 1], vs: [0, 0.5, 0.82, 1], f: (i, j) => (o.cab && hi ? (j === 1 && (i === 1 || i === 3) ? null : j === 1 && i === 2 ? NEG : k) : i === 1 && j === 1 ? VID : k) } });
@@ -254,17 +265,6 @@
     m.rueda(13.5, 0.35, 0.55, hi); m.caja(13.4, 13.6, 0.6, 2.5, -0.07, 0.07, NEG, 1); for (const x of [-1.5, -3.2]) { m.rueda(x, 1.5, 0.85, hi); m.par(x - 0.1, x + 0.1, 0.9, 2.4, 1.45, 1.55, NEG); } /* tren de aterrizaje */
     return m;
   }
-  function avioneta(hi) { /* avioneta de hélice de 12 m: ala alta con soportes, tren fijo (la hélice es otro modelo) */
-    const m = new Mod();
-    m.casco([{ x: -6.8, w: 0.15, b: 2.6, t: 3.0 }, { x: -3, w: 0.55, b: 1.6, t: 3.1 }, { x: 1.5, w: 0.9, b: 1.15, t: 3.4 }, { x: 4.8, w: 0.7, b: 1.25, t: 2.9 }, { x: 5.4, w: 0.35, b: 1.4, t: 2.6 }], hi, () => BLA);
-    m.par(-5.4, 4.2, 1.7, 2.0, 0.88, 0.94, PIN); m.par(0.6, 3.4, 2.5, 3.35, 0.86, 0.94, VID);
-    m.caja(-0.4, 1.8, 3.5, 3.7, -8.2, 8.2, BLA); m.par(-0.4, 1.8, 3.5, 3.7, 7.4, 8.25, PIN); m.caja(-7.2, -5.9, 2.9, 3.1, -2.7, 2.7, BLA); m.caja(-7.2, -5.6, 3.0, 5.0, -0.1, 0.1, PIN, 1);
-    for (const z of [1.6, -1.6]) m.caja(0.5, 0.65, 1.5, 3.5, z - 0.05, z + 0.05, CROMO); for (const z of [1.9, -1.9]) { m.caja(0.9, 1.5, 0.15, 0.85, z - 0.18, z + 0.18, GOMA, 1); m.caja(1.1, 1.3, 0.85, 1.7, z - 0.06, z + 0.06, NEG, 1); } m.caja(4.8, 5.2, 0.15, 0.6, -0.15, 0.15, GOMA, 1);
-    return m;
-  }
-  function helice(hi) { /* hélice de dos palas en el plano Y-Z, centrada en el origen: se hace girar sobre el eje X */
-    const m = new Mod(); m.caja(-0.06, 0.06, -1.8, 1.8, -0.13, 0.13, NEG, 1); m.caja(-0.1, 0.1, -0.22, 0.22, -0.22, 0.22, CROMO, 1); return m;
-  }
   function helicoptero(hi) { /* helicóptero de 11 m: cabina de burbuja, cola con rotor y patines (el rotor principal es otro modelo) */
     const m = new Mod();
     m.casco([{ x: -1.6, w: 0.9, b: 0.9, t: 2.4 }, { x: 1.2, w: 1.1, b: 0.85, t: 2.5 }, { x: 3.2, w: 0.85, b: 0.95, t: 2.0 }, { x: 3.9, w: 0.4, b: 1.1, t: 1.6 }], hi, () => BLA);
@@ -300,8 +300,6 @@
     { id: 'basura', n: 'Camión de basura', f: basura, L: 7.6, H: 2.9, fa: [0.82, 0.85], ca: [0.71, 0.92] },
     { id: 'chasis', n: 'Camión de obra', f: chasis, L: 7.2, H: 1.5, fa: [0.82, 0.85], ca: [0.71, 0.92] },
     { id: 'jet', n: 'Avión de pasajeros', f: jet, L: 40, H: 12, fa: [0.6, 0.5], ca: [0.6, 0.5] },
-    { id: 'avioneta', n: 'Avioneta', f: avioneta, L: 12, H: 5, fa: [0.6, 0.5], ca: [0.6, 0.5] },
-    { id: 'helice', n: 'Hélice', f: helice, L: 0.2, H: 3.6, fa: [0.5, 0.5], ca: [0.5, 0.5] },
     { id: 'helicoptero', n: 'Helicóptero', f: helicoptero, L: 11, H: 3.2, fa: [0.6, 0.5], ca: [0.6, 0.5] },
     { id: 'rotor', n: 'Rotor', f: rotor, L: 10.4, H: 0.3, fa: [0.5, 0.5], ca: [0.5, 0.5] },
     { id: 'buque', n: 'Buque de carga', f: buque, L: 130, H: 28, fa: [0.6, 0.5], ca: [0.6, 0.5] },
@@ -314,6 +312,7 @@
     { id: 'moto', n: 'Motor', ic: '🏍️', f: motor, L: 2.0, W: 0.75, H: 1.75, v: 1.1, p: 3, hf: 0.69, hb: 0.94, fa: [0.92, 0.05], ca: [0.76, 0.05] },
     { id: 'guagua', n: 'Guagua de ruta', ic: '🚐', f: guagua, L: 5.6, W: 2.04, H: 2.35, v: 0.92, p: 2, fa: [0.84, 0.7], ca: [0.86, 0.72] },
     { id: 'triciclo', n: 'Autorickshaw', ic: '🛺', f: triciclo, L: 2.6, W: 1.3, H: 1.75, v: 0.82, p: 0, hf: 1.32, hb: 1.31, fa: [0.67, 0.05], ca: [0.66, 0.52] },
+    { id: 'avioneta', n: 'Avioneta', ic: '🛩️', f: avioneta, L: 10.5, W: 16, H: 4.6, p: 0, fa: [0.9, 0.5], ca: [0.1, 0.5] },
   ];
   const X = {}; for (const m of L) X[m.id] = m;
   /* más blancos, negros y grises que colores vivos, como en una calle real */

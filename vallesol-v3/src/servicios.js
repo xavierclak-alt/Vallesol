@@ -193,7 +193,7 @@
           bx(h1 - 14, h1 - 3, v0 - 0.4, v0 - 0.1, 5.6, 8.0, cc(0x15181c)); for (let i = 0; i < 8; i++) bx(h1 - 13 + i * 1.3, h1 - 12.2 + i * 1.3, v0 - 0.5, v0 - 0.4, 6.2 + (i % 3) * 0.3, 7.4, cc(0xe04a2a));
           for (let i = 0; i < 3; i++) { const u = -hw + 10 + i * 8; cil(u, -hd + 8.2, 0.1, 8.2, C(V3.PAL.metal), 0.08); bx(u + 0.1, u + 1.9, -hd + 8.1, -hd + 8.25, 5.6 + i * 0.1, 8.0, cc([V3.PAL.rojo, 0x2a5aa0, 0xe0b030][i])); }
           bx(c0 + 2, c1 - 2, w1 - 1.6, w1 - 0.3, 0, 0.5, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.9, w1 - 0.3, 0.5, 1.0, cc(0x9a9ea2)); bx(c0 + 2, c1 - 2, w1 - 0.6, w1 - 0.3, 1.0, 1.5, cc(0xb8bec4));
-          parqueo(-hw + 36, c0 - 1, -hd + 1.5, -hd + 8); for (let i = 0; i < 6; i++) { const u = -hw + 38.4 + i * 4.2; if (i === 2) continue; bx(u - 1.0, u + 1.0, -hd + 2.6, -hd + 7, 0.2, 0.9, cc([0xc0392b, 0x2a5aa0, 0xe8e4da, 0x2a2e32, 0x7a828a, 0xe0b030][i])); bx(u - 0.9, u + 0.9, -hd + 3.4, -hd + 6, 0.9, 1.4, cc(0x1c2630)); }
+          V3.Reales.parqueo(E, P, -hw + 36, c0 - 1, -hd + 1.5, -hd + 8); /* parqueo común: las plazas las llena la simulación con autos reales */
           for (let i = 0; i < 5; i++) bx(-hw + 2 + i * 1.0, -hw + 2.1 + i * 1.0, -hd + 2, -hd + 4.2, 0, 0.9, cc(0x6a727a)); bx(-hw + 2, -hw + 6.1, -hd + 2, -hd + 2.1, 0.8, 0.9, cc(0x6a727a));
           for (const [u, v] of [[-hw + 4, -hd + 6], [hw - 2.5, -hd + 6], [-hw + 36, -hd + 9.5]]) { const q = P(u, v); E.tree(q[0], q[1], 0.9); }
           break; }
@@ -350,7 +350,7 @@
       const lote = { id: 900000 + it.uid, y0: s.y0, poly: V3.obbCorners(it, 0) }, E = (def.neg || def.pieza) && !def.imp ? V3.Edif.pieza(def.neg || def.pieza, { ...lote, y0: s.y0 + 0.22, x: it.x, z: it.z, rot: it.rot, w: it.w, d: it.d, md: it.w === def.w0 ? null : def.md }, J.mundo, J.arboles) : V3.Edif.ctx(lote, J.mundo, J.arboles);
       try { if ((!def.neg && !def.pieza) || def.imp) { V3.Regional.dibujar(E, it, () => modelar(E, def, it)); it.cu = V3.Regional.cuerpos(E, it); } } catch (e) { console.error('[Vallesol] modelo de servicio', def.id, e); }
       if (E.info && Array.isArray(E.info.plazas)) it.plazas = E.info.plazas; it.puertas = E.puertas || [];
-      if (E.info && Array.isArray(E.info.veh)) V3.Veh.colocar(it.group, E.info.veh); /* aeronaves y otros vehículos fijos del modelo */
+      if (E.info && Array.isArray(E.info.veh)) V3.Veh.colocar(it.group, E.info.veh); /* vehículos fijos del modelo (aviones, camiones…) */
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), MATS(k)); me.castShadow = me.receiveShadow = true; it.group.add(me); }
       J.scene.add(it.group); try { V3.Anim && V3.Anim.servicio(it, J); } catch (e) { console.error('[Vallesol] animación de servicio', def.id, e); } it.ownerId = 1000000 + lote.id; this.items.push(it); V3.Sitio.ocupar(J, it); return it;
     }

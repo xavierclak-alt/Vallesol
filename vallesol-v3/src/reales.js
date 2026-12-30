@@ -57,6 +57,16 @@
   const centro = (it, s) => { const c = Math.cos(it.rot), n = Math.sin(it.rot); return [it.x + c * s[2] - n * s[3], it.z + n * s[2] + c * s[3]]; };
   const usa = (it) => !!(it.def && it.def.rs && it.w === it.def.w && it.d === it.def.d && !it.sub);
 
+  /* parqueo común: asfalto, rayas de 2,7 m, filas con pasillos de 6,2 m y plazas registradas (E.info.plazas) donde la simulación pone autos según la hora.
+     Lo usan los servicios de tamaño real, el aeródromo, el embarcadero y el polideportivo; P(u, v) pasa del lado del edificio al mundo. */
+  function parqueo(E, P, u0, u1, v0, v1, rn) {
+    const y0 = E.y0, R = (a, b, c, d) => [P(a, c), P(b, c), P(b, d), P(a, d)], pl = (a, b, c, d, y, co) => E.flat(R(a, b, c, d), y0 + y, co), asf = V3.col('asfalto'), bl = V3.col('lineaBlanca'), rr = rn || V3.rng(Math.round(P(0, 0)[0] * 7 + P(0, 0)[1] * 13));
+    const o = P(0, 0), tu = [P(1, 0)[0] - o[0], P(1, 0)[1] - o[1]], nv = [P(0, 1)[0] - o[0], P(0, 1)[1] - o[1]];
+    pl(u0, u1, v0, v1, 0.1, asf); const giro = v1 - v0 > (u1 - u0) * 1.05, A = giro ? v0 : u0, B = giro ? v1 : u1, F0 = giro ? u0 : v0, F1 = giro ? u1 : v1, q = (a, b, c, d) => (giro ? pl(c, d, a, b, 0.13, bl) : pl(a, b, c, d, 0.13, bl));
+    const filas = []; let f = F0 + 0.3; while (f + 5.2 <= F1 + 0.01) { filas.push(f); f += filas.length % 2 ? 11.4 : 5.2; }
+    for (const f0 of filas) for (let a = A + 1.6, i = 0; a + 1.4 <= B; a += 2.7, i++) { q(a - 1.35, a - 1.23, f0, f0 + 5.2); if (rr() < 0.8) { const p = giro ? P(f0 + 2.6, a) : P(a, f0 + 2.6), t = giro ? nv : tu, n = giro ? tu : nv; (E.info.plazas = E.info.plazas || []).push({ x: p[0], z: p[1], tx: t[0], tz: t[1], nx: n[0], nz: n[1] }); } }
+  }
+
   function dibujar(E, def, SV, modelar) {
     const r = def.rs, y0 = E.y0, cs = Math.cos(SV.rot), sn = Math.sin(SV.rot), hw = SV.w / 2, hd = SV.d / 2;
     const P = (u, v) => [SV.x + cs * u - sn * v, SV.z + sn * u + cs * v], R = (a, b, c, d) => [P(a, c), P(b, c), P(b, d), P(a, d)];
@@ -85,11 +95,7 @@
     const cil = (u, v, ra, h, co, rt, y) => { const p = P(u, v); E.cyl(p[0], y0 + (y || 0), p[1], ra, h, co, rt); };
     const L = {
       /* filas de plazas de 2,7 × 5,2 m con pasillos de 6,2 m; las filas corren por el lado largo */
-      P(u0, u1, v0, v1) {
-        pl(u0, u1, v0, v1, 0.1, asf); const giro = v1 - v0 > (u1 - u0) * 1.05, A = giro ? v0 : u0, B = giro ? v1 : u1, F0 = giro ? u0 : v0, F1 = giro ? u1 : v1, q = (a, b, c, d) => (giro ? pl(c, d, a, b, 0.13, bl) : pl(a, b, c, d, 0.13, bl));
-        const filas = []; let f = F0 + 0.3; while (f + 5.2 <= F1 + 0.01) { filas.push(f); f += filas.length % 2 ? 11.4 : 5.2; }
-        for (const f0 of filas) for (let a = A + 1.6, i = 0; a + 1.4 <= B; a += 2.7, i++) { q(a - 1.35, a - 1.23, f0, f0 + 5.2); if (rn() < 0.8) { const p = giro ? P(f0 + 2.6, a) : P(a, f0 + 2.6), t = giro ? [-sn, cs] : [cs, sn], n = giro ? [cs, sn] : [-sn, cs]; (E.info.plazas = E.info.plazas || []).push({ x: p[0], z: p[1], tx: t[0], tz: t[1], nx: n[0], nz: n[1] }); } }
-      },
+      P(u0, u1, v0, v1) { parqueo(E, P, u0, u1, v0, v1, rn); },
       G(a, b, c, d) { pl(a, b, c, d, 0.05, V3.tint('asfalto', 0.06)); },
       L(a, b, c, d) { pl(a, b, c, d, 0.05, V3.tint('hojaClara', 0.02)); },
       C(u, v) { pl(u - 8.5, u + 8.5, v - 15, v + 15, 0.09, C(0xb8623f)); borde(u - 7.5, u + 7.5, v - 14, v + 14, 0.12, bl); pl(u - 7.5, u + 7.5, v - 0.06, v + 0.06, 0.12, bl); anillo(u, v, 1.8, 0.12, bl, 0.12); for (const g of [-1, 1]) { pl(u - 2.45, u + 2.45, v + g * 11.1 - 2.9, v + g * 11.1 + 2.9, 0.11, C(0x8f4630)); cil(u, v + g * 14.6, 0.1, 3.9, V3.col('metal')); E.box(R(u - 0.9, u + 0.9, v + g * 13.6 - 0.05, v + g * 13.6 + 0.05), y0 + 2.9, y0 + 3.95, bl); } }, /* baloncesto, 28 × 15 m */
@@ -119,5 +125,5 @@
     for (const q of A.em.slice(n)) { const x = q.x * k, z = q.z * k; q.x = cx + c * x - e * z; q.z = cz + e * x + c * z; q.y = it.y0 + q.y * k; q.r0 *= k; }
     return o;
   };
-  V3.Reales = { REAL, dibujar, usa };
+  V3.Reales = { REAL, dibujar, usa, parqueo };
 })();
