@@ -117,6 +117,7 @@
     /* puertas que se deslizan: aberturas oscuras en el costado del lado de la parada (bus y tranvía) */
     _puertas(b, tipo) {
       const h = tipo === 'tranvia' ? 13 : 5.5, w = tipo === 'tranvia' ? 1.32 : 1.29, xs = tipo === 'tranvia' ? [h - 3, 0.5, -h + 3] : [h - 1.15, 0.1], lz = tipo === 'tranvia' ? 1.5 : 1.0; b.door = 0; b.pu = [];
+      if (V3.Veh.X[tipo === 'tranvia' ? 'tranvia' : 'bus'].pu) return;
       for (const s of [1, -1]) { const g = new T.Group(); g.visible = false; for (const x of xs) { const o = new T.Mesh(new T.BoxGeometry(0.05, 1.95, lz), this._mat(V3.PAL.c_11161c)); o.position.set(s * w, 1.45, x); g.add(o); const e = new T.Mesh(new T.BoxGeometry(0.07, 0.06, lz + 0.04), this._mat(V3.PAL.c_dfe3e6)); e.position.set(s * w, 0.42, x); g.add(e); } b.mesh.add(g); b.pu.push([s, g]); }
     }
     /* puertas de coches de tren y metro: aberturas oscuras que se abren en el lado del andén (medidas sobre el propio modelo) */
@@ -126,13 +127,13 @@
     _puertasCoches(b, tipo) {
       b.door = 0; b.pu = []; const sp = [];
       if (tipo === 'metro') { const zs = []; for (let k = 0; k < 3; k++) for (let d = 0; d < 3; d++) zs.push((k - 1.5) * 18.4 + 0.2 + 2 + d * 5.6 + 0.65); for (const me of [b.mesh, b.mx]) if (me) sp.push({ me, W: 1.33, yb: 0.5, zs }); }
-      else for (const me of b.cars.slice(1, -1)) sp.push({ me, W: 1.52, yb: 1.0, zs: [-7.8, 0, 7.8] });
+      else if (V3.Veh.X.vagon.pu) return; else for (const me of b.cars.slice(1, -1)) sp.push({ me, W: 1.52, yb: 1.0, zs: [-7.8, 0, 7.8] });
       for (const { me, W, yb, zs } of sp) for (const s of [1, -1]) { const g = new T.Group(); g.visible = false; for (const x of zs) { const o = new T.Mesh(new T.BoxGeometry(0.05, 1.95, 1.3), this._mat(V3.PAL.c_11161c)); o.position.set(s * (W + 0.03), yb + 0.98, x); g.add(o); const e = new T.Mesh(new T.BoxGeometry(0.07, 0.06, 1.34), this._mat(V3.PAL.c_dfe3e6)); e.position.set(s * (W + 0.03), yb - 0.02, x); g.add(e); } me.add(g); b.pu.push([s, g]); }
     }
     _abrirPuertas(l, b, tipo, dt) {
       if (!b.pu) return; const me = b.mesh, p = me.position, hd = me.rotation.y; let q = null, bd = 1e9; for (const s of l.paradas) { const d = Math.hypot(s.x - p.x, s.z - p.z); if (d < bd) { bd = d; q = s; } }
       const parado = b.wait > 0.6 && q && bd < (tipo === 'tren' ? 140 : tipo === 'metro' ? 60 : 14); b.door += ((parado ? 1 : 0) - b.door) * Math.min(1, dt * 4); const lx = Math.cos(hd), lz = -Math.sin(hd), lado = q ? ((q.x - p.x) * lx + (q.z - p.z) * lz >= 0 ? 1 : -1) : 1;
-      for (const [s, g] of b.pu) { g.visible = b.door > 0.08 && s === lado; g.scale.z = Math.max(0.05, b.door); }
+      for (const [s, g] of b.pu) { g.visible = b.door > 0.08 && s === lado; g.scale.z = Math.max(0.05, b.door); } for (const m of b.cars || [b.mesh]) m.userData.abre = { u: b.door, s: -lado }; /* las puertas de verdad (hojas del modelo) las dibuja Veh.Efectos.puertas */
     }
     _quitaVeh(l) { this._quitaCruce(l); for (const b of l.buses || []) if (b.e && b.e.car) { b.e.car.dead = 1; b.e.car = null; } for (const b of l.buses || []) for (const m of b.cars || [b.mesh]) if (m.parent) m.parent.remove(m); for (const b of l.buses || []) if (b.mx && b.mx.parent) b.mx.parent.remove(b.mx); l.buses = []; if (l.tun) { if (l.tun.parent) l.tun.parent.remove(l.tun); if (l.tun.userData.dispose) l.tun.userData.dispose(); l.tun = null; } if (l.via) { if (l.via.parent) l.via.parent.remove(l.via); if (l.via.userData.dispose) l.via.userData.dispose(); l.via = null; } for (const o of l.portales || []) if (o.parent) o.parent.remove(o); l.portales = []; this._descavar(l); }
     /* trinchera de las rampas del metro: se baja el terreno (se recuerda lo cambiado para devolverlo al borrar o recalcular la línea) */
