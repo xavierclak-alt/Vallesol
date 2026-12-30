@@ -2,6 +2,13 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Todo usa los mismos vehículos
+Los autos de los parqueos, los camiones de los muelles, la industria, el puerto, el centro de correo, las obras y los repartos de las tiendas ya no son cajas sueltas: son los vehículos del juego (los mismos del tráfico). Los parqueos del campus y del puerto se llenan con los autos de siempre. Los aviones del aeropuerto, el helicóptero de las torres y el buque del puerto son ahora modelos nuevos de la misma familia (con la misma pintura y materiales). Además, el blanco, el asfalto, el vidrio azul y el rojo de muchos servicios salen de la paleta común.
+
+![Aviones del aeropuerto con los modelos nuevos](img/aviones-del-juego.jpg)
+
+![Camiones del juego en los muelles del correo](img/camiones-muelle-correo.jpg)
+
 ## 29 de diciembre de 2026 · Peatones más realistas
 Los peatones usan ahora un cuerpo humano real (CC0, de Quaternius) aligerado: proporciones realistas, pasos de verdad y ropa moderna que cambia de color por persona.
 

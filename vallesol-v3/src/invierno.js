@@ -65,7 +65,7 @@
   { const m = S.MODULOS, P = S.PLAN_MOD, V = S.VEHICULOS; P.v_calor = [{ ...m.caldera, prod: 0, cap: 12000, n: 'Más calderas', ic: '♨️', costo: 9000, mant: 70 }]; P.v_nieve = [m.cochera]; V.v_nieve = { n: 'Quitanieves', uno: 'quitanieves', ic: '🚜', base: 3, costo: 2400, mant: 16, r: 25, col: 0xf09a1e, t: 'qn' }; }
 
   /* ---------- modelos ---------- */
-  const M = (V3.ModelosServ = V3.ModelosServ || {}), NA = C(0xe8742a), GR = C(0x8a9097), NE = C(0x23272b);
+  const M = (V3.ModelosServ = V3.ModelosServ || {}), NA = C(0xe8742a), GR = C(V3.PAL.metal), NE = C(0x23272b);
   M.calor = (E, def, SV, H) => { /* nave de calderas, dos chimeneas, acumulador grande y tuberías de ida y vuelta */
     const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('concreto', 0.12)); const a = H.R(-hw + 2, 3, -hd + 9, hd - 2), b = H.R(-hw + 2, -hw + 14, -hd + 4, -hd + 9.2); E.block(a, H.y0, H.y0 + 13, { fac: 'ladrillo', tint: C(0xe6c9b4), floorH: 6.5, roof: C(0x6f6a64) }); E.base(a, H.y0); E.block(b, H.y0, H.y0 + 5, { fac: 'vidrio', tint: C(0xcfe2e8), floorH: 5, roof: C(0x8a857c) }); E.base(b, H.y0); W.puerta(b, 0.5, { w: 2.6, h: 2.8, vidrio: true, marquesina: true, techo: NA });
     W.caja(-hw + 1.8, 3.2, -hd + 8.8, -hd + 9.02, 10.6, 11.6, NA); W.caja(-4, 0, -hd + 8.75, -hd + 9.02, 0, 5.4, C(0x4d565c)); for (let y = 0.7; y < 5.4; y += 0.8) W.caja(-4, 0, -hd + 8.7, -hd + 8.8, y, y + 0.1, GR);
@@ -76,7 +76,7 @@
   M.nieve = (E, def, SV, H) => { /* cochera de cuatro puertas, domo de sal y camiones con pala */
     const hw = SV.w / 2, hd = SV.d / 2, W = V3.PiezasServ(E, H); W.plano(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0.07, V3.tint('asfalto', 0.06)); const a = H.R(-hw + 2, 5, 1, hd - 2); E.block(a, H.y0, H.y0 + 7, { fac: 'metal', tint: C(0x5f8fb0), floorH: 7, roof: C(0xd6dde0) }); E.base(a, H.y0); W.caja(-hw + 1.8, 5.2, 0.78, 1.02, 5.7, 6.5, C(0xf09a1e));
     for (let i = 0; i < 4; i++) { const u = -hw + 5 + i * 5; W.caja(u - 1.9, u + 1.9, 0.7, 1, 0, 4.8, C(0xeceee9)); for (let y = 0.9; y < 4.8; y += 0.9) W.caja(u - 1.9, u + 1.9, 0.62, 0.72, y, y + 0.08, GR); }
-    W.cil(12, 7, 5.6, 0, 2.6, V3.tint('concreto', 0)); W.cil(12, 7, 5.9, 2.6, 2.2, C(0x8a5a3a), 4.6); W.cil(12, 7, 4.6, 4.8, 2, C(0x8a5a3a), 2.4); W.cil(12, 7, 2.4, 6.8, 1.1, C(0x8a5a3a), 0.2); W.caja(10.2, 13.8, 1.1, 1.8, 0, 3.4, NE); W.cil(6.4, -5, 2.1, 0.05, 1.5, C(0xf4f4f0), 0.2);
+    W.cil(12, 7, 5.6, 0, 2.6, V3.tint('concreto', 0)); W.cil(12, 7, 5.9, 2.6, 2.2, C(0x8a5a3a), 4.6); W.cil(12, 7, 4.6, 4.8, 2, C(0x8a5a3a), 2.4); W.cil(12, 7, 2.4, 6.8, 1.1, C(0x8a5a3a), 0.2); W.caja(10.2, 13.8, 1.1, 1.8, 0, 3.4, NE); W.cil(6.4, -5, 2.1, 0.05, 1.5, C(V3.PAL.blanco), 0.2);
     for (const u of [-13, -7]) { W.caja(u - 1.2, u + 1.2, -9, -4.2, 1, 3, C(0xf09a1e)); W.caja(u - 1.15, u + 1.15, -12, -9.2, 0.7, 3.1, C(0xf2f0ea)); W.caja(u - 1, u + 1, -12.1, -11.9, 1.9, 2.8, C(0x2b3a4a)); W.caja(u - 1.7, u + 1.7, -13.1, -12.7, 0.15, 1.35, C(0xf09a1e)); W.caja(u - 1.72, u + 1.72, -13.15, -12.65, 0.1, 0.35, NE); W.caja(u - 0.25, u + 0.25, -10.8, -10.4, 3.1, 3.4, C(0xffb020)); for (const v of [-11, -7.4, -5.4]) for (const s of [-1.15, 1.15]) W.caja(u + s - 0.18, u + s + 0.18, v - 0.5, v + 0.5, 0, 1, NE); }
     W.caja(hw - 7, hw - 2, -hd + 3, -hd + 8, 0, 3.4, C(0xdfe3e2)); W.caja(hw - 7.2, hw - 1.8, -hd + 2.8, -hd + 8.2, 3.4, 3.7, C(0x5f8fb0)); W.caja(hw - 5.4, hw - 3.6, -hd + 2.9, -hd + 3.02, 1.2, 2.5, C(0x2b3a4a)); W.arbol(hw - 2, -1, 0.65);
   };

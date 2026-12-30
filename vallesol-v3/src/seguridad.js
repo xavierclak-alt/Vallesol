@@ -3,9 +3,9 @@
   'use strict';
   const V3 = window.V3, S = V3.Servicios, T = THREE, C = (h) => new T.Color(h);
   const pol = (id, n, ic, w, d, costo, mant, cap, min, c, desc, mas) => ({ id, cat: 'se', n, ic, w, d, costo, mant, cob: 'pol', r: min * 45, _cap: cap, _min: min, m: 'civico', c: { fac: 'estuco', pisos: 2, tint: 0xe6e8ea, acento: 0x2a5ea8, tipo: 'policia', ...c }, desc, ...mas });
-  const bom = (id, n, ic, w, d, costo, mant, cap, min, c, desc, mas) => ({ id, cat: 'se', n, ic, w, d, costo, mant, cob: 'bom', r: min * 45, _cap: cap, _min: min, m: 'civico', c: { fac: 'ladrillo', pisos: 2, tint: 0xf0d8cc, acento: 0xc8372d, tipo: 'bomberos', ...c }, desc, ...mas });
+  const bom = (id, n, ic, w, d, costo, mant, cap, min, c, desc, mas) => ({ id, cat: 'se', n, ic, w, d, costo, mant, cob: 'bom', r: min * 45, _cap: cap, _min: min, m: 'civico', c: { fac: 'ladrillo', pisos: 2, tint: 0xf0d8cc, acento: V3.PAL.rojo, tipo: 'bomberos', ...c }, desc, ...mas });
   const LISTA = [
-    pol('caseta', 'Caseta de policía', '👮', 14, 13, 3500, 50, 1200, 2, { pisos: 1, sub: 'caseta', tint: 0xf4f4f0 }, 'Un puesto pequeño con una patrulla. Barata y rápida para un barrio nuevo.', { celdas: 0 }),
+    pol('caseta', 'Caseta de policía', '👮', 14, 13, 3500, 50, 1200, 2, { pisos: 1, sub: 'caseta', tint: V3.PAL.blanco }, 'Un puesto pequeño con una patrulla. Barata y rápida para un barrio nuevo.', { celdas: 0 }),
     pol('transito', 'Policía de tránsito', '🏍️', 36, 26, 16000, 190, 2500, 6, { sub: 'transito', tint: 0xf2ead0, acento: 0xd9a514 }, 'Sus motoristas vigilan las calles: donde llega hay un tercio menos de accidentes.', { celdas: 0 }),
     pol('cuartel', 'Cuartel general de policía', '🛡️', 66, 50, 75000, 720, 20000, 9, { sub: 'cuartel', pisos: 4, fac: 'concreto', tint: 0xdfe4ea, acento: 0x1d3f78 }, 'Mando central con helicóptero y 60 celdas. Atiende a media ciudad y responde lejos.', { celdas: 60 }),
     bom('reten', 'Retén de bomberos', '🧯', 24, 20, 4500, 65, 1500, 2, { pisos: 1, sub: 'reten', ptas: 1 }, 'Un camión y su cochera. Llega enseguida a un barrio pequeño.'),
@@ -24,7 +24,7 @@
 
   /* ---------- lo que distingue a cada edificio (u a lo largo de la calle, v hacia adentro) ---------- */
   function dibuja(sub, { E, P, R, y0, hw, hd, fy, H, ac }) {
-    const cil = (u, v, r, h, k, rt, y) => { const p = P(u, v); E.cyl(p[0], y0 + (y || 0), p[1], r, h, k, rt); }, bx = (a, b, c, d, y, y2, k) => E.box(R(a, b, c, d), y0 + y, y0 + y2, k), met = V3.col('metal'), bl = C(0xf2f2ee), osc = C(0x2b3440), fr = -hd + fy;
+    const cil = (u, v, r, h, k, rt, y) => { const p = P(u, v); E.cyl(p[0], y0 + (y || 0), p[1], r, h, k, rt); }, bx = (a, b, c, d, y, y2, k) => E.box(R(a, b, c, d), y0 + y, y0 + y2, k), met = V3.col('metal'), bl = C(V3.PAL.blanco), osc = C(0x2b3440), fr = -hd + fy;
     if (sub === 'caseta') { bx(-hw + 1.4, hw - 1.4, fr - 1.6, fr + 0.1, 2.7, 2.9, ac); cil(-hw + 2.6, fr + 1.4, 0.35, 0.7, C(0x2f7fe0), 0.3, H + 0.9); cil(hw - 1.6, fr - 2.4, 0.1, 5.4, met); bx(hw - 2.6, hw - 0.6, fr - 2.5, fr - 2.3, 4.2, 5.4, ac); }
     else if (sub === 'transito') {
       for (let i = 0, u = -hw + 2; u < hw - 2.4; u += 1.1, i++) for (const k of [0, 1]) bx(u, u + 1.1, fr - 0.55, fr - 0.4, H - 1.3 + k * 0.6, H - 0.7 + k * 0.6, (i + k) % 2 ? osc : bl); /* ajedrezado */
