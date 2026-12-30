@@ -13,7 +13,7 @@
   const MODELOS = V3.Veh.L.slice(0, 9).concat(V3.Veh.L.filter((m) => m.id === 'moto' || m.id === 'guagua' || m.id === 'triciclo')), KMOTO = 9, KGUA = 10, KTRI = 11, PINTURA = V3.Veh.PINTURA, KBUS = 2, KTAXI = 7, KCAM = 8; /* carrocerías en vehiculos.js; el índice 2 es siempre el autobús */
   const pesos = (w) => { const L = []; MODELOS.forEach((m, i) => { for (let k = w && w[m.id] != null ? w[m.id] : m.p; k > 0; k--) L.push(i); }); return L; };
   const uno = (L) => L[(rnd() * L.length) | 0];
-  const LUZ = [new T.Color(0xff3a2a), new T.Color(0xffb020), new T.Color(0x3cff6a)];
+  const LUZ = [new T.Color(V3.PAL.c_ff3a2a), new T.Color(V3.PAL.c_ffb020), new T.Color(V3.PAL.c_3cff6a)];
 
   /* ---------- utilidades de la red ---------- */
   function samp(ch, s) {
@@ -49,7 +49,7 @@
   class Trafico {
     constructor(j) {
       this.j = j; this.scene = j.scene; this.cars = []; this.peds = []; this.t = 0; this.ref = null; this.cid = 1; this.nodes = new Map(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.on = true; this.dentro = []; this.chB = []; this.cumB = []; this.totB = 0;
-      { const f = V3.flotaLugar(), c = (h) => new T.Color(h); this.flo = { bus: f.bus.map(c), taxi: c(f.taxi), tri: (f.tri || [0x1d1f22]).map(c), n: f.n }; this.peso = pesos(f.w); this.park = this.peso.filter((k) => k !== KTAXI && k !== KCAM && k < KMOTO); } /* vehículos del lugar: callelugar.js */
+      { const f = V3.flotaLugar(), c = (h) => new T.Color(h); this.flo = { bus: f.bus.map(c), taxi: c(f.taxi), tri: (f.tri || [V3.PAL.c_1d1f22]).map(c), n: f.n }; this.peso = pesos(f.w); this.park = this.peso.filter((k) => k !== KTAXI && k !== KCAM && k < KMOTO); } /* vehículos del lugar: callelugar.js */
       this.mod = MODELOS.map((m) => {
         const inst = (hi, n, sinSombra) => { const o = new T.InstancedMesh(V3.Veh.geo(m.id, hi), V3.Veh.mat, n); o.frustumCulled = false; o.count = 0; o.visible = false; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.castShadow = !sinSombra; o.setColorAt(0, PINTURA[0]); this.scene.add(o); return o; };
         return { ...m, n: m.id === 'guagua' ? this.flo.n : m.n, cerca: inst(true, 300), lejos: inst(false, 500), pc: m.p && m.id !== 'moto' && m.id !== 'guagua' && m.id !== 'triciclo' ? inst(true, 260) : null, pl: m.p && m.id !== 'moto' && m.id !== 'guagua' && m.id !== 'triciclo' ? inst(false, 700, true) : null };
@@ -114,7 +114,7 @@
       const J = this.j, c = J.cam.position, hr = (J.hora || 12) | 0, nl = J.edificios.lotes.size + J.servicios.items.length * 7, p = this._pk; this._pt = (this._pt || 0) + dt; if (p && Math.hypot(c.x - p.x, c.y - p.y, c.z - p.z) < 30 && p.hr === hr && (p.nl === nl || this._pt < 2)) { if (this._pv !== V3.Vista.ver) this._aparcaVer(); return; } this._pk = { x: c.x, y: c.y, z: c.z, hr, nl }; this._pt = 0;
       const E = this._est = [], pon = (x, y, z, hx, hz, kind, col) => { const m = this.mod[kind]; if (m && m.pc && (x - c.x) ** 2 + (y - c.y) ** 2 + (z - c.z) ** 2 <= 1e6) E.push([x, y, z, hx, hz, kind, col]); };
       for (const a of this.aparc || []) if (!a.h) pon(...a);
-      const dia = hr >= 8 && hr < 18, plazas = (P, y, oc, id) => { for (let i = 0; i < P.length; i++) { const h = hash(id * 0.37 + i * 3.1, i + 1); if (h > oc) continue; const q = P[i], g = hash(i * 2.3, id) < 0.6 ? 1 : -1, l = Math.hypot(q.nx, q.nz) || 1; pon(q.x, y + (q.dy || 0), q.z, g * q.nx / l, g * q.nz / l, this.park[(hash(id, i * 1.9) * this.park.length) | 0], PINTURA[(hash(i * 4.7, id * 1.3) * PINTURA.length) | 0]); } };
+      const dia = hr >= 8 && hr < 18, plazas = (P, y, oc, id) => { for (let i = 0; i < P.length; i++) { const q = P[i], h = hash(id * 0.37 + i * 3.1, i + 1); if (h > oc && !q.fijo) continue; const g = q.fijo ? 1 : hash(i * 2.3, id) < 0.6 ? 1 : -1, l = Math.hypot(q.nx, q.nz) || 1, kv = q.veh ? MODELOS.findIndex((m) => m.id === q.veh) : -1; pon(q.x, y + (q.dy || 0), q.z, g * q.nx / l, g * q.nz / l, kv >= 0 ? kv : this.park[(hash(id, i * 1.9) * this.park.length) | 0], q.col != null ? new T.Color(q.col) : PINTURA[(hash(i * 4.7, id * 1.3) * PINTURA.length) | 0]); } }; /* plaza con veh/fijo/col: camión de patio o muelle, siempre presente */
       for (const l of J.edificios.lotes.values()) { const P = l.info && l.info.plazas; if (!Array.isArray(P) || !P.length || l.estado !== 'listo') continue; if (Math.abs(l.cx - c.x) + Math.abs(l.cz - c.z) > 1500) continue; plazas(P, (l.y0 || 0) + 0.09, l.zona === 1 ? (dia ? 0.4 : 0.85) : l.zona === 2 ? (hr >= 9 && hr < 21 ? 0.75 : 0.12) : dia ? 0.7 : 0.2, l.id % 9973); }
       for (const it of J.servicios.items) if (it.plazas && it.plazas.length) plazas(it.plazas, it.y0 + (it.def.neg ? 0.32 : 0.1), it.def.neg ? (it.abierto === false ? 0 : (hr >= 8 && hr < 22 ? 0.3 + 0.55 * Math.min(1, it.ocup || 0.4) : 0.08)) : dia ? 0.65 : 0.25, it.uid * 13 + 5);
       this._aparcaVer();

@@ -2,7 +2,7 @@
    No los pone el jugador: aparecen solos donde una vía entra y sale del mapa. Bajan las barreras de los pasos a nivel y respetan a los trenes de las líneas. */
 (function () {
   'use strict';
-  const V3 = window.V3, FUERA = 1700, VEL = 22, COLS = [0x2f6db0, 0xb0413a, 0x3f7a4a, 0x8a5a2a];
+  const V3 = window.V3, FUERA = 1700, VEL = 22, COLS = [V3.PAL.c_2f6db0, V3.PAL.c_b0413a, V3.PAL.c_3f7a4a, V3.PAL.c_8a5a2a];
   const rnd = Math.random, largo = (id) => V3.Veh.X[id].L;
   class TrenPaso {
     constructor(j) { this.j = j; this.g = new THREE.Group(); this.g.name = 'trenesDePaso'; j.scene.add(this.g); this.lineas = []; this.v = ''; this.vias = Object.create(j.transporte); this.vias._lat = (l, s, dir) => dir; /* va siempre por la vía de su derecha */ }
@@ -25,7 +25,7 @@
     _quita(b) { for (const c of b.cars) this.g.remove(c); }
     _nuevo(l, dir) {
       const carga = rnd() < 0.5 + Math.min(0.3, V3.Vecindad.tren() / 800), ids = carga ? ['locomotora', ...Array.from({ length: 6 + (rnd() * 4 | 0) }, () => (rnd() < 0.5 ? 'vagonPlat' : 'furgonCarga'))] : ['locomotora', 'vagon', 'vagon', 'vagon', 'vagon', 'locomotora'], col = COLS[rnd() * COLS.length | 0], ln = ids.map(largo), off = [0]; for (let k = 1; k < ids.length; k++) off.push(off[k - 1] + (ln[k - 1] + ln[k]) / 2 + 1);
-      const cars = ids.map((id, k) => { const m = V3.Veh.suelto(id, id !== 'locomotora' ? col : carga ? 0xd9822b : 0xdadcde, true); if (id !== 'locomotora') m.userData.sinLuz = 1; if (!carga && k === ids.length - 1) { m.userData.inv = 1; m.userData.sinLuz = 1; } m.visible = false; this.g.add(m); return m; });
+      const cars = ids.map((id, k) => { const m = V3.Veh.suelto(id, id !== 'locomotora' ? col : carga ? V3.PAL.c_d9822b : V3.PAL.c_dadcde, true); if (id !== 'locomotora') m.userData.sinLuz = 1; if (!carga && k === ids.length - 1) { m.userData.inv = 1; m.userData.sinLuz = 1; } m.visible = false; this.g.add(m); return m; });
       l.buses.push({ dir, s: dir > 0 ? 0 : l.len, v: VEL, wait: 0, cars, off, ln, mesh: cars[0], fr: ln[0] / 2, ba: off[off.length - 1] + ln[ln.length - 1] / 2, par: 0 });
     }
     /* posición sobre esta ruta de los trenes de las líneas del jugador (se mira cuatro veces por segundo) */

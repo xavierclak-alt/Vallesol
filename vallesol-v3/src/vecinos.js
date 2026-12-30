@@ -4,7 +4,7 @@
   'use strict';
   const T = THREE, V3 = window.V3;
   const LADOS = [{ k: 'N', n: 'Norte', dx: 0, dz: -1 }, { k: 'E', n: 'Este', dx: 1, dz: 0 }, { k: 'S', n: 'Sur', dx: 0, dz: 1 }, { k: 'O', n: 'Oeste', dx: -1, dz: 0 }];
-  const COL = { auto: 0xe0a030, via: 0x4aa8ff, rail: 0xb070e0 };
+  const COL = { auto: V3.PAL.c_e0a030, via: V3.PAL.c_4aa8ff, rail: V3.PAL.c_b070e0 };
   class Vecinos {
     constructor(j) { this.j = j; this.g = new T.Group(); this.g.name = 'vecinos'; j.scene.add(this.g); this.con = []; this.t = 99; this.cuenta = {}; this.ingreso = 0; this.factor = 0; }
     /* ¿existe una parcela de la región al otro lado? (la región es RN×RN parcelas) */

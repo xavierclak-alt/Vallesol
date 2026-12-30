@@ -7,6 +7,29 @@ Todas las imágenes son capturas del propio juego.
 
 Nueva región de 9 mapas (las 81 parcelas) con nombres inventados: Isla Mayor Centro, Altos del Norte, Puerto Sur, Costa Este, Ribera Oeste y más. Se arma con las mismas reglas del jugador: las calles pasan por el trazador de vías, las cuadras se llenan con «Cuadra entera» y los estilos de manzana del panel, y los edificios crecen con el simulador (pide avenidas de 4 carriles para torres y servicios cerca). Se abre desde la pantalla de inicio, en «Isla Mayor (como Nueva York)». También se aceleró la herramienta de lotes en ciudades grandes.
 
+## 30 de diciembre de 2026 · Más objetos en el catálogo común
+Fuente, glorieta, pérgola, quiosco y monumento también salen del catálogo, y las plazas de cada región usan la misma fuente y el mismo monumento que los parques.
+Hidrante, buzón, bolardo, marquesina de bus, mesa de pícnic, barras de gimnasio y baños públicos también salen de `props.js` (hechos por código con medidas reales, porque no hay modelos libres buenos). Se ven igual en calles y parques.
+
+## 30 de diciembre de 2026 · Bancas, farolas, papeleras, columpios y toboganes unificados
+Cada objeto suelto tiene ahora un solo modelo, que se ve igual en calles, parques, campus, plazas y estaciones. Columpio, tobogán, banca y papelera vienen de modelos libres (CC0) aligerados; las farolas se arman con piezas comunes. Todo está en un catálogo (`props.js`) y no quedan copias sueltas de estos objetos en otros archivos.
+
+![Parque con columpios, tobogán, bancas y farola](img/props-parque.png)
+
+## 30 de diciembre de 2026 · Parques: suelo parejo y objetos con forma real
+En las cuestas el terreno asomaba sobre el césped del parque y dejaba franjas de tierra sin pasto. Ahora el suelo se nivela un tramo más allá del borde, así que el césped cubre todo el contorno. Además, la fuente (dos tazas, chorros y cascada), la banca, la farola, la papelera, la mesa de pícnic, los juegos infantiles (columpios con cadenas, tobogán curvo con escalera, balancín, caballito), el monumento, la glorieta, la pérgola, las flores, el seto, el estanque y el quiosco tienen formas curvas y detalle en lugar de bloques.
+
+![Fuente, banca, mesa, juegos y monumento](img/parque-objetos-1.jpg)
+
+![Glorieta, pérgola, flores, estanque, quiosco y seto](img/parque-objetos-2.jpg)
+
+## 30 de diciembre de 2026 · Todo usa los mismos vehículos
+Los autos de los parqueos, los camiones de los muelles, la industria, el puerto, el centro de correo, las obras y los repartos de las tiendas ya no son cajas sueltas: son los vehículos del juego (los mismos del tráfico). Los parqueos del campus y del puerto se llenan con los autos de siempre. Los aviones del aeropuerto, el helicóptero de las torres y el buque del puerto son ahora modelos nuevos de la misma familia (con la misma pintura y materiales). Además, el blanco, el asfalto, el vidrio azul y el rojo de muchos servicios salen de la paleta común.
+
+![Aviones del aeropuerto con los modelos nuevos](img/aviones-del-juego.jpg)
+
+![Camiones del juego en los muelles del correo](img/camiones-muelle-correo.jpg)
+
 ## 29 de diciembre de 2026 · Peatones más realistas
 Los peatones usan ahora un cuerpo humano real (CC0, de Quaternius) aligerado: proporciones realistas, pasos de verdad y ropa moderna que cambia de color por persona.
 
@@ -16,6 +39,9 @@ Los peatones ya no son cajas: tienen cuerpo redondeado con cabeza, cuello, hombr
 
 ![Multitud de peatones: modelos cerca y figuras planas lejos](img/peatones-multitud.jpg)
 ![Peatones en un cruce](img/peatones-calle.jpg)
+
+## 30 de diciembre de 2026 · Aeródromo, embarcadero y polideportivo con los sistemas comunes
+Los autos de los parqueos ya no son cajas: el parqueo es el mismo de los demás edificios (rayas y plazas donde la simulación aparca autos reales según la hora). Los aviones son un modelo nuevo del catálogo de vehículos (**avioneta** de ala alta con hélice), y camiones, bomberos y furgonetas salen del mismo catálogo que el tráfico. Cualquier edificio puede ahora poner vehículos fijos con esos modelos.
 
 ## 29 de diciembre de 2026 · Aeródromo y embarcadero: servicios en varios tamaños
 El aeropuerto deja de ser de un solo tamaño. El **aeródromo** (150×90 m) es el pequeño: pista de 23 m, terminal de dos pisos con marquesina, torre de 25 m, hangar abovedado, tres avionetas de hélice, estacionamiento y vehículos de tierra. Es el que se regala al empezar y se puede comprar desde el principio. El grande pasa a llamarse **Aeropuerto internacional**.

@@ -104,7 +104,7 @@
       const U = V3.UR, cam = j.cam; cam.updateMatrixWorld(); const inv = cam.matrixWorldInverse;
       U.uUpV.value.set(0, 1, 0).transformDirection(inv); U.uSunV.value.copy(j.sun.position).sub(j.sun.target.position).normalize().transformDirection(inv);
       U.uSunC.value.copy(j.sun.color).multiplyScalar(Math.min(1.2, j.sun.intensity / 2.4));
-      const h = j.scene.background; U.uSkyH.value.copy(h); U.uSkyT.value.setHex(0x5f9ee6).lerp(h, 1 - day * 0.8).multiplyScalar(0.55 + 0.45 * day); U.uDia.value = 0.15 + 0.85 * day;
+      const h = j.scene.background; U.uSkyH.value.copy(h); U.uSkyT.value.setHex(V3.PAL.c_5f9ee6).lerp(h, 1 - day * 0.8).multiplyScalar(0.55 + 0.45 * day); U.uDia.value = 0.15 + 0.85 * day;
     },
     panel(j) {
       let el = $('calidad'); if (el) { el.remove(); return; } el = document.createElement('div'); el.id = 'calidad';
