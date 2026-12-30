@@ -76,10 +76,10 @@
     /* corte 3D: cortina translucente entre la vía y el terreno + un asa esférica con estaca en cada nodo */
     const cp = [], ci = [], m = j.mundo; pts.forEach((q, i) => { const t = m.heightAt(q.x, q.z); cp.push(q.x, q.y, q.z, q.x, t, q.z); if (i) { const a = (i - 1) * 2; ci.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } });
     const cg = new T.BufferGeometry(); cg.setAttribute('position', new T.Float32BufferAttribute(cp, 3)); cg.setIndex(ci);
-    const cur = new T.Mesh(cg, new T.MeshBasicMaterial({ color: 0x4cc9f0, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false })); cur.renderOrder = 98; cur.frustumCulled = false; linea.add(cur);
+    const cur = new T.Mesh(cg, new T.MeshBasicMaterial({ color: V3.PAL.c_4cc9f0, transparent: true, opacity: 0.22, side: T.DoubleSide, depthWrite: false })); cur.renderOrder = 98; cur.frustumCulled = false; linea.add(cur);
     asas = []; p.nodos.forEach((n, k) => { const q = pts[n.i], t = m.heightAt(q.x, q.z), y = drag && drag.k === k && drag.y != null ? drag.y : q.y;
-      const h = new T.Mesh(new T.SphereGeometry(1.7, 14, 10), new T.MeshBasicMaterial({ color: n.id === st.sel ? 0xffd166 : n.cota != null ? 0x4cc9f0 : 0xff6b6b, depthTest: false })); h.position.set(q.x, y + 1.6, q.z); h.renderOrder = 100; linea.add(h); asas.push({ k, m: h });
-      const eg = new T.BufferGeometry().setFromPoints([new T.Vector3(q.x, t, q.z), new T.Vector3(q.x, y + 1.6, q.z)]); const e = new T.Line(eg, new T.LineBasicMaterial({ color: 0xffffff, depthTest: false })); e.renderOrder = 99; e.frustumCulled = false; linea.add(e); });
+      const h = new T.Mesh(new T.SphereGeometry(1.7, 14, 10), new T.MeshBasicMaterial({ color: n.id === st.sel ? V3.PAL.c_ffd166 : n.cota != null ? V3.PAL.c_4cc9f0 : V3.PAL.c_ff6b6b, depthTest: false })); h.position.set(q.x, y + 1.6, q.z); h.renderOrder = 100; linea.add(h); asas.push({ k, m: h });
+      const eg = new T.BufferGeometry().setFromPoints([new T.Vector3(q.x, t, q.z), new T.Vector3(q.x, y + 1.6, q.z)]); const e = new T.Line(eg, new T.LineBasicMaterial({ color: V3.PAL.c_ffffff, depthTest: false })); e.renderOrder = 99; e.frustumCulled = false; linea.add(e); });
   }
   /* arrastre en 3D: se toca un asa y se sube o baja; la altura sale de un plano vertical que mira a la cámara */
   function pantalla(v) { const j = J(), q = v.clone().project(j.cam); return { x: (q.x + 1) / 2 * innerWidth, y: (1 - q.y) / 2 * innerHeight }; }

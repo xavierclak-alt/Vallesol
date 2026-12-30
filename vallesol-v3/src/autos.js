@@ -13,7 +13,7 @@
   const MODELOS = V3.Veh.L.slice(0, 9).concat(V3.Veh.L.filter((m) => m.id === 'moto' || m.id === 'guagua' || m.id === 'triciclo')), KMOTO = 9, KGUA = 10, KTRI = 11, PINTURA = V3.Veh.PINTURA, KBUS = 2, KTAXI = 7, KCAM = 8; /* carrocerías en vehiculos.js; el índice 2 es siempre el autobús */
   const pesos = (w) => { const L = []; MODELOS.forEach((m, i) => { for (let k = w && w[m.id] != null ? w[m.id] : m.p; k > 0; k--) L.push(i); }); return L; };
   const uno = (L) => L[(rnd() * L.length) | 0];
-  const LUZ = [new T.Color(0xff3a2a), new T.Color(0xffb020), new T.Color(0x3cff6a)];
+  const LUZ = [new T.Color(V3.PAL.c_ff3a2a), new T.Color(V3.PAL.c_ffb020), new T.Color(V3.PAL.c_3cff6a)];
 
   /* ---------- utilidades de la red ---------- */
   function samp(ch, s) {
@@ -49,7 +49,7 @@
   class Trafico {
     constructor(j) {
       this.j = j; this.scene = j.scene; this.cars = []; this.peds = []; this.t = 0; this.ref = null; this.cid = 1; this.nodes = new Map(); this.chV = []; this.chP = []; this.totV = 0; this.totP = 0; this.on = true; this.dentro = []; this.chB = []; this.cumB = []; this.totB = 0;
-      { const f = V3.flotaLugar(), c = (h) => new T.Color(h); this.flo = { bus: f.bus.map(c), taxi: c(f.taxi), tri: (f.tri || [0x1d1f22]).map(c), n: f.n }; this.peso = pesos(f.w); this.park = this.peso.filter((k) => k !== KTAXI && k !== KCAM && k < KMOTO); } /* vehículos del lugar: callelugar.js */
+      { const f = V3.flotaLugar(), c = (h) => new T.Color(h); this.flo = { bus: f.bus.map(c), taxi: c(f.taxi), tri: (f.tri || [V3.PAL.c_1d1f22]).map(c), n: f.n }; this.peso = pesos(f.w); this.park = this.peso.filter((k) => k !== KTAXI && k !== KCAM && k < KMOTO); } /* vehículos del lugar: callelugar.js */
       this.mod = MODELOS.map((m) => {
         const inst = (hi, n, sinSombra) => { const o = new T.InstancedMesh(V3.Veh.geo(m.id, hi), V3.Veh.mat, n); o.frustumCulled = false; o.count = 0; o.visible = false; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.castShadow = !sinSombra; o.setColorAt(0, PINTURA[0]); this.scene.add(o); return o; };
         return { ...m, n: m.id === 'guagua' ? this.flo.n : m.n, cerca: inst(true, 300), lejos: inst(false, 500), pc: m.p && m.id !== 'moto' && m.id !== 'guagua' && m.id !== 'triciclo' ? inst(true, 260) : null, pl: m.p && m.id !== 'moto' && m.id !== 'guagua' && m.id !== 'triciclo' ? inst(false, 700, true) : null };

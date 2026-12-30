@@ -7,12 +7,12 @@
   const A = { it: [], humo: null, t: 0, em: [] };
   const mat = (c, o) => new T.MeshLambertMaterial(Object.assign({ color: c }, o || {}));
   const basic = (c, o) => new T.MeshBasicMaterial(Object.assign({ color: c }, o || {}));
-  const M = { blanco: mat(V3.PAL.blanco), gris: mat(0x9aa3ab), oscuro: mat(0x2a2e32), rojoLuz: basic(0xff2a1a), verdeLuz: basic(0x35e070), ambarLuz: basic(0xffb030) };
+  const M = { blanco: mat(V3.PAL.blanco), gris: mat(V3.PAL.c_9aa3ab), oscuro: mat(V3.PAL.c_2a2e32), rojoLuz: basic(V3.PAL.c_ff2a1a), verdeLuz: basic(V3.PAL.c_35e070), ambarLuz: basic(V3.PAL.c_ffb030) };
   const mesh = (geo, m, sombra) => { const o = new T.Mesh(geo, m); o.castShadow = !!sombra; return o; };
   /* vuelve a crear el humo si la escena se limpió */
   function asegurarHumo(J) {
     if (A.humo && A.humo.parent) return;
-    A.humo = new T.InstancedMesh(new T.SphereGeometry(1, 6, 4), new T.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }), 700);
+    A.humo = new T.InstancedMesh(new T.SphereGeometry(1, 6, 4), new T.MeshLambertMaterial({ color: V3.PAL.c_ffffff, transparent: true, opacity: 0.55, depthWrite: false }), 700);
     A.humo.frustumCulled = false; A.humo.count = 0; J.scene.add(A.humo);
   }
   Object.assign(A, {
@@ -38,7 +38,7 @@
         for (let i = 0; i < filas; i++) { const v = -hd + 6 + i * 5.5, a = W(-hw + 3, v), b = W(hw - 3, v), c = W(hw - 3, v + 3.2), d = W(-hw + 3, v + 3.2), o = pos.length / 3;
           pos.push(a[0], y0 + 0.74, a[1], b[0], y0 + 0.74, b[1], c[0], y0 + 2.44, c[1], d[0], y0 + 2.44, d[1]); idx.push(o, o + 1, o + 2, o, o + 2, o + 3, o, o + 2, o + 1, o, o + 3, o + 2); }
         const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(pos), 3)); g.setIndex(idx);
-        const mt = new T.MeshBasicMaterial({ color: 0xfff1c8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide, fog: false });
+        const mt = new T.MeshBasicMaterial({ color: V3.PAL.c_fff1c8, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: T.DoubleSide, fog: false });
         const me = new T.Mesh(g, mt); me.frustumCulled = false; it.group.add(me);
         /* normal del panel: inclinado 28° hacia el frente (-v) */
         const th = Math.atan2(1.7, 3.2), nl = [0, Math.cos(th), -Math.sin(th)], vw = [-sn, cs], nrm = new T.Vector3(vw[0] * nl[2], nl[1], vw[1] * nl[2]).normalize(), c0 = W(0, 0), cen = new T.Vector3(c0[0], y0 + 1.6, c0[1]), L = new T.Vector3(), Vv = new T.Vector3(), Rr = new T.Vector3();
@@ -47,16 +47,16 @@
           mt.opacity = Math.min(0.9, 0.16 * dia * Math.max(0, nl2) + brillo * 0.9 * dia); });
       } else if (m === 'termica' || m === 'nuclear') {
         const t = def.t;
-        if (m === 'termica') for (let i = 0; i < t.chim; i++) { const u = -hw * 0.55 + (i + 0.5) * (hw * 1.1 / t.chim), v = hd - 7, p = W(u, v); A.em.push({ rec, x: p[0], y: y0 + 43, z: p[1], vy: 3.2, color: t.pila ? 0x4a4a4e : 0xd8d8d4, r0: 1.5, tasa: 1 }); const l = ancla(u, v, y0 + 43.6), lz = mesh(new T.SphereGeometry(0.35, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = Math.sin(tt * 2.4 + i * 1.7) > 0.3; }); }
-        else for (const u of [-hw * 0.45, hw * 0.05]) { const p = W(u, hd - 15); A.em.push({ rec, x: p[0], y: y0 + 47, z: p[1], vy: 2.4, color: 0xf6f6f6, r0: 5.5, tasa: 1.4 }); }
-      } else if (m === 'inciner') { const p = W(22.5, hd - 8); A.em.push({ rec, x: p[0], y: y0 + 55, z: p[1], vy: 3, color: 0xc4c4be, r0: 1.7, tasa: 1 }); const l = ancla(22.5, hd - 8, y0 + 54.6), lz = mesh(new T.SphereGeometry(0.4, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = Math.sin(tt * 2.4) > 0.3; });
-      } else if (m === 'geoter') { for (let i = 0; i < 3; i++) { const p = W(5.6 + i * 6.6, (6 + hd - 3) / 2); A.em.push({ rec, x: p[0], y: y0 + 8.4, z: p[1], vy: 1.9, color: 0xf6f6f6, r0: 2.2, tasa: 1.2 }); } for (const [u, v] of [[-hw + 6, 3], [-hw + 15, hd - 6]]) { const p = W(u, v); A.em.push({ rec, x: p[0], y: y0 + 3.4, z: p[1], vy: 1.4, color: 0xf6f6f6, r0: 0.7, tasa: 1.8 }); }
+        if (m === 'termica') for (let i = 0; i < t.chim; i++) { const u = -hw * 0.55 + (i + 0.5) * (hw * 1.1 / t.chim), v = hd - 7, p = W(u, v); A.em.push({ rec, x: p[0], y: y0 + 43, z: p[1], vy: 3.2, color: t.pila ? V3.PAL.c_4a4a4e : V3.PAL.c_d8d8d4, r0: 1.5, tasa: 1 }); const l = ancla(u, v, y0 + 43.6), lz = mesh(new T.SphereGeometry(0.35, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = Math.sin(tt * 2.4 + i * 1.7) > 0.3; }); }
+        else for (const u of [-hw * 0.45, hw * 0.05]) { const p = W(u, hd - 15); A.em.push({ rec, x: p[0], y: y0 + 47, z: p[1], vy: 2.4, color: V3.PAL.c_f6f6f6, r0: 5.5, tasa: 1.4 }); }
+      } else if (m === 'inciner') { const p = W(22.5, hd - 8); A.em.push({ rec, x: p[0], y: y0 + 55, z: p[1], vy: 3, color: V3.PAL.c_c4c4be, r0: 1.7, tasa: 1 }); const l = ancla(22.5, hd - 8, y0 + 54.6), lz = mesh(new T.SphereGeometry(0.4, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = Math.sin(tt * 2.4) > 0.3; });
+      } else if (m === 'geoter') { for (let i = 0; i < 3; i++) { const p = W(5.6 + i * 6.6, (6 + hd - 3) / 2); A.em.push({ rec, x: p[0], y: y0 + 8.4, z: p[1], vy: 1.9, color: V3.PAL.c_f6f6f6, r0: 2.2, tasa: 1.2 }); } for (const [u, v] of [[-hw + 6, 3], [-hw + 15, hd - 6]]) { const p = W(u, v); A.em.push({ rec, x: p[0], y: y0 + 3.4, z: p[1], vy: 1.4, color: V3.PAL.c_f6f6f6, r0: 0.7, tasa: 1.8 }); }
       } else if (m === 'represa' && it.L) { /* agua que cae por las compuertas y espuma que avanza río abajo */
-        const n = Math.max(1, Math.round(it.L / 13)), paso = it.L / n, wl = V3.CFG.WL, ma = new T.MeshLambertMaterial({ color: 0xd8ecf2, transparent: true, opacity: 0.85, side: T.DoubleSide }), me = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false });
+        const n = Math.max(1, Math.round(it.L / 13)), paso = it.L / n, wl = V3.CFG.WL, ma = new T.MeshLambertMaterial({ color: V3.PAL.c_d8ecf2, transparent: true, opacity: 0.85, side: T.DoubleSide }), me = new T.MeshBasicMaterial({ color: V3.PAL.c_ffffff, transparent: true, opacity: 0.5, depthWrite: false });
         for (let i = 0; i < n; i++) { const v = hd + (i + 0.5) * paso, g = ancla(14, v, wl), an = paso - 2.6, c = mesh(new T.PlaneGeometry(an, 4.6, 1, 1), ma); c.rotation.set(0, Math.PI / 2, 0); c.rotation.order = 'YXZ'; c.rotation.x = -0.95; c.position.set(2.1, 1.35, 0); g.add(c);
           const es = []; for (let k = 0; k < 5; k++) { const o = mesh(new T.CircleGeometry(1.5, 8), me); o.rotation.x = -Math.PI / 2; g.add(o); es.push([o, k / 5, (((i * 7 + k * 5) % 9) / 9 - 0.5) * an * 0.8]); } rec.tareas.push((tt) => { c.position.y = 1.35 + 0.06 * Math.sin(tt * 9 + i); for (const [o, f, z] of es) { const q = (tt * 0.16 + f) % 1; o.position.set(4 + q * 26, 0.12, z); const e = (0.7 + q * 1.5) * (1 - V3.smoothstep(0.55, 1, q)); o.scale.setScalar(Math.max(0.01, e)); } }); }
-      } else if (m === 'correo') { for (let i = 0; i < 2; i++) { const g = ancla(hw - 5, -1 - i * 0 + (i ? 8 : -5), y0 + 0.1), c = V3.Veh.suelto('furgon', 0xf0bd1e); c.rotation.y = i ? 0 : Math.PI; g.add(c); }
-      } else if (m === 'calor') { for (const u of [-hw + 8, -hw + 15]) { const p = W(u, hd - 6); A.em.push({ rec, x: p[0], y: y0 + 30.2, z: p[1], vy: 2.4, color: 0xf2f2f0, r0: 1.3, tasa: 1 }); }
+      } else if (m === 'correo') { for (let i = 0; i < 2; i++) { const g = ancla(hw - 5, -1 - i * 0 + (i ? 8 : -5), y0 + 0.1), c = V3.Veh.suelto('furgon', V3.PAL.c_f0bd1e); c.rotation.y = i ? 0 : Math.PI; g.add(c); }
+      } else if (m === 'calor') { for (const u of [-hw + 8, -hw + 15]) { const p = W(u, hd - 6); A.em.push({ rec, x: p[0], y: y0 + 30.2, z: p[1], vy: 2.4, color: V3.PAL.c_f2f2f0, r0: 1.3, tasa: 1 }); }
       } else if (m === 'sirena') { const l = ancla(0, 0, y0 + 23.6), lz = mesh(new T.SphereGeometry(0.45, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { const on = V3.Des.act.length || V3.Des.alarma(); lz.visible = on ? (tt % 0.6) < 0.3 : (tt % 3) < 0.3; });
       } else if (m === 'antena') { const l = ancla(0, 1.5, y0 + 49.6), lz = mesh(new T.SphereGeometry(0.4, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = (tt % 1.6) < 0.5; });
       } else if (m === 'depuradora') {
@@ -69,23 +69,23 @@
         const l = ancla(0, 0, y0 + 27.4), lz = mesh(new T.SphereGeometry(0.45, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = (tt % 1.6) < 0.5; });
       }
       if (m === 'cultural' && def.c && def.c.tipo === 'puerto' && !def.c.sub) { /* un buque llega, atraca, descarga y zarpa (ciclo de 2 min); las grúas mueven el carro sobre el buque */
-        const vc = hd - 7.8, cu = -hw * 0.12, g = ancla(0, vc, y0), nave = new T.Group(); g.add(nave); const cols = [0xc0392b, 0x2a6fb0, 0xe0a030, 0x2e8a5a, 0xe8e4da, 0x7a3a8a, 0x3a4a5a];
+        const vc = hd - 7.8, cu = -hw * 0.12, g = ancla(0, vc, y0), nave = new T.Group(); g.add(nave); const cols = [V3.PAL.c_c0392b, V3.PAL.c_2a6fb0, V3.PAL.c_e0a030, V3.PAL.c_2e8a5a, V3.PAL.c_e8e4da, V3.PAL.c_7a3a8a, V3.PAL.c_3a4a5a];
         const bx = (w, h, d, x, y, z, c) => { const o = mesh(new T.BoxGeometry(w, h, d), mat(c), true); o.position.set(x, y, z); nave.add(o); return o; };
         { const bq = V3.Veh.suelto('buque'); bq.rotation.y = -Math.PI / 2; bq.position.y = -3.3; nave.add(bq); } /* casco, puente y chimenea: buque de V3.Veh (proa hacia -x) */
         for (let u = -52; u < 36; u += 6.4) for (let v = -4.4; v <= 4.4; v += 3) { const n = 1 + (Math.abs((u | 0) + Math.round(v) + 90) % 3); for (let l = 0; l < n; l++) bx(6, 2.6, 2.8, u, 4.4 + l * 2.6, v, cols[Math.abs(((u | 0) >> 1) + Math.round(v) + l + 20) % cols.length]); }
-        const trol = [-hw * 0.5, hw * 0.1, hw * 0.55].map((u) => { const o = mesh(new T.BoxGeometry(2.4, 2, 3), mat(0x3a4048), true), c = mesh(new T.BoxGeometry(0.3, 3, 0.3), mat(0x3a4048)); g.add(o); o.add(c); c.position.y = -2.4; o.userData.u = u; return o; });
+        const trol = [-hw * 0.5, hw * 0.1, hw * 0.55].map((u) => { const o = mesh(new T.BoxGeometry(2.4, 2, 3), mat(V3.PAL.c_3a4048), true), c = mesh(new T.BoxGeometry(0.3, 3, 0.3), mat(V3.PAL.c_3a4048)); g.add(o); o.add(c); c.position.y = -2.4; o.userData.u = u; return o; });
         rec.tareas.push((tt) => { const c = (tt % 120) / 120, uB = cu, uF = hw + 90; let u; if (c < 0.22) { const k = c / 0.22; u = uB + (uF - uB) * (1 - k) * (1 - k); } else if (c < 0.84) u = uB; else { const k = (c - 0.84) / 0.16; u = uB + (uF - uB) * k * k; } nave.position.set(u, 0, 0); nave.visible = true;
           const at = c >= 0.22 && c < 0.84; trol.forEach((o, i) => { o.position.set(o.userData.u, 24.1, (hd - 17 + (at ? 4 + 8 * (0.5 + 0.5 * Math.sin(tt * 0.5 + i * 2)) : 2)) - vc); }); });
       }
       if (m === 'cultural' && def.c && def.c.tipo === 'aeropuerto') { /* un avión despega y otro aterriza por la pista, cada minuto (+ baliza roja en la torre) */
         const vr = hd - 26, u0 = -hw + 24, u1 = hw - 24, g = ancla(0, vr, y0 + 0.2), av = new T.Group(); g.add(av);
-        const peq = def.c.sub === 'peq', vh = V3.Veh.suelto(peq ? 'avioneta' : 'jet', peq ? 0x2a5aa0 : [0x2a5aa0, V3.PAL.rojo, 0x2e8a5a][(def.c.k || 0) % 3]); vh.rotation.y = Math.PI / 2; av.add(vh); /* aeronaves de V3.Veh, no cajas propias */
+        const peq = def.c.sub === 'peq', vh = V3.Veh.suelto(peq ? 'avioneta' : 'jet', peq ? V3.PAL.c_2a5aa0 : [V3.PAL.c_2a5aa0, V3.PAL.rojo, V3.PAL.c_2e8a5a][(def.c.k || 0) % 3]); vh.rotation.y = Math.PI / 2; av.add(vh); /* aeronaves de V3.Veh, no cajas propias */
         const luz = mesh(new T.SphereGeometry(0.5, 6, 4), M.rojoLuz); luz.position.set(0, 5.6, 0); av.add(luz); av.scale.setScalar(peq ? 1 : 1.1);
         rec.tareas.push((tt) => { const c = (tt % 60) / 60; let u, y, vis = true; if (c < 0.42) { const k = c / 0.42; u = u0 + (u1 - u0) * k * k * 1.05; y = k > 0.62 ? (k - 0.62) * (k - 0.62) * 260 : 0; av.rotation.z = k > 0.62 ? 0.18 : 0; } else if (c > 0.55 && c < 0.97) { const k = (c - 0.55) / 0.42; u = u1 - (u1 - u0) * (1 - (1 - k) * (1 - k)) * 0.95 + 60 * (1 - k); y = Math.max(0, (1 - k * 1.6)) * 38; av.rotation.z = y > 0 ? -0.08 : 0; av.rotation.y = Math.PI; } else vis = false; if (c <= 0.42) av.rotation.y = 0; av.visible = vis; if (vis) av.position.set(u, y + 1.6, 0); luz.visible = (tt % 1.4) < 0.4; });
       }
       if (m === 'civico' || m === 'ayuntamiento' || (m === 'cultural' && def.c && def.c.flag != null)) { /* bandera al viento */
         const g = ancla(hw - 2.5, -hd + 2.5, y0), mastil = mesh(new T.CylinderGeometry(0.1, 0.13, 14, 6), M.gris, true); mastil.position.y = 7; g.add(mastil);
-        const geo = new T.PlaneGeometry(3.2, 1.9, 8, 1), cols = { escuela: 0x3a6fc0, universidad: 0x7a2a3a, hospital: 0xf0f0f0, policia: 0x1a3a7a, bomberos: V3.PAL.rojo }, tipo = def.c && def.c.tipo, bn = mesh(geo, basic(cols[tipo] || (def.c && def.c.flag) || (m === 'ayuntamiento' ? 0xe0b030 : 0xd04a3a), { side: T.DoubleSide })); bn.position.set(1.7, 12.9, 0); g.add(bn);
+        const geo = new T.PlaneGeometry(3.2, 1.9, 8, 1), cols = { escuela: V3.PAL.c_3a6fc0, universidad: V3.PAL.c_7a2a3a, hospital: V3.PAL.c_f0f0f0, policia: V3.PAL.c_1a3a7a, bomberos: V3.PAL.rojo }, tipo = def.c && def.c.tipo, bn = mesh(geo, basic(cols[tipo] || (def.c && def.c.flag) || (m === 'ayuntamiento' ? V3.PAL.c_e0b030 : V3.PAL.c_d04a3a), { side: T.DoubleSide })); bn.position.set(1.7, 12.9, 0); g.add(bn);
         const p0 = geo.attributes.position, base = Float32Array.from(p0.array);
         rec.tareas.push((tt, dt, V) => { for (let i = 0; i < p0.count; i++) { const x = base[i * 3], k = (x + 1.6) / 3.2; p0.array[i * 3 + 2] = Math.sin(x * 2.2 - tt * 4.5) * 0.38 * k; p0.array[i * 3 + 1] = base[i * 3 + 1] - k * 0.12 * Math.sin(tt * 3.1 + x); } p0.needsUpdate = true; g.rotation.y = -it.rot + Math.sin(tt * 0.4) * 0.25 + V.dirViento; });
       }

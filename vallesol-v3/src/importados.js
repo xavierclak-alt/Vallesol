@@ -272,23 +272,23 @@
     const cu = V3.col, tint = V3.tint;
     if (mod.suelo) E.flat(R(-W / 2, W / 2, -Dd / 2, Dd / 2), y0 + 0.03, mod.suelo === 'cesped' ? tint('hojaClara', -0.1) : tint('concreto', -0.05));
     if (st) { /* parqueo delante: asfalto, rayas, plazas y una senda peatonal hasta la puerta */
-      const rayas = (u0, u1, v0, v1) => { const a = P2(u0, v0), b = P2(u1, v0), c = P2(u1, v1), d = P2(u0, v1), y = y0 + 0.09; mb.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], new T.Color(0xf2f2ee), 1, 1); };
+      const rayas = (u0, u1, v0, v1) => { const a = P2(u0, v0), b = P2(u1, v0), c = P2(u1, v1), d = P2(u0, v1), y = y0 + 0.09; mb.quad([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], [d[0], y, d[1]], new T.Color(V3.PAL.c_f2f2ee), 1, 1); };
       E.flat(R(-W / 2 + 0.4, W / 2 - 0.4, -Dd / 2, -Dd / 2 + st - 0.4), y0 + 0.06, cu('asfalto'));
       const cs = Math.cos(SV.rot), sn = Math.sin(SV.rot), tu = [cs, sn], nv = [-sn, cs], filas = mod.park === 2 ? [-Dd / 2, -Dd / 2 + 11] : [-Dd / 2]; if (E.info) E.info.plazas = E.info.plazas || []; const PL = E.info ? E.info.plazas : [];
       const ug = mod.gar ? -mod.gar.u : null; for (const v0 of filas) for (let u = -W / 2 + 3; u < W / 2 - 3; u += 2.6) { if (Math.abs(u + 1.3) < 2.4 || (ug != null && Math.abs(u + 1.3 - ug) < 4.2)) continue; rayas(u - 0.06, u + 0.06, v0, v0 + 5); const p = P2(u + 1.3, v0 + 2.5); PL.push({ x: p[0], z: p[1], tx: tu[0], tz: tu[1], nx: nv[0], nz: nv[1] }); }
       E.flat(R(-1.6, 1.6, -Dd / 2, -Dd / 2 + st), y0 + 0.08, tint('concreto', 0.12));
     }
     if (ba || la) { /* calles de servicio: detrás del edificio y por su lado, con eje amarillo */
-      const asf = cu('asfalto'), am2 = new T.Color(0xe8c33a), y = y0 + 0.09, rr = (u0, u1, v0, v1) => { const a = P2(u0, v0), b = P2(u1, v0), c = P2(u1, v1), d = P2(u0, v1); mb.quad([a[0], y + 0.02, a[1]], [b[0], y + 0.02, b[1]], [c[0], y + 0.02, c[1]], [d[0], y + 0.02, d[1]], am2, 1, 1); };
+      const asf = cu('asfalto'), am2 = new T.Color(V3.PAL.c_e8c33a), y = y0 + 0.09, rr = (u0, u1, v0, v1) => { const a = P2(u0, v0), b = P2(u1, v0), c = P2(u1, v1), d = P2(u0, v1); mb.quad([a[0], y + 0.02, a[1]], [b[0], y + 0.02, b[1]], [c[0], y + 0.02, c[1]], [d[0], y + 0.02, d[1]], am2, 1, 1); };
       if (ba) { E.flat(R(-W / 2, W / 2, Dd / 2 - ba, Dd / 2), y0 + 0.1, asf); for (let u = -W / 2 + 2; u < W / 2 - la - 3; u += 4) rr(u, u + 2, Dd / 2 - ba / 2 - 0.08, Dd / 2 - ba / 2 + 0.08); }
       if (la) { E.flat(R(W / 2 - la, W / 2, -Dd / 2, Dd / 2), y0 + 0.1, asf); for (let v = -Dd / 2 + 2; v < Dd / 2 - 3; v += 4) rr(W / 2 - la / 2 - 0.08, W / 2 - la / 2 + 0.08, v, v + 2); }
     }
     if (mod.gar) { /* entrada al garaje del modelo: carril de dos sentidos desde la calle hasta su puerta, y autos en cada nivel */
       const g = mod.gar, ul = -g.u + uo, vp = -g.w + vo, y = y0 + 0.09, a0 = -Dd / 2, rn = (u0, u1, v0, v1, c) => { const a = P2(u0, v0), b = P2(u1, v0), cc = P2(u1, v1), d = P2(u0, v1); mb.quad([a[0], y + 0.02, a[1]], [b[0], y + 0.02, b[1]], [cc[0], y + 0.02, cc[1]], [d[0], y + 0.02, d[1]], c, 1, 1); };
       E.flat(R(ul - 3.2, ul + 3.2, a0, vp), y0 + 0.1, cu('asfalto'));
-      if (la && ul + 3.2 < W / 2 - la) { E.flat(R(ul + 3.2, W / 2 - la, vp - 9, vp - 3.5), y0 + 0.1, cu('asfalto')); for (let u = ul + 4; u < W / 2 - la - 3; u += 4) rn(u, u + 2, vp - 6.33, vp - 6.17, new T.Color(0xe8c33a)); } /* enlace del carril del garaje con la calle del lado */
-      const am = new T.Color(0xe8c33a); for (let v = a0 + 1; v < vp - 3; v += 4) rn(ul - 0.08, ul + 0.08, v, v + 2, am);
-      rn(ul - 3.2, ul + 3.2, vp - 0.5, vp - 0.2, new T.Color(0xf2f2ee)); /* línea de parada ante la puerta */
+      if (la && ul + 3.2 < W / 2 - la) { E.flat(R(ul + 3.2, W / 2 - la, vp - 9, vp - 3.5), y0 + 0.1, cu('asfalto')); for (let u = ul + 4; u < W / 2 - la - 3; u += 4) rn(u, u + 2, vp - 6.33, vp - 6.17, new T.Color(V3.PAL.c_e8c33a)); } /* enlace del carril del garaje con la calle del lado */
+      const am = new T.Color(V3.PAL.c_e8c33a); for (let v = a0 + 1; v < vp - 3; v += 4) rn(ul - 0.08, ul + 0.08, v, v + 2, am);
+      rn(ul - 3.2, ul + 3.2, vp - 0.5, vp - 0.2, new T.Color(V3.PAL.c_f2f2ee)); /* línea de parada ante la puerta */
       if (E.info) { const PL = (E.info.plazas = E.info.plazas || []), cs = Math.cos(SV.rot), sn = Math.sin(SV.rot), nv = [-sn, cs], tu = [cs, sn];
         for (const hn of g.n) for (let mz = g.z0 + 4.5; mz < g.z1 - 4; mz += 16) for (let mx = g.x0 + 3; mx < g.x1 - 3; mx += 2.6) { const p = P2(-mx + uo, -mz + vo + 2.5); PL.push({ x: p[0], z: p[1], tx: tu[0], tz: tu[1], nx: nv[0], nz: nv[1], dy: hn + 0.1 }); } }
     }

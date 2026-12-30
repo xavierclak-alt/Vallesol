@@ -10,7 +10,7 @@
   const fase = (p) => { let n = FASES[0][1]; for (const f of FASES) if (p >= f[0]) n = f[1]; return n; };
   const lam = new T.MeshLambertMaterial({ vertexColors: true });
   const rgb = (h) => [((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255];
-  const COL = { tierra: rgb(0x7a5a3c), foso: rgb(0x4b3a2b), losa: rgb(0x9a9a96), hierro: rgb(0x4a3a36), conc: rgb(0xa8a8a2), andamio: rgb(0x8a929a), tabla: rgb(0xb08a54), valla: rgb(0xe8742a), vallaB: rgb(0xeeeeea), amar: rgb(0xf2c230), neg: rgb(0x2a2c30), gris: rgb(0x70747a), azul: rgb(0x2c5fa8), blanco: rgb(0xeeeeea), rojo: rgb(0xc23b2e), caja: rgb(0x9a7440), ladr: rgb(0xa8553a), viga: rgb(0x6a7a8a) };
+  const COL = { tierra: rgb(V3.PAL.c_7a5a3c), foso: rgb(V3.PAL.c_4b3a2b), losa: rgb(V3.PAL.c_9a9a96), hierro: rgb(V3.PAL.c_4a3a36), conc: rgb(V3.PAL.c_a8a8a2), andamio: rgb(V3.PAL.c_8a929a), tabla: rgb(V3.PAL.c_b08a54), valla: rgb(V3.PAL.c_e8742a), vallaB: rgb(V3.PAL.c_eeeeea), amar: rgb(V3.PAL.c_f2c230), neg: rgb(V3.PAL.c_2a2c30), gris: rgb(V3.PAL.c_70747a), azul: rgb(V3.PAL.c_2c5fa8), blanco: rgb(V3.PAL.c_eeeeea), rojo: rgb(V3.PAL.c_c23b2e), caja: rgb(V3.PAL.c_9a7440), ladr: rgb(V3.PAL.c_a8553a), viga: rgb(V3.PAL.c_6a7a8a) };
 
   /* ---------- constructor de mallas de cajas y prismas ---------- */
   class Cons {

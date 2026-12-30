@@ -29,7 +29,7 @@
 
   const P = V3.Puentes = {};
   const hex = (n) => V3.col(n);
-  const COL = { talud: hex(0x6c7a42), piedra: hex(0xb9b2a0), piedraOsc: hex(0x8d8778), madera: hex(0x6f4f37), maderaOsc: hex(0x57402e), acero: hex(0x5b7280), azul: hex(0x4d6d8c), naranja: hex(0xb8472c), cable: hex(0xe1ded3), vidrio: hex(V3.PAL.vidrioAzul), metal: hex(0x9aa3ab) };
+  const COL = { talud: hex(V3.PAL.c_6c7a42), piedra: hex(V3.PAL.c_b9b2a0), piedraOsc: hex(V3.PAL.c_8d8778), madera: hex(V3.PAL.c_6f4f37), maderaOsc: hex(V3.PAL.c_57402e), acero: hex(V3.PAL.c_5b7280), azul: hex(V3.PAL.c_4d6d8c), naranja: hex(V3.PAL.c_b8472c), cable: hex(V3.PAL.c_e1ded3), vidrio: hex(V3.PAL.vidrioAzul), metal: hex(V3.PAL.c_9aa3ab) };
   /* estilo del tablero por tipo: canto (m), forma, color, si lleva parapeto */
   const TABLERO = {
     viga: { d: 1.1 }, cajon: { d: 2.4, taper: true }, arco_concreto: { d: 0.9 }, arcos_piedra: { d: 1.0, sinCostado: true, col: COL.piedra, parCol: COL.piedra },
@@ -77,7 +77,7 @@
     pilar = (q, off, wa, wl, y0, y1, col) => {
       { const Es = V3.Estructura; if (Es && Es.j) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, d = Es.desplazar(cx, cz, q.tx, q.tz, Math.max(wa, wl) / 2 + 0.3, ch, 7); if (d === null) return; if (d) { q = Object.assign({}, q, { x: q.x + q.tx * d, z: q.z + q.tz * d }); y0 += H(q.x - q.tz * off, q.z + q.tx * off) - H(cx, cz); } } } /* regla única de apoyos (estructura.js): sin lote, edificio, servicio ni calzada debajo; si no cabe se corre a lo largo de la vía y si no hay sitio se quita */
       pilar0(q, off, wa, wl, y0, y1, col);
-      if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(0x8f8c84, 0)); }
+      if (y1 - y0 > 3) { const cx = q.x - q.tz * off, cz = q.z + q.tx * off, g = H(cx, cz); pilar0(q, off, wa + 1.2, wl + 1.2, Math.min(y0, g - 0.6), g + 0.45, V3.tint(V3.PAL.c_8f8c84, 0)); }
     };
     const fondo = (q, off) => Math.min(sue(q, off), q.y + lf - 1);
     /* ---------- tablero (todas las vías con puente) ---------- */
@@ -105,13 +105,13 @@
           const a3 = P3(q0, o, lf + 0.9), b3 = P3(q1, o, lf + 0.9); if (sd > 0) mb.quad(a3, b3, b, a, parCol, 1, 1); else mb.quad(b3, a3, a, b, parCol, 1, 1);
           /* barrera tipo New Jersey: cara interior, tapa y zócalo claro */
           const oi = sd * (hw - 0.5), a4 = P3(q0, oi, lf + 0.9), b4 = P3(q1, oi, lf + 0.9), a5 = P3(q0, oi, lf), b5 = P3(q1, oi, lf);
-          if (sd > 0) { mb.quad(a4, a3, b3, b4, V3.tint(0xb9b6ac, 0), 1, 1); mb.quad(b5, b4, a4, a5, parCol, 1, 1); } else { mb.quad(a3, a4, b4, b3, V3.tint(0xb9b6ac, 0), 1, 1); mb.quad(a5, a4, b4, b5, parCol, 1, 1); }
+          if (sd > 0) { mb.quad(a4, a3, b3, b4, V3.tint(V3.PAL.c_b9b6ac, 0), 1, 1); mb.quad(b5, b4, a4, a5, parCol, 1, 1); } else { mb.quad(a3, a4, b4, b3, V3.tint(V3.PAL.c_b9b6ac, 0), 1, 1); mb.quad(a5, a4, b4, b5, parCol, 1, 1); }
         }
       }
       if (!rampa && !st.sinCostado) { const w = st.taper ? hw * 0.72 : hw; mb.quad(P3(q0, -w, lf - d), P3(q1, -w, lf - d), P3(q1, w, lf - d), P3(q0, w, lf - d), st.col ? V3.tint(st.col.getHex(), -0.3) : oscuro, 1, 1); }
       /* suelo bajo el viaducto: losa de grava/concreto oscura con la sombra del tablero, en vez de tierra suelta */
       if (!rail && zona[i] && zona[i + 1] && !mojado(q0) && !mojado(q1)) {
-        const w = hw + 2.2, y = (q, o) => H(q.x - q.tz * o, q.z + q.tx * o) + 0.14, g = (q, o) => [q.x - q.tz * o, y(q, o), q.z + q.tx * o], sc = V3.tint(0x5d5a53, 0);
+        const w = hw + 2.2, y = (q, o) => H(q.x - q.tz * o, q.z + q.tx * o) + 0.14, g = (q, o) => [q.x - q.tz * o, y(q, o), q.z + q.tx * o], sc = V3.tint(V3.PAL.c_5d5a53, 0);
         mb.quad(g(q0, -w), g(q1, -w), g(q1, w), g(q0, w), sc, 1, 1); mb.quad(g(q0, w), g(q1, w), g(q1, -w), g(q0, -w), sc, 1, 1);
       }
       if (!run && !rampa && q0.bridge && q0.y - H(q0.x, q0.z) >= 3 && (antRampa || Math.round(q0.s / SP) % 8 === 0)) { /* también un pilar donde acaba el relleno: el primer vano no queda colgando */ /* pilares de la viga sencilla */
