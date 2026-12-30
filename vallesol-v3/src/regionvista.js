@@ -39,7 +39,7 @@
         await espera(); if (!this.viva) return;
         try { const d = c.txt ? JSON.parse(await c.txt.text()) : c; if (!this.viva) return; if (!d.terreno || !d.calles) continue; await this._ciudad(d, c, P); } catch (e) { console.warn('[Vallesol] zona vecina', c.nombre, e); }
       }
-      this.lista = true;
+      this.lista = true; if (this.viva) { try { V3.Horizonte.limite(this.j); if (this.j.vecinos) this.j.vecinos.escanear(); } catch (e) { /* sin ellos igual se juega */ } } /* ya se sabe qué vecinos son ciudad: sin límite amarillo ni bandera entre ellas */
     }
     async _ciudad(d, c, P) {
       const j = this.j, k = c.k || 1, movil = matchMedia('(pointer:coarse)').matches, st = movil ? 4 : 3, N = V3.CFG.PC * k, n = Math.floor(N / st), nv = n + 1, WL = V3.CFG.WL, paso = PASO * st, SZ = k * P;
