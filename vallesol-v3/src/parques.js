@@ -117,6 +117,7 @@
     const cyl = (lu, lv, r, h, col, rt, h0) => { const q = Q(lu, lv); E.cyl(q[0], y0 + (h0 || 0), q[1], r, h, col, rt); };
     const arbol = (lu, lv, kind, s) => { const q = Q(lu, lv); J.arboles.add(q[0], q[1], kind, s, it.ownerId); };
     const madera = C(V3.PAL.c_7a5a3a), metal = C(V3.PAL.c_5c636b), blanco = C(V3.PAL.blanco), c = CAT[p.e], rng = V3.rng((it.uid * 977 + Math.round(p.u * 10) * 31 + Math.round(p.v * 10)) | 0), hw = c.w / 2, hd = c.d / 2;
+    if (V3.ParqueObj && V3.ParqueObj.dibujar(p.e, { E, y0, Q, th, rng, hw, hd, c, p })) return; /* forma de cada objeto: parquesobjetos.js */
     switch (p.e) {
       case 'banca': box(-0.9, 0.9, -0.22, 0.22, 0.4, 0.5, madera); box(-0.9, 0.9, 0.2, 0.28, 0.5, 1.0, madera); for (const u of [-0.7, 0.7]) box(u - 0.07, u + 0.07, -0.2, 0.2, 0, 0.4, metal); break;
       case 'farola': cyl(0, 0, 0.09, 4.2, C(V3.PAL.c_3b4046)); cyl(0, 0, 0.2, 0.3, C(V3.PAL.c_3b4046)); box(-0.28, 0.28, -0.28, 0.28, 4.2, 4.5, C(V3.PAL.c_fff0b0)); box(-0.36, 0.36, -0.36, 0.36, 4.5, 4.6, C(V3.PAL.c_3b4046)); break;
@@ -256,7 +257,7 @@
       const J = this.j, S0 = r.poly ? this._parqueVerPoly(r) : this._parqueVer(r); if (!S0.ok) { J.aviso(S0.razon || 'No se puede crear el parque aquí'); return false; }
       if (!J.sim.puede(S0.costo)) { J.aviso('No tienes Ⓥ suficiente (' + V3.fmtMoney(S0.costo) + ')'); return false; }
       const foto = J._foto(S0.costo); let nd = 0; if (S0.derriba) { nd = S0.derriba.lotes; J._quitarZona(0, 0, 0, S0.derriba.parcelas); }
-      J.sim.gasto(S0.costo); V3.Sitio.nivelar(J, S0, S0.y0 - 0.05);
+      J.sim.gasto(S0.costo); V3.Sitio.nivelar(J, S0, S0.y0 - 0.05, { mas: 2 * J.mundo.CS + 4, margen: 6 }); /* el terreno son nodos cada CS m: se nivela un nodo más allá del borde, o la cuesta de fuera asoma sobre el césped */
       const it = this._crearParque({ id: J.tool && J.tool.campus ? 'campusLibre' : 'parqueLibre', x: S0.x, z: S0.z, rot: S0.rot, w: S0.w, d: S0.d, y0: S0.y0, poly: S0.poly }); J.manz.recalc(); J.edificios.dirtyOverlay = true; this.calcular(J.sim.pop, J.sim.empleos);
       J.aviso((J.tool && J.tool.campus ? 'Campus de ' : 'Parque de ') + (S0.poly ? Math.round(S0.area) + ' m²' : Math.round(S0.w) + '×' + Math.round(S0.d) + ' m') + ' creado' + (nd ? ' (derribó ' + nd + ' edificio' + (nd > 1 ? 's' : '') + ')' : '') + ' · traza caminos y coloca elementos para que suba de nivel');
       J._obraServicio('Parque', foto, it);
