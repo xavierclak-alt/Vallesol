@@ -3,9 +3,9 @@
    bosques y pueblos. No se simula ni se construye ahí. También dibuja el límite de lo construible y avisa al tocar fuera. */
 (function () {
   'use strict';
-  const T = THREE, V3 = window.V3, ST = 20, COLV = { autopista: 0x3d3d40, rail: 0x8a7f70, carretera: 0x47474a, rampa: 0x47474a, avenida: 0x444447, calle: 0x66676a };
-  const HW = { autopista: 13, rail: 5.2, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [0xffffff, 0xe6efd2, 0xd2e4c0, 0xf2e8c4].map((c) => new T.Color(c));
-  const MURO = [0xe8dfcf, 0xd9c7a8, 0xc9b9a6, 0xe3d3b8, 0xbfc4c4, 0xd8b59a].map((c) => new T.Color(c));
+  const T = THREE, V3 = window.V3, ST = 20, COLV = { autopista: V3.PAL.c_3d3d40, rail: V3.PAL.c_8a7f70, carretera: V3.PAL.c_47474a, rampa: V3.PAL.c_47474a, avenida: V3.PAL.c_444447, calle: V3.PAL.c_66676a };
+  const HW = { autopista: 13, rail: 5.2, carretera: 5.6, rampa: 3.4, avenida: 9, calle: 3.6 }, TONO = [V3.PAL.c_ffffff, V3.PAL.c_e6efd2, V3.PAL.c_d2e4c0, V3.PAL.c_f2e8c4].map((c) => new T.Color(c));
+  const MURO = [V3.PAL.c_e8dfcf, V3.PAL.c_d9c7a8, V3.PAL.c_c9b9a6, V3.PAL.c_e3d3b8, V3.PAL.c_bfc4c4, V3.PAL.c_d8b59a].map((c) => new T.Color(c));
   let cache = null, matVia = null, matLim = null, S = null; /* S = lo que está dibujado ahora */
   const movil = () => matchMedia('(pointer:coarse)').matches;
   const soltar = (ge) => { for (const a of Object.values(ge.attributes)) a.onUpload(function () { this.array = null; }); };
@@ -56,10 +56,10 @@
   }
   function via(C, R, tipo, H, n, alt) {
     const hs = alt || ((x, z) => lee(H, n, x, z)), w = HW[tipo] || 5.6, cerca = (q) => S.anillo(q.x, q.z) <= 2; franja(C, R, -w, w, 0, COLV[tipo] || COLV.carretera);
-    if (tipo === 'autopista') { franja(C, R, -1.2, 1.2, 0.35, 0x9d978a); const raya = (q) => S.anillo(q.x, q.z) <= 1 && q.d % 40 < 21; for (const l of [-6.3, 6.3]) franja(C, R, l - 0.12, l + 0.12, 0.3, 0xcfcfcf, raya); franja(C, R, -10.4, -9.6, 0.3, 0xdcdcdc, cerca); franja(C, R, 9.6, 10.4, 0.3, 0xdcdcdc, cerca); }
-    else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, 0xd6b64c, cerca); else if (tipo === 'rail') { for (const l of [-3.32, -1.88, 1.88, 3.32]) franja(C, R, l - 0.16, l + 0.16, 0.3, 0x9a9ea3, cerca); }
+    if (tipo === 'autopista') { franja(C, R, -1.2, 1.2, 0.35, V3.PAL.c_9d978a); const raya = (q) => S.anillo(q.x, q.z) <= 1 && q.d % 40 < 21; for (const l of [-6.3, 6.3]) franja(C, R, l - 0.12, l + 0.12, 0.3, V3.PAL.c_cfcfcf, raya); franja(C, R, -10.4, -9.6, 0.3, V3.PAL.c_dcdcdc, cerca); franja(C, R, 9.6, 10.4, 0.3, V3.PAL.c_dcdcdc, cerca); }
+    else if (tipo === 'carretera' || tipo === 'avenida') franja(C, R, -0.35, 0.35, 0.3, V3.PAL.c_d6b64c, cerca); else if (tipo === 'rail') { for (const l of [-3.32, -1.88, 1.88, 3.32]) franja(C, R, l - 0.16, l + 0.16, 0.3, V3.PAL.c_9a9ea3, cerca); }
     /* canto del puente y pilares donde la vía va en alto */
-    const cl = new T.Color(0x9a988f); let ult = -99;
+    const cl = new T.Color(V3.PAL.c_9a988f); let ult = -99;
     for (let i = 1; i < R.length; i++) {
       const a = R[i - 1], b = R[i]; if (a.in || b.in || (a.bd && b.bd)) continue; const ha = hs(a.x, a.z), hb = hs(b.x, b.z); if (a.y - ha < 2.2 && b.y - hb < 2.2) continue;
       const L = Math.hypot(b.x - a.x, b.z - a.z) || 1, nx = -(b.z - a.z) / L * w, nz = (b.x - a.x) / L * w, k = parc((a.x + b.x) / 2, (a.z + b.z) / 2);
@@ -128,7 +128,7 @@
   }
   const bosqueFuera = (reg, x, z, h, WL) => V3.smoothstep(0.4, 0.58, V3.fbm(x / 620 + 5, z / 620 + 2, reg.seed + 3, 3)) * (1 - V3.smoothstep(WL + 70, WL + 130, h));
   function relieveExterior(j, reg, E, WL) {
-    const { eje, N, G, RS } = E, c = new T.Color(), ver = new T.Color(0x3f5c2c), i0 = eje.indexOf(0), i1 = eje.indexOf(RS), cor = [0, i0, i1, N - 1];
+    const { eje, N, G, RS } = E, c = new T.Color(), ver = new T.Color(V3.PAL.c_3f5c2c), i0 = eje.indexOf(0), i1 = eje.indexOf(RS), cor = [0, i0, i1, N - 1];
     for (let t = 0; t < 3; t++) for (let s = 0; s < 3; s++) { if (s === 1 && t === 1) continue; const a0 = cor[s], a1 = cor[s + 1], b0 = cor[t], b1 = cor[t + 1], w = a1 - a0 + 1, ps = [], cl = [], nr = [], ix = [];
       for (let b = b0; b <= b1; b++) for (let a = a0; a <= a1; a++) { const x = eje[a], z = eje[b], h = G[b * N + a], al = Math.max(0, a - 1), ar = Math.min(N - 1, a + 1), bu = Math.max(0, b - 1), bd = Math.min(N - 1, b + 1), v = (p, q) => { const X = eje[p], Z = eje[q]; return X > 0 && X < RS && Z > 0 && Z < RS ? h : G[q * N + p]; }, hx = (v(ar, b) - v(al, b)) / (eje[ar] - eje[al]), hz = (v(a, bd) - v(a, bu)) / (eje[bd] - eje[bu]), L = Math.hypot(hx, 1, hz);
         V3.sueloColor(h, 1 / L, V3.fbm(x / 90, z / 90, reg.seed + 5, 3), WL, c); if (h > WL + 1.5) c.lerp(ver, 0.55 * bosqueFuera(reg, x, z, h, WL) * V3.smoothstep(600, 3000, Math.max(-x, x - RS, -z, z - RS))); ps.push(x, h, z); cl.push(c.r, c.g, c.b); nr.push(-hx / L, 1 / L, -hz / L); }
@@ -150,7 +150,7 @@
   }
   /* una malla por parcela (fina junto al mapa, gruesa lejos) con faldón, y una franja exterior que sigue el borde hasta perderse en la niebla */
   function relieve(j, reg, H, n, WL, RN, P) {
-    const nv = n + 1, c = new T.Color(), urb = new T.Color(0x9c938a), IX = {}, G = P / ST;
+    const nv = n + 1, c = new T.Color(), urb = new T.Color(V3.PAL.c_9c938a), IX = {}, G = P / ST;
     const color = (a, b, h) => { const hx = H[b * nv + Math.min(n, a + 1)] - H[b * nv + Math.max(0, a - 1)], hz = H[Math.min(n, b + 1) * nv + a] - H[Math.max(0, b - 1) * nv + a], x = a * ST, z = b * ST; V3.sueloColor(h, 2 * ST / Math.hypot(hx, 2 * ST, hz), V3.fbm(x / 90, z / 90, reg.seed + 5, 3), WL, c); if (reg.real && h >= WL) { const u = V3.Region.urbano(reg, x, z); if (u > 0.04) c.lerp(urb, Math.min(0.62, u * 1.3) * (0.8 + 0.4 * V3.vnoise(x * 0.0175, z * 0.0175, 7))); } return [hx, hz]; };
     const indice = (m) => { if (IX[m]) return IX[m]; const w = m + 1, r = [], f = (a, b, o) => r.push(a, b, o, b, o + 1, o, a, o, b, b, o, o + 1); for (let b = 0; b < m; b++) for (let a = 0; a < m; a++) { const k = b * w + a; r.push(k, k + w, k + 1, k + 1, k + w, k + w + 1); } let o = w * w; const lado = (F) => { for (let q = 0; q < m; q++) f(F(q), F(q + 1), o + q); o += w; }; lado((q) => q); lado((q) => m * w + q); lado((q) => q * w); lado((q) => q * w + m); return (IX[m] = new T.BufferAttribute(new Uint16Array(r), 1)); };
     for (let t = 0; t < RN; t++) for (let s = 0; s < RN; s++) {
@@ -248,7 +248,7 @@
     if (j._limMesh) { j.scene.remove(j._limMesh); j._limMesh.geometry.dispose(); j._limMesh = null; } if (!j.comp || !j.comp.size) return; const P = V3.CFG.PSZ, WL = V3.CFG.WL, SZ = V3.CFG.SZ, ps = [], ix = [], h = (x, z) => Math.max(WL, j.mundo.heightAt(V3.clamp(x, 0, SZ - 0.01), V3.clamp(z, 0, SZ - 0.01))) + 1.1;
     const lado = (x0, z0, dx, dz) => { for (let d = 0; d < P; d += 32) { for (let e = 0; e < 18; e += 6) { const o = ps.length / 3; for (const [t, w] of [[d + e, -1.7], [d + e, 1.7], [d + e + 6, -1.7], [d + e + 6, 1.7]]) { const x = x0 + dx * t + dz * w, z = z0 + dz * t + dx * w; ps.push(x, h(x, z), z); } ix.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } } };
     for (const c of j.comp) { const [a, b] = c.split(',').map(Number), ve = (p, q) => j.comp.has((a + p) + ',' + (b + q)); if (!ve(0, -1)) lado(a * P, b * P, 1, 0); if (!ve(0, 1)) lado(a * P, (b + 1) * P, 1, 0); if (!ve(-1, 0)) lado(a * P, b * P, 0, 1); if (!ve(1, 0)) lado((a + 1) * P, b * P, 0, 1); }
-    matLim = matLim || new T.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: 0.75, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); ge.setIndex(ix); j._limMesh = new T.Mesh(ge, matLim); j._limMesh.renderOrder = 5; j._limMesh.frustumCulled = false; j.scene.add(j._limMesh);
+    matLim = matLim || new T.MeshBasicMaterial({ color: V3.PAL.c_ffc83a, transparent: true, opacity: 0.75, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); ge.setIndex(ix); j._limMesh = new T.Mesh(ge, matLim); j._limMesh.renderOrder = 5; j._limMesh.frustumCulled = false; j.scene.add(j._limMesh);
   }
   /* toque fuera de lo comprado: dice qué es y deja comprar la parcela */
   const el = () => { let e = document.getElementById('hzPill'); if (!e) { e = document.createElement('div'); e.id = 'hzPill'; e.innerHTML = '<span></span><button class="btn p"></button>'; document.body.appendChild(e); } return e; };

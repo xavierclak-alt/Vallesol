@@ -9,13 +9,13 @@
   const PLAZA = { x: 662.8, z: 2327.4, rot: -0.2436, w: 440, d: 250 };
   /* estilo de cada edificio: h = altura (m), fac, tint, roof y extras. Alturas: Teatro 28 m (Overture); el resto a ojo según los pisos reales. */
   const EST = {
-    'Teatro Nacional Eduardo Brito': { h: 22, fac: 'bruto', tint: 0xe2dccf, roof: 0x7a7f84, torre: [0.5, 9], dosel: [0.55, 9, 10], vidrio: true },
-    'Museo de Arte Moderno': { h: 11, fac: 'panel', tint: 0xf2f0ea, roof: 0x9aa2a8, dosel: [0.5, 4.2, 6], vidrio: true },
-    'Museo de Historia y Geografía': { h: 15, fac: 'concreto', tint: 0xe6dccb, roof: 0x7a7f84, dosel: [0.35, 4.4, 8], vidrio: true },
-    'Museo de Historia Natural': { h: 10, fac: 'estuco', tint: 0xeadfc8, roof: 0x8a6a58, dosel: [0.4, 4, 5], hip: true },
-    'Museo del Hombre Dominicano': { h: 15, fac: 'bruto', tint: 0xd8d0c2, roof: 0x7a7f84, terraza: 0.66, dosel: [0.4, 4.4, 7] },
-    'Biblioteca Nacional Pedro Henríquez Ureña': { h: 19, fac: 'concreto', tint: 0xe4e0d6, roof: 0x6a7076, dosel: [0.3, 5, 8], vidrio: true, bandas: true },
-    'Cinemateca Dominicana': { h: 9, fac: 'panel', tint: 0xefe6d4, roof: 0x8a8f94, dosel: [0.5, 3.6, 5] },
+    'Teatro Nacional Eduardo Brito': { h: 22, fac: 'bruto', tint: V3.PAL.c_e2dccf, roof: V3.PAL.c_7a7f84, torre: [0.5, 9], dosel: [0.55, 9, 10], vidrio: true },
+    'Museo de Arte Moderno': { h: 11, fac: 'panel', tint: V3.PAL.c_f2f0ea, roof: V3.PAL.c_9aa2a8, dosel: [0.5, 4.2, 6], vidrio: true },
+    'Museo de Historia y Geografía': { h: 15, fac: 'concreto', tint: V3.PAL.c_e6dccb, roof: V3.PAL.c_7a7f84, dosel: [0.35, 4.4, 8], vidrio: true },
+    'Museo de Historia Natural': { h: 10, fac: 'estuco', tint: V3.PAL.c_eadfc8, roof: V3.PAL.c_8a6a58, dosel: [0.4, 4, 5], hip: true },
+    'Museo del Hombre Dominicano': { h: 15, fac: 'bruto', tint: V3.PAL.c_d8d0c2, roof: V3.PAL.c_7a7f84, terraza: 0.66, dosel: [0.4, 4.4, 7] },
+    'Biblioteca Nacional Pedro Henríquez Ureña': { h: 19, fac: 'concreto', tint: V3.PAL.c_e4e0d6, roof: V3.PAL.c_6a7076, dosel: [0.3, 5, 8], vidrio: true, bandas: true },
+    'Cinemateca Dominicana': { h: 9, fac: 'panel', tint: V3.PAL.c_efe6d4, roof: V3.PAL.c_8a8f94, dosel: [0.5, 3.6, 5] },
   };
   const area = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; };
   const dSeg = (x, y, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy || 1; let t = ((x - a[0]) * dx + (y - a[1]) * dy) / l2; t = Math.max(0, Math.min(1, t)); return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy); };
@@ -40,17 +40,17 @@
     for (let gu = -hw + 6; gu < hw - 30; gu += 34) for (let gv = -hd + 6; gv < hd - 30; gv += 34) { const cu = gu + 14, cv = gv + 14; if (polys.every((p) => distPoly(cu, cv, p) > 26 && [[gu, gv], [gu + 28, gv], [gu + 28, gv + 28], [gu, gv + 28]].every((q) => distPoly(q[0], q[1], p) > 6))) { E.flat(R(gu, gu + 28, gv, gv + 28), y0 + 0.12, pasto); } }
     /* edificios */
     nombres.forEach((n, i) => {
-      const p = polys[i], e = EST[n] || { h: 12, fac: 'concreto', tint: 0xdddddd, roof: 0x777777 }, wp = W(p), fr = frente(p);
+      const p = polys[i], e = EST[n] || { h: 12, fac: 'concreto', tint: V3.PAL.c_dddddd, roof: V3.PAL.c_777777 }, wp = W(p), fr = frente(p);
       try { E.block(wp, y0, y0 + e.h, { fac: e.fac, tint: C(e.tint), floorH: e.h > 16 ? 4.6 : e.h > 10 ? 5 : 4.6, roof: C(e.roof) }); } catch (er) { console.error('[Vallesol] plaza', n, er); }
       if (e.terraza) { try { E.block(W(encoge(p, e.terraza)), y0 + e.h, y0 + e.h + 4.8, { fac: e.fac, tint: C(e.tint), floorH: 4.8, roof: C(e.roof) }); } catch (er) { /* sin terraza */ } }
-      if (e.torre) { try { E.block(W(encoge(p, e.torre[0])), y0 + e.h, y0 + e.h + e.torre[1], { fac: 'concreto', tint: C(0xd2cbbd), floorH: e.torre[1], roof: C(0x6a6e74) }); } catch (er) { /* sin torre */ } }
+      if (e.torre) { try { E.block(W(encoge(p, e.torre[0])), y0 + e.h, y0 + e.h + e.torre[1], { fac: 'concreto', tint: C(V3.PAL.c_d2cbbd), floorH: e.torre[1], roof: C(V3.PAL.c_6a6e74) }); } catch (er) { /* sin torre */ } }
       if (fr) { const t = [(fr.b[0] - fr.a[0]) / fr.l, (fr.b[1] - fr.a[1]) / fr.l], n2 = fr.n;
-        if (e.vidrio) { const f = Math.min(0.6, e.dosel ? e.dosel[0] + 0.1 : 0.5) * fr.l, c0 = [(fr.a[0] + fr.b[0]) / 2, (fr.a[1] + fr.b[1]) / 2], q = (s, o) => [c0[0] + t[0] * s + n2[0] * o, c0[1] + t[1] * s + n2[1] * o]; try { E.block(W([q(-f / 2, -2), q(f / 2, -2), q(f / 2, 0.5), q(-f / 2, 0.5)]), y0, y0 + Math.min(e.h, 8.5), { fac: 'vidrio', tint: C(0xbfd8e6), floorH: 4.2, parapeto: false }); } catch (er) { /* sin vidrio */ } }
-        if (e.dosel) { const [fk, hh, dep] = e.dosel, f = fk * fr.l, c0 = [(fr.a[0] + fr.b[0]) / 2, (fr.a[1] + fr.b[1]) / 2], q = (s, o) => [c0[0] + t[0] * s + n2[0] * o, c0[1] + t[1] * s + n2[1] * o]; E.box(W([q(-f / 2, 0), q(f / 2, 0), q(f / 2, dep), q(-f / 2, dep)]), y0 + hh, y0 + hh + 0.7, C(0xcfc8ba));
-          const nc = Math.max(2, Math.round(f / 7)); for (let k = 0; k <= nc; k++) { const s = -f / 2 + 0.5 + (f - 1) * k / nc, c = P(...q(s, dep - 0.6)); E.cyl(c[0], y0, c[1], 0.38, hh, C(0xd6d0c2)); }
+        if (e.vidrio) { const f = Math.min(0.6, e.dosel ? e.dosel[0] + 0.1 : 0.5) * fr.l, c0 = [(fr.a[0] + fr.b[0]) / 2, (fr.a[1] + fr.b[1]) / 2], q = (s, o) => [c0[0] + t[0] * s + n2[0] * o, c0[1] + t[1] * s + n2[1] * o]; try { E.block(W([q(-f / 2, -2), q(f / 2, -2), q(f / 2, 0.5), q(-f / 2, 0.5)]), y0, y0 + Math.min(e.h, 8.5), { fac: 'vidrio', tint: C(V3.PAL.c_bfd8e6), floorH: 4.2, parapeto: false }); } catch (er) { /* sin vidrio */ } }
+        if (e.dosel) { const [fk, hh, dep] = e.dosel, f = fk * fr.l, c0 = [(fr.a[0] + fr.b[0]) / 2, (fr.a[1] + fr.b[1]) / 2], q = (s, o) => [c0[0] + t[0] * s + n2[0] * o, c0[1] + t[1] * s + n2[1] * o]; E.box(W([q(-f / 2, 0), q(f / 2, 0), q(f / 2, dep), q(-f / 2, dep)]), y0 + hh, y0 + hh + 0.7, C(V3.PAL.c_cfc8ba));
+          const nc = Math.max(2, Math.round(f / 7)); for (let k = 0; k <= nc; k++) { const s = -f / 2 + 0.5 + (f - 1) * k / nc, c = P(...q(s, dep - 0.6)); E.cyl(c[0], y0, c[1], 0.38, hh, C(V3.PAL.c_d6d0c2)); }
           for (let k = 1; k < 4; k++) E.box(W([q(-f / 2 - 0.6, -k * 1.6 + dep), q(f / 2 + 0.6, -k * 1.6 + dep), q(f / 2 + 0.6, dep + 0.05), q(-f / 2 - 0.6, dep + 0.05)].map((z, ii) => (ii < 2 ? z : z))), y0, y0 + 0.14 * (4 - k), V3.tint('concreto', 0.3)); } }
       const ctr = [p.reduce((s, q) => s + q[0], 0) / p.length, p.reduce((s, q) => s + q[1], 0) / p.length], cp = P(ctr[0], ctr[1]);
-      for (let k = 0; k < Math.max(2, Math.round(Math.abs(area(p)) / 900)); k++) { const a = P(ctr[0] + (k - 1) * 7, ctr[1] + (k % 2 ? 4 : -4)); E.box([[a[0] - 1.2, a[1] - 1], [a[0] + 1.2, a[1] - 1], [a[0] + 1.2, a[1] + 1], [a[0] - 1.2, a[1] + 1]], y0 + e.h + 0.3, y0 + e.h + 1.5, C(0xb8bec4)); } /* equipos de azotea */
+      for (let k = 0; k < Math.max(2, Math.round(Math.abs(area(p)) / 900)); k++) { const a = P(ctr[0] + (k - 1) * 7, ctr[1] + (k % 2 ? 4 : -4)); E.box([[a[0] - 1.2, a[1] - 1], [a[0] + 1.2, a[1] - 1], [a[0] + 1.2, a[1] + 1], [a[0] - 1.2, a[1] + 1]], y0 + e.h + 0.3, y0 + e.h + 1.5, C(V3.PAL.c_b8bec4)); } /* equipos de azotea */
       if (e.hip) { /* nada: techo plano con alero */ }
     });
     /* arboleda: palmeras y copas a lo largo de los ejes y los bordes, lejos de los edificios */
@@ -58,7 +58,7 @@
     for (let n = 0; n < 150; n++) { const u = (rnd() * 2 - 1) * (hw - 6), v = (rnd() * 2 - 1) * (hd - 6); if (polys.every((p) => distPoly(u, v, p) > 7)) tr(u, v, 0.8 + rnd() * 0.5); }
     for (const sg of [-1, 1]) for (let u = -hw + 10; u < hw - 8; u += 14) tr(u, sg * (hd - 5), 0.9);
     for (const sg of [-1, 1]) for (let v = -hd + 10; v < hd - 8; v += 14) tr(sg * (hw - 5), v, 0.9);
-    for (let u = -hw + 12; u < hw - 12; u += 36) for (const v of [-hd + 8, hd - 8]) E.box(R(u - 1.2, u + 1.2, v - 0.4, v + 0.4), y0, y0 + 0.5, C(0x7a5a3a));
+    for (let u = -hw + 12; u < hw - 12; u += 36) for (const v of [-hd + 8, hd - 8]) E.box(R(u - 1.2, u + 1.2, v - 0.4, v + 0.4), y0, y0 + 0.5, C(V3.PAL.c_7a5a3a));
   }
   V3.PlazaCultura = { DATOS, PLAZA, EST, modelar };
 })();

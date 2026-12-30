@@ -6,7 +6,7 @@
   'use strict';
   const T = THREE, V3 = window.V3, cl = V3.clamp;
   const LISTA = [['a1', 'Una agua', 'M4 11L20 5v15H4z', 20], ['a2', 'Dos aguas', 'M12 4l9 8h-2v8H5v-8H3z', 50], ['a4', 'Cuatro aguas', 'M8.5 5h7L22 12h-2.500v8h-15v-8H2z', 55], ['as', 'Desigual', 'M8 4l14 10h-2v6H5v-9H2.500z', 50], ['ct', 'Cruzado', 'M12 3l5 4.500V5h2v4.500L22 12h-2v8h-5v-5H9v5H4v-8H2z', 60], ['ho', 'Holandés', 'M12 3l3.500 4L22 12h-2v8H4v-8H2l6.500-5z', 50], ['ma', 'Mansarda', 'M7 4h10l3 8v8H4v-8z', 60], ['gr', 'Granero', 'M12 3l6 3.500 3 6h-1.500V20h-15v-7.500H3l3-6z', 90], ['pi', 'Pirámide', 'M12 2l10 11h-2v7H4v-7H2z', 80], ['ml', 'Mariposa', 'M3 4l9 6 9-6v16H3z', 25], ['si', 'Sierra', 'M3 20V10l6-5v5l6-5v5l6-5v15z', 40], ['bo', 'Bóveda', 'M4 20v-7a8 8 0 0116 0v7z', 70], ['lo', 'Losa con vuelo', 'M2 7h20v3h-2v10H4V10H2z', 0]];
-  const COLOR = [0x9a4a38, 0xc07048, 0x5f4a40, 0x4a4f56, 0x8a9198, 0x3f6b57, 0x35608a, 0xe9e6dc], DEF = Object.fromEntries(LISTA.map((q) => [q[0], q]));
+  const COLOR = [V3.PAL.c_9a4a38, V3.PAL.c_c07048, V3.PAL.c_5f4a40, V3.PAL.c_4a4f56, V3.PAL.c_8a9198, V3.PAL.c_3f6b57, V3.PAL.c_35608a, V3.PAL.c_e9e6dc], DEF = Object.fromEntries(LISTA.map((q) => [q[0], q]));
   const hay = (k) => !!DEF[k], tipo = (q) => q.te || (q.a === 't' ? 'a4' : ''), pend = (q) => (q.tp == null ? (DEF[tipo(q)] || [0, 0, 0, 0])[3] : q.tp), color = (q) => (q.tc == null ? COLOR[0] : q.tc);
   /* caras de un techo sobre un rectángulo de 2A × 2B con la cumbrera a lo largo de z. s pendiente, o vuelo.
      t = faldones, g = paredes que cierran hasta el techo, v = vidrio. y = 0 es la cabeza del muro */
@@ -42,7 +42,7 @@
   const cima = (c, q) => caras(c, q).reduce((m, f) => f.p.reduce((a, p) => Math.max(a, p[2]), m), c.b);
   /* lo levanta en el edificio: P pasa del lote al mundo, y0 cota del suelo, pared color de los hastiales */
   function levanta(E, c, q, P, y0, pared) {
-    const mb = E.mb('plain'), T0 = new T.Color(color(q)), osc = T0.clone().multiplyScalar(0.72), vid = new T.Color(0x6f98b4), k = tipo(q), gr = k === 'lo' ? 0.28 : 0.15;
+    const mb = E.mb('plain'), T0 = new T.Color(color(q)), osc = T0.clone().multiplyScalar(0.72), vid = new T.Color(V3.PAL.c_6f98b4), k = tipo(q), gr = k === 'lo' ? 0.28 : 0.15;
     const abanico = (L, col, arr) => { const [a, b, d] = L, n = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])]; const M = arr && n[1] * arr < 0 ? L.slice().reverse() : L; for (let i = 1; i + 1 < M.length; i++) mb.tri(M[0], M[i], M[i + 1], col); };
     /* el techo se levanta lo justo para librar la cornisa; un zócalo del color de la pared tapa ese hueco */
     const sube = k === 'ma' || k === 'lo' ? 0 : Math.min(0.75, 0.42 * pend(q) / 100 * (k === 'gr' ? 1.65 : k === 'as' ? 1.7 : 1)); if (sube > 0.03) { const Z = (c.alas || []).map((r) => c.al([[r[0], r[2]], [r[1], r[2]], [r[1], r[3]], [r[0], r[3]]])); if (!c.alas) Z.push(c.P); for (const p of Z) p.forEach((a, i) => { const b = p[(i + 1) % p.length], w = P(a[0], a[1]), x = P(b[0], b[1]), Q = [[w[0], y0 + c.b, w[1]], [x[0], y0 + c.b, x[1]], [x[0], y0 + c.b + sube, x[1]], [w[0], y0 + c.b + sube, w[1]]]; abanico(Q, pared); abanico(Q.slice().reverse(), pared); }); y0 += sube; }
@@ -50,6 +50,6 @@
       const B = L.map((p) => [p[0], p[1] - gr, p[2]]); abanico(L, T0, 1); abanico(B, osc, -1); for (let i = 0; i < L.length; i++) { const j = (i + 1) % L.length, Q = [L[i], L[j], B[j], B[i]]; abanico(Q, osc); abanico(Q.slice().reverse(), osc); } }
   }
   /* color de una cara vista desde arriba o de frente, con un poco de luz de lado para que se lea el relieve */
-  const tono = (f, q, base) => { const [a, b, d] = f.p, n = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])], s = n[2] < 0 ? -1 : 1, l = Math.hypot(...n) || 1; const c = new T.Color(f.m === 't' ? color(q) : f.m === 'v' ? 0x6f98b4 : base); return '#' + c.multiplyScalar(cl(0.92 + s * (n[0] * -0.3 + n[1] * -0.22) / l, 0.55, 1.2)).getHexString(); };
+  const tono = (f, q, base) => { const [a, b, d] = f.p, n = [(b[1] - a[1]) * (d[2] - a[2]) - (b[2] - a[2]) * (d[1] - a[1]), (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]), (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0])], s = n[2] < 0 ? -1 : 1, l = Math.hypot(...n) || 1; const c = new T.Color(f.m === 't' ? color(q) : f.m === 'v' ? V3.PAL.c_6f98b4 : base); return '#' + c.multiplyScalar(cl(0.92 + s * (n[0] * -0.3 + n[1] * -0.22) / l, 0.55, 1.2)).getHexString(); };
   V3.Techos = { LISTA, COLOR, hay, tipo, pend, color, caras, cima, levanta, tono };
 })();

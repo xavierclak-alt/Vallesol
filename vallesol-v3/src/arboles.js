@@ -30,7 +30,7 @@
      palmeras con hojas arqueadas, ceibas de copa ancha, pinos altos y arbustos. Todo con la paleta única. */
   /* lejos = versión ligera de la misma forma (la mitad de masas, más grandes y con menos caras): se usa donde no se nota la diferencia */
   function sombrilla(kind) { /* sombrilla a gajos con dos tumbonas; medidas en metros, divididas por la escala 1,9 de los objetos naturales */
-    const mb = new V3.MB(), K = 1 / 1.9, y0 = 0.2 * K, A = new T.Color([0xc8473a, 0x2f7fa6, 0xe0a53a][kind - 7]), B = V3.col('blanco'), n = 8, R = 1.65 * K, yb = y0 + 2.05 * K, yt = y0 + 2.65 * K, P = (a) => [Math.cos(a) * R, yb, Math.sin(a) * R];
+    const mb = new V3.MB(), K = 1 / 1.9, y0 = 0.2 * K, A = new T.Color([V3.PAL.c_c8473a, V3.PAL.c_2f7fa6, V3.PAL.c_e0a53a][kind - 7]), B = V3.col('blanco'), n = 8, R = 1.65 * K, yb = y0 + 2.05 * K, yt = y0 + 2.65 * K, P = (a) => [Math.cos(a) * R, yb, Math.sin(a) * R];
     const caja = (x, y, z, w, h, d, c, rz) => addGeo(mb, new T.BoxGeometry(w * K, h * K, d * K), new T.Matrix4().compose(new T.Vector3(x * K, y0 + y * K, z * K), new T.Quaternion().setFromEuler(new T.Euler(0, 0, rz || 0)), new T.Vector3(1, 1, 1)), c);
     caja(0, 1.2, 0, 0.07, 2.6, 0.07, B);
     for (let i = 0; i < n; i++) { const a = i / n * 6.2832, b = (i + 1) / n * 6.2832, m = (a + b) / 2, p = P(a), q = P(b), c = i % 2 ? B : A, v = (r, up) => mb.vert(r[0], r[1], r[2], Math.cos(m) * 0.34 * up, 0.94 * up, Math.sin(m) * 0.34 * up, 0, 0, c), t = [0, yt, 0]; let v0 = v(t, 1), v1 = v(q, 1), v2 = v(p, 1); mb.i.push(v0, v1, v2); v0 = v(t, -1); v1 = v(p, -1); v2 = v(q, -1); mb.i.push(v0, v1, v2); }
