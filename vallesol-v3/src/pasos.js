@@ -105,7 +105,7 @@
     /* deja pasar todo lo que se dibuja de la calle menos lo que cae dentro de un cruce */
     filtro(mb, ch) {
       const Z = ch.pasos.map((q) => { const a = samp(ch, q.a), b = samp(ch, q.b), dx = b.x - a.x, dz = b.z - a.z, l = Math.hypot(dx, dz) || 1; return [a.x, a.z, dx / l, dz / l, l, ch.hw + 0.7]; });
-      return { quad(a, b, c, d, col, u, v) { const x = (a[0] + b[0] + c[0] + d[0]) / 4, z = (a[2] + b[2] + c[2] + d[2]) / 4; for (const q of Z) { const dx = x - q[0], dz = z - q[1], s = dx * q[2] + dz * q[3]; if (s > 0 && s < q[4] && Math.abs(dz * q[2] - dx * q[3]) < q[5]) return; } mb.quad(a, b, c, d, col, u, v); }, vert: (...v) => mb.vert(...v), get p() { return mb.p; }, get i() { return mb.i; } };
+      return { raw: mb, quad(a, b, c, d, col, u, v) { const x = (a[0] + b[0] + c[0] + d[0]) / 4, z = (a[2] + b[2] + c[2] + d[2]) / 4; for (const q of Z) { const dx = x - q[0], dz = z - q[1], s = dx * q[2] + dz * q[3]; if (s > 0 && s < q[4] && Math.abs(dz * q[2] - dx * q[3]) < q[5]) return; } mb.quad(a, b, c, d, col, u, v); }, vert: (...v) => mb.vert(...v), get p() { return mb.p; }, get i() { return mb.i; } };
     },
     dibujar(ch, mb, caja) {
       const arr = (a, b, c, d, col) => { const ny = (b[2] - a[2]) * (d[0] - a[0]) - (b[0] - a[0]) * (d[2] - a[2]); if (ny > 0) mb.quad(a, b, c, d, col, 1, 1); else mb.quad(a, d, c, b, col, 1, 1); }, dos = (a, b, c, d, col) => { mb.quad(a, b, c, d, col, 1, 1); mb.quad(b, a, d, c, col, 1, 1); };

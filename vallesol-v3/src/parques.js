@@ -115,12 +115,13 @@
     const box = (u0, u1, v0, v1, h0, h1, col) => E.box(Rr(u0, u1, v0, v1), y0 + h0, y0 + h1, col), flat = (u0, u1, v0, v1, h, col) => E.flat(Rr(u0, u1, v0, v1), y0 + h, col);
     const disc = (lu, lv, r, h, col, n) => { const o = []; n = n || 14; for (let k = 0; k < n; k++) o.push(Q(lu + Math.cos(k / n * 6.2832) * r, lv + Math.sin(k / n * 6.2832) * r)); E.flat(o, y0 + h, col); };
     const cyl = (lu, lv, r, h, col, rt, h0) => { const q = Q(lu, lv); E.cyl(q[0], y0 + (h0 || 0), q[1], r, h, col, rt); };
+    const pp = (id, lu, lv, phi, o) => { const q = Q(lu, lv); V3.Props.poner(E.mb('plain'), id, q[0], y0, q[1], -th + (phi || 0), o); }; /* objeto del catálogo común (props.js); phi 0 = su frente mira a +v */
     const arbol = (lu, lv, kind, s) => { const q = Q(lu, lv); J.arboles.add(q[0], q[1], kind, s, it.ownerId); };
     const madera = C(V3.PAL.c_7a5a3a), metal = C(V3.PAL.c_5c636b), blanco = C(V3.PAL.blanco), c = CAT[p.e], rng = V3.rng((it.uid * 977 + Math.round(p.u * 10) * 31 + Math.round(p.v * 10)) | 0), hw = c.w / 2, hd = c.d / 2;
     switch (p.e) {
-      case 'banca': box(-0.9, 0.9, -0.22, 0.22, 0.4, 0.5, madera); box(-0.9, 0.9, 0.2, 0.28, 0.5, 1.0, madera); for (const u of [-0.7, 0.7]) box(u - 0.07, u + 0.07, -0.2, 0.2, 0, 0.4, metal); break;
-      case 'farola': cyl(0, 0, 0.09, 4.2, C(V3.PAL.c_3b4046)); cyl(0, 0, 0.2, 0.3, C(V3.PAL.c_3b4046)); box(-0.28, 0.28, -0.28, 0.28, 4.2, 4.5, C(V3.PAL.c_fff0b0)); box(-0.36, 0.36, -0.36, 0.36, 4.5, 4.6, C(V3.PAL.c_3b4046)); break;
-      case 'papelera': cyl(0, 0, 0.3, 0.85, C(V3.PAL.c_2f6a46), 0.34); cyl(0, 0, 0.35, 0.08, C(V3.PAL.c_23503a), 0.35, 0.85); break;
+      case 'banca': pp('banca', 0, 0, Math.PI); break;
+      case 'farola': pp('farola', 0, 0, 0); break;
+      case 'papelera': pp('papelera', 0, 0, 0); break;
       case 'mesa': box(-1.2, 1.2, -0.42, 0.42, 0.72, 0.8, madera); for (const s of [-1, 1]) { box(-1.2, 1.2, s * 0.9 - 0.18, s * 0.9 + 0.18, 0.42, 0.5, madera); for (const u of [-0.9, 0.9]) box(u - 0.06, u + 0.06, s * 0.9 - 0.14, s * 0.9 + 0.14, 0, 0.42, metal); } for (const u of [-0.9, 0.9]) box(u - 0.07, u + 0.07, -0.3, 0.3, 0, 0.72, madera); break;
       case 'arbol': arbol(0, 0, 0, 1.05 + rng() * 0.2); break;
       case 'conifera': arbol(0, 0, 1, 1.05 + rng() * 0.2); break;
@@ -133,9 +134,8 @@
       case 'estatua': box(-1.5, 1.5, -1.5, 1.5, 0, 0.35, C(V3.PAL.c_cfc9ba)); box(-1, 1, -1, 1, 0.35, 1.9, C(V3.PAL.c_d8d2c4)); cyl(0, 0, 0.42, 1.6, C(V3.PAL.c_5f8a72), 0.3, 1.9); { const q = Q(0, 0); E.dome(q[0], y0 + 3.5, q[1], 0.38, C(V3.PAL.c_5f8a72)); } break;
       case 'plaza': for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) flat(-hw + i * 3, -hw + (i + 1) * 3, -hd + j * 3, -hd + (j + 1) * 3, 0.1, (i + j) % 2 ? C(V3.PAL.c_cfc5b0) : C(V3.PAL.c_b9ad98)); break;
       case 'infantil': { flat(-hw, hw, -hd, hd, 0.1, C(V3.PAL.c_d9c48f)); box(-hw, hw, -hd, -hd + 0.2, 0, 0.25, madera); box(-hw, hw, hd - 0.2, hd, 0, 0.25, madera); box(-hw, -hw + 0.2, -hd, hd, 0, 0.25, madera); box(hw - 0.2, hw, -hd, hd, 0, 0.25, madera);
-        for (const u of [-4.2, -1.8]) for (const v of [-2.4, 2.4]) { box(u - 0.07, u + 0.07, v - 0.07, v + 0.07, 0, 2.6, C(V3.PAL.c_d9453a)); } box(-4.3, -1.7, -2.5, -2.3, 2.6, 2.75, C(V3.PAL.c_d9453a)); box(-4.3, -1.7, 2.3, 2.5, 2.6, 2.75, C(V3.PAL.c_d9453a)); box(-4.3, -4.15, -2.4, 2.4, 2.6, 2.75, C(V3.PAL.c_d9453a)); /* marco: dos columpios */
-        for (const v of [-0.9, 0.9]) { box(-3.1, -2.9, v - 0.02, v + 0.02, 0.9, 2.6, metal); box(-3.3, -2.7, v - 0.22, v + 0.22, 0.75, 0.85, C(V3.PAL.c_2a6fb0)); }
-        box(1.0, 3.6, 1.0, 1.9, 0.2, 0.28, C(V3.PAL.c_f2c94c)); box(3.6, 4.4, 0.9, 2.0, 0, 2.2, C(V3.PAL.c_2a6fb0)); box(3.6, 4.4, 1.0, 1.9, 2.2, 2.35, C(V3.PAL.c_e0507a)); for (let k = 0; k < 6; k++) { const t = k / 6; box(1.0 + t * 2.6, 1.0 + (t + 0.17) * 2.6, 1.15, 1.75, 2.2 * (1 - t) - 0.1, 2.2 * (1 - t) + 0.1, C(V3.PAL.c_f2c94c)); }
+        for (const v of [-0.9, 0.9]) pp('columpio', -3, v, Math.PI / 2); /* columpios y tobogán: modelos comunes de props.js */
+        pp('tobogan', 2.7, 1.5, Math.PI / 2);
         box(-1, 1, -3.1, -2.7, 0.35, 0.45, C(V3.PAL.c_2a9d5a)); box(-0.1, 0.1, -3.0, -2.8, 0, 0.35, metal); break; }
       case 'baloncesto': { flat(-hw, hw, -hd, hd, 0.1, C(V3.PAL.c_3c6e9a)); flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.11, C(V3.PAL.c_4f86b4)); const L = (u0, u1, v0, v1) => flat(u0, u1, v0, v1, 0.13, blanco); L(-hw + 1, hw - 1, -hd + 1, -hd + 1.15); L(-hw + 1, hw - 1, hd - 1.15, hd - 1); L(-hw + 1, -hw + 1.15, -hd + 1, hd - 1); L(hw - 1.15, hw - 1, -hd + 1, hd - 1); L(-hw + 1, hw - 1, -0.07, 0.07); disc(0, 0, 2, 0.13, blanco, 16); disc(0, 0, 1.85, 0.135, C(V3.PAL.c_4f86b4), 16);
         for (const s of [-1, 1]) { const v = s * (hd - 1.4); L(-2.4, 2.4, v - 0.07 + (s > 0 ? -4.6 : 4.6) * 0.0, v + 0.07); cyl(0, s * (hd - 0.6), 0.09, 3.3, metal); box(-0.9, 0.9, s * (hd - 1.15) - 0.05, s * (hd - 1.15) + 0.05, 2.9, 4.0, C(V3.PAL.c_e8eef2)); disc(0, s * (hd - 1.55), 0.3, 3.05, C(V3.PAL.c_ff7a2a), 10); } break; }

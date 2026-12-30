@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Bancas, farolas, papeleras, columpios y toboganes unificados
+Cada objeto suelto tiene ahora un solo modelo, que se ve igual en calles, parques, campus, plazas y estaciones. Columpio, tobogán, banca y papelera vienen de modelos libres (CC0) aligerados; las farolas se arman con piezas comunes. Todo está en un catálogo (`props.js`) y no quedan copias sueltas de estos objetos en otros archivos.
+
+![Parque con columpios, tobogán, bancas y farola](img/props-parque.png)
+
 ## 30 de diciembre de 2026 · Todo usa los mismos vehículos
 Los autos de los parqueos, los camiones de los muelles, la industria, el puerto, el centro de correo, las obras y los repartos de las tiendas ya no son cajas sueltas: son los vehículos del juego (los mismos del tráfico). Los parqueos del campus y del puerto se llenan con los autos de siempre. Los aviones del aeropuerto, el helicóptero de las torres y el buque del puerto son ahora modelos nuevos de la misma familia (con la misma pintura y materiales). Además, el blanco, el asfalto, el vidrio azul y el rojo de muchos servicios salen de la paleta común.
 
