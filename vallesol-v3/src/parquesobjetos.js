@@ -70,15 +70,7 @@
         case 'banca': pp('banca', 0, 0, PI); return true;
         case 'farola': pp('farola', 0, 0, 0); return true;
         case 'papelera': pp('papelera', 0, 0, 0); return true;
-        case 'mesa': { /* mesa de pícnic: tablones con holgura, bancos unidos y patas en A */
-          for (let i = 0; i < 5; i++) g(caja(2.4, 0.045, 0.15), 0, 0.76, -0.38 + i * 0.19, 0, madera);
-          for (const s of [-1, 1]) for (let i = 0; i < 2; i++) g(caja(2.4, 0.045, 0.14), 0, 0.46, s * (0.72 + i * 0.17), 0, madera);
-          for (const u of [-0.85, 0.85]) {
-            g(caja(0.07, 0.95, 0.07), u, 0.4, -0.3, { rx: 0.42 }, maderaO); g(caja(0.07, 0.95, 0.07), u, 0.4, 0.3, { rx: -0.42 }, maderaO);
-            g(caja(0.06, 0.06, 2.0), u, 0.46, 0, 0, maderaO); g(caja(0.06, 0.06, 1.0), u, 0.74, 0, 0, maderaO);
-          }
-          g(caja(1.7, 0.05, 0.05), 0, 0.3, 0, 0, maderaO);
-          return true; }
+        case 'mesa': pp('mesa', 0, 0, 0); return true;
         case 'infantil': { infantil(d, g, { madera, maderaO, metal }); return true; }
         case 'estatua': { /* pedestal con molduras y figura de bronce con un brazo en alto */
           g(caja(3.2, 0.3, 3.2), 0, 0, 0, 0, piedraO); g(caja(2.6, 0.3, 2.6), 0, 0.3, 0, 0, piedraC); g(caja(2.0, 1.1, 2.0), 0, 0.6, 0, 0, piedra); g(caja(2.3, 0.16, 2.3), 0, 1.7, 0, 0, piedraC); g(caja(1.9, 0.1, 1.9), 0, 1.86, 0, 0, piedraO);
