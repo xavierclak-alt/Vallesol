@@ -13,6 +13,9 @@ Al llegar a su destino, el auto ya no desaparece. Elige una plaza del parqueo de
 
 ![Auto con la puerta abierta en la entrada de una casa](img/autos-puertas-abiertas.jpg)
 
+## 30 de diciembre de 2026 · Más objetos en el catálogo común
+Hidrante, buzón, bolardo, marquesina de bus, mesa de pícnic, barras de gimnasio y baños públicos también salen de `props.js` (hechos por código con medidas reales, porque no hay modelos libres buenos). Se ven igual en calles y parques.
+
 ## 30 de diciembre de 2026 · Bancas, farolas, papeleras, columpios y toboganes unificados
 Cada objeto suelto tiene ahora un solo modelo, que se ve igual en calles, parques, campus, plazas y estaciones. Columpio, tobogán, banca y papelera vienen de modelos libres (CC0) aligerados; las farolas se arman con piezas comunes. Todo está en un catálogo (`props.js`) y no quedan copias sueltas de estos objetos en otros archivos.
 
