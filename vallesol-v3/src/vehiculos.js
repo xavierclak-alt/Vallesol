@@ -345,9 +345,13 @@
       this.haz = inst(plano(13, 6, 6.6), add(textura(128, 64, (c, w, h) => { const im = c.createImageData(w, h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const u = x / w, v = Math.abs(y / h - 0.5) * 2, an = 0.22 + u * 0.75, f = Math.max(0, 1 - (v / an) ** 2) * Math.min(1, u * 9) * (1 - u) ** 1.5, i = (y * w + x) * 4, b = 255 * f * 0.7; im.data[i] = b; im.data[i + 1] = b * 0.92; im.data[i + 2] = b * 0.74; im.data[i + 3] = 255; } c.putImageData(im, 0, 0); })), 400);
       const disco = textura(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.42)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = '#000'; c.fillRect(0, 0, 64, 64); c.fillStyle = g; c.fillRect(0, 0, 64, 64); }); this.halo = inst(plano(26, 26, 0), add(disco), 60);
       this.spr = Array.from({ length: 24 }, () => { const s = new T.Sprite(new T.SpriteMaterial({ map: disco, transparent: true, depthWrite: false, blending: T.AdditiveBlending, fog: false })); s.visible = false; sc.add(s); return s; });
+      { /* puertas que se abren (solo en los autos que se paran junto a un edificio): hoja con color de pintura y su vidrio, con la bisagra en el borde delantero */
+        const hoja = new T.BoxGeometry(0.98, 0.58, 0.05); hoja.translate(-0.49, 0, 0); const vid = new T.BoxGeometry(0.8, 0.3, 0.056); vid.translate(-0.5, 0.42, 0);
+        this.pta = inst(hoja, new T.MeshLambertMaterial(), 40); this.pvi = inst(vid, new T.MeshLambertMaterial({ color: 0x1b2530 }), 40); this.pta.castShadow = true; this.np = 0;
+      }
       this.agua = inst(new T.SphereGeometry(0.28, 5, 4), new T.MeshBasicMaterial({ color: 0xcfe8f6, transparent: true, opacity: 0.55, depthWrite: false }), 440);
     }
-    ini() { this.n = 0; this.nh = 0; this.nz = 0; this.ns = 0; this.na = 0; this.no = V3.nightK || 0; this.t = performance.now() / 1000; }
+    ini() { this.np = 0; this.n = 0; this.nh = 0; this.nz = 0; this.ns = 0; this.na = 0; this.no = V3.nightK || 0; this.t = performance.now() / 1000; }
     _p(o, i, M, x, y, z, c, s) { const a = o.instanceMatrix.array, k = i * 16; for (let q = 0; q < 12; q++) a[k + q] = M[q] * (q % 4 === 3 ? 0 : s || 1); a[k + 12] = M[12] + M[0] * x + M[4] * y + M[8] * z; a[k + 13] = M[13] + M[1] * x + M[5] * y + M[9] * z; a[k + 14] = M[14] + M[2] * x + M[6] * y + M[10] * z; a[k + 15] = 1; o.setColorAt(i, c); }
     l(M, x, y, z, c, s) { if (this.n < 2600) this._p(this.led, this.n++, M, x, y, z, c, s); }
     /* M = matriz (16) con X adelante; m = modelo; giro: 1 derecha, -1 izquierda, 2 ambas */
@@ -361,9 +365,25 @@
         if (on) { const e = 0.25 + 0.75 * this.no; if (this.nh < 60) { K.t1 = (K.t1 || new T.Color()).copy(c).multiplyScalar(e * 0.55); this._p(this.halo, this.nh++, M, x, 0.05, 0, K.t1); } const q = this.spr[this.ns++]; if (q) { q.visible = true; q.material.color.copy(c); q.material.opacity = 0.55 + 0.45 * this.no; const w = [0, 1, 2].map((i) => M[12 + i] + M[i] * x + M[4 + i] * (y + 0.05) + M[8 + i] * z * lado); q.position.set(w[0], w[1], w[2]); const r = 3.4 + 2.4 * this.no; q.scale.set(r, r, 1); } }
       }
     }
+    /* puerta abierta u (0-1) en los lados indicados (+1 derecha, -1 izquierda del auto); M = matriz del auto con X adelante */
+    puerta(M, m, u, lados, col) {
+      const W = (m.W || 1.9) / 2, ph = Math.min(1.1, u * 1.15);
+      for (const [s, hx] of lados) {
+        if (this.np >= 40) return; const c = Math.cos(s * ph), sn = Math.sin(s * ph);
+        for (const o of [this.pta, this.pvi]) {
+          const a = o.instanceMatrix.array, k = this.np * 16;
+          a[k] = c * M[0] - sn * M[8]; a[k + 1] = c * M[1] - sn * M[9]; a[k + 2] = c * M[2] - sn * M[10]; a[k + 3] = 0; a[k + 4] = M[4]; a[k + 5] = M[5]; a[k + 6] = M[6]; a[k + 7] = 0;
+          a[k + 8] = sn * M[0] + c * M[8]; a[k + 9] = sn * M[1] + c * M[9]; a[k + 10] = sn * M[2] + c * M[10]; a[k + 11] = 0;
+          const y = 0.52 + (o === this.pta ? 0.0 : 0.0), z = s * (W + 0.01);
+          a[k + 12] = M[12] + M[0] * hx + M[4] * y + M[8] * z; a[k + 13] = M[13] + M[1] * hx + M[5] * y + M[9] * z; a[k + 14] = M[14] + M[2] * hx + M[6] * y + M[10] * z; a[k + 15] = 1;
+          o.setColorAt(this.np, o === this.pta ? col : K.gr);
+        }
+        this.np++;
+      }
+    }
     /* chorro de agua desde (x,y,z) hasta el fuego */
     chorro(a, b) { const d = Math.hypot(b.x - a.x, b.z - a.z), h = Math.max(3, d * 0.25), M = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]; for (let i = 0; i < 110 && this.na < 440; i++) { const u = (i / 110 + this.t * 0.9) % 1, r = Math.sin(i * 7.3) * u * 0.9; this._p(this.agua, this.na++, M, a.x + (b.x - a.x) * u + r, a.y + (b.y - a.y) * u + Math.sin(u * Math.PI) * h, a.z + (b.z - a.z) * u + Math.cos(i * 5.1) * u * 0.9, K.gr, 0.45 + u * 1.2); } }
-    fin() { for (const [o, n] of [[this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
+    fin() { for (const [o, n] of [[this.pta, this.np], [this.pvi, this.np], [this.led, this.n], [this.haz, this.nz], [this.halo, this.nh], [this.agua, this.na]]) V3.sube(o, n); this.haz.material.opacity = Math.min(1, this.no * 0.8); for (let i = this.ns; i < this.spr.length; i++) this.spr[i].visible = false; }
     /* vehículos sueltos: servicios en ronda o en emergencia y líneas de bus y tren */
     sueltos() {
       const j = this.j, ct = j.cam.position, uno = (g, freno, sir) => { const m = g.userData.veh; if (!m || !g.visible || !V3.Vista.ve(g.position.x, g.position.y, g.position.z, 40)) return; const lj = (g.position.x - ct.x) ** 2 + (g.position.y - ct.y) ** 2 + (g.position.z - ct.z) ** 2 > 60000 ? 1 : 0, k = m.id + lj + (V3.mano < 0 ? 'i' : ''); let f = this.flota[k]; if (!f) { const o = new T.InstancedMesh(geo(m.id, !lj), mat, 64); o.frustumCulled = false; o.castShadow = true; o.instanceMatrix.setUsage(T.DynamicDrawUsage); o.setColorAt(0, K.gr); j.scene.add(o); f = this.flota[k] = { o, n: 0 }; } if (f.n >= 64) return;
