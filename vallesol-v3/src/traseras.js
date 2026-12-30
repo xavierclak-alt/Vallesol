@@ -5,7 +5,7 @@
   const V3 = window.V3, T = THREE, col = (h) => new T.Color(h);
   V3.esCallejon = (ch) => /^callejon/.test(ch.tipo); /* también sus variantes de carriles */
   V3.viaFrente = (ch) => V3.TIPOS_VIA[ch.tipo].lotes && !V3.esCallejon(ch); /* vías a las que puede dar el frente de un edificio */
-  const K = { marco: col(0x8d9094), puerta: [0x4f5a60, 0x5b6b5a, 0x6a4a3a, 0x3d4a5c].map(col), cortina: col(0xa7abad), raya: col(0x7e8386), oscuro: col(0x2a2d30), luz: col(0xf4dc9a), basura: [0x2f5f3e, 0x35557a, 0x5a5f63].map(col), losa: col(0x8f8d88), rojo: col(0xc79a28) };
+  const K = { marco: col(V3.PAL.c_8d9094), puerta: [V3.PAL.c_4f5a60, V3.PAL.c_5b6b5a, V3.PAL.c_6a4a3a, V3.PAL.c_3d4a5c].map(col), cortina: col(V3.PAL.c_a7abad), raya: col(V3.PAL.c_7e8386), oscuro: col(V3.PAL.c_2a2d30), luz: col(V3.PAL.c_f4dc9a), basura: [V3.PAL.c_2f5f3e, V3.PAL.c_35557a, V3.PAL.c_5a5f63].map(col), losa: col(V3.PAL.c_8f8d88), rojo: col(V3.PAL.c_c79a28) };
   const area = (P) => { let s = 0; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; };
   function lados(P) { const s = Math.sign(area(P)) || 1; return P.map((a, i) => { const b = P[(i + 1) % P.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { l, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], n: [(b[1] - a[1]) / l * s, -(b[0] - a[0]) / l * s] }; }); } /* n = hacia fuera */
   function dibujar(mb, calles, mundo, l) {

@@ -6,16 +6,16 @@
   'use strict';
   const T = THREE, V3 = window.V3, rnd = Math.random;
   const C = (h) => new T.Color(h);
-  const PIEL = [0xf1c9a5, 0xe0ac86, 0xc68a62, 0xb07a52, 0x9a6440, 0x8a5636].map(C);
-  const PELO = [0x15110e, 0x2a1c12, 0x4a2e1a, 0x8a5a2b, 0xc9a060, 0xa8421f, 0x8a8a88, 0xe8e6e0].map(C);
-  const CAMISA = [0xc9302c, 0x2c5fa8, 0xe8e8e8, 0x3d7a4a, 0xd9b13b, 0x7a4a8a, 0x2a2d31, 0xe07a30, 0x4fa3b8, 0xd96a8a, 0x8fb04a, 0x5a6a7a].map(C);
-  const PANT = [0x2f4a78, 0x1f2226, 0x8a7a5a, 0x6a6a6e, 0x4a3a2c, 0x3a4a3a, 0x7a8aa8].map(C);
-  const ABRIGO = [0x3a3a40, 0x5a6a7a, 0x6a4a3a, 0x2a2d31, 0x8a7a5a].map(C);
-  const TRAJE = [0x23262c, 0x2e3a52, 0x4a4a4e, 0x3a2e2a].map(C);
-  const BICI = [0xc9302c, 0x2c5fa8, 0x2a2d31, 0x3d7a4a, 0xe07a30, 0xe8e8e8].map(C);
-  const PERRO = [0x6e4a2a, 0x1c1a18, 0xe6dccb, 0xb88a4a, 0x8a8480, 0x9a5a2a].map(C);
-  const ZAPATO = [0x1c1a18, 0x2a2420, 0x4a3a2c, 0xe8e8e8, 0x2c3a5a, 0x7a2a2a, 0x3a3a3e].map(C);
-  const AMARILLO = C(0xf2c230), NARANJA = C(0xf07a1a), BLANCO = C(0xf2f2ee), GRIS = C(0x8a8a8a), NEGRO = C(0x202226), CARRO = [0x4a6aa8, 0xc0505a, 0x4a9a6a].map(C);
+  const PIEL = [V3.PAL.c_f1c9a5, V3.PAL.c_e0ac86, V3.PAL.c_c68a62, V3.PAL.c_b07a52, V3.PAL.c_9a6440, V3.PAL.c_8a5636].map(C);
+  const PELO = [V3.PAL.c_15110e, V3.PAL.c_2a1c12, V3.PAL.c_4a2e1a, V3.PAL.c_8a5a2b, V3.PAL.c_c9a060, V3.PAL.c_a8421f, V3.PAL.c_8a8a88, V3.PAL.c_e8e6e0].map(C);
+  const CAMISA = [V3.PAL.c_c9302c, V3.PAL.c_2c5fa8, V3.PAL.c_e8e8e8, V3.PAL.c_3d7a4a, V3.PAL.c_d9b13b, V3.PAL.c_7a4a8a, V3.PAL.c_2a2d31, V3.PAL.c_e07a30, V3.PAL.c_4fa3b8, V3.PAL.c_d96a8a, V3.PAL.c_8fb04a, V3.PAL.c_5a6a7a].map(C);
+  const PANT = [V3.PAL.c_2f4a78, V3.PAL.c_1f2226, V3.PAL.c_8a7a5a, V3.PAL.c_6a6a6e, V3.PAL.c_4a3a2c, V3.PAL.c_3a4a3a, V3.PAL.c_7a8aa8].map(C);
+  const ABRIGO = [V3.PAL.c_3a3a40, V3.PAL.c_5a6a7a, V3.PAL.c_6a4a3a, V3.PAL.c_2a2d31, V3.PAL.c_8a7a5a].map(C);
+  const TRAJE = [V3.PAL.c_23262c, V3.PAL.c_2e3a52, V3.PAL.c_4a4a4e, V3.PAL.c_3a2e2a].map(C);
+  const BICI = [V3.PAL.c_c9302c, V3.PAL.c_2c5fa8, V3.PAL.c_2a2d31, V3.PAL.c_3d7a4a, V3.PAL.c_e07a30, V3.PAL.c_e8e8e8].map(C);
+  const PERRO = [V3.PAL.c_6e4a2a, V3.PAL.c_1c1a18, V3.PAL.c_e6dccb, V3.PAL.c_b88a4a, V3.PAL.c_8a8480, V3.PAL.c_9a5a2a].map(C);
+  const ZAPATO = [V3.PAL.c_1c1a18, V3.PAL.c_2a2420, V3.PAL.c_4a3a2c, V3.PAL.c_e8e8e8, V3.PAL.c_2c3a5a, V3.PAL.c_7a2a2a, V3.PAL.c_3a3a3e].map(C);
+  const AMARILLO = C(V3.PAL.c_f2c230), NARANJA = C(V3.PAL.c_f07a1a), BLANCO = C(V3.PAL.c_f2f2ee), GRIS = C(V3.PAL.c_8a8a8a), NEGRO = C(V3.PAL.c_202226), CARRO = [V3.PAL.c_4a6aa8, V3.PAL.c_c0505a, V3.PAL.c_4a9a6a].map(C);
   const pick = (a) => a[(rnd() * a.length) | 0];
 
   /* ---------- geometría: cajas con color por vértice (blanco = el color de instancia manda) ---------- */
@@ -320,7 +320,7 @@
     });
     const m = new T.InstancedMesh(g, SPR.mat, cap); m.frustumCulled = false; m.count = 0; m.visible = false; m.renderOrder = 4; m.userData.gente = 1; SPR.m = m;
     /* bases del horneado */
-    SPR.escB = new T.Scene(); SPR.escB.add(new T.HemisphereLight(0xffffff, 0x9a9a9a, 0.62)); const sol = new T.DirectionalLight(0xffffff, 0.5); sol.position.set(-0.4, 1, 0.6); SPR.escB.add(sol);
+    SPR.escB = new T.Scene(); SPR.escB.add(new T.HemisphereLight(V3.PAL.c_ffffff, V3.PAL.c_9a9a9a, 0.62)); const sol = new T.DirectionalLight(V3.PAL.c_ffffff, 0.5); sol.position.set(-0.4, 1, 0.6); SPR.escB.add(sol);
     SPR.camB = new T.OrthographicCamera(-SW / 2, SW / 2, SH / 2, -SH / 2, 0.1, 30); SPR.SB = null;
     SPR.flat = new T.MeshBasicMaterial({ vertexColors: true });
   }
@@ -335,7 +335,7 @@
       sp.SB = crear(sp.escB, 4); for (const k in sp.SB) sp.SB[k].m.castShadow = false;
     }
     const prev = { rt: R.getRenderTarget(), auto: R.autoClear, ca: R.getClearAlpha(), cc: R.getClearColor(new T.Color()), sc: R.getScissorTest() }, S0 = S, cam = sp.camB;
-    R.autoClear = false; R.setClearColor(0x000000, 0);
+    R.autoClear = false; R.setClearColor(V3.PAL.c_000000, 0);
     for (let q = 0; q < n && sp.i < sp.total; q++, sp.i++) {
       const idx = sp.i, forma = (idx / CEL) | 0, r = idx % CEL, d = (r / 5) | 0, fr = r % 5, t = FORMAS[(forma / 4) | 0], gen = (forma >> 1) & 1, largo = forma & 1;
       const rel = d * Math.PI / 4, vx = Math.cos(-rel), vz = Math.sin(-rel), cx = (idx % sp.cols) * sp.cw, cy = ((idx / sp.cols) | 0) * sp.ch;

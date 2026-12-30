@@ -3,7 +3,7 @@
   'use strict';
   const T = THREE, V3 = window.V3, CELL = 32;
   const POL = [['limpia', '🏭 Industria limpia', 'La industria del distrito contamina la mitad'], ['ahorro', '💡 Ahorro de energía', 'Los edificios del distrito gastan 15 % menos luz'], ['recicla', '♻️ Reciclaje obligatorio', 'Genera 30 % menos basura'], ['tranquilo', '🤫 Zona tranquila', 'El ruido del distrito baja a la mitad']];
-  const DCOL = [0xe0553a, 0x3a8fe0, 0xe0b43a, 0x4ad06a, 0xb05ae0, 0x3ad0c8];
+  const DCOL = [V3.PAL.c_e0553a, V3.PAL.c_3a8fe0, V3.PAL.c_e0b43a, V3.PAL.c_4ad06a, V3.PAL.c_b05ae0, V3.PAL.c_3ad0c8];
   const CLIMAS = [['sol', '☀️', 'Soleado'], ['nube', '⛅', 'Nublado'], ['lluvia', '🌧️', 'Lluvia'], ['calor', '🥵', 'Ola de calor'], ['frio', '🥶', 'Ola de frío'], ['nieve', '🌨️', 'Nieve']];
   const SELLOS = [], nucleo = (rc) => { const K = []; for (let a = -rc; a <= rc; a++) for (let b = -rc; b <= rc; b++) { const d = Math.hypot(a, b) / (rc + 0.5); if (d < 1) K.push(a, b, 1 - d); } return K; }; /* peso de cada casilla alrededor de un foco: se calcula una vez por radio */
   class Ambiente {

@@ -6,8 +6,8 @@
   const espera = () => new Promise((r) => setTimeout(r, 0));
   /* alturas típicas (percentiles 10, 50, 90 y máximo) por zona y densidad; «q» = cuadra cerrada */
   const ALT = { 11: [3.1, 6.2, 9.7, 13], 12: [7, 11, 14, 17], 13: [13, 16, 34, 52], '11q': [3.1, 6.5, 9, 14], '12q': [6.6, 7.9, 10.4, 17], '13q': [10.4, 19.6, 28.6, 47], 21: [4.2, 7.8, 9.1, 10], 22: [8, 9, 15, 18], 23: [15, 30, 60, 90], '21q': [4.2, 8.4, 9.1, 11], '22q': [8.2, 10.5, 15.4, 20], '23q': [15.4, 49, 78, 88], 31: [6, 9, 10, 14], 32: [7.4, 9.5, 18, 24], 33: [8, 12, 20, 28] };
-  const MURO = [0xe8dfcf, 0xd9c7a8, 0xc9b9a6, 0xe3d3b8, 0xbfc4c4, 0xd8b59a, 0xcfd6d2, 0xe6e2da, 0xb9a48c].map((c) => new T.Color(c)), OFI = [0x9fb3bd, 0xb8c0c4, 0x8fa3ad, 0xc4c0b8].map((c) => new T.Color(c)), IND = [0xb7b4ac, 0xa8adb0, 0xc2b49c].map((c) => new T.Color(c));
-  const uNoche = { value: 0 }, uTeja = { value: [0, 1, 2, 3].map(() => new T.Color(0x999999)) }, uInc = { value: 0.3 }; let geoCaja = null, matCaja = null, matVia = null, geoCopa = null, matCopa = null;
+  const MURO = [V3.PAL.c_e8dfcf, V3.PAL.c_d9c7a8, V3.PAL.c_c9b9a6, V3.PAL.c_e3d3b8, V3.PAL.c_bfc4c4, V3.PAL.c_d8b59a, V3.PAL.c_cfd6d2, V3.PAL.c_e6e2da, V3.PAL.c_b9a48c].map((c) => new T.Color(c)), OFI = [V3.PAL.c_9fb3bd, V3.PAL.c_b8c0c4, V3.PAL.c_8fa3ad, V3.PAL.c_c4c0b8].map((c) => new T.Color(c)), IND = [V3.PAL.c_b7b4ac, V3.PAL.c_a8adb0, V3.PAL.c_c2b49c].map((c) => new T.Color(c));
+  const uNoche = { value: 0 }, uTeja = { value: [0, 1, 2, 3].map(() => new T.Color(V3.PAL.c_999999)) }, uInc = { value: 0.3 }; let geoCaja = null, matCaja = null, matVia = null, geoCopa = null, matCopa = null;
   /* una vez en la tarjeta gráfica, los números no hacen falta en memoria */
   const soltar = (ge) => { for (const a of [...Object.values(ge.attributes), ge.index]) a.onUpload(function () { this.array = null; }); };
   function recursos() {
@@ -15,7 +15,7 @@
     { const p = [], n = [], ix = [], cara = (a, b, c, d, m) => { const k = p.length / 3; for (const q of [a, b, c, d]) { p.push(...q); n.push(...m); } ix.push(k, k + 1, k + 2, k, k + 2, k + 3); }, h = 0.5;
       cara([-h, 0, h], [h, 0, h], [h, 1, h], [-h, 1, h], [0, 0, 1]); cara([h, 0, -h], [-h, 0, -h], [-h, 1, -h], [h, 1, -h], [0, 0, -1]); cara([h, 0, h], [h, 0, -h], [h, 1, -h], [h, 1, h], [1, 0, 0]); cara([-h, 0, -h], [-h, 0, h], [-h, 1, h], [-h, 1, -h], [-1, 0, 0]); cara([-h, 1, h], [h, 1, h], [h, 1, -h], [-h, 1, -h], [0, 1, 0]);
       geoCaja = new T.BufferGeometry(); geoCaja.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geoCaja.setAttribute('normal', new T.Float32BufferAttribute(n, 3)); geoCaja.setIndex(ix); }
-    matCaja = new T.MeshLambertMaterial({ color: 0xffffff }); /* ventanas pintadas en el sombreador: no cuestan triángulos */
+    matCaja = new T.MeshLambertMaterial({ color: V3.PAL.c_ffffff }); /* ventanas pintadas en el sombreador: no cuestan triángulos */
     matCaja.onBeforeCompile = (sh) => { sh.uniforms.uNoche = uNoche; sh.uniforms.uTeja = uTeja; sh.uniforms.uInc = uInc;
       sh.vertexShader = 'varying vec3 vL; varying vec3 vN0; varying float vS; varying float vAl;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n vN0 = normal; vAl = length(instanceMatrix[1].xyz); vL = position * vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz)); vS = fract(instanceMatrix[3].x * 0.137 + instanceMatrix[3].z * 0.071);');
       sh.fragmentShader = 'uniform float uNoche, uInc; uniform vec3 uTeja[4]; varying float vAl; varying vec3 vL; varying vec3 vN0; varying float vS;\n' + sh.fragmentShader
@@ -23,7 +23,7 @@
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += vec3(1.0, 0.76, 0.42) * luzV * uNoche * 0.75;'); };
     matCaja.customProgramCacheKey = () => 'cajas-region';
     matVia = new T.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: T.DoubleSide });
-    { const p = [0, 1, 0, 0, 0.12, 0], ix = [], L = 5; for (let i = 0; i < L; i++) { const a = i / L * Math.PI * 2; p.push(Math.cos(a) * 0.5, 0.55, Math.sin(a) * 0.5); } for (let i = 0; i < L; i++) { const a = 2 + i, b = 2 + (i + 1) % L; ix.push(0, b, a, 1, a, b); } geoCopa = new T.BufferGeometry(); geoCopa.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geoCopa.setIndex(ix); geoCopa.computeVertexNormals(); matCopa = new T.MeshLambertMaterial({ color: 0x4d6b34 }); }
+    { const p = [0, 1, 0, 0, 0.12, 0], ix = [], L = 5; for (let i = 0; i < L; i++) { const a = i / L * Math.PI * 2; p.push(Math.cos(a) * 0.5, 0.55, Math.sin(a) * 0.5); } for (let i = 0; i < L; i++) { const a = 2 + i, b = 2 + (i + 1) % L; ix.push(0, b, a, 1, a, b); } geoCopa = new T.BufferGeometry(); geoCopa.setAttribute('position', new T.Float32BufferAttribute(p, 3)); geoCopa.setIndex(ix); geoCopa.computeVertexNormals(); matCopa = new T.MeshLambertMaterial({ color: V3.PAL.c_4d6b34 }); }
   }
   class RegionVista {
     constructor(j) { this.j = j; this.g = new T.Group(); this.g.name = 'regionVista'; j.scene.add(this.g); this.zonas = []; this.viva = true; this.sel = null; this.lista = false; this._pill(null); }
@@ -51,7 +51,7 @@
       const cla = (d.zonas && Array.isArray(d.zonas.cla) && d.zonas.cla) || [];
       /* relieve; el suelo ocupado por lotes se ve urbano */
       const urb = new Float32Array(nv * nv); for (const q of cla) { if (q[7] == null) continue; const a = Math.round(q[7] / 100 / pas), e = Math.round(q[8] / 100 / pas); for (let y = -1; y <= 1; y++) for (let x = -1; x <= 1; x++) { const s = a + x, t = e + y; if (s >= 0 && t >= 0 && s <= n && t <= n) urb[t * nv + s] = Math.min(1, urb[t * nv + s] + (x || y ? 0.14 : 0.4)); } }
-      const pos = [], col = [], idx = [], cc = new T.Color(), gris = new T.Color(0x857d6f), seed = d.reg && d.reg.seed || 1, ox = c.sx * P, oz = c.sy * P;
+      const pos = [], col = [], idx = [], cc = new T.Color(), gris = new T.Color(V3.PAL.c_857d6f), seed = d.reg && d.reg.seed || 1, ox = c.sx * P, oz = c.sy * P;
       for (let q = 0; q < nv; q++) for (let p = 0; p < nv; p++) { const i = q * nv + p, h = H[i], hx = H[q * nv + Math.min(n, p + 1)] - H[q * nv + Math.max(0, p - 1)], hz = H[Math.min(n, q + 1) * nv + p] - H[Math.max(0, q - 1) * nv + p]; V3.sueloColor(h, 2 * pas / Math.hypot(hx, 2 * pas, hz), V3.fbm((ox + p * pas) / 90, (oz + q * pas) / 90, seed + 5, 3), WL, cc); if (h >= WL && urb[i]) cc.lerp(gris, urb[i] * 0.34); pos.push(p * pas, h, q * pas); col.push(cc.r, cc.g, cc.b); }
       for (let q = 0; q < n; q++) for (let p = 0; p < n; p++) { const a = q * nv + p; idx.push(a, a + nv, a + 1, a + 1, a + nv, a + nv + 1); }
       { const faldon = (a, e) => { const o = pos.length / 3; for (const s of [a, e]) { pos.push(pos[s * 3], pos[s * 3 + 1] - 9, pos[s * 3 + 2]); col.push(col[s * 3], col[s * 3 + 1], col[s * 3 + 2]); } idx.push(a, e, o, e, o + 1, o, a, o, e, e, o, o + 1); }; for (let i = 0; i < n; i++) { faldon(i, i + 1); faldon(n * nv + i, n * nv + i + 1); faldon(i * nv, (i + 1) * nv); faldon(i * nv + n, (i + 1) * nv + n); } } /* faldón: tapa las rendijas entre mapas */
@@ -64,7 +64,7 @@
       this.g.add(g); this.zonas.push({ c: { sx: c.sx, sy: c.sy, k, comp: c.comp }, g, et, nombre, alt, x0: g.position.x, z0: g.position.z, x1: g.position.x + SZ, z1: g.position.z + SZ }); V3.Horizonte.quitar(g.position.x, g.position.z, SZ);
     }
     _vias(d, alt, WL, malla) {
-      const N = new Map(d.calles.n.map((q) => [q[0], q])), pos = [], col = [], idx = [], asf = new T.Color(0x55565a), auto = new T.Color(0x4a4c52), ace = new T.Color(0xaaa395), pea = new T.Color(0xb79f82), rl = new T.Color(0x6d6258);
+      const N = new Map(d.calles.n.map((q) => [q[0], q])), pos = [], col = [], idx = [], asf = new T.Color(V3.PAL.c_55565a), auto = new T.Color(V3.PAL.c_4a4c52), ace = new T.Color(V3.PAL.c_aaa395), pea = new T.Color(V3.PAL.c_b79f82), rl = new T.Color(V3.PAL.c_6d6258);
       const franja = (A, B, nx, nz, w, dy, c) => { const o = pos.length / 3; pos.push(A[0] + nx * w, A[1] + dy, A[2] + nz * w, A[0] - nx * w, A[1] + dy, A[2] - nz * w, B[0] + nx * w, B[1] + dy, B[2] + nz * w, B[0] - nx * w, B[1] + dy, B[2] - nz * w); for (let i = 0; i < 4; i++) col.push(c.r, c.g, c.b); idx.push(o, o + 2, o + 1, o + 1, o + 2, o + 3); };
       for (const s of d.calles.s) { const a = N.get(s[1]), b = N.get(s[2]), nivel = s[5] | 0; if (!a || !b || nivel < 0) continue; const tp = V3.PERFILES[s[3]]; const dx = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dz); if (L < 0.5) continue;
         const hw = tp ? tp.hw : 6, hc = tp ? tp.hwCalz : 4, cls = tp ? tp.cls : 'via', p = /^(paseo|pasaje)$/.test(s[3]), nx = -dz / L, nz = dx / L, y = (x, z) => { const h = alt(x, z); return h < WL ? WL + 6 : h; }, ya = y(a[1], a[2]), yb = y(b[1], b[2]), nt = Math.max(1, Math.ceil(L / 18)); let ant = null;
