@@ -50,6 +50,7 @@
       const g = (geo, u, h, v, o, c) => { o = o || {}; const q = Q(u, v); qy.setFromAxisAngle(new T.Vector3(0, 1, 0), -th); eu.set(o.rx || 0, -(o.ry || 0), o.rz || 0, 'YXZ'); qe.setFromEuler(eu); V3.addGeo(mb, geo, new T.Matrix4().compose(new T.Vector3(q[0], y0 + h, q[1]), qy.clone().multiply(qe), new T.Vector3(1, 1, 1)), c); };
       const madera = col('7a5a3a'), maderaO = col('6b4e36'), hierro = col('3b4046'), metal = col('5c636b'), blanco = col('e8eef2');
       const piedra = col('d8d6ce'), piedraO = col('b7b2a4'), piedraC = col('cfc9ba'), agua = col('4aa8c8'), chorro = col('bfe8ff'), bronce = col('5f8a72');
+      const pp = (id, u, v, phi, o) => { const q = Q(u, v); V3.Props.poner(mb, id, q[0], y0, q[1], -th + (phi || 0), o); };
       const hoja = (k) => col(['2f6a36', '2f8a3a', '3a8a5a', '4f9a48'][k % 4]);
       switch (e) {
         case 'fuente': { /* pila baja de piedra con labio, pedestal torneado, taza alta y surtidor con cascada */
@@ -65,30 +66,10 @@
           for (let k = 0; k < 6; k++) { const a = k / 6 * PI * 2, c = Math.cos(a), s = Math.sin(a), P = []; for (let i = 0; i <= 6; i++) { const t = i / 6, r = 1.55 + t * 1.3; P.push([c * r, 2.5 - 1.88 * t * t, s * r]); } g(tubo(P, 0.03, 5), 0, 0, 0, 0, chorro); }
           for (let k = 0; k < 4; k++) { const a = k * PI / 2 + PI / 4; g(lathe([[0.13, 0], [0.13, 0.35], [0.09, 0.5], [0, 0.55]], 8, true), Math.cos(a) * 3.3, 0.82, Math.sin(a) * 3.3, 0, piedraC); }
           return true; }
-        case 'banca': { /* listones de madera en asiento y respaldo inclinado, costados de hierro con brazos curvos */
-          for (let i = 0; i < 4; i++) g(caja(1.9, 0.045, 0.1), 0, 0.46, -0.21 + i * 0.145, 0, madera);
-          for (let i = 0; i < 3; i++) g(caja(1.9, 0.1, 0.035), 0, 0.68 + i * 0.15, 0.27 - i * 0.04, { rx: -0.17 }, madera);
-          for (const s of [-0.86, 0.86]) {
-            g(barra([s, 0, -0.26], [s, 0.46, -0.2], 0.028), 0, 0, 0, 0, hierro); g(barra([s, 0, 0.26], [s, 0.46, 0.2], 0.028), 0, 0, 0, 0, hierro);
-            g(barra([s, 0.46, 0.24], [s, 1.08, 0.3], 0.025), 0, 0, 0, 0, hierro);
-            g(tubo([[s, 0.46, -0.24], [s, 0.64, -0.26], [s, 0.74, -0.18], [s, 0.74, 0.04], [s, 0.7, 0.2]], 0.022, 5), 0, 0, 0, 0, hierro);
-            g(barra([s - 0.05, 0.46, -0.2], [s + 0.05, 0.46, -0.2], 0.02), 0, 0, 0, 0, hierro);
-          }
-          g(barra([-0.86, 0.3, 0], [0.86, 0.3, 0], 0.015), 0, 0, 0, 0, hierro);
-          return true; }
-        case 'farola': { /* poste de fundición con basa y collares, brazo curvo y linterna de cristal con tejadillo */
-          g(lathe([[0.26, 0], [0.26, 0.15], [0.2, 0.25], [0.14, 0.4], [0.1, 0.9], [0.13, 0.95], [0.09, 1.02], [0.07, 3.6], [0.09, 3.7], [0.07, 3.78]], 12, true), 0, 0, 0, 0, hierro);
-          g(lathe([[0.1, 0], [0.12, 0.05], [0.12, 0.1], [0.1, 0.15]], 10), 0, 3.4, 0, 0, metal);
-          g(arco(0.38, 3.78, 0.38, PI, PI / 2, 0.035, 8, 5), 0, 0, 0, 0, hierro);
-          g(lathe([[0, 0], [0.17, 0], [0.22, 0.05], [0.28, 0.55], [0.22, 0.6], [0, 0.6]], 6), 0.38, 3.2, 0, 0, col('fff0b0'));
-          g(lathe([[0.3, 0.55], [0.3, 0.62], [0.05, 0.9], [0.02, 1.0]], 6, true), 0.38, 3.2, 0, 0, hierro);
-          g(bola(0.05), 0.38, 4.2, 0, 0, metal);
-          return true; }
-        case 'papelera': { /* cesto de malla verde con aros, tapa con boca y capuchón */
-          g(lathe([[0, 0], [0.26, 0], [0.3, 0.05], [0.34, 0.85], [0, 0.85]], 14), 0, 0, 0, 0, col('2f6a46'));
-          for (const h of [0.02, 0.4, 0.8]) g(lathe([[0.265 + h * 0.05, h], [0.355 + h * 0.01, h], [0.355 + h * 0.01, h + 0.05], [0.265 + h * 0.05, h + 0.05]], 14), 0, 0, 0, 0, col('23503a'));
-          g(lathe([[0.36, 0.84], [0.36, 0.9], [0.25, 1.02], [0.14, 1.06], [0.14, 0.95]], 14), 0, 0, 0, 0, col('23503a'));
-          return true; }
+        /* banca, farola y papelera salen del catálogo común (props.js): el mismo modelo que en calles, plazas y estaciones */
+        case 'banca': pp('banca', 0, 0, PI); return true;
+        case 'farola': pp('farola', 0, 0, 0); return true;
+        case 'papelera': pp('papelera', 0, 0, 0); return true;
         case 'mesa': { /* mesa de pícnic: tablones con holgura, bancos unidos y patas en A */
           for (let i = 0; i < 5; i++) g(caja(2.4, 0.045, 0.15), 0, 0.76, -0.38 + i * 0.19, 0, madera);
           for (const s of [-1, 1]) for (let i = 0; i < 2; i++) g(caja(2.4, 0.045, 0.14), 0, 0.46, s * (0.72 + i * 0.17), 0, madera);
@@ -154,30 +135,13 @@
 
   /* zona infantil: arenero con troncos, columpios con cadenas, tobogán con escalera, balancín y caballito de resorte */
   function infantil(d, g, M) {
-    const { hw, hd, E, y0, Q } = d, { madera, maderaO, metal } = M, rojo = col('d9453a'), azul = col('2a6fb0'), amar = col('f2c94c'), verde = col('2a9d5a'), rosa = col('e0507a'), negro = col('1c1c1e');
+    const { hw, hd, E, y0, Q, th } = d, mb = E.mb('plain'), pp = (id, u, v, phi, o) => { const q = Q(u, v); V3.Props.poner(mb, id, q[0], y0, q[1], -th + (phi || 0), o); }, { madera, maderaO, metal } = M, rojo = col('d9453a'), azul = col('2a6fb0'), amar = col('f2c94c'), verde = col('2a9d5a'), rosa = col('e0507a'), negro = col('1c1c1e');
     E.flat([Q(-hw, -hd), Q(hw, -hd), Q(hw, hd), Q(-hw, hd)], y0 + 0.1, col('d9c48f'));
     for (let u = -hw + 0.5; u < hw; u += 1.0) { g(barra([-0.5, 0, 0], [0.5, 0, 0], 0.13, 7), u, 0.15, -hd + 0.1, 0, maderaO); g(barra([-0.5, 0, 0], [0.5, 0, 0], 0.13, 7), u, 0.15, hd - 0.1, 0, maderaO); }
     for (let v = -hd + 0.5; v < hd; v += 1.0) { g(barra([0, 0, -0.5], [0, 0, 0.5], 0.13, 7), -hw + 0.1, 0.15, v, 0, maderaO); g(barra([0, 0, -0.5], [0, 0, 0.5], 0.13, 7), hw - 0.1, 0.15, v, 0, maderaO); }
-    /* columpios: dos A de tubo rojo con travesaño; cadenas y asientos de goma */
-    const us = -2.8;
-    for (const v of [-2.4, 2.4]) { for (const s of [-1, 1]) g(barra([0, 0, 0], [0.9 * s, 2.6, 0], 0.06, 7).translate(0, 0, 0), us, 0.1, v, 0, rojo); }
-    g(barra([-0.0, 2.7, -2.5], [0, 2.7, 2.5], 0.07, 8), us, 0.1, 0, 0, rojo);
-    /* cada pata va en el plano u-y: la barra de arriba descansa sobre las uniones */
-    for (const v of [-2.4, 2.4]) g(barra([-0.92, 2.65, 0], [0.92, 2.65, 0], 0.05, 6), us, 0.1, v, 0, rojo);
-    for (const v of [-0.95, 0.95]) {
-      for (const s of [-0.2, 0.2]) g(barra([0, 2.65, 0], [0, 0.72, 0], 0.012, 4), us, 0.1, v + s, 0, metal);
-      g(caja(0.34, 0.05, 0.5), us, 0.74, v, 0, negro); g(caja(0.3, 0.03, 0.46), us, 0.79, v, 0, azul);
-    }
-    /* tobogán: torre con plataforma, barandilla, escalera y rampa curva */
-    const tu = 3.7, tv = 1.6;
-    for (const [a, b] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]]) g(barra([0, 0, 0], [0, 2.1, 0], 0.045, 6), tu + a, 0.1, tv + b, 0, amar);
-    g(caja(1.1, 0.08, 1.1), tu, 2.1, tv, 0, madera); g(caja(1.1, 0.45, 0.06), tu, 2.18, tv - 0.55, 0, azul); g(caja(1.1, 0.45, 0.06), tu, 2.18, tv + 0.55, 0, azul);
-    g(barra([0, 0.1, 0], [0, 3.0, 0], 0.04, 6), tu + 0.5, 0.1, tv - 0.5, 0, rosa); g(barra([0, 0.1, 0], [0, 3.0, 0], 0.04, 6), tu + 0.5, 0.1, tv + 0.5, 0, rosa);
-    for (const s of [-0.28, 0.28]) g(barra([0, 0, 0], [-1.15, 2.0, 0], 0.03, 5), tu + 1.75, 0.1, tv + s, 0, metal);
-    for (let i = 0; i < 6; i++) { const t = (i + 0.6) / 6.6; g(caja(0.04, 0.04, 0.6), tu + 1.75 - 1.15 * t, 0.1 + 2.0 * t, tv, 0, metal); }
-    const rampa = []; for (let i = 0; i <= 12; i++) { const t = i / 12, u = tu - 0.55 - t * 3.0, y = 0.1 + 0.4 + 1.65 * Math.pow(1 - t, 1.9) + 0.0; rampa.push([u, y]); }
-    for (const gg of canal(rampa, 0.8, 0.14)) g(gg, 0, 0, tv, 0, col('c8d0d6'));
-    g(caja(0.1, 0.4, 0.8), tu - 3.55, 0.1, tv, 0, col('c8d0d6'));
+    /* columpios y tobogán: modelos comunes (props.js) */
+    for (const v of [-1.1, 1.1]) pp('columpio', -2.8, v, PI / 2);
+    pp('tobogan', 3.0, 1.6, PI / 2);
     /* balancín */
     g(caja(0.3, 0.45, 0.3), 0, 0.1, -3.0, 0, metal); g(caja(0.12, 0.7, 0.1), 0, 0.1, -3.0, 0, metal);
     g(caja(3.0, 0.09, 0.3), 0, 0.55, -3.0, { rz: 0.17 }, verde);

@@ -174,7 +174,7 @@
     if (b - a > 4) for (const g of [-1, 1]) { const i = 4.2, o = u1 - 3.5, rr = (p, q, m, n) => R(Math.min(g * p, g * q), Math.max(g * p, g * q), m, n), cx = g * (i + o) / 2, cv = (a + b) / 2, rf = Math.min(2, (b - a) * 0.26);
       E.flat(rr(i, o, a, b), y0 + 0.1, ces); for (const k of [rr(i, o, a, a + 0.5), rr(i, o, b - 0.5, b), rr(o - 0.5, o, a, b)]) E.box(k, y0, y0 + 0.75, seto);
       K.cil(cx, cv, rf, 0.6, bl); K.cil(cx, cv, rf - 0.25, 0.08, C(V3.PAL.c_4aa8c8), 0.58); K.cil(cx, cv, 0.25, 1.4, bl); K.cil(cx, cv, rf * 0.42, 0.14, bl, 1.3);
-      for (const u of [i + 2.6, o - 2.6]) { const p = P(g * u, cv); E.tree(p[0], p[1], 0.7); } for (const v of [cv - 2.2, cv + 1]) { E.box(rr(2.7, 3.2, v, v + 1.7), y0 + 0.4, y0 + 0.52, C(V3.PAL.c_8a6a4a)); for (const w of [v + 0.15, v + 1.35]) E.box(rr(2.75, 3.15, w, w + 0.2), y0, y0 + 0.4, C(V3.PAL.c_5a626a)); } }
+      for (const u of [i + 2.6, o - 2.6]) { const p = P(g * u, cv); E.tree(p[0], p[1], 0.7); } for (const v of [cv - 2.2, cv + 1]) V3.Props.local(E, P, y0, 'banca', g * 2.95, v + 0.85, -g * Math.PI / 2, { s: 1.1 }); }
     K.portal(-hd + 1.1); return true;
   }
   /* policía, bomberos y salud conservan su distribución y reciben el frente y la torre de la región */
