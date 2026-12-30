@@ -93,11 +93,12 @@
   function bajan(T, m) {
     const mod = m.mod, S = m.S, f = { x: S.hx, z: S.hz }, r = { x: -S.hz, z: S.hx }, W = (mod.W || 1.9) / 2 + 0.55, puerta = puertaDe(m.l, S);
     let n = 1 + (rnd() < 0.45 ? 1 : 0); if (!puerta || T.peds.length > 300 || !V3.Gente) n = 0; /* bajan por el lado de la acera, por la puerta delantera y la trasera */
-    const sd = puerta && (puerta.x - S.x) * r.x + (puerta.z - S.z) * r.z < 0 ? -1 : 1, xs = [mod.L * 0.1, mod.L * 0.1 - 1.02]; m.ps = n ? xs.slice(0, n).map((x) => [sd, x]) : [];
+    let sd = puerta && (puerta.x - S.x) * r.x + (puerta.z - S.z) * r.z < 0 ? -1 : 1, rodea = false; if (m.i >= 0) { /* en un lote la pared suele quedar del lado de la puerta del edificio: se abre la puerta del lado libre y la gente rodea el capó */ sd = (m.l.cx - S.x) * r.x + (m.l.cz - S.z) * r.z > 0 ? -1 : 1; rodea = true; } const xs = [mod.L * 0.1, mod.L * 0.1 - 1.02]; m.ps = n ? xs.slice(0, n).map((x) => [sd, x]) : [];
     const ac = m.ch.acs && m.ch.acs.length ? m.ch.acs[0] : 0;
+    const fr = mod.L / 2 + 1.1, vias = [{ x: S.x + f.x * fr + r.x * sd * W, z: S.z + f.z * fr + r.z * sd * W }, { x: S.x + f.x * fr - r.x * sd * W, z: S.z + f.z * fr - r.z * sd * W }];
     for (let k = 0; k < n; k++) {
       const off = xs[k] - 0.5, x = S.x + f.x * off + r.x * sd * W, z = S.z + f.z * off + r.z * sd * W;
-      const p = Object.assign({ id: T.cid++, st: 'i', wait: 0, x, y: S.y, z, hx: puerta.x - x, hz: puerta.z - z, hecho: new Set(), puerta, vuelta: { ch: m.ch, dir: 1, c: ac, d: Math.min(m.ch.len * 0.5, Math.max(2, m.d0)) }, vis: { m, px: x, pz: z, y: S.y } }, V3.Gente.nuevo(false));
+      const p = Object.assign({ id: T.cid++, st: 'i', wait: 0, x, y: S.y, z, hx: puerta.x - x, hz: puerta.z - z, hecho: new Set(), puerta, vuelta: { ch: m.ch, dir: 1, c: ac, d: Math.min(m.ch.len * 0.5, Math.max(2, m.d0)) }, vis: { m, px: x, pz: z, y: S.y, vias: rodea ? vias : null }, vias: rodea ? vias.map((q) => ({ x: q.x, z: q.z })) : null }, V3.Gente.nuevo(false));
       const l = Math.hypot(p.hx, p.hz) || 1; p.hx /= l; p.hz /= l; T.peds.push(p); m.pas.push(p);
     }
   }
