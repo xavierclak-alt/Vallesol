@@ -247,7 +247,7 @@
   function limite(j) {
     if (j._limMesh) { j.scene.remove(j._limMesh); j._limMesh.geometry.dispose(); j._limMesh = null; } if (!j.comp || !j.comp.size) return; const P = V3.CFG.PSZ, WL = V3.CFG.WL, SZ = V3.CFG.SZ, ps = [], ix = [], h = (x, z) => Math.max(WL, j.mundo.heightAt(V3.clamp(x, 0, SZ - 0.01), V3.clamp(z, 0, SZ - 0.01))) + 1.1;
     const lado = (x0, z0, dx, dz) => { for (let d = 0; d < P; d += 32) { for (let e = 0; e < 18; e += 6) { const o = ps.length / 3; for (const [t, w] of [[d + e, -1.7], [d + e, 1.7], [d + e + 6, -1.7], [d + e + 6, 1.7]]) { const x = x0 + dx * t + dz * w, z = z0 + dz * t + dx * w; ps.push(x, h(x, z), z); } ix.push(o, o + 1, o + 2, o + 2, o + 1, o + 3); } } };
-    for (const c of j.comp) { const [a, b] = c.split(',').map(Number), ve = (p, q) => j.comp.has((a + p) + ',' + (b + q)); if (!ve(0, -1)) lado(a * P, b * P, 1, 0); if (!ve(0, 1)) lado(a * P, (b + 1) * P, 1, 0); if (!ve(-1, 0)) lado(a * P, b * P, 0, 1); if (!ve(1, 0)) lado((a + 1) * P, b * P, 0, 1); }
+    for (const c of j.comp) { const [a, b] = c.split(',').map(Number), ve = (p, q) => j.comp.has((a + p) + ',' + (b + q)) || hecha(j.sx + a + p, j.sy + b + q); if (!ve(0, -1)) lado(a * P, b * P, 1, 0); if (!ve(0, 1)) lado(a * P, (b + 1) * P, 1, 0); if (!ve(-1, 0)) lado(a * P, b * P, 0, 1); if (!ve(1, 0)) lado((a + 1) * P, b * P, 0, 1); }
     matLim = matLim || new T.MeshBasicMaterial({ color: V3.PAL.c_ffc83a, transparent: true, opacity: 0.75, side: T.DoubleSide, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 }); const ge = new T.BufferGeometry(); ge.setAttribute('position', new T.Float32BufferAttribute(ps, 3)); ge.setIndex(ix); j._limMesh = new T.Mesh(ge, matLim); j._limMesh.renderOrder = 5; j._limMesh.frustumCulled = false; j.scene.add(j._limMesh);
   }
   /* toque fuera de lo comprado: dice qué es y deja comprar la parcela */
@@ -268,5 +268,7 @@
     const ve = !document.getElementById('hud').classList.contains('oculto') && !(V3.Foto && V3.Foto.on); if (j._limMesh) j._limMesh.visible = ve; if (!S || j.subsuelo) return;
     if (!((S.tick = (S.tick | 0) + 1) % 12) || S.tick === 1) detalleArboles(j); const d = j.camDist, f = j.scene.fog; if (f && f.near < 1e5) { f.far = DM * 0.9 + d * 0.9; f.near = Math.min(f.far * 0.62, Math.max(3800, d * 1.4)); } if (!(V3.Foto && V3.Foto.on)) { const p = pitchMin(d); if (j.camPitch < p) j.camPitch = p; }
   }
-  V3.Horizonte = { crear, quitar, quitarTodo, enlaces, salida, limite, tocar, update, get estado() { return S; } };
+  /* ¿ya hay ciudad dibujada en esa parcela de la región? (coordenadas globales de parcela) */
+  function hecha(gx, gy) { const RN = V3.CFG.RN; return !!S && gx >= 0 && gy >= 0 && gx < RN && gy < RN && S.quitadas.has(gy * RN + gx); }
+  V3.Horizonte = { hecha, crear, quitar, quitarTodo, enlaces, salida, limite, tocar, update, get estado() { return S; } };
 })();
