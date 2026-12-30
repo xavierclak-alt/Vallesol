@@ -207,7 +207,7 @@
       this._quitaCruce(l); const tipo = l.tipo, metro = tipo === 'metro', Z = this._zonaCruce(l); if (!Z || (metro && l.len < 160)) return; const [A, B] = Z;
       const pos = [], col = [], idx = []; let nv = 0, k0;
       const cinta = (pts, lat, w, y, c) => { k0 = nv; pts.forEach((c0, i) => { const e = this._carril(l, c0, lat(c0)); const nx = -e.dz, nz = e.dx; for (const o of [-w / 2, w / 2]) { pos.push(e.x + nx * o, e.y + y, e.z + nz * o); col.push(c.r, c.g, c.b); nv++; } if (i) { const q2 = k0 + (i - 1) * 2; idx.push(q2, q2 + 2, q2 + 1, q2 + 1, q2 + 2, q2 + 3); } }); };
-      const bal = new T.Color(metro ? 0x3a3d42 : 0x6b665e), ri = new T.Color(metro ? 0xa0a6ac : 0xc9ced3);
+      const bal = new T.Color(metro ? V3.PAL.asfalto : 0x6b665e), ri = new T.Color(metro ? 0xa0a6ac : 0xc9ced3);
       for (const fin of [0, 1]) {
         const cs = []; for (let c = A; c <= B + 0.01; c += 3) cs.push(fin ? l.len - c : c);
         const f = (c) => { const d = fin ? l.len - c : c, t = Math.max(0, Math.min(1, (d - A) / (B - A))), m = t * t * (3 - 2 * t); return fin ? (-1 + 2 * m) : (1 - 2 * m); };

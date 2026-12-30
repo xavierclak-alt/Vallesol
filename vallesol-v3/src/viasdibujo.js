@@ -489,7 +489,7 @@
         }
       }
       /* ---------- mobiliario urbano: farolas, semáforos y señales de alto ---------- */
-      const gl = mbLuz.reset(), gris = V3.col('metal'), rojo = new T.Color(0xc8372d), verde = new T.Color(0x2fb24a), ambar = new T.Color(0xf2b630), blanco = new T.Color(0xf2f2ee), negro = new T.Color(0x23272b), luz = new T.Color(0xfff0b0);
+      const gl = mbLuz.reset(), gris = V3.col('metal'), rojo = new T.Color(V3.PAL.rojo), verde = new T.Color(0x2fb24a), ambar = new T.Color(0xf2b630), blanco = new T.Color(V3.PAL.blanco), negro = new T.Color(0x23272b), luz = new T.Color(0xfff0b0);
       const caja = (m, cx, cz, y0, y1, dx, dz, hl, hh, c) => {
         const ux = dx, uz = dz, vx = -dz, vz = dx, C = [[cx - ux * hl - vx * hh, cz - uz * hl - vz * hh], [cx + ux * hl - vx * hh, cz + uz * hl - vz * hh], [cx + ux * hl + vx * hh, cz + uz * hl + vz * hh], [cx - ux * hl + vx * hh, cz - uz * hl + vz * hh]];
         let ar = 0; for (let i = 0; i < 4; i++) { const a = C[i], b = C[(i + 1) % 4]; ar += a[0] * b[1] - b[0] * a[1]; } const fl = ar > 0;
@@ -657,7 +657,7 @@
     /* barrera central, barandas, pórticos de señales y carriles de aceleración/deceleración de una autopista */
     _autopistaExtras(ch, c) {
       const { mb, P3, strip, lf, hw, conc, SP } = c, p = ch.pts, n = p.length; if (n < 2) return;
-      const met = V3.col('metal'), blanco = V3.col('lineaBlanca'), azul = new T.Color(0x1f5fa8), blancoP = new T.Color(0xf2f2ee), asf = V3.col('asfalto');
+      const met = V3.col('metal'), blanco = V3.col('lineaBlanca'), azul = new T.Color(0x1f5fa8), blancoP = new T.Color(V3.PAL.blanco), asf = V3.col('asfalto');
       /* barrera de concreto del centro: paredes laterales y cresta */
       for (let i = 0; i < n - 1; i++) {
         for (const sd of [-1, 1]) { const a = P3(p[i], sd * 1.3, lf), b = P3(p[i + 1], sd * 1.3, lf), a2 = P3(p[i], sd * 1.3, lf + 0.35), b2 = P3(p[i + 1], sd * 1.3, lf + 0.35), a3 = P3(p[i], sd * 0.4, lf + 0.85), b3 = P3(p[i + 1], sd * 0.4, lf + 0.85); mb.quad(a, b, b2, a2, conc, 1, 1); mb.quad(a2, b2, b3, a3, conc, 1, 1); }

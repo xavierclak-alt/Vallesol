@@ -116,7 +116,7 @@
     const disc = (lu, lv, r, h, col, n) => { const o = []; n = n || 14; for (let k = 0; k < n; k++) o.push(Q(lu + Math.cos(k / n * 6.2832) * r, lv + Math.sin(k / n * 6.2832) * r)); E.flat(o, y0 + h, col); };
     const cyl = (lu, lv, r, h, col, rt, h0) => { const q = Q(lu, lv); E.cyl(q[0], y0 + (h0 || 0), q[1], r, h, col, rt); };
     const arbol = (lu, lv, kind, s) => { const q = Q(lu, lv); J.arboles.add(q[0], q[1], kind, s, it.ownerId); };
-    const madera = C(0x7a5a3a), metal = C(0x5c636b), blanco = C(0xf2f2ee), c = CAT[p.e], rng = V3.rng((it.uid * 977 + Math.round(p.u * 10) * 31 + Math.round(p.v * 10)) | 0), hw = c.w / 2, hd = c.d / 2;
+    const madera = C(0x7a5a3a), metal = C(0x5c636b), blanco = C(V3.PAL.blanco), c = CAT[p.e], rng = V3.rng((it.uid * 977 + Math.round(p.u * 10) * 31 + Math.round(p.v * 10)) | 0), hw = c.w / 2, hd = c.d / 2;
     switch (p.e) {
       case 'banca': box(-0.9, 0.9, -0.22, 0.22, 0.4, 0.5, madera); box(-0.9, 0.9, 0.2, 0.28, 0.5, 1.0, madera); for (const u of [-0.7, 0.7]) box(u - 0.07, u + 0.07, -0.2, 0.2, 0, 0.4, metal); break;
       case 'farola': cyl(0, 0, 0.09, 4.2, C(0x3b4046)); cyl(0, 0, 0.2, 0.3, C(0x3b4046)); box(-0.28, 0.28, -0.28, 0.28, 4.2, 4.5, C(0xfff0b0)); box(-0.36, 0.36, -0.36, 0.36, 4.5, 4.6, C(0x3b4046)); break;
@@ -150,7 +150,7 @@
       case 'estanque': { const r = 6.2, o = [], a = []; for (let k = 0; k < 18; k++) { const t = k / 18 * 6.2832, rr = r * (1 + 0.1 * Math.sin(t * 3 + p.u)), q = Q(Math.cos(t) * rr, Math.sin(t) * rr), q2 = Q(Math.cos(t) * (rr - 0.8), Math.sin(t) * (rr - 0.8)); o.push(q); a.push(q2); } E.flat(o, y0 + 0.1, C(0x9d9a90)); E.flat(a, y0 + 0.13, C(0x3a8fb0)); for (let k = 0; k < 7; k++) { const t = k * 0.9 + rng(), rr = 4.2 + rng() * 1.2; cyl(Math.cos(t) * rr, Math.sin(t) * rr, 0.06, 1.2 + rng() * 0.6, C(0x6f8a3c), 0.03, 0.1); } disc(1.5, 0.5, 0.5, 0.15, C(0x4f9a52), 8); disc(-1.8, -1.5, 0.4, 0.15, C(0x4f9a52), 8); break; }
       case 'fuente': { cyl(0, 0, 3.2, 0.7, C(0xd8d6ce), 3.2); cyl(0, 0, 2.8, 0.1, C(0x4aa8c8), 2.8, 0.7); cyl(0, 0, 0.5, 1.4, C(0xd8d6ce), 0.4, 0.7); cyl(0, 0, 1.5, 0.2, C(0xd8d6ce), 1.5, 2.1); cyl(0, 0, 1.25, 0.12, C(0x4aa8c8), 1.25, 2.3); cyl(0, 0, 0.18, 1.4, C(0xd8d6ce), 0.12, 2.3); { const q = Q(0, 0); E.dome(q[0], y0 + 3.5, q[1], 0.28, C(0x9fd8ff)); } break; }
       case 'quiosco': box(-hw + 0.4, hw - 0.4, -hd + 0.5, hd - 0.2, 0, 2.7, C(0xe9d9b0)); box(-hw + 0.8, hw - 0.8, -hd + 0.4, -hd + 0.52, 1.0, 2.1, C(0x3a4a58)); box(-hw, hw, -hd, hd, 2.7, 2.95, C(0xd9453a)); for (let u = -hw + 0.6; u < hw - 0.5; u += 1.2) box(u, u + 0.6, -hd, -hd + 1.0, 2.55, 2.7, blanco); box(-hw + 1.2, hw - 1.2, -hd + 0.3, -hd + 0.5, 0.95, 1.05, madera); break;
-      case 'banos': box(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0, 3.0, C(0xd8d2c4)); box(-hw, hw, -hd, hd, 3.0, 3.25, C(0x6f7a84)); for (const u of [-1.5, 1.5]) box(u - 0.5, u + 0.5, -hd + 0.2, -hd + 0.34, 0, 2.2, u < 0 ? C(0x2a6fb0) : C(0xc8372d)); break;
+      case 'banos': box(-hw + 0.3, hw - 0.3, -hd + 0.3, hd - 0.3, 0, 3.0, C(0xd8d2c4)); box(-hw, hw, -hd, hd, 3.0, 3.25, C(0x6f7a84)); for (const u of [-1.5, 1.5]) box(u - 0.5, u + 0.5, -hd + 0.2, -hd + 0.34, 0, 2.2, u < 0 ? C(0x2a6fb0) : C(V3.PAL.rojo)); break;
       default: if (V3.Campus && V3.Campus.elem) V3.Campus.elem(p.e, { E, y0, Q, Rr, box, flat, disc, cyl, arbol, c, rng, hw, hd, madera, metal, blanco }); break;
     }
   }
@@ -169,7 +169,7 @@
     _pintarParque(it, sinCalc) {
       const J = this.j; for (const ch of [...it.group.children]) { it.group.remove(ch); if (ch.geometry) ch.geometry.dispose(); }
       J.arboles.removeOwner(it.ownerId); it._sm = null;
-      const E = dibujar(J, it);
+      const E = dibujar(J, it); it.plazas = E.info && Array.isArray(E.info.plazas) ? E.info.plazas : null; /* parqueos del campus: los llenan los autos del juego */
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), k === 'plain' ? V3.mat.plain : V3.mat.facade[k]); me.castShadow = me.receiveShadow = true; it.group.add(me); }
       J.arboles.dirty = true; const m = medir(it); it.st = m; it.def.mant = m.mant; it.def.r = m.r; it._mt = { cap: m.cap, cal: m.cal, r: 0, prod: 0, mant: 0, esp: 0, n: 0 }; it._d = undefined; this._cm = null; this.modV = (this.modV || 0) + 1;
       if (!sinCalc) this.calcular(J.sim.pop, J.sim.empleos);

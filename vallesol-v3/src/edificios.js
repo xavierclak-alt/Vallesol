@@ -514,7 +514,7 @@
     const lind = o.pie ? poly.map((a, i) => [a, poly[(i + 1) % n], !front(i) && o.pie.ciega(i)]).filter((q) => q[2]) : [], alero = o.pie ? (a, b) => { const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; return lind.some(([p, q]) => { const dx = q[0] - p[0], dz = q[1] - p[1], l = Math.hypot(dx, dz) || 1, t = ((m[0] - p[0]) * dx + (m[1] - p[1]) * dz) / l; return t > -0.3 && t < l + 0.3 && Math.abs((m[0] - p[0]) * dz - (m[1] - p[1]) * dx) / l < 0.8; }) ? 0 : 0.5; } : null;
     let inclinado = false, yT = y1; /* cota de la cubierta más alta */
     if (sup && ex) {
-      yT = y1 + ex * o.fh; const facS = corona === 'atico' && Rc() < 0.45 ? 'vidrio' : fac, tS = facS === 'vidrio' ? col(0xa9cdee) : tint;
+      yT = y1 + ex * o.fh; const facS = corona === 'atico' && Rc() < 0.45 ? 'vidrio' : fac, tS = facS === 'vidrio' ? col(V3.PAL.vidrioAzul) : tint;
       if (Rc() < 0.4 && pisos <= 8 && lote.zona !== 2) { E.facade(sup, y1, yT, facS, tS, o.fh); yT += E.faldon(sup, yT, col(pick(Rc, V3.TEJAS)), 3, 0, alero); inclinado = true; }
       else E.block(sup, y1, yT, { fac: facS, tint: tS, floorH: o.fh, roof: V3.tint('concreto', -0.08) });
       if (corona === 'atico') { const g = inset(poly, 0.35); if (g) for (let i = 0; i < g.length; i++) { const c1 = g[i], q = [c1[0] * 0.93 + ctr0(poly)[0] * 0.07, c1[1] * 0.93 + ctr0(poly)[1] * 0.07]; if (i % 2 === 0 && V3.insidePoly(poly, q[0], q[1]) && !V3.insidePoly(sup, q[0], q[1])) { E.cyl(q[0], y1, q[1], 0.42, 0.6, col(0x8a6a4a)); E.dome(q[0], y1 + 0.55, q[1], 0.6, V3.col('hoja')); } } } /* jardineras de la terraza */
@@ -612,7 +612,7 @@
       E.block(pod, y0, y0 + 4.2, { fac: 'concreto', tint: WHITE, floorH: 4.2, roof: V3.tint('concreto', 0.05) });
       E.block(body, y0 + 4.2, y0 + h, { fac: o.fac, tint: o.tint, floorH: o.fh, roof: V3.tint('metal', -0.1), parapeto: false });
       const c = f.P(uc, cv); for (let y = y0 + 4.2 + o.fh * 3; y < y0 + h - 3; y += o.fh * 4) E.cyl(c[0], y, c[1], r + 0.9, 0.22, V3.tint('concreto', 0.15));
-      if (R() < 0.35) { E.dome(c[0], y0 + h, c[1], r * 0.8, V3.col('tejaGris')); E.cyl(c[0], y0 + h + r * 0.7, c[1], 0.25, 9, V3.col('lineaBlanca')); } else { /* remate plano: anillo de vidrio retirado y cubierta técnica */ E.block(G.ngon(uc, cv, r * 0.78, n), y0 + h, y0 + h + 4.2, { fac: 'vidrio', tint: col(0xa9cdee), floorH: 4.2, azotea: false }); E.cyl(c[0], y0 + h + 4.2, c[1], r * 0.9, 0.35, V3.tint('concreto', 0.15)); E.cyl(c[0], y0 + h + 4.5, c[1], r * 0.4, 2.2, V3.tint('metal', -0.15)); }
+      if (R() < 0.35) { E.dome(c[0], y0 + h, c[1], r * 0.8, V3.col('tejaGris')); E.cyl(c[0], y0 + h + r * 0.7, c[1], 0.25, 9, V3.col('lineaBlanca')); } else { /* remate plano: anillo de vidrio retirado y cubierta técnica */ E.block(G.ngon(uc, cv, r * 0.78, n), y0 + h, y0 + h + 4.2, { fac: 'vidrio', tint: col(V3.PAL.vidrioAzul), floorH: 4.2, azotea: false }); E.cyl(c[0], y0 + h + 4.2, c[1], r * 0.9, 0.35, V3.tint('concreto', 0.15)); E.cyl(c[0], y0 + h + 4.5, c[1], r * 0.4, 2.2, V3.tint('metal', -0.15)); }
       accesos(E, lote, pod, f, {}); arbolesAlrededor(E, lote, f, pod, R, 5); E.info.h = h + 9; return { huella: Math.PI * r * r * 0.9, pisos: PK(o.pisos) };
     },
     octogonal(E, lote, R, o, G) {
@@ -629,7 +629,7 @@
       const wA = w * (0.55 + R() * 0.15), bodyA = G.boxP(uc - w / 2 + wA / 2, cv, wA, d), bodyB = G.boxP(uc + w / 2 - (w - wA) / 2, cv, w - wA, d);
       E.block(bodyA, y0, y0 + h, { fac: o.fac, tint: o.tint, floorH: o.fh, roof: V3.tint('concreto', 0) });
       E.block(bodyB, y0, y0 + h * 0.62, { fac: o.fac, tint: V3.PINTURAS[o.fac] ? col(pick(R, V3.PINTURAS[o.fac])) : o.tint, floorH: o.fh, roof: V3.tint('concreto', 0) });
-      { const at = inset(bodyA, 1.7), at2 = inset(bodyB, 1.7); if (at) E.block(at, y0 + h, y0 + h + 2 * o.fh, { fac: 'vidrio', tint: col(0xa9cdee), floorH: o.fh, roof: V3.tint('concreto', 0) }); if (at2) E.block(at2, y0 + h * 0.62, y0 + h * 0.62 + o.fh, { fac: 'vidrio', tint: col(0xa9cdee), floorH: o.fh, roof: V3.tint('concreto', 0) }); }
+      { const at = inset(bodyA, 1.7), at2 = inset(bodyB, 1.7); if (at) E.block(at, y0 + h, y0 + h + 2 * o.fh, { fac: 'vidrio', tint: col(V3.PAL.vidrioAzul), floorH: o.fh, roof: V3.tint('concreto', 0) }); if (at2) E.block(at2, y0 + h * 0.62, y0 + h * 0.62 + o.fh, { fac: 'vidrio', tint: col(V3.PAL.vidrioAzul), floorH: o.fh, roof: V3.tint('concreto', 0) }); }
       const core = G.boxP(uc - w / 2 + wA - 2.2, cv, 4.4, d * 0.6); E.box(core, y0 + h, y0 + h + 3.2, V3.tint('concreto', -0.1));
       const pod = G.boxP(uc, cv - d / 2 - 1.2, w + 3, 6); if (inside(lote.poly, pod)) E.block(pod, y0, y0 + 4, { fac: 'concreto', tint: WHITE, floorH: 4, roof: V3.tint('concreto', 0.05) });
       accesos(E, lote, bodyA, f, {}); arbolesAlrededor(E, lote, f, body, R, 6); E.info.h = h + 3.2; return { huella: w * d, pisos: PK(o.pisos) };
@@ -700,7 +700,7 @@
     jardines(E, lote, R, o, G) { /* bloques apilados y corridos, con terrazas plantadas en cada salto */
       const { f, W, uc, dv0, D } = G, w = Math.min(W - 6, 26), d = Math.min(D - 4, 24); if (w < 13 || d < 12) return null;
       const cv = dv0 + d / 2 + 1, y0 = E.y0, np = PK(o.pisos), k = np > 22 ? 5 : np > 12 ? 4 : 3, base = G.boxP(uc, cv, w, d); if (!inside(lote.poly, base)) return null;
-      let y = y0, q = np; const alt = o.fac === 'vidrio' ? { fac: 'vidrio', tint: col(0x9fb4b8) } : { fac: 'vidrio', tint: col(0xa9cdee) };
+      let y = y0, q = np; const alt = o.fac === 'vidrio' ? { fac: 'vidrio', tint: col(0x9fb4b8) } : { fac: 'vidrio', tint: col(V3.PAL.vidrioAzul) };
       for (let i = 0; i < k; i++) { const n = i === k - 1 ? q : Math.max(2, Math.round(np / k + (R() - 0.5) * 2)); q -= n; if (n < 1) break; const e = 1 - 0.09 * i, ww = w * e * 0.86, dd = d * e * 0.86, su = (i % 2 ? 1 : -1) * w * 0.065, sv = (i % 3 === 1 ? 1 : -1) * d * 0.06, r = i ? G.boxP(uc + su, cv + sv, ww, dd) : base, yb = y + n * o.fh - 1.1;
         E.block(r, y, yb, { fac: o.fac, tint: o.tint, floorH: o.fh, azotea: i === k - 1 }); const g = inset(r, 0.9); if (g && i < k - 1) { E.facade(g, yb, yb + 1.1, alt.fac, alt.tint, o.fh); }
         if (i < k - 1) for (let t = 0; t < 4; t++) { const p = r[t], c = f.P(uc, cv), x = p[0] + (c[0] - p[0]) * 0.09, z = p[1] + (c[1] - p[1]) * 0.09; E.cyl(x, yb, z, 0.7, 0.6, V3.tint('concreto', -0.05)); E.dome(x, yb + 0.5, z, 1.0 + R() * 0.35, V3.tint('hoja', R() * 0.12)); }
@@ -720,7 +720,7 @@
       const { f, W, uc, dv0, D } = G, w = Math.min(W - 5, 29), d = Math.min(D - 3, 21); if (w < 13 || d < 11) return null;
       const cv = dv0 + d / 2 + 1, y0 = E.y0, np = PK(o.pisos), h = np * o.fh, red = (w2, d2, r) => { const P = []; for (const [sx, sz, a0] of [[1, -1, -Math.PI / 2], [1, 1, 0], [-1, 1, Math.PI / 2], [-1, -1, Math.PI]]) for (let i = 0; i <= 3; i++) { const a = a0 + (Math.PI / 2) * i / 3; P.push(f.P(uc + sx * (w2 - r) + Math.cos(a) * r, cv + sz * (d2 - r) + Math.sin(a) * r)); } return P; };
       const rr = Math.min(w, d) * 0.3, body = red(w / 2, d / 2, rr); if (!inside(lote.poly, body)) return null; const paso = np > 26 ? 3 : 2, c = V3.tint('concreto', o.fac === 'vidrio' ? 0.3 : 0.18), hu = h * (0.8 + R() * 0.1);
-      E.block(body, y0, y0 + hu, { fac: o.fac === 'vidrio' ? 'vidrio' : 'cinta', tint: o.fac === 'vidrio' ? o.tint : col(pick(R, V3.PINTURAS.cinta)), floorH: o.fh, azotea: false }); const top = red(w / 2 - 2.4, d / 2 - 2.4, rr * 0.8); E.block(top, y0 + hu, y0 + h, { fac: 'vidrio', tint: col(0xa9cdee), floorH: o.fh });
+      E.block(body, y0, y0 + hu, { fac: o.fac === 'vidrio' ? 'vidrio' : 'cinta', tint: o.fac === 'vidrio' ? o.tint : col(pick(R, V3.PINTURAS.cinta)), floorH: o.fh, azotea: false }); const top = red(w / 2 - 2.4, d / 2 - 2.4, rr * 0.8); E.block(top, y0 + hu, y0 + h, { fac: 'vidrio', tint: col(V3.PAL.vidrioAzul), floorH: o.fh });
       const an = red(w / 2 + 0.55, d / 2 + 0.55, rr + 0.4); for (let y = y0 + 4.4; y < y0 + hu + 0.5; y += o.fh * paso) { E.plainWalls(an, y - 0.25, y + 0.45, c); E.flat(an, y + 0.45, c, 'plain'); }
       accesos(E, lote, body, f, { w: 3.4 }); arbolesAlrededor(E, lote, f, body, R, 5); E.info.h = h; return { huella: w * d * 0.88, pisos: np };
     },
@@ -784,7 +784,7 @@
     let zap = 1.2; const y0 = E.y0, r1 = r * 0.62, rr = (y) => r1 + (r - r1) * (1 - (y - 1.2) / (h - 1.2));
     { const zp = [[x - r * 1.8, z - r * 1.8], [x + r * 1.8, z - r * 1.8], [x + r * 1.8, z + r * 1.8], [x - r * 1.8, z + r * 1.8]]; if (zp.every((q) => V3.insidePoly(E.lote.poly, q[0], q[1]))) E.box(zp, y0, y0 + 1.2, V3.col('concreto')); else zap = 0; }
     E.cyl(x, y0 + zap, z, r, h - zap, V3.col('ladrillo'), r1);
-    for (const [a, c] of [[3.6, 0xc8372d], [2.4, 0xe8e4da], [1.2, 0xc8372d]]) { const y = y0 + h - a - 0.3; E.cyl(x, y, z, rr(y) + 0.02, 1.2, col(c), rr(y + 1.2) + 0.02); }
+    for (const [a, c] of [[3.6, V3.PAL.rojo], [2.4, 0xe8e4da], [1.2, V3.PAL.rojo]]) { const y = y0 + h - a - 0.3; E.cyl(x, y, z, rr(y) + 0.02, 1.2, col(c), rr(y + 1.2) + 0.02); }
     E.cyl(x, y0 + h - 0.35, z, r1 + 0.14, 0.35, col(0x2b2b2b));
   }
   /* equipos de azotea alineados con el rectángulo del edificio: climatizadores con ventilador, tragaluces y ventilas */
@@ -802,22 +802,9 @@
   function contenedor(E, f, lote, u, v, R, alongV) { const w = alongV ? 1.25 : 3.1, d = alongV ? 3.1 : 1.25, r = f.rect(u - w, u + w, v - d, v + d); if (!inside(lote.poly, r)) return; const c = col(pick(R, [0xa63a30, 0x2f5f8a, 0x3f7a5c, 0xc08a3e, 0x7a7f85, 0xd8d3c4])), y = E.y0;
     E.box(r, y, y + 2.6, c); if (R() < 0.45) E.box(f.rect(u - w, u + w, v - d, v + d), y + 2.6, y + 5.2, col(pick(R, [0x2f5f8a, 0xa63a30, 0x7a7f85]))); E.box(alongV ? f.rect(u - w - 0.06, u + w + 0.06, v - d - 0.04, v - d + 0.02) : f.rect(u - w - 0.04, u - w + 0.02, v - d - 0.06, v + d + 0.06), y + 0.1, y + 2.5, V3.tint('metal', -0.3)); }
   function estiba(E, f, lote, u, v, R) { const r = f.rect(u - 0.6, u + 0.6, v - 0.55, v + 0.55); if (!inside(lote.poly, r)) return; const y = E.y0, h = 0.9 + R() * 1.0; E.box(f.rect(u - 0.62, u + 0.62, v - 0.57, v + 0.57), y, y + 0.14, col(0xb08a55)); E.box(r, y + 0.14, y + 0.14 + h, R() < 0.5 ? col(0xdfe6e8) : col(pick(R, [0xb9926a, 0x9a7a55, 0xc8b08a]))); }
-  function remolque(E, f, lote, u, v, R, len) { /* tractor con cabina, capó, parabrisas, depósitos y chimenea + semirremolque con faldones, defensa y ejes con ruedas */
-    const w = 1.3, vt = v - len / 2, r = f.rect(u - w, u + w, vt, v + len / 2), cab = f.rect(u - 1.2, u + 1.2, vt - 3.4, vt - 0.15); if (!inside(lote.poly, r) || !inside(lote.poly, cab)) return;
-    const y = E.y0, c = col(pick(R, [0xe8e8e2, 0xdfe6ee, 0xb9cfe0, 0xd8c9a3])), cc = col(pick(R, [0xc8372d, 0x2f5f8a, 0xe8e8e2, 0x3f7a5c, 0xd6b020])), neg = col(0x15171a), gris = col(0x8d949a), cris = col(0x2e4658);
-    const B = (u0, u1, v0, v1, y0, y1, k) => E.box(f.rect(u0, u1, v0, v1), y0, y1, k), ruedaGeo = new T.CylinderGeometry(0.5, 0.5, 0.34, 12), cuboGeo = new T.CylinderGeometry(0.26, 0.26, 0.36, 8), up = new T.Vector3(0, 1, 0), ax = new T.Vector3(f.t[0], 0, f.t[1]);
-    const rueda = (uu, vv) => { const p = f.P(uu, vv), m = new T.Matrix4().makeBasis(up, ax, new T.Vector3().crossVectors(up, ax)); m.setPosition(p[0], y + 0.5, p[1]); V3.addGeo(E.mb('plain'), ruedaGeo, m, neg); V3.addGeo(E.mb('plain'), cuboGeo, m, gris); };
-    /* semirremolque: caja, franja, chasis, faldones, defensa trasera, patas de apoyo */
-    B(u - w, u + w, vt + 0.4, v + len / 2, y + 1.05, y + 3.55, c); B(u - w - 0.02, u + w + 0.02, vt + 0.4, v + len / 2, y + 1.9, y + 2.2, cc); B(u - w + 0.1, u + w - 0.1, vt, v + len / 2, y + 0.75, y + 1.05, neg);
-    B(u - w + 0.05, u - w + 0.12, v + len / 2 - 4.8, v + len / 2 - 1.2, y + 0.4, y + 0.95, col(0x6a737b)); B(u + w - 0.12, u + w - 0.05, v + len / 2 - 4.8, v + len / 2 - 1.2, y + 0.4, y + 0.95, col(0x6a737b)); /* faldones laterales */
-    B(u - w + 0.1, u + w - 0.1, v + len / 2 - 0.05, v + len / 2 + 0.2, y + 0.45, y + 0.75, col(0xb9bec2)); B(u - 0.5, u + 0.5, vt + 1.9, vt + 2.4, y, y + 0.8, neg);
-    for (const dv of [1.4, 2.5, 3.6]) for (const sd of [-1, 1]) for (const k of [0.15, 0.55]) rueda(u + sd * (w - k), v + len / 2 - dv);
-    /* tractor: bastidor, capó, cabina con techo y parabrisas, mirillas, depósitos, chimeneas y quinta rueda */
-    B(u - 1.05, u + 1.05, vt - 3.4, vt + 0.4, y + 0.55, y + 0.95, neg); B(u - 1.1, u + 1.1, vt - 3.4, vt - 1.9, y + 0.8, y + 2.0, cc); B(u - 1.0, u + 1.0, vt - 3.45, vt - 3.3, y + 0.95, y + 1.5, gris); B(u - 0.6, u + 0.6, vt - 3.47, vt - 3.4, y + 1.2, y + 1.7, cris);
-    B(u - 1.2, u + 1.2, vt - 1.9, vt - 0.2, y + 0.8, y + 3.2, cc); B(u - 1.15, u + 1.15, vt - 1.95, vt - 1.9, y + 2.0, y + 2.95, cris); B(u - 1.22, u + 1.22, vt - 1.7, vt - 0.4, y + 2.1, y + 2.75, cris); B(u - 1.0, u + 1.0, vt - 1.9, vt - 0.5, y + 3.2, y + 3.45, cc);
-    for (const sd of [-1, 1]) { B(u + sd * 1.3 - 0.06, u + sd * 1.3 + 0.06, vt - 2.0, vt - 1.85, y + 2.0, y + 2.6, neg); const p = f.P(u + sd * 1.2, vt - 0.55); E.cyl(p[0], y + 0.95, p[1], 0.16, 2.9, V3.col('metal')); B(u + sd * 1.25 - 0.18, u + sd * 1.25 + 0.18, vt - 1.6, vt - 0.8, y + 0.7, y + 1.15, gris); }
-    B(u - 0.9, u + 0.9, vt - 0.1, vt + 0.7, y + 0.95, y + 1.12, col(0x2d3135));
-    for (const sd of [-1, 1]) { rueda(u + sd * 1.0, vt - 2.5); for (const dv of [-0.5, 0.45]) rueda(u + sd * 1.0, vt + dv); }
+  function remolque(E, f, lote, u, v, R, len) { /* camión de patio: plaza fija con el modelo 'camion' de los vehículos del juego (V3.Veh), no cajas propias */
+    const r = f.rect(u - 1.4, u + 1.4, v - len / 2, v + len / 2); if (!inside(lote.poly, r)) return;
+    const p = f.P(u, v); (E.info.plazas = E.info.plazas || []).push({ x: p[0], z: p[1], tx: f.t[0], tz: f.t[1], nx: f.n[0], nz: f.n[1], veh: 'camion', fijo: 1, col: pick(R, [0xe8e8e2, 0xdfe6ee, 0xb9cfe0, V3.PAL.rojo, 0x2f5f8a, 0xd6b020]) });
   }
   const TOLDOS = [0x9c4238, 0x3d5f8a, 0x3f7a5c, 0xc08a3e, 0x74506c, 0x3a7d80];
   /* cuerpo saliente de entrada: caja más alta que la nave, con frontón a dos aguas o remate plano */
@@ -869,7 +856,7 @@
       for (let u = u0 + 0.4; u <= u1 - 0.3; u += (w - 0.8) / Math.max(1, Math.round(w / 7))) for (const v of [va + 0.4, vb - 0.4, (va + vb) / 2]) { const p = f.P(u, v); E.box([[p[0] - 0.3, p[1] - 0.3], [p[0] + 0.3, p[1] - 0.3], [p[0] + 0.3, p[1] + 0.3], [p[0] - 0.3, p[1] + 0.3]], y0, y0 + N * H + 1, conc2); }
       /* cuerpo de escalera y ascensor en una esquina, con letrero P azul */
       const sc = f.rect(u1 - 5, u1, va, va + 5); E.box(sc, y0, y0 + N * H + 2.2, V3.tint('concreto', 0.1)); E.plainWalls(sc, y0, y0 + N * H + 2.2, V3.tint('concreto', 0.1));
-      const pp = f.rect(uc - 1.6, uc + 1.6, va - 0.1, va + 0.15); E.box(pp, y0 + 2.6, y0 + 4.2, col(0x2f6fd0)); E.box(f.rect(uc - 0.35, uc + 0.35, va - 0.2, va + 0.25), y0 + 2.9, y0 + 3.9, col(0xf2f2ee));
+      const pp = f.rect(uc - 1.6, uc + 1.6, va - 0.1, va + 0.15); E.box(pp, y0 + 2.6, y0 + 4.2, col(0x2f6fd0)); E.box(f.rect(uc - 0.35, uc + 0.35, va - 0.2, va + 0.25), y0 + 2.9, y0 + 3.9, col(V3.PAL.blanco));
       const q0 = f.P(uc, va - 1.5); (E.rampas = E.rampas || []).push({ x: q0[0], z: q0[1], w: 4.6, auto: 1, c: V3.tint('asfalto', 0.1) });
       E.info.parking = 'plantas:' + N; E.info.h = N * H + 2.2; E.info.tipo = 'garaje'; return { huella: w * dp, pisos: N };
     },
@@ -877,14 +864,14 @@
       const { f, W, uc, v0, D } = lote2(lote); if (W < 16 || D - v0 < 16) return null; const y0 = E.y0;
       const sr = f.rect(uc - 5, uc + 5, D - 10, D - 3.5); if (!inside(lote.poly, sr)) return null;
       const tint = col(pick(R, [0xe8e2d4, 0xd9d3c4, 0xf4f0e6]));
-      E.facade(sr, y0, y0 + 3.4, 'estuco', tint, 3.4); E.base(sr, y0); E.flat(sr, y0 + 3.4, V3.tint('concreto', -0.05)); E.plainWalls(sr, y0 + 3.4, y0 + 3.9, col(0xc8372d));
+      E.facade(sr, y0, y0 + 3.4, 'estuco', tint, 3.4); E.base(sr, y0); E.flat(sr, y0 + 3.4, V3.tint('concreto', -0.05)); E.plainWalls(sr, y0 + 3.4, y0 + 3.9, col(V3.PAL.rojo));
       E.door(sr, 0, 0.5, { w: 1.8, h: 2.4, vidrio: true, col: col(0x2b3a4a), marquesina: false, step: true });
       const cw = Math.min(W - 6, mide(lote, 2, 16)), can = f.rect(uc - cw / 2, uc + cw / 2, 5, 12.5); if (!inside(lote.poly, can)) return null;
-      E.box(can, y0 + 4.6, y0 + 5.2, col(0xf2f2ee)); E.plainWalls(can, y0 + 4.6, y0 + 5.2, col(0xc8372d));
+      E.box(can, y0 + 4.6, y0 + 5.2, col(V3.PAL.blanco)); E.plainWalls(can, y0 + 4.6, y0 + 5.2, col(V3.PAL.rojo));
       for (const [u, v] of [[-cw / 2 + 1, 6], [cw / 2 - 1, 6], [-cw / 2 + 1, 11.5], [cw / 2 - 1, 11.5]]) { const p = f.P(uc + u, v); E.box([[p[0] - 0.25, p[1] - 0.25], [p[0] + 0.25, p[1] - 0.25], [p[0] + 0.25, p[1] + 0.25], [p[0] - 0.25, p[1] + 0.25]], y0, y0 + 4.6, V3.col('lineaBlanca')); }
-      for (const u of [-3, 3]) { const p = f.P(uc + u, 8.75); E.box([[p[0] - 0.4, p[1] - 0.3], [p[0] + 0.4, p[1] - 0.3], [p[0] + 0.4, p[1] + 0.3], [p[0] - 0.4, p[1] + 0.3]], y0, y0 + 1.5, col(0xc8372d)); }
+      for (const u of [-3, 3]) { const p = f.P(uc + u, 8.75); E.box([[p[0] - 0.4, p[1] - 0.3], [p[0] + 0.4, p[1] - 0.3], [p[0] + 0.4, p[1] + 0.3], [p[0] - 0.4, p[1] + 0.3]], y0, y0 + 1.5, col(V3.PAL.rojo)); }
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0.5, D - 11), y0 + 0.06, V3.col('asfalto'));
-      const pole = f.P(uc + cw / 2 + 2, 3); E.cyl(pole[0], y0, pole[1], 0.2, 8, V3.col('metal')); E.box([[pole[0] - 1.2, pole[1] - 0.2], [pole[0] + 1.2, pole[1] - 0.2], [pole[0] + 1.2, pole[1] + 0.2], [pole[0] - 1.2, pole[1] + 0.2]], y0 + 8, y0 + 9.6, col(0xc8372d));
+      const pole = f.P(uc + cw / 2 + 2, 3); E.cyl(pole[0], y0, pole[1], 0.2, 8, V3.col('metal')); E.box([[pole[0] - 1.2, pole[1] - 0.2], [pole[0] + 1.2, pole[1] - 0.2], [pole[0] + 1.2, pole[1] + 0.2], [pole[0] - 1.2, pole[1] + 0.2]], y0 + 8, y0 + 9.6, col(V3.PAL.rojo));
       E.info.h = 9.6; E.info.tipo = 'gasolinera'; return { huella: 160, pisos: 1 };
     },
     stripmall(E, lote, R, o) { /* hilera de locales con toldos de colores y estacionamiento delante */
@@ -916,7 +903,7 @@
       const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 64)), d = Math.min(D - v0 - 14, mide(lote, 4, 24)); if (w < 26 || d < 12) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 8;
       E.block(r, y0, y0 + h, { fac: 'piedra', tint: WHITE, floorH: 8, roof: V3.tint('concreto', -0.1) }); E.base(r, y0);
-      const vid = col(0xa9cdee), tc = col(pick(R, TOLDOS)), pt = portada(E, f, uc, 14, vs, d * 0.55, h + 3, 'vidrio', vid, tc, true); /* atrio de entrada acristalado */
+      const vid = col(V3.PAL.vidrioAzul), tc = col(pick(R, TOLDOS)), pt = portada(E, f, uc, 14, vs, d * 0.55, h + 3, 'vidrio', vid, tc, true); /* atrio de entrada acristalado */
       { const g = f.rect(uc - w / 2 + 3, uc + w / 2 - 3, vs + d * 0.5 - 3, vs + d * 0.5 + 3); E.plainWalls(g, y0 + h, y0 + h + 1.2, V3.col('metal')); E.gable(g, y0 + h + 1.2, 1.8, col(0x9fc0d0), col(0x9fc0d0)); } /* galería con lucernario corrido */
       for (const sg of [-1, 1]) { const q = f.rect(uc + sg * (w / 2 - 4) - 4.4, uc + sg * (w / 2 - 4) + 4.4, vs - 0.6, vs + 7); if (inside(lote.poly, q)) { E.facade(q, y0, y0 + h + 2, 'ladrillo', WHITE, (h + 2) / 2); E.base(q, y0); E.hip(q, y0 + h + 2, 1.8, V3.col('tejaGris')); } }
       E.door(pt || r, 0, 0.5, { w: 6, h: 3.8, vidrio: true, col: col(0x2b3a4a), marquesina: true, techo: tc, step: false }); E.door(r, 0, 0.27, { w: 3, h: 2.6, vidrio: true, col: col(0x2b3a4a) });
@@ -947,7 +934,7 @@
       const vs = D - d - 1, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, h = 9;
       const tint = col(pick(R, V3.PINTURAS.metal)); E.facade(r, y0, y0 + h, 'metal', tint, 4.5); E.base(r, y0); E.gable(r, y0 + h, 1.6, col(pick(R, [0x8a8f94, 0xa7a39a, 0x6c6f75])), tint);
       const n = Math.max(3, Math.floor(w / 7)); for (let i = 0; i < n; i++) { const t = (i + 0.5) / n; E.door(r, 0, t, { w: 3.0, h: 3.6, col: col(0x6a737b), step: false, y: y0 + 1.1 });
-        const c = f.P(uc - w / 2 + w * t, vs - 6); if (R() < 0.7) E.box([[c[0] - 1.3, c[1] - 5], [c[0] + 1.3, c[1] - 5], [c[0] + 1.3, c[1] + 4], [c[0] - 1.3, c[1] + 4]].map((p, k) => [p[0] * 0 + c[0] + (k === 0 || k === 3 ? -1.3 : 1.3) * f.t[0] + (k < 2 ? -5 : 4) * f.n[0], c[1] + (k === 0 || k === 3 ? -1.3 : 1.3) * f.t[1] + (k < 2 ? -5 : 4) * f.n[1]]), y0 + 0.3, y0 + 3.2, col(pick(R, [0xe8e8e0, 0xb3392e, 0x2f62b8]))); }
+        const c = f.P(uc - w / 2 + w * t, vs - 6); if (R() < 0.7) (E.info.plazas = E.info.plazas || []).push({ x: c[0], z: c[1], tx: f.t[0], tz: f.t[1], nx: f.n[0], nz: f.n[1], veh: R() < 0.5 ? 'camion' : 'furgon', fijo: 1, col: pick(R, [0xe8e8e0, 0xb3392e, 0x2f62b8]) }); }
       E.box(f.rect(uc - w / 2, uc + w / 2, vs - 1.4, vs), y0, y0 + 1.1, V3.col('concreto')); E.door(r, 0, 0.03, { w: 1.1, h: 2.2, col: col(0x3a3a3a) });
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0, vs), y0 + 0.06, V3.col('concreto')); E.info.h = h + 1.6; E.info.tipo = 'muelles'; return { huella: w * d, pisos: 1 };
     },
@@ -969,7 +956,7 @@
     ganado(E, lote, R, o) { /* establo con corral cercado y animales */
       const { f, W, uc, v0, D } = lote2(lote); if (W < 16 || D - v0 < 18) return null; const y0 = E.y0, br = f.rect(f.u0 + 2, f.u1 - 2, v0 + 4, v0 + 4 + Math.min(10, D * 0.35)); if (!inside(lote.poly, br)) return null;
       const rojo = col(pick(R, [0xb3392e, 0x9a3a2d, 0x7a4a30])); E.facade(br, y0, y0 + 4.2, 'metal', rojo, 4.2); E.base(br, y0); E.gable(br, y0 + 4.2, 2.4, col(0x8a8f94), rojo); E.door(br, 0, 0.5, { w: 3.6, h: 3.4, col: col(0x6d2b22), step: false, y: y0 }); E.door(br, 0, 0.1, { w: 1.0, h: 2.1, col: col(0x3a3a3a) });
-      const v1 = v0 + 4 + Math.min(10, D * 0.35) + 2; const cor = f.rect(f.u0 + 2, f.u1 - 2, v1, D - 2); if (inside(lote.poly, cor)) { E.flat(cor, y0 + 0.08, V3.tint('tierra', -0.2)); for (let i = 0; i < 4; i++) { const a = cor[i], b = cor[(i + 1) % 4]; E.cerca(a, b, col(0x8a6a44)); } for (let k = 0; k < 6; k++) { const p = f.P(f.u0 + 4 + R() * (W - 8), v1 + 2 + R() * (D - v1 - 5)); const c = col(pick(R, [0xf2f2ee, 0x4a3a2a, 0xc9a97a])); E.box([[p[0] - 0.9, p[1] - 0.45], [p[0] + 0.9, p[1] - 0.45], [p[0] + 0.9, p[1] + 0.45], [p[0] - 0.9, p[1] + 0.45]], y0 + 0.25, y0 + 1.3, c); } }
+      const v1 = v0 + 4 + Math.min(10, D * 0.35) + 2; const cor = f.rect(f.u0 + 2, f.u1 - 2, v1, D - 2); if (inside(lote.poly, cor)) { E.flat(cor, y0 + 0.08, V3.tint('tierra', -0.2)); for (let i = 0; i < 4; i++) { const a = cor[i], b = cor[(i + 1) % 4]; E.cerca(a, b, col(0x8a6a44)); } for (let k = 0; k < 6; k++) { const p = f.P(f.u0 + 4 + R() * (W - 8), v1 + 2 + R() * (D - v1 - 5)); const c = col(pick(R, [V3.PAL.blanco, 0x4a3a2a, 0xc9a97a])); E.box([[p[0] - 0.9, p[1] - 0.45], [p[0] + 0.9, p[1] - 0.45], [p[0] + 0.9, p[1] + 0.45], [p[0] - 0.9, p[1] + 0.45]], y0 + 0.25, y0 + 1.3, c); } }
       E.info.h = 6.6; E.info.emp = 5; E.info.pop = 2; E.info.tipo = 'ganado'; return { huella: W * D * 0.35, pisos: 1 };
     },
     /* ---- comercio nuevo ---- */
@@ -1004,7 +991,7 @@
     concesionario(E, lote, R, o) { /* sala de vidrio con autos expuestos y playa */
       const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 4, mide(lote, 2, 26)), d = Math.min(D - v0 - 14, mide(lote, 4, 12)); if (w < 14 || d < 7) return null;
       const vs = D - d - 1.5, r = f.rect(uc - w / 2, uc + w / 2, vs, vs + d); if (!inside(lote.poly, r)) return null; const y0 = E.y0, tc = col(pick(R, TOLDOS));
-      E.facade(r, y0, y0 + 4.8, 'vidrio', col(0xa9cdee), 4.8); E.base(r, y0); E.flat(r, y0 + 4.8, V3.tint('concreto', -0.1)); const al = f.rect(uc - w / 2 - 0.6, uc + w / 2 + 0.6, vs - 1.8, vs + d * 0.4); if (inside(lote.poly, al)) E.box(al, y0 + 4.8, y0 + 5.4, tc);
+      E.facade(r, y0, y0 + 4.8, 'vidrio', col(V3.PAL.vidrioAzul), 4.8); E.base(r, y0); E.flat(r, y0 + 4.8, V3.tint('concreto', -0.1)); const al = f.rect(uc - w / 2 - 0.6, uc + w / 2 + 0.6, vs - 1.8, vs + d * 0.4); if (inside(lote.poly, al)) E.box(al, y0 + 4.8, y0 + 5.4, tc);
       E.door(r, 0, 0.5, { w: 3.2, h: 3.0, vidrio: true, col: col(0x2b3a4a), step: false });
       const p = f.P(uc - w / 2 + 1.4, vs - 2.5); E.cyl(p[0], y0, p[1], 0.12, 7, V3.col('metal')); E.box([[p[0] - 1.2, p[1] - 0.2], [p[0] + 1.2, p[1] - 0.2], [p[0] + 1.2, p[1] + 0.2], [p[0] - 1.2, p[1] + 0.2]], y0 + 7, y0 + 8.3, tc);
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0.6, vs - 0.3), y0 + 0.06, V3.col('asfalto')); for (let k = 0; k < Math.floor((W - 4) / 3.2); k++) { if (R() < 0.8) { const q = f.P(f.u0 + 2.6 + k * 3.2, vs - 5); coche(E, q[0], q[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); } if (R() < 0.6) { const q = f.P(f.u0 + 2.6 + k * 3.2, vs - 10); if (vs > 14) coche(E, q[0], q[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); } }
@@ -1016,7 +1003,7 @@
       const a = f.rect(uc - w / 2, uc + w / 2, vs, vs + Math.min(d - 3, Math.max(11, Math.min(20, w * 0.27))));
       const left = R() < 0.5, ub0 = left ? uc - w / 2 : uc + w / 2 - 12, rb = f.rect(ub0, ub0 + 12, vs + Math.min(d - 3, Math.max(11, Math.min(20, w * 0.27))), vs + d); if (!inside(lote.poly, a) || !inside(lote.poly, rb)) return null;
       const fac = pick(R, ['piedra', 'ladrillo', 'concreto', 'vidrio']), tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), pa = PX(3 + Math.floor(R() * 2)), pb = PX(pa + 1 + Math.floor(R() * 2)), al = Math.max(11, Math.min(20, w * 0.27)); /* al: fondo de cada ala */
-      E.block(a, y0, y0 + pa * fh + 1, { fac, tint, floorH: fh, gh: 4.4, roof: V3.tint('concreto', -0.1), facBase: 'vidrio', tintBase: col(0xa9cdee) }); E.base(a, y0);
+      E.block(a, y0, y0 + pa * fh + 1, { fac, tint, floorH: fh, gh: 4.4, roof: V3.tint('concreto', -0.1), facBase: 'vidrio', tintBase: col(V3.PAL.vidrioAzul) }); E.base(a, y0);
       E.block(rb, y0, y0 + pb * fh + 1, { fac, tint, floorH: fh, gh: 4.4, roof: V3.tint('concreto', -0.1) }); E.base(rb, y0);
       const cor = f.rect(uc - w / 2 - 0.4, uc + w / 2 + 0.4, vs - 0.4, vs + 11.4); if (inside(lote.poly, cor)) E.plainWalls(cor, y0 + pa * fh + 1, y0 + pa * fh + 1.6, V3.tint('piedra', 0.1));
       E.door(a, 0, 0.5, { w: 2.6, h: 3.0, vidrio: true, col: col(0x2b3a4a), marquesina: true, techo: V3.col('metal'), step: true });
@@ -1061,10 +1048,10 @@
       const { f, W, uc, v0, D } = lote2(lote), w = Math.min(W - 3.5, mide(lote, 2, 13)), d = Math.min(D - v0 - 9, mide(lote, 4, 9)); if (w < 7.5 || d < 5.5) return null; const y0 = E.y0, md = V3.medDe(lote), bajo = PMAX === 1, vs = v0 + (md && md[3] ? md[1] - 1.2 : 5), s = R() < 0.5 ? 1 : -1;
       const a = f.rect(uc - w / 2, uc + w / 2, vs + 1.2, vs + d); if (!inside(lote.poly, a)) return null; const w2 = w * 0.62, c2 = uc + s * (w - w2) / 2, b = f.rect(c2 - w2 / 2, c2 + w2 / 2, vs - 0.6, vs + d * 0.8), t = col(pick(R, [0xffffff, 0xf0ece4, 0xd9d4ca])), mad = col(pick(R, [0x9a6a42, 0x7a5236, 0x4a4f54]));
       E.plainWalls(a, y0, y0 + 3.1, t); E.base(a, y0); E.box(f.rect(uc - w / 2 - 0.5, uc + w / 2 + 0.5, vs + 0.5, vs + d + 0.5), y0 + 3.1, y0 + 3.45, col(0xf4f1ea)); if (!bajo && inside(lote.poly, b)) { E.plainWalls(b, y0 + 3.4, y0 + 6.58, R() < 0.5 ? mad : t); { const al = inset(b, -0.35) || b; E.box(al, y0 + 6.3, y0 + 6.6, col(0xf4f1ea)); E.flat(al, y0 + 6.3, col(0xd8d4cb)); } }
-      const vid = (u0, u1, v, ya, yb) => { const p = f.P(u0, v - 0.05), q = f.P(u1, v - 0.05), mb = E.mb('vidrio'), n = Math.max(1, Math.round((u1 - u0) / 2.4)); mb.quad([p[0], ya, p[1]], [q[0], ya, q[1]], [q[0], yb, q[1]], [p[0], yb, p[1]], col(0xa9cdee), n / 4, 0.25); };
+      const vid = (u0, u1, v, ya, yb) => { const p = f.P(u0, v - 0.05), q = f.P(u1, v - 0.05), mb = E.mb('vidrio'), n = Math.max(1, Math.round((u1 - u0) / 2.4)); mb.quad([p[0], ya, p[1]], [q[0], ya, q[1]], [q[0], yb, q[1]], [p[0], yb, p[1]], col(V3.PAL.vidrioAzul), n / 4, 0.25); };
       const du = uc - s * w * 0.32; vid(Math.min(uc - s * w * 0.18, uc + s * w * 0.46), Math.max(uc - s * w * 0.18, uc + s * w * 0.46), vs + 1.2, y0 + 0.3, y0 + 2.8);
       if (!bajo) { vid(c2 - w2 * 0.42, c2 + w2 * 0.42, vs - 0.6, y0 + 3.9, y0 + 5.9); vid(c2 - w2 * 0.3, c2 + w2 * 0.3, vs + d * 0.8 + 0.1, y0 + 3.9, y0 + 5.9); }
-      else { /* una sola planta: lucernario sobre el salón, muro de madera junto a la puerta y cochera para dos autos */ const lu = f.rect(uc + s * w * 0.14 - w * 0.2, uc + s * w * 0.14 + w * 0.2, vs + d * 0.35, vs + d * 0.7); E.plainWalls(lu, y0 + 3.45, y0 + 4.2, col(0xa9cdee)); E.box(inset(lu, -0.5) || lu, y0 + 4.2, y0 + 4.4, col(0xf4f1ea)); if (w > 18) { E.box(f.rect(uc - s * w * 0.32 - 2.2, uc - s * w * 0.32 - 1.1, vs + 0.7, vs + 1.25), y0, y0 + 3.1, mad); const g = uc - s * (w / 2 - 3.2); if (Math.abs(g - du) > 3.6) { E.door(a, 0, (g - (uc - w / 2)) / w, { w: 4.8, h: 2.3, col: mad, step: false, garaje: true }); E.flat(f.rect(g - 2.7, g + 2.7, 0.2, vs + 1.1), y0 + 0.07, V3.col('concreto')); } } }
+      else { /* una sola planta: lucernario sobre el salón, muro de madera junto a la puerta y cochera para dos autos */ const lu = f.rect(uc + s * w * 0.14 - w * 0.2, uc + s * w * 0.14 + w * 0.2, vs + d * 0.35, vs + d * 0.7); E.plainWalls(lu, y0 + 3.45, y0 + 4.2, col(V3.PAL.vidrioAzul)); E.box(inset(lu, -0.5) || lu, y0 + 4.2, y0 + 4.4, col(0xf4f1ea)); if (w > 18) { E.box(f.rect(uc - s * w * 0.32 - 2.2, uc - s * w * 0.32 - 1.1, vs + 0.7, vs + 1.25), y0, y0 + 3.1, mad); const g = uc - s * (w / 2 - 3.2); if (Math.abs(g - du) > 3.6) { E.door(a, 0, (g - (uc - w / 2)) / w, { w: 4.8, h: 2.3, col: mad, step: false, garaje: true }); E.flat(f.rect(g - 2.7, g + 2.7, 0.2, vs + 1.1), y0 + 0.07, V3.col('concreto')); } } }
       E.door(a, 0, (du - (uc - w / 2)) / w, { w: 1.1, h: 2.3, col: mad, frame: col(0x3a4046), porche: false }); E.flat(f.rect(du - 0.8, du + 0.8, 0.3, vs + 0.3), y0 + 0.07, V3.col('concreto'));
       { const p = f.P(c2 + s * (w2 / 2 - 0.3), vs - 0.4); if (!bajo) E.cyl(p[0], y0, p[1], 0.09, 3.45, col(0x3a4046)); }
       const pi = f.rect(uc - 3.2, uc + 3.2, vs + d + 2.4, vs + d + 5.2); if (inside(lote.poly, pi)) { E.flat(f.rect(uc - 4.2, uc + 4.2, vs + d + 0.5, vs + d + 6.1).map((p) => p), y0 + 0.06, col(0xcfc8ba)); E.flat(pi, y0 + 0.1, col(0x4fb0c4)); }
@@ -1140,7 +1127,7 @@
       E.flat(f.rect(f.u0 + 1, f.u1 - 1, 1, D0 - 1), y0 + 0.06, V3.col('concreto')); const n = Math.max(3, Math.min(gr ? 14 : 6, Math.floor((W - 6) / 6))), cs = [0xe8e8e0, 0xb3b9be, 0xd8d3c4, 0x9fb0b8];
       for (let i = 0; i < n; i++) { const p = f.P(f.u0 + 4 + i * ((W - 8) / Math.max(1, n - 1)), D * 0.55 + (i % 2) * 5), hh = 8 + R() * 14, rr = 1.4 + R() * 1.5; if (!V3.insidePoly(lote.poly, p[0], p[1])) continue; E.cyl(p[0], y0, p[1], rr, hh, col(pick(R, cs))); E.dome(p[0], y0 + hh, p[1], rr, col(pick(R, cs)));
         { const u = f.u0 + 4 + i * ((W - 8) / Math.max(1, n - 1)); E.box(f.rect(u - 0.18, u + 0.18, D * 0.55 - 7, D * 0.55 + (i % 2) * 5), y0 + 4.05, y0 + 4.4, V3.col('metal')); } }
-      const pr = f.rect(f.u0 + 3, f.u1 - 3, D * 0.55 - 7, D * 0.55 - 6.4); if (inside(lote.poly, pr)) { E.box(pr, y0 + 4, y0 + 4.5, col(0xc8372d)); E.box(f.rect(f.u0 + 3, f.u1 - 3, D * 0.55 - 7.7, D * 0.55 - 7.2), y0 + 5.2, y0 + 5.6, col(0x2f62b8)); for (let u = f.u0 + 4; u <= f.u1 - 3.5; u += 6) { E.box(f.rect(u - 0.15, u + 0.15, D * 0.55 - 7.9, D * 0.55 - 6.2), y0 + 5.6, y0 + 5.8, V3.col('metal')); for (const v of [-7.9, -6.2]) { const p = f.P(u, D * 0.55 + v); E.cyl(p[0], y0, p[1], 0.13, 5.8, V3.col('metal')); } } }
+      const pr = f.rect(f.u0 + 3, f.u1 - 3, D * 0.55 - 7, D * 0.55 - 6.4); if (inside(lote.poly, pr)) { E.box(pr, y0 + 4, y0 + 4.5, col(V3.PAL.rojo)); E.box(f.rect(f.u0 + 3, f.u1 - 3, D * 0.55 - 7.7, D * 0.55 - 7.2), y0 + 5.2, y0 + 5.6, col(0x2f62b8)); for (let u = f.u0 + 4; u <= f.u1 - 3.5; u += 6) { E.box(f.rect(u - 0.15, u + 0.15, D * 0.55 - 7.9, D * 0.55 - 6.2), y0 + 5.6, y0 + 5.8, V3.col('metal')); for (const v of [-7.9, -6.2]) { const p = f.P(u, D * 0.55 + v); E.cyl(p[0], y0, p[1], 0.13, 5.8, V3.col('metal')); } } }
       const ch = f.P(f.u1 - 4, D - 6); if (V3.insidePoly(lote.poly, ch[0], ch[1])) { E.cyl(ch[0], y0, ch[1], 0.8, 34, V3.col('metal')); E.cone(ch[0], y0 + 34, ch[1], 0.5, 1.6, col(0xe07a2a)); E.info.humo.push([ch[0], y0 + 34, ch[1]]); }
       if (gr) depositos(E, lote, R, f, D + 1, D0 - 3);
       E.info.h = 34; E.info.cont = 2; E.info.tipo = 'quimica'; return { huella: W * D0 * 0.3, pisos: 2 };
@@ -1233,7 +1220,7 @@
       const Rb = V3.rng((lote.semilla | 0) + 4177), vr = f.v1 - 0.9, vs0 = v0 + hd * 0.55, ins = (u, v) => V3.insidePoly(lote.poly, ...f.P(u, v)), wd = col(Rb() < 0.6 ? 0x8a6a44 : 0xd8d2c4);
       if (Rb() < 0.65 && vr > v0 + hd + 2) { if (ins(f.u0 + 0.9, vs0) && ins(f.u0 + 0.9, vr)) muroFino(E, f, f.u0 + 0.9, vs0, f.u0 + 0.9, vr, 1.7, wd); if (ins(f.u1 - 0.9, vs0) && ins(f.u1 - 0.9, vr)) muroFino(E, f, f.u1 - 0.9, vs0, f.u1 - 0.9, vr, 1.7, wd); if (ins(f.u0 + 0.9, vr) && ins(f.u1 - 0.9, vr)) muroFino(E, f, f.u0 + 0.9, vr, f.u1 - 0.9, vr, 1.7, wd); }
       const pu = uc + sh, pt = f.rect(pu - 2.4, pu + 2.4, v0 + hd, v0 + hd + 3.2);
-      if (Rb() < 0.55 && inside(lote.poly, pt) && v0 + hd + 3.2 < f.v1 - 0.5) { E.flat(pt, y0 + 0.08, V3.tint('concreto', 0.08)); const m = f.P(pu, v0 + hd + 1.6); E.cyl(m[0], y0 + 0.08, m[1], 0.65, 0.75, col(0x8a6a44)); E.cyl(m[0], y0 + 0.08, m[1], 0.05, 2.0, V3.col('metal')); E.cone(m[0], y0 + 1.9, m[1], 1.5, 0.5, col(pick(Rb, [0xc8372d, 0x2f5f8a, 0xd6b020, 0x3f7a5c]))); }
+      if (Rb() < 0.55 && inside(lote.poly, pt) && v0 + hd + 3.2 < f.v1 - 0.5) { E.flat(pt, y0 + 0.08, V3.tint('concreto', 0.08)); const m = f.P(pu, v0 + hd + 1.6); E.cyl(m[0], y0 + 0.08, m[1], 0.65, 0.75, col(0x8a6a44)); E.cyl(m[0], y0 + 0.08, m[1], 0.05, 2.0, V3.col('metal')); E.cone(m[0], y0 + 1.9, m[1], 1.5, 0.5, col(pick(Rb, [V3.PAL.rojo, 0x2f5f8a, 0xd6b020, 0x3f7a5c]))); }
       const ac = f.rect(ua - 1.15, ua - 0.15, v0 + hd * 0.4, v0 + hd * 0.4 + 0.9);
       if (Rb() < 0.6 && inside(lote.poly, ac)) { E.box(ac, y0, y0 + 0.85, col(0xb9bec2)); const c = f.P(ua - 0.65, v0 + hd * 0.4 + 0.45); E.cyl(c[0], y0 + 0.85, c[1], 0.32, 0.06, col(0x2d3135)); }
       const sr = f.rect(f.u1 - 4.4, f.u1 - 1.6, f.v1 - 4.6, f.v1 - 1.6);
@@ -1303,7 +1290,7 @@
     const h = 8 + R() * 3, tint = col(pick(R, V3.PINTURAS.metal)); E.facade(rc, y0, y0 + h, 'metal', tint, 4); E.base(rc, y0);
     if (rect) { const zr = inset(rc, -0.07); if (zr && inside(lote.poly, zr)) E.box(zr, y0, y0 + 1.25, V3.tint('concreto', -0.04)); } /* zócalo de hormigón bajo el chapado */
     const dp = E.door(rc, 0, 0.5, { w: 5, h: 4.4, col: col(0x4a525a), step: false, y: y0 }); E.door(rc, 0, 0.12, { w: 1.1, h: 2.2, col: col(0x3a3a3a), step: true });
-    if (dp && rect) { const u = (dp[0] - f.m[0]) * f.t[0] + (dp[1] - f.m[1]) * f.t[1], cr = col(pick(R, [0x1f5fbf, 0xc8372d, 0x2f7a4a, 0xd6b020])); E.box(f.rect(u - 3.0, u + 3.0, v0 - 0.14, v0), y0 + 5.0, y0 + 6.1, cr); E.box(f.rect(u - 2.6, u + 2.6, v0 - 0.2, v0 - 0.14), y0 + 5.25, y0 + 5.85, col(0xf0eee6)); } /* rótulo de la empresa sobre el portón */
+    if (dp && rect) { const u = (dp[0] - f.m[0]) * f.t[0] + (dp[1] - f.m[1]) * f.t[1], cr = col(pick(R, [0x1f5fbf, V3.PAL.rojo, 0x2f7a4a, 0xd6b020])); E.box(f.rect(u - 3.0, u + 3.0, v0 - 0.14, v0), y0 + 5.0, y0 + 6.1, cr); E.box(f.rect(u - 2.6, u + 2.6, v0 - 0.2, v0 - 0.14), y0 + 5.25, y0 + 5.85, col(0xf0eee6)); } /* rótulo de la empresa sobre el portón */
     if (rc.length === 4 && hd < 32) { const gv = E.gable(rc, y0 + h, 2.2 + hd * 0.05, col(pick(R, [0x9a4a38, 0x6c6f75, 0x5f7f9a])), tint); if (gv && rect) equiposTecho(E, rc, y0 + h + 0.04, R, 2 + (hw > 22) + (hw > 32)); } else { E.flat(rc, y0 + h, E.techoC); E.plainWalls(rc, y0 + h, y0 + h + 0.8, V3.tint('metal', 0.1)); E.azotea(rc, y0 + h, { parapeto: false }); if (rect) equiposTecho(E, rc, y0 + h + 0.04, R, 2 + (hw > 22) + (hw > 32)); }
     E.flat(f.rect(f.u0 + 1, f.u1 - 1, 0, v0), y0 + 0.06, V3.col('concreto'));
     { const nf2 = Math.floor((W - 6) / 3); for (let k = 0; k < nf2; k++) { const p = f.P(f.u0 + 3 + k * 3 + 1.5, v0 * 0.5 + 0.2); if (v0 > 3.5 && R() < 0.55 && V3.insidePoly(lote.poly, p[0], p[1])) coche(E, p[0], p[1], f.t[0], f.t[1], f.n[0], f.n[1], col(pick(R, COCHES))); } E.info.parking = 'nivel'; }
@@ -1345,7 +1332,7 @@
     if (d - db >= 10 && f.u1 - f.u0 >= 14) { const rc = f.rect(uc - 5, uc + 5, db + 2.5, db + 8.5); if (inside(full, rc)) { E.block(rc, y0, y0 + 3.6, { fac: 'vidrio', tint: col(pick(R, V3.PINTURAS.vidrio)), floorH: 3.6, roof: V3.tint('concreto', 0.05) }); E.base(rc, y0); E.door(rc, 2, 0.5, { w: 1.8, h: 2.6, vidrio: true, col: col(0x2b3a4a), step: false }); } }
   }
   function tipologia(E, lote, R, est, zona, hb, palR) {
-    const fac = zona === 2 ? 'piedra' : palR, tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), base = zona === 2 ? { facBase: 'vidrio', tintBase: col(0xa9cdee), gh: 4.6, fh: 3.6 } : { gh: 4, fh: 3.2 };
+    const fac = zona === 2 ? 'piedra' : palR, tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), base = zona === 2 ? { facBase: 'vidrio', tintBase: col(V3.PAL.vidrioAzul), gh: 4.6, fh: 3.6 } : { gh: 4, fh: 3.2 };
     if (est === 3) { if (lote.esq || R() < 0.08) return plaza(E, lote, R); return perimetral(E, lote, R, { fac, tint, prof: 15, pisos: 5 + Math.floor(hb * 3), ...base }); }
     if (est === 1) { const r = perimetral(E, lote, R, { fac, tint, prof: 12, pisos: 4 + Math.floor(hb * 3) + Math.floor(R() * 2), ...base }); patioInterior(E, lote, R, Math.min(lote.d, 12)); return r; }
     /* compuesta: mezcla de torres con bloques bajos y áreas abiertas */
@@ -1366,7 +1353,7 @@
   function pila(E, lote, R, hb, palR, zona, pct, dens) {
     const fac = palR, tint = col(pick(R, V3.PINTURAS[fac] || [0xffffff])), pisos = dens === 3 ? 9 + Math.floor(R() * 5) : 4 + Math.floor(hb * 3) + Math.floor(R() * 2);
     const cSh = zona === 2 ? 1 - pct : pct, cF = Math.max(1, Math.round(PK(pisos) * cSh));
-    return perimetral(E, lote, R, { fac, tint, prof: dens === 3 ? 20 : 15, pisos, gh: 3.4 + cF * 1.2, fh: 3.2, facBase: 'vidrio', tintBase: col(0xa9cdee) });
+    return perimetral(E, lote, R, { fac, tint, prof: dens === 3 ? 20 : 15, pisos, gh: 3.4 + cF * 1.2, fh: 3.2, facBase: 'vidrio', tintBase: col(V3.PAL.vidrioAzul) });
   }
   /* anexo: el uso secundario va en un cuerpo aparte (tiendas y oficinas al frente; vivienda y naves atrás) */
   function planAnexo(lote, sz, dens) {
@@ -1464,7 +1451,7 @@
       } else if (zona === 2) {
         if (gB || mu) res = gB || mu; else if (stackM) res = pila(E, lote, R, hb, palR, zona, MP, dens); else if (dens >= 2 && est >= 1 && est <= 3) res = tipologia(E, lote, R, est, 2, hb, palR);
         else if (dens === 1) { const tt = () => tienda(E, lote, R, { fac: 'concreto', tint: col(pick(R, V3.PINTURAS.estuco)), pisos: 1 + (R() < 0.3 ? 1 : 0) }); res = variedad(E, lote, R, {}, [['stripmall', 2], ['cafe', 1], ['esquina', 3], ['base', 3]], tt); }
-        else if (dens === 2) res = variedad(E, lote, R, {}, [['oficinasL', 3], ['base', 4]] /* centro comercial, hotel, cine… los coloca el jugador: comercios.js */, () => { const fc = pick(R, FL(['piedra', 'ladrillo', 'estuco', 'concreto'])); return perimetral(E, lote, R, { fac: fc, tint: col(pick(R, V3.PINTURAS[fc])), prof: 16, pisos: 5 + Math.floor(R() * 4), gh: 4.6, fh: 3.6, facBase: 'vidrio', tintBase: col(0xa9cdee) }); });
+        else if (dens === 2) res = variedad(E, lote, R, {}, [['oficinasL', 3], ['base', 4]] /* centro comercial, hotel, cine… los coloca el jugador: comercios.js */, () => { const fc = pick(R, FL(['piedra', 'ladrillo', 'estuco', 'concreto'])); return perimetral(E, lote, R, { fac: fc, tint: col(pick(R, V3.PINTURAS[fc])), prof: 16, pisos: 5 + Math.floor(R() * 4), gh: 4.6, fh: 3.6, facBase: 'vidrio', tintBase: col(V3.PAL.vidrioAzul) }); });
         else { const fk = pick(R, FL(['vidrio', 'vidrio', 'vidrio', 'piedra', 'metal'])), oo = { fac: fk, tint: col(pick(R, V3.PINTURAS[fk] || V3.PINTURAS.vidrio)), pisos: 14 + Math.floor(R() * 22), fh: 3.7 }; res = altaVariada(E, lote, R, oo, MV && MV.altas || ORDEN_COM, () => torreVidrio(E, lote, R, { fac: 'vidrio', tint: col(pick(R, V3.PINTURAS.vidrio)), pisos: oo.pisos })); }
         E.info.emp = Math.round(res.huella * res.pisos * 0.8 / (dens === 3 ? 16 : TRAB));
       } else {
