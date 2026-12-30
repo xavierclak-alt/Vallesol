@@ -29,6 +29,7 @@
     if (C.s.length) { const m = new T.Mesh(geo(C.s), xray ? mX : mS); m.castShadow = !xray; m.receiveShadow = !xray; if (xray) m.renderOrder = 9; g.add(m); }
     if (C.v.length) { const m = new T.Mesh(geo(C.v), xray ? mXV : mV); m.renderOrder = xray ? 8 : 3; g.add(m); }
     if (C.l.length) { const m = new T.Mesh(geo(C.l), xray ? mXL : mL); if (xray) m.renderOrder = 10; g.add(m); }
+    if (C.p && C.p.length) { /* objetos del catálogo común (props.js) */ const q = V3.Props.geoAnotados(C.p); if (q.s) { const m = new T.Mesh(q.s, xray ? mX : mS); m.castShadow = !xray; m.receiveShadow = !xray; if (xray) m.renderOrder = 9; g.add(m); } if (q.l) { const m = new T.Mesh(q.l, xray ? mXL : mL); if (xray) m.renderOrder = 10; g.add(m); } }
     return g;
   }
   const hexOf = (c) => (c instanceof T.Color ? c.getHex() : c);
@@ -65,7 +66,7 @@
     C.add(-2.7, 2.7, 2.45, 2.56, zf - 0.25, zb + 0.1, V3.PAL.c_555d66); C.add(-2.7, 2.7, 2.4, 2.45, zf - 0.25, zf - 0.19, lc); C.add(-2.7, 2.7, 2.56, 2.6, zf - 0.25, zb + 0.1, V3.PAL.c_8a9096);
     C.add(-2.4, 2.4, 0.3, 2.4, zb - 0.025, zb, V3.PAL.c_bfe0ea, 'v'); C.add(2.38, 2.42, 0.3, 2.4, zf, zb, V3.PAL.c_bfe0ea, 'v'); C.add(-2.4, 2.4, 0.3, 0.34, zb - 0.03, zb, V3.PAL.c_363c44);
     /* banco, cartel luminoso con el mapa de la línea, papelera, poste con la señal */
-    C.add(-1.7, 0.5, 0.44, 0.49, zb - 0.58, zb - 0.1, V3.PAL.c_8a6240); C.add(-1.7, 0.5, 0.7, 0.74, zb - 0.12, zb - 0.09, V3.PAL.c_8a6240); for (const x of [-1.6, 0.4]) { C.add(x - 0.03, x + 0.03, 0, 0.44, zb - 0.55, zb - 0.45, V3.PAL.c_363c44); C.add(x - 0.03, x + 0.03, 0, 0.44, zb - 0.2, zb - 0.12, V3.PAL.c_363c44); }
+    V3.Props.anotar(C, 'banca', -0.6, 0, zb - 0.34, Math.PI, { s: 1.4 });
     C.add(1.05, 2.25, 0.55, 2.15, zb - 0.1, zb - 0.05, V3.PAL.c_dff0f6, 'l'); C.add(1.05, 2.25, 0.55, 0.62, zb - 0.1, zb - 0.05, lc, 'l'); C.add(1.05, 2.25, 2.08, 2.15, zb - 0.1, zb - 0.05, lc, 'l');
     C.add(-3.5, -3.1, 0, 0.8, zb - 0.55, zb - 0.15, V3.PAL.c_3e5a46); C.add(-3.55, -3.05, 0.8, 0.86, zb - 0.6, zb - 0.1, V3.PAL.c_2d4234);
     C.pil(3.6, 0.7, 0, 3.2, 0.03, V3.PAL.c_4a5058); C.add(3.3, 3.9, 2.55, 3.15, 0.66, 0.74, V3.PAL.c_2a5fa8, 'l'); C.add(3.3, 3.9, 3.08, 3.15, 0.66, 0.74, lc, 'l'); C.add(3.42, 3.78, 2.7, 2.98, 0.74, 0.76, V3.PAL.blanco, 'l'); C.add(3.3, 3.9, 2.18, 2.5, 0.66, 0.74, V3.PAL.blanco, 'l'); C.add(3.4, 3.8, 2.28, 2.4, 0.74, 0.755, lc, 'l');
@@ -148,7 +149,7 @@
     const zc = z0 + 3.6; for (let x = -30; x <= 30; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, V3.PAL.c_3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, V3.PAL.c_3b424a); }
     C.add(-32, 32, 4.6, 4.75, z0 - 0.2, zc + 2.0, V3.PAL.c_555d66); C.add(-32, 32, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-32, 32, 4.4, 4.55, zc + 1.5, zc + 1.6, V3.PAL.c_585f66);
     if (lado2) { /* andén del otro lado: solo losa, marquesina y bancos, para los trenes que llegan por la otra vía */
-      for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, V3.PAL.c_8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, V3.PAL.c_363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, V3.PAL.c_363c44); }
+      for (const x of [-22, -12, 12, 22]) V3.Props.anotar(C, 'banca', x, H, zc, 0, { s: 1.3 });
       const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? -1 : 1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
       accesoVertical(C, { aT: -40.9, s: 1, b0: z0 + 0.6, t: 1, yT: H + 5.9, yB: -0.55 }); rampaFin(C, z0, W, H, nl, 1);
       const P = parte('and', p.x, y, p.z, nx * s, nz * s, C, { puerta: z0 - 0.3, alto: H, lado: 1 }); for (const x of [-26, -20, -15, -9, -4, 4, 9, 15, 20, 26]) slot(P, x, z0 + 1.1 + rnd() * 0.6, 0, -1); P.ent = [0, z0 + 2]; P.sal = [0, z0 + 2]; return P; }
@@ -161,7 +162,7 @@
     /* reloj sobre un mástil */
     C.pil(bx - 1.2, bz0 - 0.3, H, 5.6, 0.06, V3.PAL.c_3b424a); C.add(bx - 1.9, bx - 0.5, 5.6, 7.0, bz0 - 0.38, bz0 - 0.22, V3.PAL.c_f0ece0, 'l'); C.add(bx - 1.25, bx - 1.15, 6.25, 6.9, bz0 - 0.4, bz0 - 0.38, V3.PAL.c_202226); C.add(bx - 1.2, bx - 0.8, 6.28, 6.36, bz0 - 0.4, bz0 - 0.38, V3.PAL.c_202226);
     /* bancos y luminarias del andén, papelera, señal de la estación */
-    for (const x of [-22, -12, 12, 22]) { C.add(x - 1, x + 1, H + 0.44, H + 0.49, zc - 0.25, zc + 0.25, V3.PAL.c_8a6240); C.add(x - 0.9, x - 0.8, H, H + 0.44, zc - 0.2, zc + 0.2, V3.PAL.c_363c44); C.add(x + 0.8, x + 0.9, H, H + 0.44, zc - 0.2, zc + 0.2, V3.PAL.c_363c44); }
+    for (const x of [-22, -12, 12, 22]) V3.Props.anotar(C, 'banca', x, H, zc, 0, { s: 1.3 });
     for (const x of [-34, 34]) { C.pil(x, z0 + 4.5, H, H + 3.4, 0.04, V3.PAL.c_4a5058); C.add(x - 0.9, x + 0.9, H + 3.0, H + 3.8, z0 + 4.45, z0 + 4.55, V3.PAL.c_1d4f9a, 'l'); C.add(x - 0.9, x + 0.9, H + 3.7, H + 3.8, z0 + 4.44, z0 + 4.56, lc, 'l'); }
     /* pasarela peatonal sobre las vías, con torre de escaleras en el andén, barandas y cartel de la estación */
     { const px = 42, zA = -(z0 + W) + 0.3, zB = z0 + W - 0.3, hy = H + 5.6; C.add(px - 1.1, px + 1.1, hy, hy + 0.3, zA, zB, V3.PAL.c_6a727a); for (const sx of [-1.1, 1.1]) C.add(px + sx - 0.04, px + sx + 0.04, hy + 0.3, hy + 1.3, zA, zB, V3.PAL.c_9aa0a6);
@@ -228,7 +229,7 @@
     C.add(-L, -L + 0.4, 0, 7.6, -W, W, V3.PAL.c_7a7f86); C.add(L - 0.4, L, 0, 7.6, -W, W, V3.PAL.c_7a7f86);
     const lat = (c1, c2) => { for (const sg of [-1, 1]) { const a = sg * 4.4, b = sg * (W - 0.6); C.add(-L, L, 0, 1.0, Math.min(a, b), Math.max(a, b), c1); C.add(-L, L, 1.0, 1.02, sg > 0 ? 4.4 : -4.8, sg > 0 ? 4.8 : -4.4, V3.PAL.c_e0c030); if (c2 != null) for (let x = -L + 2; x < L - 2; x += 4) C.add(x, x + 2, 1.0, 1.012, Math.min(a, b) + 0.4, Math.max(a, b) - 0.4, c2); for (let x = -L + 2; x < L - 2; x += 1.5) C.add(x, x + 0.7, 1.0, 1.01, sg * 5.0 - 0.2, sg * 5.0 + 0.2, V3.PAL.c_8a867c); for (let x = -34; x <= 34; x += 2) C.add(x, x + 0.5, 0.99, 1.04, sg * 4.45 - 0.05, sg * 4.45 + 0.05, V3.PAL.c_55f08a, 'l'); } };
     const muros = (c) => { for (const sg of [-1, 1]) C.add(-L, L, 0, 7.6, sg * (W - 0.4), sg * W, c); };
-    const banco = (x, z) => { C.add(x - 1, x + 1, 1.45, 1.5, z - 0.25, z + 0.25, V3.PAL.c_8a6240); C.add(x - 0.9, x - 0.8, 1.0, 1.45, z - 0.2, z + 0.2, V3.PAL.c_363c44); C.add(x + 0.8, x + 0.9, 1.0, 1.45, z - 0.2, z + 0.2, V3.PAL.c_363c44); };
+    const banco = (x, z) => V3.Props.anotar(C, 'banca', x, 1.0, z, 0, { s: 1.3 });
     /* bóveda escalonada: cada escalón cierra desde la pared hacia el centro */
     const boveda = (y0, alto, c, c2) => { const n = 6; for (let k = 0; k < n; k++) { const y = y0 + k * alto / n, hw = W * Math.sqrt(1 - Math.pow((k + 0.5) / n, 2) * 0.82); for (const sg of [-1, 1]) C.add(-L, L, y, y + alto / n + 0.01, sg * hw, sg * (W + 0.0), k % 2 ? c2 : c); } C.add(-L, L, y0 + alto, y0 + alto + 0.3, -W * 0.45, W * 0.45, c); };
     if (dis === 'hierro') {
@@ -318,7 +319,7 @@
       for (let x = -nl + 4; x <= nl - 4; x += 8) { C.pil(x, sg * 8.8, 1.0, 5.0, 0.13, V3.PAL.c_e8eaec); C.add(x - 4, x + 4, 5.0, 5.35, sg * 8.8 - 0.25, sg * 8.8 + 0.25, V3.PAL.c_6a727a); }
       C.add(-nl + 2, nl - 2, 5.05, 5.12, sg * 4.6, sg * 10.0, V3.PAL.c_8a929a); C.add(-nl + 2, nl - 2, 5.12, 5.2, sg * 4.6, sg * 10.0, V3.PAL.c_bfe0ea, 'v'); C.add(-nl + 2, nl - 2, 5.0, 5.05, sg * 4.55, sg * 4.65, lc, 'l'); /* cubierta con vidrio */
       for (let x = -nl + 5; x < nl - 4; x += 8) C.add(x + 0.2, x + 7.8, 1.1, 3.4, sg * 9.45 - 0.03, sg * 9.45 + 0.03, V3.PAL.c_bfe0ea, 'v'); /* cortavientos */
-      for (const x of [-26, -10, 14, 30]) { C.add(x - 1.1, x + 1.1, 1.45, 1.5, sg * 8.2 - 0.3, sg * 8.2 + 0.3, V3.PAL.c_8a6240); C.add(x - 1.0, x - 0.9, 1.0, 1.45, sg * 8.2 - 0.25, sg * 8.2 + 0.25, V3.PAL.c_363c44); C.add(x + 0.9, x + 1.0, 1.0, 1.45, sg * 8.2 - 0.25, sg * 8.2 + 0.25, V3.PAL.c_363c44); }
+      for (const x of [-26, -10, 14, 30]) V3.Props.anotar(C, 'banca', x, 1.0, sg * 8.2, sg > 0 ? Math.PI : 0, { s: 1.4 });
       for (let x = -nl + 8; x < nl - 6; x += 16) { C.add(x - 1.4, x + 1.4, 3.3, 4.0, sg * 5.0 - 0.04, sg * 5.0 + 0.04, V3.PAL.c_1d4f9a, 'l'); C.add(x - 1.4, x + 1.4, 3.9, 4.0, sg * 5.0 - 0.05, sg * 5.0 + 0.05, lc, 'l'); } /* cartel de andén colgado */
       for (let x = -nl + 6; x < nl - 4; x += 8) C.add(x - 1.2, x + 1.2, 4.9, 4.96, sg * 7.0 - 0.3, sg * 7.0 + 0.3, V3.PAL.c_fff1c8, 'l');
     }

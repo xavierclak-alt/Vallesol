@@ -35,7 +35,11 @@ Todo viene de OpenGameArt con licencia **CC0** (dominio público): se puede usar
 | Perro | [Dog Barking (mono)](https://opengameart.org/content/dog-barking-mono) | HaelDB |
 | Humo y polvo (dibujo) | [Particle Pack](https://opengameart.org/content/particle-pack-80-sprites) | Kenney |
 | Humo negro y llamas (dibujo) | [Smoke Particle Assets](https://opengameart.org/content/smoke-particle-assets) | Kenney |
+| Columpio y tobogán (modelo 3D) | [Playground](https://opengameart.org/content/playground) | Autor sin nombre (CC0) |
+| Banca y papelera (modelo 3D) | [Lamp post, bench, trashcan](https://opengameart.org/content/lamp-post-bench-trashcan) | Loafbrr |
 
 ## Peatones (cuerpo humano)
 - «Modular RPG characters» (hombre y mujer, malla y animación de correr), de System G6 / Qoma (Quaternius), licencia CC0 (dominio público). https://opengameart.org/content/modular-rpg-characters
 - Se aligeró la malla (~1.150 triángulos por persona), se sacaron 5 poses (parado y 4 pasos) y se pintó por zonas (camisa, pantalón, piel, pelo, zapatos) con colores propios del juego. Datos en `src/gente_modelos.js`.
+
+Los modelos de props se aligeraron con `recursos/exportar-props.py` (datos en `src/propsdatos.js`).

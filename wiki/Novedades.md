@@ -13,6 +13,11 @@ Al llegar a su destino, el auto ya no desaparece. Elige una plaza del parqueo de
 
 ![Auto con la puerta abierta en la entrada de una casa](img/autos-puertas-abiertas.jpg)
 
+## 30 de diciembre de 2026 · Bancas, farolas, papeleras, columpios y toboganes unificados
+Cada objeto suelto tiene ahora un solo modelo, que se ve igual en calles, parques, campus, plazas y estaciones. Columpio, tobogán, banca y papelera vienen de modelos libres (CC0) aligerados; las farolas se arman con piezas comunes. Todo está en un catálogo (`props.js`) y no quedan copias sueltas de estos objetos en otros archivos.
+
+![Parque con columpios, tobogán, bancas y farola](img/props-parque.png)
+
 ## 30 de diciembre de 2026 · Parques: suelo parejo y objetos con forma real
 En las cuestas el terreno asomaba sobre el césped del parque y dejaba franjas de tierra sin pasto. Ahora el suelo se nivela un tramo más allá del borde, así que el césped cubre todo el contorno. Además, la fuente (dos tazas, chorros y cascada), la banca, la farola, la papelera, la mesa de pícnic, los juegos infantiles (columpios con cadenas, tobogán curvo con escalera, balancín, caballito), el monumento, la glorieta, la pérgola, las flores, el seto, el estanque y el quiosco tienen formas curvas y detalle en lugar de bloques.
 
