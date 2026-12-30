@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Isla Mayor, una ciudad inspirada en Nueva York
+![Isla Mayor con sus paradas y estaciones](img/isla-mayor.jpg)
+
+Nueva región de 9 mapas (las 81 parcelas) con nombres inventados: Isla Mayor Centro, Altos del Norte, Puerto Sur, Costa Este, Ribera Oeste y más. Se arma con las mismas reglas del jugador: las calles pasan por el trazador de vías, las cuadras se llenan con «Cuadra entera» y los estilos de manzana del panel, y los edificios crecen con el simulador (pide avenidas de 4 carriles para torres y servicios cerca). Se abre desde la pantalla de inicio, en «Isla Mayor (como Nueva York)». También se aceleró la herramienta de lotes en ciudades grandes.
+
 ## 29 de diciembre de 2026 · Peatones más realistas
 Los peatones usan ahora un cuerpo humano real (CC0, de Quaternius) aligerado: proporciones realistas, pasos de verdad y ropa moderna que cambia de color por persona.
 

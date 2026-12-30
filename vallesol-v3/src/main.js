@@ -407,7 +407,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.lotePts = []; this.edificios.dirtyOverlay = true; this.needCost = true;
       /* despeja los árboles naturales dentro de cada lote nuevo y a 3 m de su borde (las copas son grandes) */
       const dEdge = (P, x, z) => { let m = 1e9; for (let i = 0; i < P.length; i++) { const A = P[i], B = P[(i + 1) % P.length], dx = B[0] - A[0], dz = B[1] - A[1], L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((x - A[0]) * dx + (z - A[1]) * dz) / L2)); m = Math.min(m, Math.hypot(x - A[0] - u * dx, z - A[1] - u * dz)); } return m; };
-      const ok = this.manz.parcelas.filter((q) => q.manual && q.estado === 'vacio').map((q) => q.poly);
+      const ok = cambiadas.filter((q) => q.manual && q.estado === 'vacio').map((q) => q.poly); /* solo los lotes nuevos: recorrer todos los lotes del mapa por cada clic era lentísimo en ciudades grandes */
       this.arboles.removeIf((tx, tz, o, s) => o === 0 && ok.some((P) => V3.insidePoly(P, tx, tz) || dEdge(P, tx, tz) < 6 * s)); this.arboles.dirty = true;
       this.aviso(n === 1 ? 'Lote creado' : n + ' lotes creados' + (n < polys.length ? ' (' + (polys.length - n) + ' no valían: ' + motivo.toLowerCase() + ')' : '')); this._cursor();
     }
