@@ -2,6 +2,9 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 30 de diciembre de 2026 · Región completa jugable en computadora
+En computadora puedes comprar parcelas hasta tener la región entera (9×9 = 81) como un solo mapa jugable. En la app de Android el límite sigue en 5×5 mientras se mide en teléfonos reales. Un mapa tan grande lleno de edificios pide mucha memoria: si el juego va lento baja solo la calidad gráfica.
+
 ## 30 de diciembre de 2026 · Isla Mayor, una ciudad inspirada en Nueva York
 ![Isla Mayor con sus paradas y estaciones](img/isla-mayor.jpg)
 
