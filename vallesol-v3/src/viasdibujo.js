@@ -185,6 +185,12 @@
             for (let i = 0; i < p.length - 1; i += 1) for (let k = 0; k < 4; k++) { const A = p[i], B = p[i + 1], f = k / 4, q = { x: A.x + (B.x - A.x) * f, y: A.y + (B.y - A.y) * f, z: A.z + (B.z - A.z) * f, tx: A.tx, tz: A.tz }, q2 = { ...q, x: q.x + q.tx * 0.27, z: q.z + q.tz * 0.27 }, y = lf + 0.05; /* un durmiente cada 75 cm */ mb.quad(P3(q, sg - 1.35, y), P3(q, sg + 1.35, y), P3(q2, sg + 1.35, y), P3(q2, sg - 1.35, y), mad, 1, 1); }
             strip(ch, sg - 0.86, sg - 0.58, lf + 0.13, new T.Color(V3.PAL.c_c9ced3)); strip(ch, sg + 0.58, sg + 0.86, lf + 0.13, new T.Color(V3.PAL.c_c9ced3));
           }
+          { /* catenaria: un poste a cada lado cada ~45 m, con brazo y dos cables a 5,6 m (se ve la línea eléctrica del tren) */
+            const mt = V3.tint('metal', 0.1), q4 = (a, b, c, d) => { mb.quad(a, b, c, d, mt, 1, 1); mb.quad(a, d, c, b, mt, 1, 1); }, cj = (x, z, y0, y1, w) => { const A = [x - w, z - w], B = [x + w, z - w], C = [x + w, z + w], D = [x - w, z + w], F = [A, B, C, D]; for (let k = 0; k < 4; k++) { const u = F[k], v = F[(k + 1) % 4]; q4([u[0], y0, u[1]], [v[0], y0, v[1]], [v[0], y1, v[1]], [u[0], y1, u[1]]); } };
+            let nx = 20, prev = null; for (let i = 0; i < p.length; i++) { const q = p[i]; if (q.s < nx || q.bridge || q.tunel || q.s < ch.cutA + 4 || q.s > ch.len - ch.cutB - 4) continue; nx = q.s + 45; const sd = Math.floor(q.s / 45) % 2 ? 1 : -1, o = sd * (hw - 0.5), x = q.x - q.tz * o, z = q.z + q.tx * o, y0 = q.y + lf;
+              cj(x, z, y0, y0 + 7.4, 0.13); const ax = q.x - q.tz * 2.6 * sd * -1, az = q.z + q.tx * 2.6 * sd * -1; q4([x, y0 + 7.1, z], [q.x, y0 + 6.0, q.z], [q.x + q.tx * 0.1, y0 + 6.0, q.z + q.tz * 0.1], [x + q.tx * 0.1, y0 + 7.1, z + q.tz * 0.1]);
+              if (prev) for (const g of [-2.6, 2.6]) { const a = [prev.x - prev.tz * g, prev.y + 5.7, prev.z + prev.tx * g], b = [q.x - q.tz * g, q.y + lf + 5.7, q.z + q.tx * g]; q4(a, b, [b[0], b[1] + 0.05, b[2]], [a[0], a[1] + 0.05, a[2]]); }
+              prev = { x: q.x, y: q.y + lf, z: q.z, tx: q.tx, tz: q.tz }; } }
         } else {
           if (ch.pasos) mb = V3.Pasos.filtro(mbVia, ch); /* el tramo sobre la vía del tren lo dibuja pasos.js */
           if (ch.tipo === 'autopista') {

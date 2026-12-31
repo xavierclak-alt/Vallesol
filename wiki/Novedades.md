@@ -26,6 +26,8 @@ Todas las imágenes son capturas del propio juego.
 - La ficha de un auto dice por qué va despacio (tren, peatón, semáforo, choque o el auto de adelante).
 - Pasos a nivel: cuadro amarillo pintado sobre la vía, donde ningún auto debe detenerse.
 - Los negocios tienen caja propia (ficha: «Gana / Pierde Ⓥ al mes»); si pierden 4 revisiones seguidas cierran y quedan abandonados hasta que vuelva la demanda.
+- Gente sin hogar: si faltan empleos, parte de la población se queda sin casa. Sale un aviso y baja la felicidad (aparece en sus causas).
+- Vías de tren con postes y cables de catenaria a lo largo de la línea.
 
 ## 30 dic
 - Peatones: llegan y salen de las estaciones de tren por el camino exterior; la ficha muestra el tiempo a pie y avisa si no hay acceso.
