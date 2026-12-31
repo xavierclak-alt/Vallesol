@@ -1,4 +1,4 @@
-require('/mnt/project-files/vallesol-v3/pruebas/h.js')(process.argv[2], async({p})=>{
+require('./h.js')(process.argv[2], async({p})=>{
  const R=async(n,f)=>{ let r; try{ r=await p.evaluate(f);}catch(e){r='EXC '+e.message.slice(0,500);} console.log('·',n,JSON.stringify(r)); return r; };
  await R('fuzz',async()=>{ const j=vallesol; await j.cargarCiudad({reg:{seed:777,agua:0,mundo:'costa',estilo:'europa',dinero:'inf'},sx:3,sy:3,nombre:'F',nueva:true}); document.getElementById('hud').classList.remove('oculto'); j.vel=1; j.sim.ilimitado=true;
   const U=V3.UI; const tools=[]; for(const m of ['alcalde','dios']){ U.modo=m; U.construir(); for(const t of U.menu) for(const s of (t.subs||[])) for(const it of (s.items||[])) if(it.tool) tools.push(it.tool); }

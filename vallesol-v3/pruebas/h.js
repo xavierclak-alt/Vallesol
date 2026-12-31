@@ -1,7 +1,7 @@
 // arnés: abre el juego sin dibujar y con la simulación en manos de la prueba
-const { chromium } = require('/opt/node22/lib/node_modules/playwright'); const fs=require('fs');
+const { chromium } = (()=>{try{return require('playwright')}catch(e){return require('/opt/node22/lib/node_modules/playwright')}})(); const fs=require('fs');
 module.exports = async (html, fn, o={}) => {
- const b = await chromium.launch({executablePath:'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--js-flags=--expose-gc --max-old-space-size=4096']});
+ const b = await chromium.launch({executablePath:require('fs').existsSync('/usr/bin/google-chrome')?'/usr/bin/google-chrome':undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--js-flags=--expose-gc --max-old-space-size=4096']});
  const p = await b.newPage({viewport:{width:o.w||1280,height:o.h||720}}); p.setDefaultTimeout(0);
  const errs=[]; p.on('console',m=>{const t=m.text(); if(m.type()==='error'||(m.type()==='warning'&&!/GL Driver|GPU stall/.test(t))) errs.push(m.type()+': '+t.slice(0,300)); else if(m.type()==='log') console.log('[pag]',t.slice(0,600));}); p.on('pageerror',e=>errs.push('PAGEERR '+(e.stack||e.message).split('\n').slice(0,5).join(' | ')));
  await p.goto('file://'+html); await p.waitForFunction(()=>window.vallesol);
