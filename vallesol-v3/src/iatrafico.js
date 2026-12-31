@@ -34,6 +34,18 @@
       const A = this.dots.instanceMatrix.array; cars.forEach((c, i) => { A.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, c.x, c.y + 2.6, c.z, 1], i * 16); this.dots.setColorAt(i, this.col[this.estado(c)]); });
       this.dots.count = cars.length; this.dots.instanceMatrix.needsUpdate = true; if (this.dots.instanceColor) this.dots.instanceColor.needsUpdate = true; this.dots.visible = true;
     },
+    /* por qué va despacio o parado: lo dice la ficha del vehículo */
+    motivo(tr, c) {
+      if (c.v >= 2.5) return 'circulando'; let e = null;
+      try {
+        if (c.ch && c.ch.pasos && V3.Pasos.auto(c, null) < 25) e = 'espera a que pase el tren';
+        else if (tr._cede(c) < 25) e = 'cede el paso a un peatón';
+        else if (c.next && c.node != null) { const nd = tr.nodes.get(c.node); if (nd && nd.sig && c.wait > 0.5) e = 'espera la luz verde del semáforo'; else if (nd && c.wait > 0.5) e = 'espera su turno en el cruce'; }
+        if (!e && c.stuck > 6) e = 'hay un choque u obra delante';
+        if (!e) { const f = tr.cars.find((o) => o !== c && o.key === c.key && o.d > c.d && o.d - c.d < c.L + 9); if (f) e = 'va detrás de otro auto'; }
+      } catch (_) { /* sin motivo claro */ }
+      return e || (c.v < 0.5 ? 'parado' : 'frenando');
+    },
     alterna(j) { this.on = !this.on; j.aviso(this.on ? 'Estado del tráfico: verde fluye, amarillo frena o cede, rojo parado (N para quitar)' : 'Estado del tráfico oculto'); },
   };
   addEventListener('keydown', (e) => { if (e.key.toLowerCase() !== 'n' || e.repeat || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || '')) return; if (window.vallesol) IA.alterna(window.vallesol); });

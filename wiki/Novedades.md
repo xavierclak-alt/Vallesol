@@ -23,6 +23,9 @@ Todas las imágenes son capturas del propio juego.
 - Toca un auto con Inspeccionar y se dibuja su ruta restante en morado hasta su destino.
 - Tecla **N**: un punto sobre cada auto, verde si fluye, amarillo si frena o cede, rojo si lleva más de 20 s parado.
 - Al trazar una calle, la etiqueta ahora muestra también la pendiente en %.
+- La ficha de un auto dice por qué va despacio (tren, peatón, semáforo, choque o el auto de adelante).
+- Pasos a nivel: cuadro amarillo pintado sobre la vía, donde ningún auto debe detenerse.
+- Los negocios tienen caja propia (ficha: «Gana / Pierde Ⓥ al mes»); si pierden 4 revisiones seguidas cierran y quedan abandonados hasta que vuelva la demanda.
 
 ## 30 dic
 - Peatones: llegan y salen de las estaciones de tren por el camino exterior; la ficha muestra el tiempo a pie y avisa si no hay acceso.
