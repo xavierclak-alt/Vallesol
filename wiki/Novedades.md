@@ -19,6 +19,11 @@ Todas las imágenes son capturas del propio juego.
 - Hay parejas y adultos con niños que caminan juntos, cruzan la calle juntos y entran juntos al mismo edificio.
 - Todo esto sale de un solo módulo (`agenda.js`) que usan la calle y los parques, para que decidan con las mismas reglas.
 
+## 31 de diciembre de 2026 · Ver qué piensa el tráfico
+- Toca un auto con Inspeccionar y se dibuja su ruta restante en morado hasta su destino.
+- Tecla **N**: un punto sobre cada auto, verde si fluye, amarillo si frena o cede, rojo si lleva más de 20 s parado.
+- Al trazar una calle, la etiqueta ahora muestra también la pendiente en %.
+
 ## 30 dic
 - Peatones: llegan y salen de las estaciones de tren por el camino exterior; la ficha muestra el tiempo a pie y avisa si no hay acceso.
 - Parques: la gente se sienta en bancas y mesas, mira las fuentes y los niños juegan en la zona infantil. En la calle, algunos peatones se sientan en las bancas (con pose sentada real) y su perro se sienta al lado. Los animales ahora son modelos reales (CC0, Quaternius): vacas, ovejas, cerdos y caballos caminan y pastan en el corral de las granjas, y cada granja puede tener un perro y un gato; el perro del paseante es un pug que se echa junto a la banca.
