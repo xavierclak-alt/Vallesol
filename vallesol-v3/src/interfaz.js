@@ -58,7 +58,7 @@
     lote(it) {
       const j = this.j, pre = (d) => { const b = document.querySelector(`#rzPre [data-i="${d - 1}"]`); if (b) b.click(); $('rzPmin').value = $('rzPmax').value = 0; if (it.dens) j._tamano(it.tool.tipo + '_' + it.dens); };
       if (it.estilo) j._estilo(V3.ESTILOS_MANZANA.find((q) => q.id === it.estilo)); else if (it.dens) { j.setTool(it.tool); pre(it.dens); } else if (it.mio != null) { j.setTool(it.tool); pre(1); document.querySelectorAll('#rzMis button:not([data-g])')[it.mio].click(); } else if (it.gota) { j.setTool(it.tool); $('rzGota').click(); } else return false;
-      if (j.tool) j._cursor(); this.pintaOp(); this._mu = it; V3.Muestra.grande(it); return true;
+      if (j.tool) j._cursor(); this.pintaOp(); this._mu = it; V3.Muestra.grande(null); return true;
     },
     recogida() { return $('fly').classList.contains('rec'); },
     _nombre(t) { const tp = t && t.k === 'via' && V3.TIPOS_VIA[t.tipo], b = tp && V3.TIPOS_VIA[t.base]; if (tp) return (b || tp).nombre; const it = this.it; return (it && it.nombre) || (t && t.k === 'lote' && t.nombre) || { mover: 'Mover', gota: 'Copiar del mapa', demoler: 'Demoler', lote: 'Lotes' }[t && t.k] || 'Herramienta'; },
@@ -73,7 +73,7 @@
       const j = this.j, mo = j.viaModo, nv = j.nivelVia | 0, esc = (x) => { const i = document.createElement('i'); i.textContent = x; return i.innerHTML.replace(/"/g, '&quot;'); };
       const bt = (k, i, n, tit) => `<button data-modo="${k}" class="vB${mo === k ? ' on' : ''}" aria-pressed="${mo === k}" title="${tit}">${li(i, 20)}<span>${n}</span></button>`, niv = (v, i, n) => `<button data-niv="${v}" class="vP" aria-label="${n}" title="${n}"${v < -1 || v > 3 ? ' disabled' : ''}>${li(i, 18)}</button>`;
       return `<div class="vN">${im ? `<span class="im">${im}</span>` : ''}<p><b>${esc(this._nombre(t))}</b>${d ? `<small>${d}</small>` : ''}</p></div>`
-        + (V3.UI.cat ? `<button data-q="op" class="vM" title="Carriles, aceras, árboles y ajustes">${li('lapiz', 18)}<span>Carriles y aceras</span></button>` + `<button data-q="cat" class="cam">${li('lapiz', 18)}Cambiar</button>` : '') + `<button data-q="x" class="q" title="Dejar" aria-label="Dejar">${li('x', 20)}</button>`
+        + (V3.UI.cat ? `<button data-q="op" class="vM" title="Carriles, aceras, árboles y ajustes">${li('lapiz', 18)}<span>Carriles y aceras</span></button>` + `<button data-q="cat" class="cam" title="Elegir otra calle" aria-label="Elegir otra calle">${li('cambia', 18)}<span>Cambiar</span></button>` : '') + `<button data-q="x" class="q" title="Dejar" aria-label="Dejar">${li('x', 20)}</button>`
         + '<div class="vO"><div>' + bt('recta', 'rec', 'Recta', 'Un clic donde empieza y otro donde acaba') + bt('curva', 'cur', 'Curva', 'Tres clics: inicio, hacia dónde dobla y final') + bt('continua', 'con', 'Continua', 'Cada clic añade un tramo. Esc termina') + bt('grid', 'gri', 'Cuadrícula', 'Tres clics para una cuadrícula de manzanas')
         + `</div><div class="vA">${niv(nv - 1, 'men', V3.dedo() ? 'Bajar' : 'Bajar (Av Pág)')}<p><b>${nv < 0 ? 'Túnel' : nv ? '+' + nv : 'A nivel'}</b><small>Altura</small></p>${niv(nv + 1, 'mas', V3.dedo() ? 'Subir' : 'Subir (Re Pág)')}</div><div><button data-snp="${j.snapPaso ? 0 : (j._snapUlt || 15)}" class="vB${j.snapPaso ? ' on' : ''}" aria-pressed="${!!j.snapPaso}" title="Imán de ángulo (tecla G)"><b>${j.snapPaso ? j.snapPaso + '°' : 'No'}</b><span>Imán</span></button></div>`
         + '</div>';
@@ -87,7 +87,7 @@
       else if (t.k === 'terreno' || t.k === 'flora') { d = 'Pincel de ' + (j.tamPincel || (t.k === 'terreno' ? 26 : 28)) + ' m'; op = true; }
       else if (t.k === 'servicio') { const s = V3.Servicios.DEFS.find((q) => q.id === t.s); d = s && s.costo ? (V3.Premios.tiene(j, s.id) ? 'Regalo: gratis' : V3.fmtMoney(s.costo)) : ''; op = !!($('ficha') && $('ficha').classList.contains('on')); }
       if (!im && card) im = card.querySelector('.ph').innerHTML; const bt = (q, i, n) => `<button data-q="${q}"${n ? q === 'cat' ? ' class="cam"' : '' : ' class="q" title="Dejar" aria-label="Dejar"'}>${li(i, n ? 18 : 20)}${n || ''}</button>`, n = document.createElement('i'); n.textContent = this._nombre(t);
-      const h = (im ? `<span class="im">${im}</span>` : '') + `<p><b>${n.innerHTML}</b>${d ? `<small>${d}</small>` : ''}</p>` + met + (U.cat ? t.k === 'servicio' ? (op ? bt('op', 'graf', 'Datos') : '') + bt('cat', 'lapiz', 'Cambiar') : (op ? bt('op', 'lapiz', 'Ajustes') : bt('cat', 'lapiz', 'Cambiar')) : '') + bt('x', 'x'); e.classList.toggle('via', !!tp); const w = tp ? this._barraVia(t, tp, im, d) : h;
+      const h = (im ? `<span class="im">${im}</span>` : '') + `<p><b>${n.innerHTML}</b>${d ? `<small>${d}</small>` : ''}</p>` + met + (U.cat ? t.k === 'servicio' ? (op ? bt('op', 'graf', 'Datos') : '') + bt('cat', 'cambia', 'Cambiar') : (op ? bt('op', 'lapiz', 'Ajustes') : '') + bt('cat', 'cambia', 'Cambiar') : '') + bt('x', 'x'); e.classList.toggle('via', !!tp); const w = tp ? this._barraVia(t, tp, im, d) : h;
       if (e._t !== w) { let o = e.querySelector('.vO'); const x = o ? o.scrollLeft : 0; e._t = w; e.innerHTML = w; o = e.querySelector('.vO'); if (o) { this.rueda(o); o.scrollLeft = x; } }
     },
     /* ficha corta de lo tocado: nombre, lo esencial y sus botones; el resto queda en «Más datos» */

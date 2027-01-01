@@ -1299,3 +1299,36 @@ body#nx#nx[data-lay=clasica][data-ui=tablero] #hud::after,body#nx#nx[data-lay=mo
 body#nx.trazando :is(#nxPil,#fly){opacity:0!important;pointer-events:none!important;transition:opacity .12s}
 body#nx :is(#nxPil,#fly){transition:opacity .15s}
 body#nx#nx:not([data-ui=tablero]) #nxPil{bottom:calc(var(--br) + 6px + var(--fh,0px))}
+
+/* ---- con una herramienta en mano solo queda UNA línea fina (1 ene 2027): la tira de tarjetas se va y vuelve con «Cambiar» o tocando la categoría ---- */
+body#nx#nx #fly.rec{display:none!important}
+body#nx#nx#nx #nxPil .cam{display:flex}
+body#nx#nx#nx #nxPil{padding:3px 4px 3px 7px;gap:4px;max-width:calc(100vw - 20px)}
+body#nx#nx#nx #nxPil button{height:34px;min-height:0;padding:0 9px;font-size:12.5px;border-radius:9px}
+body#nx#nx#nx #nxPil button.q{width:34px;padding:0}
+body#nx#nx#nx #nxPil .im,body#nx#nx#nx #nxPil .im :is(svg,img,canvas){width:36px;height:28px}
+body#nx#nx#nx #nxPil p{margin:0 4px 0 0}body#nx#nx#nx #nxPil b{font-size:13px;line-height:1.15}body#nx#nx#nx #nxPil small{font-size:11px;line-height:1.15}
+body#nx#nx#nx #nxPil .nxSeg{padding:0}body#nx#nx#nx #nxPil .nxSeg button{height:30px}
+body#nx#nx#nx #nxPil.via{flex-wrap:nowrap;width:max-content;align-items:center}
+body#nx#nx#nx #nxPil.via>.vN{flex:0 1 auto;order:0}
+body#nx#nx#nx #nxPil.via>.vO{flex:0 1 auto;order:1;border:0;border-left:1px solid var(--b);padding:0 0 0 4px;justify-content:flex-start}
+body#nx#nx#nx #nxPil.via>button{order:2;width:34px;padding:0;justify-content:center}
+body#nx#nx#nx #nxPil.via>button span{display:none}
+body#nx#nx#nx #nxPil.via .vO>div+div{margin-left:4px;padding-left:4px}
+body#nx#nx#nx #nxPil.via .vB{width:34px;min-width:0;padding:0;justify-content:center}body#nx#nx#nx #nxPil.via .vB span,body#nx#nx#nx #nxPil.via .vA small{display:none}
+body#nx#nx#nx #nxPil.via .vB b{font-size:12.5px;line-height:1}
+body#nx#nx#nx #nxPil.via .vA p{width:50px;margin:0}body#nx#nx#nx #nxPil.via .vP{width:28px;padding:0}
+body#nx#nx#nx.nx-dedo #nxPil button{height:40px}body#nx#nx#nx.nx-dedo #nxPil.via :is(.vB,.vP){width:40px}body#nx#nx#nx.nx-dedo #nxPil.via>button{width:40px}
+@media (max-width:760px) and (orientation:portrait){body#nx#nx#nx #nxPil.via{flex-wrap:wrap;width:calc(100vw - 16px)}body#nx#nx#nx #nxPil.via>.vN{flex:1 1 0}body#nx#nx#nx #nxPil.via>.vO{order:9;flex:0 0 100%;border:0;padding:0;justify-content:space-between}}
+@media (min-width:1000px) and (min-height:600px){body#nx#nx#nx[data-lay=newgen] #nxPil{left:72px}}
+/* la mini guía y los avisos también en pequeño; el dibujo de la guía sigue en Menú → Ayuda */
+body#nx#nx #mini{width:220px;padding:8px 10px;font-size:12.5px;line-height:1.3}body#nx#nx #mini h4{font-size:13.5px;margin:0}body#nx#nx #mini .dib{display:none}body#nx#nx #mini ol{margin:4px 0 0;padding-left:17px}body#nx#nx #mini li{margin:1px 0}body#nx#nx #mini .tpie{margin-top:5px;align-items:center}body#nx#nx #mini button{min-height:28px;font-size:12px;padding:0 10px;border-radius:8px}body#nx#nx.nx-dedo #mini button{min-height:40px}
+body#nx#nx.nx-tel #mini{width:auto}
+body#nx#nx #aviso{padding:6px 12px;font-size:12.5px;border-radius:10px!important}
+body#nx#nx#nx[data-ui=papel] #nxPil{bottom:calc(var(--br) + 20px)}
+@media (min-width:1000px) and (min-height:600px){body#nx#nx#nx[data-lay=clasica] #nxPil{bottom:82px}body#nx#nx#nx[data-lay=newgen] #nxPil{bottom:12px}}
+body#nx#nx#nx.nx-tel #nxUndo{bottom:calc(max(var(--sob),var(--br)) + 8px)}
+@media (min-width:1000px) and (min-height:600px){body#nx#nx#nx[data-lay=clasica] #nxUndo{bottom:84px}}
+body#nx#nx#nx #nxPil .im:has(.mues),body#nx#nx#nx #nxPil .im img.mues{width:42px;height:30px}
+@media (max-height:520px){body#nx#nx.nx-dedo #nxCam{gap:4px}body#nx#nx.nx-dedo #nxCam button{height:40px}}
+@media (min-width:1000px) and (min-height:600px){body#nx#nx#nx[data-lay=newgen] #nxInfo{background:#12161bb0;backdrop-filter:blur(8px)}}
