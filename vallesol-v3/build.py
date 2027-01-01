@@ -23,7 +23,12 @@ REC = {'humo': 'data:image/webp;base64,' + b64(rec / 'humo.webp'), 'son': {p.ste
 js = js.replace("/*{{RECURSOS}}*/", 'V3.REC = ' + json.dumps(REC, separators=(',', ':')) + ';', 1); assert 'V3.REC = {' in js
 css = (src / 'estilo.css').read_text(encoding='utf-8') if (src / 'estilo.css').exists() else ''
 html = plantilla.replace('{{CSS}}', css).replace('{{THREE}}', three).replace('{{JS}}', js)
-args = [a for i, a in enumerate(sys.argv[1:], 1) if a != '--perfil' and sys.argv[i - 1] != '--perfil']
+args = [a for i, a in enumerate(sys.argv[1:], 1) if a not in ('--perfil', '--puerta') and sys.argv[i - 1] != '--perfil']
 out = pathlib.Path(args[0]) if args else raiz / 'vallesol-v3.html'
 out.write_text(html, encoding='utf-8')
 print('listo', out, round(len(html) / 1024), 'KB')
+# --puerta: pasa pruebas/puerta.js (números finitos, sin cruces duplicados, sin referencias rotas); si falla, borra la salida y termina con error
+if '--puerta' in sys.argv:
+    r = subprocess.run(['node', str(raiz / 'pruebas' / 'puerta.js'), str(out.resolve())])
+    if r.returncode:
+        out.unlink(); sys.exit('PUERTA FALLA: no se entrega el HTML')
