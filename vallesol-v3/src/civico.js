@@ -43,26 +43,53 @@
   /* ---------------- multitud: los mismos peatones de gente.js (se dibujan entre Gente.ini y Gente.fin, desde autos.js) ---------------- */
   class Mult {
     constructor(C, c) {
-      this.c = c; this.j = C.j; this.fi = c.tp === 'fiesta'; this.n = this.fi ? 24 : cl(16 + Math.round((c.ten || 0) * 0.2), 16, 34); this.d = [];
-      for (let i = 0; i < this.n; i++) { const p = Object.assign({ st: 'w', x: c.b.x, y: 0, z: c.b.z, hx: 1, hz: 0, hecho: new Set() }, V3.Gente.nuevo(false)); this.d.push({ p, a: V3.azar() * 6.28, r: Math.sqrt(V3.azar()) * (this.fi ? 8 : 5), ph: V3.azar() * 6.28, sp: 0.7 + V3.azar() * 0.6 }); }
+      this.c = c; this.j = C.j; this.fi = c.tp === 'fiesta'; this.n = this.fi ? 24 : cl(16 + Math.round((c.ten || 0) * 0.2), 16, 34); this.d = []; this.r = this.fi ? null : C._camino(this.j, c); this.u = 0; this.dir = 1; this.hold = 6; this.cortes = [];
+      const p0 = this.r ? this.r.at(0) : null;
+      for (let i = 0; i < this.n; i++) { const p = Object.assign({ st: 'w', x: p0 ? p0.x : c.b.x, y: 0, z: p0 ? p0.z : c.b.z, hx: 1, hz: 0, hecho: new Set() }, V3.Gente.nuevo(false)); if (!this.fi) p.pose = 'protestar'; this.d.push({ p, a: Math.random() * 6.28, r: Math.sqrt(Math.random()) * (this.fi ? 8 : 5), ph: Math.random() * 6.28, sp: 0.7 + Math.random() * 0.6, lon: (Math.random() - 0.5) * 16, lat: (Math.random() - 0.5) * 8 }); }
       /* carteles y conos: props comunes de props.js (V3.Props), una InstancedMesh por parte; la gente los lleva o los tiene cerca */
       this.g = new T.Group(); const mk = (id, n) => { const P = V3.Props, g = P.partes(id), L = []; for (const k in g) { const m = new T.InstancedMesh(g[k], new T.MeshLambertMaterial({ color: P.color(id, k) }), n); m.frustumCulled = false; this.g.add(m); L.push(m); } return L; };
       this.ca = this.fi ? [] : mk('cartel', this.n); this.co = this.fi ? [] : mk('cono', 8); this.o = new T.Object3D(); this.j.scene.add(this.g);
     }
-    quitar() { this.d = []; this.j.scene.remove(this.g); this.g.traverse((o) => { if (o.material) o.material.dispose(); }); }
+    quitar() { this.d = []; this.cortes = []; this.j.scene.remove(this.g); this.g.traverse((o) => { if (o.material) o.material.dispose(); }); }
     act(C, t, dt) {
-      const c = this.c, j = this.j, b = c.b; let tx = b.x, tz = b.z;
-      if (!this.fi) { const A = C.ayunt(); if (A) { const dx = A.x - b.x, dz = A.z - b.z, d = Math.hypot(dx, dz) || 1, k = Math.min(110, d) / d; tx = b.x + dx * k; tz = b.z + dz * k; } }
-      const u = this.fi ? 0 : 0.5 + 0.5 * Math.sin(t * 0.05), cx = b.x + (tx - b.x) * u, cz = b.z + (tz - b.z) * u;
+      const c = this.c, j = this.j, b = c.b, h = (x, z) => (j.mundo ? j.mundo.heightAt(x, z) : 0); if (this.fi) { this._fiesta(C, t, dt, h); return; }
+      const R = this.r, G = V3.Gente; let cx = b.x, cz = b.z;
+      if (!R) { this._suelta(C, t, dt, h); return; }
+      /* el centro de la marcha va y viene por las calles; al llegar se queda coreando */
+      const L = R.L, v = 2.0; if (this.hold > 0) { this.hold -= dt; if (this.hold <= 0 && L > 20) this.dir = -this.dir; } else if (L > 20) { this.u += this.dir * v * dt; if (this.u >= L) { this.u = L; this.hold = 30; } else if (this.u <= 0) { this.u = 0; this.hold = 12; } } else this.hold = 1;
+      const q = R.at(this.u), fin = this.hold > 0 && this.u >= L - 0.01 && L > 20; cx = q.x; cz = q.z; c.cx = cx; c.cz = cz;
       for (const e of this.d) {
-        const p = e.p, w = this.fi ? t * 0.35 * e.sp : 0, x = cx + Math.cos(e.a + w) * e.r + Math.sin(t * e.sp + e.ph) * 0.6, z = cz + Math.sin(e.a + w) * e.r + Math.cos(t * e.sp * 0.8 + e.ph) * 0.6, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz);
-        if (d > 0.002) { p.hx = dx; p.hz = dz; } if (d > 30) { p.x = x; p.z = z; } else { p.x = x; p.z = z; } p.y = j.mundo ? j.mundo.heightAt(x, z) : 0; V3.Gente.avanza(p, dt, cl(d / Math.max(dt, 1e-3), 0.3, 2.2));
+        const p = e.p; let x, z, yy = q.y;
+        if (this.hold > 0) { const fx = fin && R.D ? R.D.x - q.x : q.tx * this.dir, fz = fin && R.D ? R.D.z - q.z : q.tz * this.dir, fl = Math.hypot(fx, fz) || 1; x = q.x + (fx / fl) * 2 + Math.cos(e.a) * e.r * 1.1 + Math.sin(t * e.sp + e.ph) * 0.3; z = q.z + (fz / fl) * 2 + Math.sin(e.a) * e.r * 1.1 + Math.cos(t * e.sp * 0.8 + e.ph) * 0.3; e.fx = fx / fl; e.fz = fz / fl; }
+        else { const w = R.at(cl(this.u + e.lon, 0, L)); x = w.x - w.tz * e.lat; z = w.z + w.tx * e.lat; yy = w.y; }
+        const dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz), step = Math.min(d, 3 * dt);
+        if (d > 0.08) { p.x += dx / d * step; p.z += dz / d * step; if (d > 0.3) { p.hx += (dx / d - p.hx) * Math.min(1, dt * 6); p.hz += (dz / d - p.hz) * Math.min(1, dt * 6); } }
+        const mueve = d > 0.25; p.st = mueve ? 'w' : 'q'; p.y += (yy - p.y) * Math.min(1, dt * 8); /* la calle puede estar más alta que el terreno: se pisa la calle */
+        if (!mueve) { p.ph += dt * (5 + e.sp * 1.5); if (this.hold > 0 && e.fx != null) { p.hx += (e.fx - p.hx) * Math.min(1, dt * 4); p.hz += (e.fz - p.hz) * Math.min(1, dt * 4); } } /* coreando: los brazos suben y bajan al ritmo del grito */
+        G.avanza(p, dt, mueve ? step / Math.max(dt, 1e-3) : 0);
       }
-      if (this.fi) return; const o = this.o, alto = c.fase === 1; let k = 0;
-      this.d.forEach((e, i) => { if (i % 2) return; const p = e.p, hl = Math.hypot(p.hx, p.hz) || 1, fx = p.hx / hl, fz = p.hz / hl; o.position.set(p.x + fx * 0.3 - fz * 0.32, p.y + 0.55, p.z + fz * 0.3 + fx * 0.32); o.rotation.set(0, Math.atan2(fx, fz), Math.sin(t * 4 * e.sp + e.ph) * (alto ? 0.35 : 0.1)); o.scale.set(1, 1, 1); o.updateMatrix(); for (const m of this.ca) m.setMatrixAt(k, o.matrix); k++; });
+      /* calles que ocupa la marcha: el tráfico las respeta (autos.js, cortes) */
+      const C2 = {}; for (const w of R.pts) if (Math.abs(w.l - this.u) <= 14) { const k = C2[w.id] || (C2[w.id] = { id: w.id, a: w.s, b: w.s }); if (w.s < k.a) k.a = w.s; if (w.s > k.b) k.b = w.s; }
+      this.cortes = Object.values(C2).map((k) => ({ id: k.id, a: k.a - 3, b: k.b + 3 }));
+      this._props(C, t, h, R, this.u);
+    }
+    _props(C, t, h, R, u) {
+      const o = this.o, alto = this.c.fase === 1; let k = 0;
+      this.d.forEach((e, i) => { if (i % 2) return; const p = e.p, hl = Math.hypot(p.hx, p.hz) || 1, fx = p.hx / hl, fz = p.hz / hl; o.position.set(p.x + fx * 0.3 - fz * 0.32, p.y + 0.55, p.z + fz * 0.3 + fx * 0.32); o.rotation.set(0, Math.atan2(fx, fz), Math.sin(p.ph * 0.55 + e.ph) * (alto ? 0.3 : 0.08)); o.scale.set(1, 1, 1); o.updateMatrix(); for (const m of this.ca) m.setMatrixAt(k, o.matrix); k++; });
       for (const m of this.ca) { m.count = k; m.instanceMatrix.needsUpdate = true; }
-      for (let i = 0; i < 8; i++) { const a = (i / 8) * 6.28, x = b.x + Math.cos(a) * 24, z = b.z + Math.sin(a) * 24; o.position.set(x, j.mundo ? j.mundo.heightAt(x, z) : 0, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); for (const m of this.co) m.setMatrixAt(i, o.matrix); }
-      for (const m of this.co) m.instanceMatrix.needsUpdate = true;
+      /* conos a los dos lados de la marcha, cruzando la calle */
+      let n = 0; if (R) for (const l of [u - 17, u + 17]) { const w = R.at(cl(l, 0, R.L)); for (const lat of [-4.5, 0, 4.5]) { const x = w.x - w.tz * lat, z = w.z + w.tx * lat; o.position.set(x, w.y, z); o.rotation.set(0, 0, 0); o.scale.set(1, 1, 1); o.updateMatrix(); for (const m of this.co) m.setMatrixAt(n, o.matrix); n++; } }
+      for (const m of this.co) { m.count = n; m.instanceMatrix.needsUpdate = true; }
+    }
+    /* sin calles cerca: la gente da vueltas alrededor del barrio */
+    _suelta(C, t, dt, h) {
+      const b = this.c.b; this.c.cx = b.x; this.c.cz = b.z;
+      for (const e of this.d) { const p = e.p, w = t * 0.25 * e.sp, x = b.x + Math.cos(e.a + w) * e.r * 1.5, z = b.z + Math.sin(e.a + w) * e.r * 1.5, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > 0.002) { p.hx = dx; p.hz = dz; } p.x = x; p.z = z; p.y = h(x, z); V3.Gente.avanza(p, dt, cl(d / Math.max(dt, 1e-3), 0.3, 2.2)); }
+      this._props(C, t, h, null, 0);
+    }
+    _fiesta(C, t, dt, h) {
+      const b = this.c.b; this.c.cx = b.x; this.c.cz = b.z;
+      for (const e of this.d) { const p = e.p, w = t * 0.35 * e.sp, x = b.x + Math.cos(e.a + w) * e.r + Math.sin(t * e.sp + e.ph) * 0.6, z = b.z + Math.sin(e.a + w) * e.r + Math.cos(t * e.sp * 0.8 + e.ph) * 0.6, dx = x - p.x, dz = z - p.z, d = Math.hypot(dx, dz); if (d > 0.002) { p.hx = dx; p.hz = dz; } p.x = x; p.z = z; p.y = h(x, z); V3.Gente.avanza(p, dt, cl(d / Math.max(dt, 1e-3), 0.3, 2.2)); }
     }
   }
 
@@ -111,6 +138,26 @@
     mod(n, v, dias, tk) { const s = this.st; s.mods = s.mods.filter((m) => m.n !== n); s.mods.push({ n, v, h: Math.round(this.j.sim.fecha + dias * DIA), tk: tk || 0 }); },
     nota(ic, t, av) { const s = this.st; s.noticias.unshift({ f: Math.round(this.j.sim.fecha), ic, t }); if (s.noticias.length > 14) s.noticias.length = 14; if (av && this.j.aviso) this.j.aviso(ic + ' ' + t); },
     ayunt() { const it = this.j.servicios.items.find((i) => i.id === 'ayuntamiento' || (i.def && i.def.id === 'ayuntamiento')); return it ? { x: it.x, z: it.z } : null; },
+    /* camino de la marcha por las calles del juego: del barrio al ayuntamiento (o a una plaza); si no hay, un tramo de la calle más cercana */
+    _camino(j, c) {
+      const C = j.calles, U = V3.Trafico && V3.Trafico.util; if (!C || !C.chains || !U) return null;
+      const ch = C.chains.filter((q) => q.cls === 'via' && q.tipo !== 'carretera' && q.pts && q.pts.length > 1 && q.len > 6); if (!ch.length) return null;
+      const near = (x, z) => { let b = null, bd = 1e12; for (const q of ch) for (const p of q.pts) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < bd) { bd = d; b = { ch: q, s: p.s }; } } return b; };
+      /* destino: el ayuntamiento si está a menos de 650 m; si no, la plaza o el parque más cercano */
+      const A = this.ayunt(); let D = A && Math.hypot(A.x - c.b.x, A.z - c.b.z) < 650 ? { x: A.x, z: A.z } : null; if (!D) { const P = j.servicios.items.filter((i) => i.def && ['plaza', 'parque', 'jardin'].includes(i.def.id)).map((i) => ({ x: i.x, z: i.z, d: Math.hypot(i.x - c.b.x, i.z - c.b.z) })).filter((q) => q.d > 40 && q.d < 650).sort((p, q) => p.d - q.d)[0]; if (P) D = { x: P.x, z: P.z }; }
+      const a = near(c.b.x, c.b.z); if (!a) return null; const b = D ? near(D.x, D.z) : null; let segs = null;
+      if (b && a.ch === b.ch) segs = [{ ch: a.ch, s0: a.s, s1: b.s }];
+      else if (b && Math.hypot(D.x - c.b.x, D.z - c.b.z) < 650) {
+        const ad = new Map(); for (const q of ch) for (const n of [q.na, q.nb]) { if (!ad.has(n)) ad.set(n, []); ad.get(n).push(q); }
+        const prev = new Map([[a.ch, null]]), Q = [a.ch]; while (Q.length && !prev.has(b.ch)) { const q = Q.shift(); for (const n of [q.na, q.nb]) for (const w of ad.get(n) || []) if (!prev.has(w)) { prev.set(w, { q, n }); Q.push(w); } }
+        if (prev.has(b.ch)) { const seq = []; let w = b.ch; while (w) { const pr = prev.get(w); seq.unshift({ ch: w, entra: pr ? pr.n : null }); w = pr ? pr.q : null; } segs = seq.map((e, i) => { const q = e.ch, sig = seq[i + 1], sale = sig ? sig.entra : null, s0 = i === 0 ? a.s : (e.entra === q.na ? 0 : q.len), s1 = i === seq.length - 1 ? b.s : (sale === q.na ? 0 : q.len); return { ch: q, s0, s1 }; }); }
+      }
+      if (!segs) { D = null; segs = [{ ch: a.ch, s0: Math.max(0, a.s - 40), s1: Math.min(a.ch.len, a.s + 40) }]; }
+      const pts = []; let l = 0;
+      for (const sg of segs) { const n = Math.max(1, Math.ceil(Math.abs(sg.s1 - sg.s0) / 3)), sg1 = Math.sign(sg.s1 - sg.s0) || 1; for (let i = 0; i <= n; i++) { const s = sg.s0 + (sg.s1 - sg.s0) * i / n, q = U.samp(sg.ch, s), w = { x: q.x, y: q.y, z: q.z, tx: q.tx * sg1, tz: q.tz * sg1, id: sg.ch.id, s, l: 0 }; if (pts.length) { const z = pts[pts.length - 1]; l += Math.hypot(w.x - z.x, w.z - z.z); } w.l = l; pts.push(w); } }
+      if (l > 750) { D = null; const sg = { ch: a.ch, s0: Math.max(0, a.s - 40), s1: Math.min(a.ch.len, a.s + 40) }; pts.length = 0; l = 0; const n = Math.max(1, Math.ceil((sg.s1 - sg.s0) / 3)); for (let i = 0; i <= n; i++) { const s = sg.s0 + (sg.s1 - sg.s0) * i / n, q = U.samp(sg.ch, s), w = { x: q.x, y: q.y, z: q.z, tx: q.tx, tz: q.tz, id: sg.ch.id, s, l: 0 }; if (pts.length) { const z = pts[pts.length - 1]; l += Math.hypot(w.x - z.x, w.z - z.z); } w.l = l; pts.push(w); } }
+      return { pts, L: l, D, at(m) { m = cl(m, 0, l); let lo = 0, hi = pts.length - 1; while (lo < hi - 1) { const k = (lo + hi) >> 1; if (pts[k].l <= m) lo = k; else hi = k; } const p0 = pts[lo], p1 = pts[hi], dl = p1.l - p0.l, u = dl > 1e-6 ? (m - p0.l) / dl : 0; return { x: p0.x + (p1.x - p0.x) * u, y: p0.y + (p1.y - p0.y) * u, z: p0.z + (p1.z - p0.z) * u, tx: p0.tx, tz: p0.tz }; } };
+    },
     /* cómo se sienten todos: se suma a la felicidad y al turismo de la ciudad */
     felicidad(add) {
       const s = this.st; let tot = 0; const p = (n, v) => { if (Math.abs(v) > 0.05) { add(n, v); tot += v; } };
@@ -244,7 +291,7 @@
     /* ---------- acciones del jugador ---------- */
     act(id, k) {
       const j = this.j, c = this.st.casos.find((q) => q.id === id); if (!j || !c) return; const b = c.b ? this.bar(c.b.id) : null;
-      if (k === 'mapa') { j.irA(c.b.x, c.b.z); return; }
+      if (k === 'mapa') { j.irA(c.cx != null ? c.cx : c.b.x, c.cz != null ? c.cz : c.b.z); return; }
       if (k === 'cerrar') { this._fin(c, 'x'); return; }
       if (k === 'build') { const d = c.rec ? this.servicioDe(j, c.rec) : this.porCob(j, c.k); if (d) { V3.Gob._poner(j, d.id); if (c.b) j.irA(c.b.x, c.b.z); } return; }
       if (c.tp === 'protesta') {
@@ -314,9 +361,10 @@
       this.j = j; this._enganchar(j); this._t += dt; const s = this.st, vivos = new Set();
       if (j.mundo && !j.cargando) for (const c of s.casos) { if (c.tp !== 'protesta' && c.tp !== 'fiesta') continue; vivos.add(c.id); let m = this._mult.get(c.id); if (!m) this._mult.set(c.id, m = new Mult(this, c)); m.act(this, this._t, dt); }
       for (const [id, m] of this._mult) if (!vivos.has(id)) { m.quitar(); this._mult.delete(id); }
+      if (j.trafico) { const L = []; for (const m of this._mult.values()) for (const k of m.cortes) L.push(k); j.trafico.cortes = L; } /* el tráfico espera antes de las calles ocupadas por una marcha */
     },
     /* los pasa a dibujar autos.js entre Gente.ini y Gente.fin, igual que a los demás peatones */
-    gente(G, cam) { for (const m of this._mult.values()) for (const e of m.d) { const p = e.p, dx = p.x - cam.x, dz = p.z - cam.z, d2 = dx * dx + dz * dz; if (d2 < 360000) G.fig(p, G.lod(p, d2 + cam.y * cam.y)); } },
+    gente(G, cam) { for (const m of this._mult.values()) for (const e of m.d) { const p = e.p, dx = p.x - cam.x, dz = p.z - cam.z, d2 = dx * dx + dz * dz; if (d2 < 360000) { const dd = d2 + cam.y * cam.y; G.fig(p, dd > 8100 ? G.lod(p, dd) : false); } } }, /* a menos de 90 m siempre con el modelo detallado, para que se vean los brazos y el cartel */
     /* ---------- tarjeta de decisiones ---------- */
     _opciones(c) {
       const j = this.j, O = [], b = c.b ? this.bar(c.b.id) : null, pop = j.sim.pop;
@@ -362,7 +410,7 @@
     },
     /* ---------- Gobierno → Vida cívica ---------- */
     panel(j, G) {
-      G._pines(this.st.casos.filter((c) => c.b && c.tp !== 'info').slice(0, 6).map((c) => ({ x: c.b.x, z: c.b.z, h: 16, t: `${c.ic} ${esc(this._titulo(c))}`, mal: c.tp === 'protesta' || c.tp === 'banda' })));
+      G._pines(this.st.casos.filter((c) => c.b && c.tp !== 'info').slice(0, 6).map((c) => ({ x: c.cx != null ? c.cx : c.b.x, z: c.cz != null ? c.cz : c.b.z, h: 16, t: `${c.ic} ${esc(this._titulo(c))}`, mal: c.tp === 'protesta' || c.tp === 'banda' })));
       const s = this.st, k = (v, a, c) => `<div><b class="${c || ''}">${v}</b><small>${a}</small></div>`, f = j.sim.fecha, B = this.bm.filter((b) => b.pop >= 30); if (!(j.sim.pop >= 250)) return '<p class="gbA">Los vecinos empiezan a reclamar y a celebrar cuando la ciudad pasa de 250 habitantes.</p>';
       if (!B.find((b) => b.id === this.sel.barrio)) this.sel.barrio = B.length ? B[0].id : 0; const sel = (id, L, v) => `<select data-cvs="${id}">${L.map((o) => `<option value="${o[0]}"${String(o[0]) === String(v) ? ' selected' : ''}>${esc(o[1])}</option>`).join('')}</select>`;
       let h = `<div class="gbK">${k(s.casos.length, 'casos abiertos')}${k(s.n.ok + '/' + s.n.prot, 'protestas atendidas', s.n.ok >= s.n.prot ? 'pos' : '')}${k(s.n.poli, 'contenidas con policía')}${k(s.n.dis, 'disturbios', s.n.dis ? 'neg' : '')}</div>`;

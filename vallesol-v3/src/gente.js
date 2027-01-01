@@ -216,6 +216,7 @@
     if (ps === 'martillar') { const g = Math.sin(ph * 1.6); bD = -1.0 + g * 0.8; eD = 1.1 - g * 0.5 + 0.2; bI = 0.5; eI = 0.7; lean = -0.14 + g * 0.05; }
     else if (ps === 'cargar') { bD = bI = 0.55; eD = eI = 1.1; lean = 0.06; }
     else if (ps === 'pintar') { const g = Math.sin(ph * 0.9); bD = 1.3 + g * 0.35; eD = 0.4; bI = 0.1; eI = 0.3; lean = -0.06; }
+    else if (ps === 'protestar') { const g = Math.sin(ph * 0.55), g2 = Math.max(0, Math.sin(ph * 0.55 + 1.6)); bD = 2.8 + g * 0.1; eD = 0.2; bI = 2.1 + g2 * 1.0; eI = 0.8 - g2 * 0.35; lean = -0.03 + g * 0.02; } /* marcha: un brazo sostiene el cartel arriba y el otro empuña y sube con el grito */
     else if (ps === 'mirar') { bI = 0.15; eI = 0.2; bD = 0.4; eD = 1.5; }
     else if (mv < 0.3 && L.tel) { const k = 1 - mv / 0.3; bD = 0.45 * k + bD * (1 - k); eD = 1.55 * k + eD * (1 - k); lean = Math.max(lean, -0.06) + 0.05 * k; }
     else if (mv < 0.3) { bD = bI = Math.sin(ph * 0.3 + L.sd) * 0.04; eD = eI = 0.12; }

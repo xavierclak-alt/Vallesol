@@ -2,6 +2,10 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Las protestas marchan por las calles
+- La multitud sale del barrio y **marcha por las calles** hacia el ayuntamiento o la plaza más cercana: camina, lleva el cartel en alto y corea parada. Con conos a los lados.
+- **El tráfico espera**: los autos se detienen antes de la marcha y siguen cuando pasa.
+
 ## 1 ene 2027 · Policía y bomberos acuden a cada incidente
 - Cada incendio, accidente, delito, disturbio de protesta y desastre (terremoto, inundación, meteorito, tornado) manda la unidad que toca: **bomberos** al fuego, **policía** a delitos y disturbios, **ambulancia** a heridos y desastres. Sale de la estación más cercana por calle que cubra el lugar y tenga una unidad libre, y va por el tráfico normal con sirena.
 - Si todas las unidades están fuera, el incidente espera y se reintenta. Si no hay ninguna estación, el juego avisa y dice qué hito falta para construirla.
