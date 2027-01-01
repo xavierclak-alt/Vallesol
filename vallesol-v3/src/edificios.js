@@ -320,6 +320,7 @@
     E.base = (poly, y0) => { if (E.alzado) return; ocupar(E.pies, poly); let yb = y0 - 6; if (mundo) for (const p of poly) yb = Math.min(yb, mundo.heightAt(p[0], p[1]) - 1); /* en laderas el muro baja hasta el terreno */ const sub = E.plainWalls(poly, yb, y0 + 0.05, V3.tint('concreto', -0.25)); /* biblia visual: zócalo oscuro de 0.5 m sobre el suelo (humedad y oclusión) */ { const zr = inset(poly, -0.03); if (zr && lote && lote.poly && inside(lote.poly, zr)) E.box(zr, y0, y0 + 0.5, V3.tint('concreto', -0.3)); } return sub; };
     /* extrusión completa: fachada + techo plano con parapeto */
     E.block = (poly, y0, y1, o) => {
+      if (y0 <= E.y0 + 0.01 && lote.zona !== 3 && !o.sinZocalo) { const zr = inset(poly, -0.05); if (zr && inside(lote.poly, zr)) E.box(zr, y0, y0 + [0.4, 0.5, 0.7][Math.min(2, Math.max(0, (lote.dens | 0) - 1))], V3.tint('concreto', -0.22)); } /* basamento oscuro: zócalo según densidad */
       const k0 = E.rel.length; E.facade(poly, y0, y1, o.fac, o.tint || WHITE, o.floorH || 3.2, o.edgeOK); if (o.roof === false || o.parapeto === false) for (let q = k0; q < E.rel.length; q++) E.rel[q].sinPretil = true; /* sin pretil no hay dónde apoyar un remate por encima de la cubierta */
       if (o.roof !== false) {
         E.flat(poly, y1, V3.estiloKey && lote.parcelas ? E.techoC : o.roof || V3.tint('concreto', -0.12));
@@ -349,8 +350,8 @@
       /* piezas grandes: tanque de agua sobre patas, conducto, paneles solares o terraza con jardineras. Una o dos por azotea, donde quepan */
       const f0 = lote.nM ? Math.atan2(lote.nM[1], lote.nM[0]) : 0, ca = Math.cos(f0), sa = Math.sin(f0), rc = (x, z, w, d) => [[-w, -d], [w, -d], [w, d], [-w, d]].map(([p, q]) => [x + p * ca - q * sa, z + p * sa + q * ca]), alto = y1 - E.y0;
       const sitio = (w, d) => { for (let t = 0; t < 14; t++) { const x = xmin + R() * (xmax - xmin), z = zmin + R() * (zmax - zmin), q = rc(x, z, w + 0.9, d + 0.9), rr = Math.hypot(w, d); if (!q.every((p) => V3.insidePoly(poly, p[0], p[1])) || put.some((p) => Math.hypot(p[0] - x, p[1] - z) < p[2] + rr * 0.85 + 0.4)) continue; put.push([x, z, rr * 0.85]); return [x, z]; } return null; };
-      if (area > 130) { const v = R(); let c;
-        if (v < 0.34 && alto > 14 && lote.zona !== 3 && (c = sitio(1.5, 1.5))) { const mad = col([V3.PAL.c_6b4e36, V3.PAL.c_7a5a40, V3.PAL.c_584234][(R() * 3) | 0]), hp = 2.2 + R() * 1.4; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) E.box(rc(c[0] + (p * ca - q * sa), c[1] + (p * sa + q * ca), 0.1, 0.1), y1, y1 + hp, col(V3.PAL.c_3a3d40)); E.box(rc(c[0], c[1], 1.35, 1.35), y1 + hp, y1 + hp + 0.18, col(V3.PAL.c_3a3d40)); E.cyl(c[0], y1 + hp + 0.18, c[1], 1.45, 2.7, mad); for (const e of [0.6, 1.5, 2.3]) E.cyl(c[0], y1 + hp + 0.18 + e, c[1], 1.49, 0.08, col(V3.PAL.c_2e3033)); E.cone(c[0], y1 + hp + 2.88, c[1], 1.65, 1.0, col(V3.PAL.c_4a4038)); }
+      if (area > 130) { let v = R(); let c; /* el nivel de ingresos elige el equipo: económico = tinaco y conductos; estándar = conductos y paneles; lujoso = paneles y terraza con jardineras */ if (SOCIO === 1) v = v < 0.7 ? v * 0.5 : 0.34 + (v - 0.7) * 0.6; else if (SOCIO === 3) v = 0.56 + v * 0.44; else if (SOCIO === 2) v = 0.34 + v * 0.58;
+        if (v < 0.34 && (alto > 14 || SOCIO === 1) && lote.zona !== 3 && (c = sitio(1.5, 1.5))) { const mad = col([V3.PAL.c_6b4e36, V3.PAL.c_7a5a40, V3.PAL.c_584234][(R() * 3) | 0]), hp = 2.2 + R() * 1.4; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) E.box(rc(c[0] + (p * ca - q * sa), c[1] + (p * sa + q * ca), 0.1, 0.1), y1, y1 + hp, col(V3.PAL.c_3a3d40)); E.box(rc(c[0], c[1], 1.35, 1.35), y1 + hp, y1 + hp + 0.18, col(V3.PAL.c_3a3d40)); E.cyl(c[0], y1 + hp + 0.18, c[1], 1.45, 2.7, mad); for (const e of [0.6, 1.5, 2.3]) E.cyl(c[0], y1 + hp + 0.18 + e, c[1], 1.49, 0.08, col(V3.PAL.c_2e3033)); E.cone(c[0], y1 + hp + 2.88, c[1], 1.65, 1.0, col(V3.PAL.c_4a4038)); }
         else if (v < 0.56 && (c = sitio(3.4, 0.5))) { E.box(rc(c[0], c[1], 3.4, 0.45), y1 + 0.35, y1 + 1.15, grises[1]); for (const e of [-2.6, 0, 2.6]) E.box(rc(c[0] + e * ca, c[1] + e * sa, 0.12, 0.45), y1, y1 + 0.35, col(V3.PAL.c_3a3d40)); E.box(rc(c[0] + 3.4 * ca, c[1] + 3.4 * sa, 0.7, 0.8), y1, y1 + 1.7, grises[2]); }
         else if (v < 0.72 && (c = sitio(3.2, 2.6))) { for (const e of [-1.7, 0, 1.7]) { const q = rc(c[0] - e * sa, c[1] + e * ca, 3.0, 0.62); mb.quad([q[0][0], y1 + 0.3, q[0][1]], [q[1][0], y1 + 0.3, q[1][1]], [q[2][0], y1 + 0.95, q[2][1]], [q[3][0], y1 + 0.95, q[3][1]], col(V3.PAL.c_1e2c44), 1, 1); mb.quad([q[2][0], y1, q[2][1]], [q[3][0], y1, q[3][1]], [q[3][0], y1 + 0.93, q[3][1]], [q[2][0], y1 + 0.93, q[2][1]], grises[2], 1, 1); } }
         else if (v < 0.92 && lote.zona !== 3 && (c = sitio(3.3, 2.4))) { E.flat(rc(c[0], c[1], 3.2, 2.3), y1 + 0.09, col(V3.PAL.c_8a6a4a), 'plain'); for (const [w, d, u, e] of [[3.2, 0.32, 0, -2.0], [0.32, 1.7, 2.9, 0.3]]) { const x = c[0] + u * ca - e * sa, z = c[1] + u * sa + e * ca; E.box(rc(x, z, w, d), y1, y1 + 0.55, V3.tint('concreto', -0.1)); E.box(rc(x, z, w - 0.08, d - 0.08), y1 + 0.55, y1 + 0.95, V3.tint('hoja', -0.05 + R() * 0.15)); } for (const e of [-1.4, 0.8]) { const x = c[0] + e * ca - 0.6 * sa, z = c[1] + e * sa + 0.6 * ca; E.cyl(x, y1 + 0.09, z, 0.05, 2.1, col(V3.PAL.c_d8d4c8)); E.cone(x, y1 + 2.05, z, 1.15, 0.45, col([V3.PAL.c_d8cfba, V3.PAL.c_9a4a38, V3.PAL.c_3d5f7a][(R() * 3) | 0])); } }
@@ -442,8 +443,10 @@
   /* estacionamiento a nivel en el patio trasero de un bloque (asfalto + rayas + autos) */
   function parkingBloque(E, lote, poly, nf, db, R, lleno) {
     if (PARQ === 1 || PARQ === 3) return; if (PARQ === 2) lleno = 0.85;
+    if ((lote.hilera || V3.cierraCuadra(lote)) && !lote.esq) return; /* lotes entre medianeras: un parqueo trasero quedaría encerrado, sin entrada desde la calle; queda como jardín */
     const Mz = V3.Manzanas, dfull = Math.min(lote.d - 0.8, db + 20); if (dfull - db < 6) return;
     const full = suelo(lote, dfull, 0.3) || fondoDe(lote, dfull, 0.3).poly;
+    { /* las plazas deben tener salida: una calle o callejón a menos de 40 m (medidos desde su borde) del centro del parqueo (si no, jardín) */ const f = lote.front, m = f[f.length >> 1], nm = lote.nM, cc = V3.Manzanas.calles || (V3.juego && V3.juego.calles) || (window.vallesol && window.vallesol.calles), px = m[0] + nm[0] * (db + (dfull - db) / 2), pz = m[1] + nm[1] * (db + (dfull - db) / 2); if (cc && cc.cercano && !(() => { const c = cc.cercano(px, pz, 70, (ch) => V3.TIPOS_VIA[ch.tipo].lotes || V3.esCallejon(ch)); return c && c.borde <= 40; })()) return; }
     E.flat(full, E.y0 + 0.07, V3.col('asfalto'));
     const mb = E.mb('plain'), nM = lote.nM, tM = lote.tM, f = lote.front; let nc = 0;
     for (let i = 0; i < f.length - 1; i++) { const a = f[i], b = f[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const k = Math.floor(L / 2.6);
@@ -466,6 +469,7 @@
   const ctr0 = (poly) => { let x = 0, z = 0; for (const p of poly) { x += p[0]; z += p[1]; } return [x / poly.length, z / poly.length]; };
   function perimetral(E, lote, R, o) {
     o = { fh: 3.4, gh: 4, pisos: 3, prof: 15, ...o }; /* valores por defecto: nunca NaN */
+    if (lote.zona === 1) { const di = Math.min(2, Math.max(0, (lote.dens | 0) - 1)); o.fh = [3.0, 3.1, 3.3][di]; if (di === 2) o.gh = Math.max(o.gh, 4.4); } /* biblia arquitectónica: piso típico y lobby según densidad */
     const Mz = V3.Manzanas; const db = Math.min(lote.d, o.podio ? o.prof : mide(lote, 4, o.prof));
     const fo = o.pie ? null : fondoDe(lote, db, 0.35), poly = o.pie ? o.pie.poly : fo.poly;
     const nf = o.pie ? o.pie.nf : fo.nf, front = (i) => i < nf - 1, y0 = E.y0;
@@ -1436,7 +1440,7 @@
       if (MZ && !stackM) { anM = planAnexo(lote, MZ, lote.dens); if (anM) lote.poly = anM.poly; else MZ = 0; }
       const R = V3.rng(lote.semilla), E = ctx(lote, mundo, arboles); const { zona, dens } = lote; let res; MED_OK = true;
       const hb = (lote.bloque * 2654435761 >>> 0) / 4294967296; /* misma altura base por manzana */
-      const est = 0, wealth = dens; /* lote.estilo = perfil socioeconómico (ya no es la tipología) */
+      const est = 0; /* tipología fija: lote.estilo (SOCIO) ya gobierna acabados, árboles, hogares y empleos; las ramas est>=1 son código inactivo */
       const palR = pick(R, V3.ESTILO.medio);
       const DI = (V3.persDe(lote) || {}).d, di = DI && !MZ ? V3.Disenador.generar(E, lote, R, DI) : null; /* diseño del jugador: disenador.js */
       if (di) { V3.Suelos.lote(E, lote, 1); E.cerrar(); E.info.pisos = di.pisos; E.info.zona = zona; E.info.dens = dens; return E; }

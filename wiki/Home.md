@@ -9,6 +9,7 @@ Valletrópolis (antes Vallesol) es un constructor de ciudades en 3D que se juega
 **Jugar:** el juego ya no se publica en este repositorio.
 
 **Lo último:** [Novedades](Novedades.md), con capturas.
+**Guía de diseño de edificios:** [Biblia arquitectónica](Biblia-arquitectonica.md).
 
 ## Índice
 
