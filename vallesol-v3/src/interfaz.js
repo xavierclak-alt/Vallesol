@@ -44,7 +44,7 @@
       { const p = j._previewMulti, q = j._hideGhost; j._previewMulti = function (h) { const x = p.apply(this, arguments), P = this.viaPts, n = P.length; NX.giros(n && P[n - 1], n && h && this._snapPt(h)); return x; }; j._hideGhost = function () { NX.giros(); return q.apply(this, arguments); }; }
       fly.addEventListener('click', (e) => this._clic(e)); this._tactil();
       const mq = matchMedia('(max-width:760px),(max-height:520px)'), tel = () => document.body.classList.toggle('nx-tel', mq.matches); mq.addEventListener('change', tel); tel(); document.body.classList.toggle('nx-dedo', matchMedia('(pointer:coarse)').matches);
-      setInterval(() => this._uno(), 120); setInterval(() => this._info(), 300);
+      setInterval(() => { const tr = !!((j.viaPts && j.viaPts.length) || (j.lotePts && j.lotePts.length)); if (tr !== this._tr) { this._tr = tr; document.body.classList.toggle('trazando', tr); } }, 80); setInterval(() => this._uno(), 120); setInterval(() => this._info(), 300);
       addEventListener('keydown', (e) => { if (e.key !== 'Escape' || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (this.pend) { this.sino(false); return; } if (!j.tool && this.panel) this.cerrar(); });
     },
     /* ---------- tira y pastilla ---------- */
