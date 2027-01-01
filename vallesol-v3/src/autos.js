@@ -408,6 +408,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       const F = this.F; if (!F || !F.cp.length) return; const ch = this._pick(F.cp, F.cumP), dir = rnd() < 0.5 ? 1 : -1, c = ch.acs[(rnd() * ch.acs.length) | 0], a = ch.cutA + 1, b = ch.len - ch.cutB - 1; if (b - a < 4) return; const s = this._sitio(ch, a, b, F.Rp, borde); if (s == null) return;
       const p = Object.assign({ id: this.cid++, st: 'w', wait: 0, x: 0, y: 0, z: 0, hx: 1, hz: 0, hecho: new Set() }, V3.Gente.nuevo(false));
       this._pEnCadena(p, ch, dir, c, dir > 0 ? s : ch.len - s); this.peds.push(p); this._pPos(p);
+      const q = V3.Agenda.acompana(this, p); if (q) { this._pEnCadena(q, ch, dir, c, p.d); this.peds.push(q); V3.Agenda.sigue(this, q); this._pPos(q); } /* pareja o adulto con niño */
     }
     /* ciclista: sale por una franja de ciclovía y rueda en el sentido de los autos de su lado */
     _spawnBici() {
@@ -435,7 +436,8 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     /* ¿hay un auto justo delante de los pies? */
     _tapado(p) { const x = p.x + p.hx * 0.8, z = p.z + p.hz * 0.8; for (const c of this.cars) { const dx = x - c.x, dz = z - c.z; if (dx * dx + dz * dz > 49 || Math.abs(c.y - p.y) > 2) continue; if (Math.abs(dx * c.hx + dz * c.hz) < c.L / 2 + 0.3 && Math.abs(-dx * c.hz + dz * c.hx) < 1.35) { if (Math.abs(-(p.x - c.x) * c.hz + (p.z - c.z) * c.hx) > 1.15) return true; } /* quien ya está delante del auto termina de cruzar */ } return false; }
     _stepPed(p, dt) {
-      if (V3.Gente.vida(this, p, dt)) { V3.Gente.avanza(p, dt, p.v * p.esc * 0.9); return; } const v = p.v * p.esc; V3.Gente.avanza(p, dt, v);
+      if (p.sig && V3.Agenda.sigue(this, p)) { p.vm = p.sig.vm; V3.Gente.avanza(p, dt, p.v * p.esc * (p.vm || 1)); this._pPos(p); return; } /* acompañante: va con el otro */
+      if (V3.Gente.vida(this, p, dt)) { V3.Gente.avanza(p, dt, p.v * p.esc * 0.9); return; } const v = p.v * p.esc * (p.vm || 1); V3.Gente.avanza(p, dt, v);
       if (p.st === 'w') {
         const endi = p.dir > 0 ? 1 : 0, cw = p.ch.cw[endi], dz = p.ch.len - (p.dir > 0 ? p.ch.cutB : p.ch.cutA) - 2.2 + (p.zo == null ? (p.zo = (rnd() - 0.5) * 2) : p.zo); /* se reparten a lo ancho de la cebra */
         const prev = p.d; p.d += v * dt; if (p.ch.pasos && V3.Pasos.pie(p.ch, p.dir, prev, p.d)) p.d = prev; /* espera al tren */
@@ -460,7 +462,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
     /* ---------- bucle ---------- */
     update(dt) {
       if (!this.on || !this.j.calles || !this.j.calles.chains) return; if (this.j.calles.chains !== this.ref) this._grafo();
-      dt = Math.min(dt, 0.4); const n = Math.max(1, Math.ceil(dt / 0.05)), h = dt / n;
+      dt = Math.min(dt, 0.4); V3.Agenda.tick(this.j); const n = Math.max(1, Math.ceil(dt / 0.05)), h = dt / n;
       const lotes = this.j.edificios ? this.j.edificios.lotes.size : 0, f = Math.min(1, lotes / 8), noche = V3.nightK || 0, F = this._foco(dt), nP = F.nP; let par = 0; for (const c of this.cars) if (c.v < 0.3) par++; this._atasco = (this._atasco || 0) + (par / Math.max(20, this.cars.length) - (this._atasco || 0)) * Math.min(1, dt / 6);
       const nC = Math.round(F.nC * (1 - cl((this._atasco - 0.3) * 2, 0, 0.45))); /* con atasco entran menos autos hasta que se despeja */
       { const q = (o, r) => Math.hypot(o.x - F.x, o.z - F.z) > r; for (const c of this.cars) if (c.st === 'ch' ? !c.jug && !c.ext && q(c, F.R + 120) : c.st === 'fu' && q(c, F.R + 3200)) c.dead = 1; for (const p of this.peds) if (!p.bici && p.st === 'w' && q(p, F.Rp + 90)) p.dead = 1; }

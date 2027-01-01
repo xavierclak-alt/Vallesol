@@ -2,6 +2,13 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Peatones más realistas y coherentes
+- Se visten según el tiempo: con lluvia o nieve llevan paraguas, con sol fuerte algunos usan gafas, y con frío se ponen abrigo y bufanda.
+- Se comportan según el tiempo y la hora: con lluvia caminan más rápido y buscan refugio en un edificio cercano; a la hora del almuerzo entran más a comercios; de noche casi nadie se sienta en las bancas; en los parques hay menos gente con lluvia, frío o de noche.
+- Ahora miran escaparates frente a los edificios y se paran a charlar de dos en dos.
+- Hay parejas y adultos con niños que caminan juntos, cruzan la calle juntos y entran juntos al mismo edificio.
+- Todo esto sale de un solo módulo (`agenda.js`) que usan la calle y los parques, para que decidan con las mismas reglas.
+
 ## 30 dic
 - Peatones: llegan y salen de las estaciones de tren por el camino exterior; la ficha muestra el tiempo a pie y avisa si no hay acceso.
 - Parques: la gente se sienta en bancas y mesas, mira las fuentes y los niños juegan en la zona infantil. En la calle, algunos peatones se sientan en las bancas (con pose sentada real) y su perro se sienta al lado. Los animales ahora son modelos reales (CC0, Quaternius): vacas, ovejas, cerdos y caballos caminan y pastan en el corral de las granjas, y cada granja puede tener un perro y un gato; el perro del paseante es un pug que se echa junto a la banca.
