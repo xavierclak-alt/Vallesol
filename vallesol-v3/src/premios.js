@@ -42,6 +42,7 @@
     /* ---------- partes del panel ---------- */
     pinta(j) { const L = this.lista(j); return L.length ? `<div class="prL"><h4>Por colocar</h4>${L.map(([id, n]) => `<div><i class="prI" data-id="${id}"></i><b>${def(id).n}${n > 1 ? ' × ' + n : ''}</b><button data-col="${id}">Colocar</button></div>`).join('')}</div>` : ''; },
     enlaza(j, el) { el.querySelectorAll('[data-col]').forEach((b) => { b.onclick = () => this.colocar(j, b.dataset.col); }); el.querySelectorAll('.prI[data-id]').forEach((i) => this.foto(i, i.dataset.id)); },
+    privado: (id) => !!(def(id) && def(id).neg),
     nombre: (id) => def(id).n,
   });
 })();

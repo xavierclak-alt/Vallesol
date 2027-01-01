@@ -217,3 +217,7 @@ El juego deja los estilos genéricos («asiático», «latinoamericano») y pasa
 - Al manejar, el auto podía arrancar en sentido contrario.
 
 La app de Android se actualiza sola al abrirla con internet.
+
+## La ciudad pide solo lo que ya tienes
+- Las necesidades de los vecinos, los consejeros y los avisos solo nombran lo que tienes desbloqueado por hitos (por ejemplo, no piden cultura ni internet hasta que puedas construirlos). En juego libre y modo dios piden todo a la vez.
+- Los premios de los hitos ya no son clínicas ni escuelas: son negocios privados que pagan la obra (cafetería, súper, hotel…) o adornos (plazas, jardines, monumentos).
