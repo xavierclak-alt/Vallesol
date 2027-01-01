@@ -238,3 +238,7 @@ La app de Android se actualiza sola al abrirla con internet.
 ## Trenes y andenes
 - El tren se detiene con su centro frente al andén (antes paraba con la locomotora en el andén y el resto del tren quedaba fuera).
 - El andén de tren y el de carga miden lo que el tren más largo que pasa por ellos, más un margen.
+
+## Revisión de piezas comunes
+- La gente sin hogar ahora son peatones de `gente.js` sentados junto al barril (registro de usos `fogata` en `usos.js`), con humo; los colores salen de `V3.PAL`.
+- Los postes de la catenaria son el prop común `poste_catenaria` (`props.js`), y la tecla N del estado del tráfico se atiende en `main.js` con las demás vistas.

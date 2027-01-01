@@ -140,6 +140,7 @@
     } },
     farola_brazo: { n: 'Farola de brazo', col: { a: P.c_3b4046, c: P.c_fff0b0 }, fn: () => farolaBrazo(7.2, 1.7, 0.1, 0.42) },
     farola_led: { n: 'Farola LED', col: { a: P.c_4a5058, c: P.c_f6e8b8 }, fn: () => farolaBrazo(8, 1.5, 0.09, 0.85) },
+    poste_catenaria: { n: 'Poste de catenaria', col: { a: P.c_8a8f94 }, fn: () => posteCatenaria() },
     farola_poste: { n: 'Poste con luz', col: { a: P.c_8a8f94, c: P.c_fff0b0 }, fn: () => farolaPoste() },
   };
 
@@ -236,6 +237,8 @@
   function barras() { const L = []; for (const x of [-0.9, 0.9]) L.push(cil(0.05, 2.35, x, 0, 0, 6)); return { a: ensamblar(L), b: ensamblar([caja(1.9, 0.07, 0.07, 0, 2.3, 0), caja(1.9, 0.07, 0.07, 0, 1.9, 0)]) }; }
   function paralelas() { const L = []; for (const z of [-0.3, 0.3]) for (const x of [-1.6, 1.6]) L.push(cil(0.05, 1.05, x, 0, z, 6)); return { a: ensamblar(L), b: ensamblar([caja(3.3, 0.06, 0.06, 0, 1.05, -0.3), caja(3.3, 0.06, 0.06, 0, 1.05, 0.3)]) }; }
   function banos() { return { a: ensamblar([caja(5.4, 2.6, 3.4, 0, 0, 0)]), b: ensamblar([caja(5.6, 0.2, 3.6, 0, 2.6, 0), caja(1.6, 0.04, 0.9, 0, 1.2, 1.72)]), c: ensamblar([caja(0.9, 2.0, 0.06, -1.5, 0, 1.72), caja(0.9, 2.0, 0.06, 1.5, 0, 1.72)]) }; }
+  /* poste de catenaria de tren: 7,4 m con ménsula de 2,6 m hacia la vía (+Z) */
+  function posteCatenaria() { return { a: ensamblar([cil(0.13, 7.4, 0, 0, 0, 4), caja(0.1, 0.1, 2.6, 0, 6.6, 1.3), caja(0.08, 0.08, 1.3, 0, 7.0, 0.65)]) }; }
   function farolaPoste() { return { a: ensamblar([cil(0.14, 9.4, 0, 0, 0, 8), caja(0.1, 0.1, 1.7, 0, 8.9, 0.85), caja(0.1, 0.1, 1.7, 0, 8.1, 0.85), caja(0.3, 0.5, 0.2, 0, 6.8, 0.2)]), c: ensamblar([caja(0.5, 0.14, 0.3, 0, 8.7, 1.6)]) }; }
 
 

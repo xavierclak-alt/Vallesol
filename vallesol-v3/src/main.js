@@ -120,7 +120,7 @@
         if (k === 'escape') { if (this.tool && this.tool.k === 'bus' && this.transporte && this.transporte.cur && this.transporte.cur.paradas.length) this.transporte.atras(); else if (this._escCancel) this._escCancel = false; else { this.setTool(null); V3.UI.cerrar(); } }
         if (k === 'enter' && this.tool && this.tool.k === 'bus' && this.transporte) this.transporte.terminar();
         if (k === 'n' && !e.repeat && !e.ctrlKey && !e.metaKey && this.nombres && !this.cargando && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) { this.nombres.alternar(); }
-        if ((k === 'x' || k === 't') && !e.repeat && this.transporte && !this.cargando) this.transporte.setVista(k === 'x' ? 'subte' : 'transporte'); if (k === 'v' && !e.repeat && this.mundo && !this.cargando) this.vistaCobertura(); if (k === 'l' && !e.repeat && this.mundo && !this.cargando) this.setLineas((this.lineasModo || 0) + 1);
+        if ((k === 'x' || k === 't') && !e.repeat && this.transporte && !this.cargando) this.transporte.setVista(k === 'x' ? 'subte' : 'transporte'); if (k === 'v' && !e.repeat && this.mundo && !this.cargando) this.vistaCobertura(); if (k === 'n' && !e.repeat && !e.ctrlKey && !e.metaKey && this.mundo && !this.cargando && V3.IATrafico) V3.IATrafico.alterna(this); if (k === 'l' && !e.repeat && this.mundo && !this.cargando) this.setLineas((this.lineasModo || 0) + 1);
         if (!e.repeat && this.mundo && !this.cargando) { if (k === ' ') { this.setVel(this.vel === 0 ? (this._velPrev || 1) : 0); e.preventDefault(); } else if (k === '1') this.setVel(1); else if (k === '2') this.setVel(2); else if (k === '3') this.setVel(4); }
       });
     }
