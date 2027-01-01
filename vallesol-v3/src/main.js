@@ -16,7 +16,7 @@
       this.renderer.setPixelRatio(Math.min(2, devicePixelRatio)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = 1; /* sombras suavizadas (PCF); el paquete no exporta la constante y con undefined salían a cuadros */ this.renderer.outputColorSpace = T.SRGBColorSpace; this.renderer.toneMapping = 4; /* ACESFilmic: el bundle no exporta la constante */ this.renderer.toneMappingExposure = 1.05;
       this.scene = new T.Scene(); this.scene.background = new T.Color(V3.PAL.c_b4c6d4); this.scene.fog = new T.Fog(V3.PAL.c_b4c6d4, 2600, 14000);
       this.cam = new T.PerspectiveCamera(32, innerWidth / innerHeight, 3, 30000);
-      this.hemi = new T.HemisphereLight(V3.PAL.c_d0deee, V3.PAL.c_4a4234, 0.8); this.scene.add(this.hemi);
+      this.hemi = new T.HemisphereLight(0xb2cae4, V3.PAL.c_4a4234, 0.8); this.scene.add(this.hemi);
       this.sun = new T.DirectionalLight(V3.PAL.c_ffe6c4, 2.1); this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.7;
       const sc = this.sun.shadow.camera; sc.left = -SZ * 0.6; sc.right = SZ * 0.6; sc.top = SZ * 0.6; sc.bottom = -SZ * 0.6; sc.near = 50; sc.far = 2600;
       this.scene.add(this.sun); this.scene.add(this.sun.target); this.cielo = new V3.Cielo(this.scene); V3.Calidad.aplicar(this);
@@ -1112,9 +1112,9 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       this.sun.position.set(this.camTarget.x + Math.cos(ang) * 760, 120 + Math.max(30, el * 520 * (0.6 + 0.45 * so.y)), this.camTarget.z + Math.sin(ang) * 380 * so.lado); /* sol más bajo: sombras largas como en las referencias */
       const half = V3.clamp(this.camDist * 0.95 + 50, 90, 1600), sc = this.sun.shadow.camera; if (Math.abs(sc.right - half) > Math.min(8, half * 0.06)) { sc.left = -half; sc.right = half; sc.top = half; sc.bottom = -half; sc.updateProjectionMatrix(); }
       this.sun.target.position.copy(this.camTarget); const luzD = V3.smoothstep(-0.28, 0.3, el); this.sun.intensity = 0.95 + luzD * 1.65; /* la hora dorada dura más: el sol ilumina un rato aun muy bajo */ this.sun.shadow.radius = 1.8;
-      const L = this._lc || (this._lc = { warm: new T.Color(V3.PAL.c_fff0d8), dusk: new T.Color(V3.PAL.c_ff9a5a), nightC: new T.Color(V3.PAL.c_9db8e6), s0: new T.Color(V3.PAL.c_aecbe0), s1: new T.Color(V3.PAL.c_0e1c2a), s2: new T.Color(V3.PAL.c_f0a060) }), warm = L.warm, dusk = L.dusk, nightC = L.nightC;
+      const L = this._lc || (this._lc = { warm: new T.Color(0xfff2dc), dusk: new T.Color(V3.PAL.c_ff9a5a), nightC: new T.Color(V3.PAL.c_9db8e6), s0: new T.Color(V3.PAL.c_aecbe0), s1: new T.Color(V3.PAL.c_0e1c2a), s2: new T.Color(V3.PAL.c_f0a060) }), warm = L.warm, dusk = L.dusk, nightC = L.nightC;
       this.sun.color.copy(el < 0.25 && el > -0.25 ? dusk : warm).lerp(nightC, 1 - V3.smoothstep(-0.35, 0.02, el)); /* de noche, luz de luna */
-      this.hemi.intensity = 1.25 + luzD * 0.05 + V3.clamp(1 - Math.abs(el - 0.1) * 3, 0, 1) * 0.75; /* al amanecer y al atardecer el sol rasante apenas da en el suelo: lo compensa el cielo */ this.hemi.color.setHex(V3.PAL.c_d0deee).lerp(L.s2, V3.clamp(1 - Math.abs(el) * 3, 0, 1) * 0.35); this.hemi.groundColor.setHex(V3.PAL.c_4a4234).lerp(new T.Color(V3.PAL.c_6a5030), day * 0.4);
+      this.hemi.intensity = 1.25 + luzD * 0.05 + V3.clamp(1 - Math.abs(el - 0.1) * 3, 0, 1) * 0.75; /* al amanecer y al atardecer el sol rasante apenas da en el suelo: lo compensa el cielo */ this.hemi.color.setHex(0xb2cae4).lerp(L.s2, V3.clamp(1 - Math.abs(el) * 3, 0, 1) * 0.35); this.hemi.groundColor.setHex(V3.PAL.c_4a4234).lerp(new T.Color(V3.PAL.c_6a5030), day * 0.4);
       const sky = this._sky || (this._sky = new T.Color()); sky.copy(L.s0).lerp(L.s1, night).lerp(L.s2, V3.clamp(1 - Math.abs(el) * 5, 0, 0.5) * 0.5);
       this.scene.background.copy(sky); this.scene.fog.color.copy(sky);
       V3.setNight(V3.smoothstep(0.25, -0.05, el)); V3.Calidad.luz(this, el, day);
