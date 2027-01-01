@@ -342,8 +342,8 @@
         const x = xmin + R() * (xmax - xmin), z = zmin + R() * (zmax - zmin), tipo = R(), r = tipo < 0.55 ? 1.1 : tipo < 0.8 ? 0.8 : 1.5;
         if (!inset(x, z, r + 1.4) || put.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2] + r + 1.6)) continue; put.push([x, z, r]); k++;
         const g = grises[(R() * grises.length) | 0];
-        if (tipo < 0.55) { const h = 0.9 + R() * 0.5; E.box([[x - r, z - r * 0.8], [x + r, z - r * 0.8], [x + r, z + r * 0.8], [x - r, z + r * 0.8]], y1, y1 + h, g); E.cyl(x - r * 0.45, y1 + h, z, r * 0.42, 0.08, col(V3.PAL.c_2a2e32)); if (r > 1) E.cyl(x + r * 0.45, y1 + h, z, r * 0.42, 0.08, col(V3.PAL.c_2a2e32)); }
-        else if (tipo < 0.8) { const ht = 2.2 + R() * 1.2; E.cyl(x, y1, z, 0.35, ht, g); E.cyl(x, y1 + ht - 0.02, z, 0.6, 0.15, V3.tint('metal', -0.3)); }
+        if (tipo < 0.55) V3.Props.poner(mb, 'equipo_aire', x, y1, z, 0, { s: r / 1.1, col: { a: g } });
+        else if (tipo < 0.8) { const ht = 2.2 + R() * 1.2; V3.Props.poner(mb, 'ventilacion_azotea', x, y1, z, 0, { s: ht / 2.8, col: { a: g } }); }
         else if (tipo < 0.92) { E.box([[x - r, z - r], [x + r, z - r], [x + r, z + r], [x - r, z + r]], y1, y1 + 0.35, V3.col('lineaBlanca')); E.box([[x - r + 0.2, z - r + 0.2], [x + r - 0.2, z - r + 0.2], [x + r - 0.2, z + r - 0.2], [x - r + 0.2, z + r - 0.2]], y1 + 0.35, y1 + 0.5, col(V3.PAL.c_3a5a70)); }
         else { const q = [[x - r, z - r * 0.8], [x + r, z - r * 0.8], [x + r, z + r * 0.8], [x - r, z + r * 0.8]]; E.box(q, y1, y1 + 2.6, V3.tint('concreto', 0.05)); E.box(inset(q, -0.15) || q, y1 + 2.6, y1 + 2.75, V3.tint('metal', -0.15)); mb.quad([x - 0.45, y1, z + r * 0.8 + 0.03], [x + 0.45, y1, z + r * 0.8 + 0.03], [x + 0.45, y1 + 2.05, z + r * 0.8 + 0.03], [x - 0.45, y1 + 2.05, z + r * 0.8 + 0.03], col(V3.PAL.c_4a5258), 1, 1); }
       }

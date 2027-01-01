@@ -242,3 +242,5 @@ La app de Android se actualiza sola al abrirla con internet.
 ## Revisión de piezas comunes
 - La gente sin hogar ahora son peatones de `gente.js` sentados junto al barril (registro de usos `fogata` en `usos.js`), con humo; los colores salen de `V3.PAL`.
 - Los postes de la catenaria son el prop común `poste_catenaria` (`props.js`), y la tecla N del estado del tráfico se atiende en `main.js` con las demás vistas.
+- Los equipos de aire y las ventilaciones de las azoteas son props comunes (`equipo_aire`, `ventilacion_azotea`).
+- Los efectos y la vida de parques y peatones usan un azar común (`V3.azar`) que se siembra con la semilla de cada ciudad.

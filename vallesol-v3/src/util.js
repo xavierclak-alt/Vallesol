@@ -17,6 +17,8 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   };
+  /* flujo común de azar para los efectos y la vida de la ciudad (agenda, parques): se siembra al cargar cada ciudad, así repetir la misma semilla da la misma vida */
+  V3.azar = (function () { let f = V3.rng(1); const r = () => f(); r.semilla = (q) => { f = V3.rng(q); }; return r; })();
   function hash2(x, y, seed) {
     let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041)) | 0;
     h = Math.imul(h ^ (h >>> 13), 1274126177);

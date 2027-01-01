@@ -141,6 +141,8 @@
     farola_brazo: { n: 'Farola de brazo', col: { a: P.c_3b4046, c: P.c_fff0b0 }, fn: () => farolaBrazo(7.2, 1.7, 0.1, 0.42) },
     farola_led: { n: 'Farola LED', col: { a: P.c_4a5058, c: P.c_f6e8b8 }, fn: () => farolaBrazo(8, 1.5, 0.09, 0.85) },
     poste_catenaria: { n: 'Poste de catenaria', col: { a: P.c_8a8f94 }, fn: () => posteCatenaria() },
+    equipo_aire: { n: 'Equipo de aire de azotea', col: { a: P.c_c9ccc9, b: P.c_2a2e32 }, fn: () => equipoAire() },
+    ventilacion_azotea: { n: 'Ventilación de azotea', col: { a: P.c_c9ccc9, b: P.c_8a8f94 }, fn: () => ventilacionAzotea() },
     farola_poste: { n: 'Poste con luz', col: { a: P.c_8a8f94, c: P.c_fff0b0 }, fn: () => farolaPoste() },
   };
 
@@ -239,6 +241,10 @@
   function banos() { return { a: ensamblar([caja(5.4, 2.6, 3.4, 0, 0, 0)]), b: ensamblar([caja(5.6, 0.2, 3.6, 0, 2.6, 0), caja(1.6, 0.04, 0.9, 0, 1.2, 1.72)]), c: ensamblar([caja(0.9, 2.0, 0.06, -1.5, 0, 1.72), caja(0.9, 2.0, 0.06, 1.5, 0, 1.72)]) }; }
   /* poste de catenaria de tren: 7,4 m con ménsula de 2,6 m hacia la vía (+Z) */
   function posteCatenaria() { return { a: ensamblar([cil(0.13, 7.4, 0, 0, 0, 4), caja(0.1, 0.1, 2.6, 0, 6.6, 1.3), caja(0.08, 0.08, 1.3, 0, 7.0, 0.65)]) }; }
+  /* equipo de aire de azotea (1 de escala = 2,2 × 1,2 × 1,76 m, dos ventiladores) */
+  function equipoAire() { return { a: ensamblar([caja(2.2, 1.2, 1.76, 0, 0, 0)]), b: ensamblar([[new T.CylinderGeometry(0.46, 0.46, 0.08, 12), -0.5, 1.24, 0], [new T.CylinderGeometry(0.46, 0.46, 0.08, 12), 0.5, 1.24, 0]]) }; }
+  /* ventilación de azotea: tubo de 2,8 m con sombrerete */
+  function ventilacionAzotea() { return { a: ensamblar([cil(0.35, 2.8, 0, 0, 0, 8)]), b: ensamblar([cil(0.6, 0.15, 0, 2.78, 0, 8)]) }; }
   function farolaPoste() { return { a: ensamblar([cil(0.14, 9.4, 0, 0, 0, 8), caja(0.1, 0.1, 1.7, 0, 8.9, 0.85), caja(0.1, 0.1, 1.7, 0, 8.1, 0.85), caja(0.3, 0.5, 0.2, 0, 6.8, 0.2)]), c: ensamblar([caja(0.5, 0.14, 0.3, 0, 8.7, 1.6)]) }; }
 
 
