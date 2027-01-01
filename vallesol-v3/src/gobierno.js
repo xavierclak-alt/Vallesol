@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const V3 = window.V3, F = (n) => V3.fmtNum(Math.round(n)), $ = (i) => document.getElementById(i);
-  const TABS = [['alcalde', '🗳️ Alcalde'], ['calendario', '📅 Calendario'], ['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno'], ['civico', '🎭 Vida cívica']];
+  const TABS = [['alcalde', '🗳️ Alcalde'], ['calendario', '📅 Calendario'], ['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['seguridad', '🚓 Seguridad'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno'], ['civico', '🎭 Vida cívica']];
   const plata = (v) => (Math.abs(v) < 0.5 ? '<span>gratis</span>' : v > 0 ? `<span class="pos">+Ⓥ ${F(v)}</span>` : `<span class="neg">−Ⓥ ${F(-v)}</span>`);
   const barras = (L, col) => { const mx = Math.max(...L.map((a) => a[1]), 1e-9); return L.map((a) => `<div class="gbF"><span>${a[0]}</span><em><u style="width:${Math.round(100 * a[1] / mx)}%;background:${col}"></u></em><b>${F(a[1])}</b></div>`).join(''); };
   const kpi = (L) => `<div class="gbK">${L.map((a) => `<div><b class="${a[2] || ''}">${a[0]}</b><small>${a[1]}</small></div>`).join('')}</div>`;
@@ -134,6 +134,18 @@
       const H = j.servicios.items.filter((i) => i.id === 'n_hotel' && i.abierto !== false), oc = t.camas ? t.noche / t.camas : 0;
       this._pines([...t.top.filter((a) => a[2]).map((a) => ({ x: a[2].x, z: a[2].z, h: 16, t: a[0] })), ...H.slice(0, 8).map((i) => ({ x: i.x, z: i.z, h: 24, t: `🏨 Hotel · ${Math.round(oc * 100)} % lleno` }))]);
       return kpi([[F(t.vis), 'visitantes al día'], [t.camas ? Math.round(100 * oc) + ' %' : '0', t.camas ? 'hoteles llenos' : 'hoteles'], ['+Ⓥ ' + F(t.ing), 'al día', 'pos']]) + `<h4>Qué vienen a ver (visitantes al día)</h4>${barras(top, 'var(--ac)')}<h4>Cuánto dejan</h4><div class="gbR"><span>${F(dia)} vienen por el día</span>${plata(dia * V3.Turismo.DIA)}</div><div class="gbR"><span>${F(t.noche)} duermen en hotel</span>${plata(t.noche * V3.Turismo.NOCHE)}</div><p class="gbA">${V3.Turismo.consejo(j)}</p>`;
+    },
+    /* policía, bomberos y ambulancias: unidades libres, incidentes en curso y cuánto tardan en llegar */
+    _seguridad(j) {
+      const Sg = V3.Seg, S = j.servicios, mv = j.vida ? j.vida.movs : [], T = [['pol', '🚓', 'Policía'], ['bom', '🚒', 'Bomberos'], ['amb', '🚑', 'Ambulancias']], est = S.items.filter((i) => { const v = S.vehDe(i); return v && i.veh > 0 && ['pol', 'bom', 'amb'].includes(v.t); });
+      const fuera = (i) => mv.filter((m) => m.it === i && m.tipo !== 'ronda' && !m.dead).length, st = Sg.st, medio = st.n ? Math.round(st.suma / st.n) : 0;
+      this._pines(Sg.inc.slice(0, 8).map((n) => ({ x: n.x, z: n.z, h: 18, t: `${n.ic} ${n.txt}`, mal: 1 })));
+      let h = kpi(T.map(([k, ic, nm]) => { const E = est.filter((i) => S.vehDe(i).t === k), tot = E.reduce((a, i) => a + i.veh, 0), fu = E.reduce((a, i) => a + Math.min(i.veh, fuera(i)), 0); return [`${ic} ${tot - fu}/${tot}`, nm + ' libres', !tot ? 'neg' : fu >= tot ? 'neg' : 'pos']; }));
+      h += kpi([[Sg.inc.length, 'incidentes ahora', Sg.inc.length > 3 ? 'neg' : ''], [st.n ? medio + ' s' : '—', 'tardan en llegar'], [st.ok + ' / ' + (st.ok + st.perd), 'atendidos', st.perd > st.ok ? 'neg' : 'pos']]);
+      for (const [k, ic, nm] of T) if (!Sg.hay(j, k)) h += `<p class="gbA">${ic} No hay ${nm.toLowerCase()} en la ciudad: nadie acude a sus incidentes.</p>`;
+      h += '<h4>Incidentes en curso</h4>' + (Sg.inc.length ? Sg.inc.slice(0, 10).map((n) => { const ll = n.u.filter((u) => u.llego != null).length, e = n.u.length ? `${ll}/${n.u.length} llegaron` : n.falta ? 'sin ' + Sg.NOM[n.falta] : 'esperando unidad'; return `<button class="gbB" data-ir="${Math.round(n.x)},${Math.round(n.z)}"><span>${n.ic} ${n.txt}</span><small>${e}${n.lleg != null ? ' · llegó en ' + Math.round(n.lleg) + ' s' : ''}</small><b class="${n.falta || n.t > 60 && n.lleg == null ? 'neg' : ''}">${Math.round(n.t)} s</b></button>`; }).join('') : '<p class="gbA">Todo tranquilo: no hay incidentes.</p>');
+      h += '<h4>Estaciones</h4>' + (est.length ? est.map((i) => { const v = S.vehDe(i), f = Math.min(i.veh, fuera(i)); return `<button class="gbB" data-ir="${Math.round(i.x)},${Math.round(i.z)}"><span>${T.find((q) => q[0] === v.t)[1]} ${i.def.n}</span><small>${i.veh - f} de ${i.veh} unidades en la base</small><b class="${f >= i.veh ? 'neg' : ''}">${f ? f + ' fuera' : 'libre'}</b></button>`; }).join('') : '<p class="gbA">Construye una comisaría, una estación de bomberos o un hospital desde Servicios.</p>');
+      return h;
     },
     _crimen(j) {
       const C = V3.Crimen, r = C.res; if (!r || !r.indice) { this._pines([]); return '<p class="gbA">Todavía no hay crimen: llega cuando la ciudad pasa de 100 habitantes.</p>'; }

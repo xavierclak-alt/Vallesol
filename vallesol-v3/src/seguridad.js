@@ -53,6 +53,53 @@
     apaga(j, l, it) { const alto = l.info && l.info.pisos > 8; return alto && !(it && it.id === 'central') ? 16 : it && it.id === 'central' ? 4 : 6; },
     /* de los que cumplen f, el que antes llega por calle a un punto: [servicio, segundos] */
     cerca(j, x, z, f) { const V = j.servicios, D = V3.Alcance.desde(V, x, z, 1500); if (!D) return null; let b = null, bt = Infinity; for (const i of V.items) { if (!f(i)) continue; if (i._ne === undefined) i._ne = V._nodoDe(i.x, i.z); if (!i._ne) continue; const t = D.en(i._ne.n); if (t < bt) { bt = t; b = i; } } return b && [b, bt]; },
+
+    /* ---------- despacho común: todo incidente pide unidades por aquí ---------- */
+    inc: [], st: { ok: 0, perd: 0, suma: 0, n: 0 }, _t: 0, _av: {},
+    NOM: { pol: 'policía', amb: 'ambulancia', bom: 'bomberos' }, MOD: { pol: 'patrulla', amb: 'ambulancia', bom: 'bomberos' }, VEL: { pol: 16, amb: 14, bom: 18 },
+    reset() { this.inc = []; this.st = { ok: 0, perd: 0, suma: 0, n: 0 }; this._av = {}; },
+    /* ¿tiene el servicio un vehículo de ese tipo (pol, amb, bom) libre? Los de ronda no cuentan: se apartan */
+    libre(j, i) { return j.vida.movs.filter((m) => m.it === i && m.tipo !== 'ronda' && !m.dead).length < i.veh; },
+    hay(j, k) { return j.servicios.items.some((i) => { const v = j.servicios.vehDe(i); return v && v.t === k && i.veh > 0; }); },
+    /* quien ya tiene todas sus unidades fuera, o no existe la estación, se avisa una sola vez cada rato */
+    avisa(j, k, txt) { if (this._av[k] > this._t) return; this._av[k] = this._t + 90; j.aviso(txt); },
+    sinEstacion(j, k) {
+      const D = V3.Desbloqueo, id = { pol: 'policia', bom: 'bomberos', amb: 'hospital' }[k], b = D && id ? D.bloqueo(j, { id }) : null, n = { pol: 'una comisaría', bom: 'una estación de bomberos', amb: 'un hospital' }[k];
+      this.avisa(j, k, (k === 'bom' ? '🚒 ' : k === 'pol' ? '🚓 ' : '🚑 ') + 'No hay ' + this.NOM[k] + ' en la ciudad: nadie acude al incidente. ' + (b ? b.replace('Bloqueado: ', 'Todavía no puedes construir ' + n + ': ') : 'Construye ' + n + '.'));
+    },
+    /* abre un incidente; need = { pol: 1, bom: 2 } es lo que hay que mandar (se reintenta si las unidades están fuera) */
+    abre(j, tp, ic, x, z, txt, op) { const n = { id: (this._id = (this._id || 0) + 1), tp, ic, x, z, txt, t: 0, u: [], lleg: null, lim: 300, ...op }; this.inc.push(n); return n; },
+    cierra(n, res) { if (!n || n.fin) return; n.fin = 1; this.inc = this.inc.filter((q) => q !== n); if (res === 'ok') { this.st.ok++; if (n.lleg != null) { this.st.suma += n.lleg; this.st.n++; } } else this.st.perd++; },
+    /* manda la unidad libre de tipo k que antes llega, de una estación que cubra el lugar si la hay; devuelve { it, eta } o null */
+    envia(j, x, z, k, op) {
+      op = op || {}; const S = j.servicios, V = j.vida; if (!V || !S._grafo()) return null; const dst = op.dst || S._nodoDe(x, z); if (!dst) return null; const A = V3.Alcance.desde(S, x, z, 1500); if (!A) return null;
+      let c = null, ct = Infinity, a = null, at = Infinity;
+      for (const i of S.items) { const v = S.vehDe(i); if (!v || v.t !== k || (op.f && !op.f(i)) || !this.libre(j, i)) continue; if (i._ne === undefined) i._ne = S._nodoDe(i.x, i.z); if (!i._ne) continue; const t = A.en(i._ne.n); if (!(t < Infinity)) continue; if (t < at) { at = t; a = i; } const al = S._alcance(i); if (al && al.has(dst.n) && t < ct) { ct = t; c = i; } }
+      if (!c || (a && at < ct * 0.6)) { c = a; ct = at; } if (!c || ct > (op.max || 500)) return null;
+      const finU = { k, it: c, llego: null }, llega = () => { finU.llego = op.inc ? op.inc.t : 0; if (op.inc && op.inc.lleg == null) op.inc.lleg = op.inc.t; if (op.llega) op.llega(finU); };
+      const pts = c._ne.n === dst.n ? null : V._pts(c._ne.n, dst.n), m = pts && V._mov(this.MOD[k], pts, { tipo: op.tipo || 'apoyo', it: c, sirena: 1, v: this.VEL[k], espera: op.espera || 8, llega });
+      if (m) { if (op.corta) m.len = Math.max(m.len * 0.5, m.len - op.corta); finU.m = m; finU.eta = m.len / m.v; } else { finU.eta = 0; llega(); }
+      if (op.inc) op.inc.u.push(finU); return finU;
+    },
+    /* cada segundo de juego: reintenta lo que falta, cierra lo resuelto y lanza los delitos */
+    tick(j, dt) {
+      this._t += dt; this.acc = (this.acc || 0) + dt; if (this.acc < 1) return; dt = this.acc; this.acc = 0;
+      for (const n of [...this.inc]) {
+        n.t += dt; const need = n.need || {};
+        for (const k in need) { const h = n.u.filter((u) => u.k === k).length; if (h >= need[k]) continue; if (!this.hay(j, k)) { n.falta = k; this.sinEstacion(j, k); continue; } n.falta = null; n.re = (n.re || 0) - dt; if (n.re > 0) continue; n.re = 3; for (let q = h; q < need[k]; q++) if (!this.envia(j, n.x, n.z, k, { inc: n, tipo: 'choque', espera: n.esp || 10, corta: n.corta, llega: n.llega })) break; }
+        if (n.auto !== false) { if (n.lleg != null && n.t - n.lleg > (n.trab || 10) && n.u.every((u) => u.llego != null || !u.m)) { if (n.fin1) n.fin1(n); this.cierra(n, 'ok'); } else if (n.lleg == null && n.t > n.lim) { if (n.fin0) n.fin0(n); this.cierra(n, 'perdido'); } }
+      }
+      if (j.sim && j.sim.pop > 300 && j.edificios && (this._dl = (this._dl || 0) - dt) < 0) { this._dl = 22; this._delito(j); }
+      if (V3.Gob && V3.Gob.abierto() && V3.Gob.tab === 'seguridad') V3.Gob.pintar();
+    },
+    /* los delitos del día (crimen.js) se vuelven casos con lugar: sale la patrulla más cercana y el caso se resuelve al llegar */
+    _delito(j) {
+      const r = V3.Crimen.res; if (!r || !r.delitos || this.inc.filter((n) => n.tp === 'delito').length >= 3) return; if (Math.random() > Math.min(0.9, r.delitos / 25 + 0.15)) return;
+      const L = [...j.edificios.lotes.values()].filter((l) => l.estado === 'listo' && l.info && l.cri != null && !l.fuego); if (!L.length) return; let l = L[(Math.random() * L.length) | 0]; for (let q = 0; q < 3; q++) { const o = L[(Math.random() * L.length) | 0]; if (o.cri > l.cri) l = o; } /* donde hay más riesgo ocurre más */
+      const T = [['🦹', 'Robo'], ['👊', 'Pelea'], ['🚔', 'Altercado']], t = T[(Math.random() * T.length) | 0], N = V3.Nombres, b = N && N.barrios && N.barrios.length && N.barrioEn ? N.barrioEn(l.cx, l.cz) : null;
+      const n = this.abre(j, 'delito', t[0], l.cx, l.cz, t[1] + (b ? ' en ' + b.nom : ''), { need: { pol: 1 }, trab: 8, lim: 150, fin1: () => { l.cri = Math.max(0, l.cri - 0.03); }, fin0: () => { l.cri = Math.min(1, l.cri + 0.03); } });
+      if (!this.hay(j, 'pol')) this.sinEstacion(j, 'pol');
+    },
   };
   V3.Seg = Seg;
 })();

@@ -96,7 +96,10 @@
       this.po.paso(dt, j.cam.position); if ((this._bT = (this._bT || 0) + dt) > 0.4) { this._bT = 0; this._banner(); }
     },
     _luz() { return 1 - 0.72 * (V3.nightK || 0); },
+    /* tras el golpe salen policía, ambulancias y bomberos hacia el lugar; el caso se cierra cuando llegan y trabajan */
+    _socorro(j, a) { const D = TIPOS[a.t], n = a.t === 'tornado' || a.t === 'terremoto' ? 2 : 1; V3.Seg.abre(j, 'desastre', D.ic, a.x, a.z, D.n, { need: { pol: n, amb: n, bom: 1 }, trab: 25, lim: 400, esp: 20 }); for (const k of ['pol', 'amb', 'bom']) if (!V3.Seg.hay(j, k)) V3.Seg.sinEstacion(j, k); },
     _empieza(j, a) {
+      if (a.t === 'terremoto' || a.t === 'meteorito' || a.t === 'inundacion') this._socorro(j, a);
       if (a.t === 'terremoto') { a.L = this._lotes(j).map((l) => ({ l, d: Math.hypot(l.cx - a.x, l.cz - a.z) })).filter((q) => q.d < a.r).sort((p, q) => p.d - q.d); for (const ch of j.calles.chains) { const p = ch.pts[ch.pts.length >> 1], d = Math.hypot(p.x - a.x, p.z - a.z); if (d < a.r && ch.tp && ch.tp.carriles > 0) { ch.ds = Math.min(1, (ch.ds == null ? 0.15 : ch.ds) + 0.65 * (1 - d / a.r)); ch._dg = null; a.vias = 1; } } if (V3.Audio) V3.Audio.sfx('demoler'); }
       if (a.t === 'incendio') { const L = this._lotes(j).filter((l) => l.estado === 'listo' && !l.fuego).map((l) => [Math.hypot(l.cx - a.x, l.cz - a.z), l]).sort((p, q) => p[0] - q[0]).slice(0, 7).filter((q) => q[0] < 170); const av = j.aviso; j.aviso = () => {}; try { for (const q of L) if (j.vida.incendio(q[1])) a.n0 = (a.n0 || 0) + 1; } finally { j.aviso = av; } a.fu = L.map((q) => q[1]); }
       if (a.t === 'apagon') j.servicios.apagon = TIPOS.apagon.dur; if (a.t === 'meteorito') { const g = new T.Group(), r = new T.Mesh(new T.SphereGeometry(7, 7, 5), new T.MeshBasicMaterial({ color: V3.PAL.c_ffb060 })), h = new T.Mesh(new T.SphereGeometry(11, 16, 12), new T.MeshBasicMaterial({ color: V3.PAL.c_ff6a1e, transparent: true, opacity: 0.45, depthWrite: false })); g.add(r, h); a.bola = g; this.g.add(g); }
@@ -128,7 +131,7 @@
       if (a.f < 7.5 && Math.random() < dt * 14) this.po.nube(a.x, y, a.z, 18, 2, C(V3.PAL.c_4e4640), { s: 7, k: 2 });
     },
     _acaba(j, a) {
-      const D = TIPOS[a.t]; this._quita(a); this.act = this.act.filter((q) => q !== a); const sim = j.sim; if (a.t === 'incendio') a.n = (a.fu || []).filter((l) => !j.edificios.lotes.has(l.id) || l.estado === 'abandonado').length, a.ar = (a.fu || []).filter((l) => l.fuego).length;
+      const D = TIPOS[a.t]; if (a.t === 'tornado') this._socorro(j, a); this._quita(a); this.act = this.act.filter((q) => q !== a); const sim = j.sim; if (a.t === 'incendio') a.n = (a.fu || []).filter((l) => !j.edificios.lotes.has(l.id) || l.estado === 'abandonado').length, a.ar = (a.fu || []).filter((l) => l.fuego).length;
       a.gasto += a.n * LIMPIEZA; if (a.gasto) sim.gasto(Math.round(a.gasto)); a.mue = Math.round(a.mue); const pop = Math.max(500, sim.pop || 0), afe = a.sin + a.her * 2; this.pena = Math.min(12, this.pena + cl(afe / pop * 90, a.n ? 0.4 : 0, 8));
       if (a.mue && V3.Muertes) { const L = this._lotes(j).filter((l) => l.info.pop > 0 && Math.hypot(l.cx - a.x, l.cz - a.z) < 500); for (let i = 0; i < Math.min(40, a.mue) && L.length; i++) { const l = L[(Math.random() * L.length) | 0]; l.mu = (l.mu || 0) + a.mue / Math.min(40, a.mue); } }
       if (a.t !== 'apagon') { const r = { t: a.t, f: Math.round(sim.fecha), x: Math.round(a.x), z: Math.round(a.z), n: a.n, s: Math.round(a.salv), h: Math.round(a.her), m: a.mue, g: Math.round(a.gasto), w: a.mojados || undefined, k: a.t === 'incendio' ? a.ar : undefined }; this.hist.unshift(r); this.hist.length = Math.min(8, this.hist.length); j.aviso(D.ic + ' ' + this.resumen(r)); } j.edificios.dirtyOverlay = true; this._banner(); if (V3.Gob) V3.Gob.refrescar();

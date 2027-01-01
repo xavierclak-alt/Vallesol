@@ -153,11 +153,12 @@
     },
     /* va la patrulla que antes llega y, si hay heridos, una ambulancia y la unidad de rescate */
     _acudir(j, e) {
-      const S = j.servicios, D = S._grafo() && S._nodoDe(e.x, e.z); if (!D) return; for (const k of e.grave ? ['pol', 'amb', 'bom'] : ['pol']) { const c = V3.Seg.cerca(j, e.x, e.z, (i) => { const v = S.vehDe(i); return v && v.t === k && (k !== 'bom' || i.id === 'rescate'); }), b = c && c[0]; if (!b) continue; const p = b._ne && j.vida._pts(b._ne.n, D.n), m = p && j.vida._mov(k === 'pol' ? 'patrulla' : k === 'bom' ? 'bomberos' : 'ambulancia', p, { tipo: 'choque', it: b, sirena: 1, v: k === 'pol' ? 16 : 14, espera: 11, llega: () => { e.llego = e.llego || e.t; } }); if (m) { m.len = Math.max(m.len * 0.5, m.len - (k === 'pol' ? 8 : k === 'bom' ? 28 : 17)); e.van++; } }
+      const Sg = V3.Seg; e.inc = Sg.abre(j, 'choque', '💥', e.x, e.z, 'Accidente' + (e.grave ? ' con heridos' : ''), { auto: false, need: e.grave ? { pol: 1, amb: 1, bom: 1 } : { pol: 1 }, corta: 17, llega: () => { e.llego = e.llego || e.t || 0.01; }, esp: 11 }); e.van = 1;
     },
     _evento(j, e, dt) {
+      const Sg_cierra = (q) => V3.Seg.cierra(q.inc, q.llego ? 'ok' : 'perdido');
       e.t += dt; e.hu.forEach((m, i) => { const f = (e.t * 0.35 + i / 4) % 1; m.position.set(2.6 + Math.sin(i * 3 + e.t) * 0.3, 1 + f * 5, -0.4); m.scale.setScalar(0.4 + f * 1.5); m.material.opacity = 0.42 * (1 - f) * (e.llego ? 0.4 : 1); });
-      const fin = e.llego ? e.t - e.llego > 12 : e.t > (e.van ? 90 : 60), viva = j.calles.chains.includes(e.ch); if (!fin && viva) return; e.ch.acc = 0; for (const m of e.hu) m.material.dispose(); soltar(e.g); this.ev.splice(this.ev.indexOf(e), 1);
+      const fin = e.llego ? e.t - e.llego > 12 : e.t > (e.inc && e.inc.u.length ? 90 : 60), viva = j.calles.chains.includes(e.ch); if (!fin && viva) return; e.ch.acc = 0; if (e.inc) Sg_cierra(e); for (const m of e.hu) m.material.dispose(); soltar(e.g); this.ev.splice(this.ev.indexOf(e), 1);
     },
     _conos(p, ry) { const q = new Pieza(); q.caja(-2.6, -0.4, 0.02, 0.05, -5, 5, V3.PAL.c_1c1d20); for (let i = 0; i < 7; i++) { const z = -9 + i * 3, x = i === 0 ? -1 : 1.5; q.caja(x - 0.22, x + 0.22, 0, 0.06, z - 0.22, z + 0.22, V3.PAL.c_26282b); q.cil(x, z, 0.06, 0.8, 0.17, V3.PAL.c_e8641e, 0.04, 8); } q.caja(-1.2, 1.2, 1.2, 2.2, 9.4, 9.5, V3.PAL.c_f0a020); q.caja(-0.05, 0.05, 0, 1.2, 9.4, 9.5, V3.PAL.c_444a50); for (const [x, z] of [[-1.4, 6.4], [0.3, 7.6]]) { q.cil(x, z, 0, 1.25, 0.2, V3.PAL.c_e8842a, 0.24, 8); q.cil(x, z, 1.25, 1.55, 0.14, V3.PAL.c_b98a66, 0.12, 8); q.cil(x, z, 1.5, 1.68, 0.17, V3.PAL.c_f2d23a, 0.1, 8); } const g = new T.Group(); g.add(q.malla()); g.position.set(p.x, p.y - 0.1, p.z); g.rotation.y = ry; return g; },
     /* cintas del carril bus, letras, señales, baches y pórticos de peaje cerca de la cámara */
