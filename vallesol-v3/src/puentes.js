@@ -15,9 +15,10 @@
     atirantado: { nombre: 'Atirantado', icon: '🗼', f: 3, max: 700, min: 70, desc: 'Pilones altos con cables en abanico hasta el tablero.' },
     colgante: { nombre: 'Colgante', icon: '🌁', f: 3.6, max: 950, min: 110, desc: 'Dos torres, cables principales y péndolas. Los vanos más largos.' },
     arco_acero: { nombre: 'Arco de acero', icon: '⭕', f: 2.6, max: 500, min: 48, desc: 'Arcos de acero sobre la calzada con péndolas verticales.' },
+    flotante: { nombre: 'Puente flotante', icon: '⛴️', f: 1.2, max: 260, min: 24, desc: 'Tablero bajo sobre pontones de acero que flotan, como el Puente Flotante del Ozama. Se tolera en ríos anchos y tranquilos.' },
     peatonal: { nombre: 'Pasarela peatonal', icon: '🚶', f: 0.8, max: 260, min: 0, desc: 'Tablero delgado con barandilla de vidrio. Se usa solo con paseos peatonales.' },
   };
-  V3.PUENTES_ORDEN = ['viga', 'cajon', 'arco_concreto', 'arcos_piedra', 'caballete', 'celosia', 'atirantado', 'colgante', 'arco_acero', 'peatonal'];
+  V3.PUENTES_ORDEN = ['viga', 'cajon', 'arco_concreto', 'arcos_piedra', 'caballete', 'celosia', 'atirantado', 'colgante', 'arco_acero', 'flotante', 'peatonal'];
   /* estilo automático de los puentes de la región (autopistas y carreteras): según el largo sobre agua y la posición */
   V3.puenteAuto = function (largoAgua, x, z) {
     const h = (Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1);
@@ -34,7 +35,7 @@
   const TABLERO = {
     viga: { d: 1.1 }, cajon: { d: 2.4, taper: true }, arco_concreto: { d: 0.9 }, arcos_piedra: { d: 1.0, sinCostado: true, col: COL.piedra, parCol: COL.piedra },
     caballete: { d: 0.8, col: COL.madera, parCol: COL.madera }, celosia: { d: 1.0, col: COL.acero, parap: false }, atirantado: { d: 1.8, taper: true },
-    colgante: { d: 2.0, col: COL.naranja, parap: false }, arco_acero: { d: 1.3, col: COL.azul, parap: false }, peatonal: { d: 0.45, parap: false },
+    colgante: { d: 2.0, col: COL.naranja, parap: false }, arco_acero: { d: 1.3, col: COL.azul, parap: false }, peatonal: { d: 0.45, parap: false }, flotante: { d: 0.7, col: COL.acero },
   };
 
   P.dibujar = function (ch, c) {
@@ -148,6 +149,10 @@
           }
           if (abierto) mb.quad([pos(qa, -hw, 0)[0], Math.min(ya, qa.y + lf - 0.5), pos(qa, -hw, 0)[2]], [pos(qb, -hw, 0)[0], Math.min(yb, qb.y + lf - 0.5), pos(qb, -hw, 0)[2]], [pos(qb, hw, 0)[0], Math.min(yb, qb.y + lf - 0.5), pos(qb, hw, 0)[2]], [pos(qa, hw, 0)[0], Math.min(ya, qa.y + lf - 0.5), pos(qa, hw, 0)[2]], COL.piedraOsc, 1, 1);
         }
+      } else if (pu === 'flotante') {
+        /* pontones de acero flotando: uno cada 13 m, con franja naranja de señal y cabos de amarre a la orilla */
+        const k = Math.max(1, Math.round(L / 13));
+        for (let j = 0; j <= k; j++) { const q = at(s0 + L * j / k), yt = bot(q) + 0.05, y0 = Math.min(WL - 0.9, yt - 1.5); pilar(q, 0, hw * 2 - 0.3, 6.5, y0, yt, COL.acero); pilar(q, 0, hw * 2 - 0.2, 6.6, Math.max(WL + 0.15, y0 + 0.2), Math.max(WL + 0.3, y0 + 0.5), COL.naranja); }
       } else if (pu === 'caballete') {
         const k = Math.max(1, Math.round(L / 6)), offs = hw < 5 ? [-0.72 * hw, 0.72 * hw] : [-0.78 * hw, 0, 0.78 * hw];
         for (let j = 0; j <= k; j++) {
