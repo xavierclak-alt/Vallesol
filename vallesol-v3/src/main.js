@@ -938,7 +938,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
         error: (e) => { txt.textContent = 'No se pudo cargar'; bar.style.background = '#d0554a'; const E = el.querySelector('.ccErr'); E.innerHTML = '<pre></pre><button class="btn p">Volver al inicio</button>'; E.querySelector('pre').textContent = String((e && e.message) || e); E.querySelector('button').onclick = () => { el.remove(); $('hud').classList.add('oculto'); V3.Inicio.portada(); }; },
       };
     }
-    async cargarCiudad(d) {
+    async cargarCiudad(d) { V3.azar.semilla((((d && d.reg && d.reg.seed) | 0) + 7) >>> 0);
       this.cargando = true; const L = this._capaCarga(d.nombre || 'Valletrópolis');
       try { await this._cargarCiudad(d, L); L.fin(); V3.Premios.cola = []; V3.Premios._quita(); if (d.nueva) { V3.Premios.funda(this); V3.Conexion.nuevo = true; } if (this.regVista) this.regVista.construir().catch((e) => console.warn('[Vallesol] región', e)); if (this.edificios && this.edificios.lotes.size > 12000 && V3.Calidad && V3.Calidad.nivel > 1 && !this._calAvisada) { this._calAvisada = 1; V3.Calidad.aplicar(this, 1, true); this.aviso('Mapa muy grande (' + V3.fmtNum(this.edificios.lotes.size) + ' edificios): calidad gráfica en Media para mantener la fluidez. Súbela en 🎨 si tu tarjeta aguanta.'); } /* temporal: no se guarda como preferencia */ }
       catch (e) { console.error(e); this.mundo = null; L.error(e); }

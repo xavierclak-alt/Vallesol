@@ -4,7 +4,7 @@
    (gente que camina, aves, mariposas, luciérnagas, chorros de fuentes). Todo se calcula solo cerca de la cámara y con pocos objetos (tablet). */
 (function () {
   'use strict';
-  const T = THREE, V3 = window.V3, R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const T = THREE, V3 = window.V3, R = V3.azar, cl = (v, a, b) => Math.max(a, Math.min(b, v)), ss = (a, b, x) => { const t = cl((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
   const S = (V3.Sentir = { J: null, t: 0, P: [], reb: [], ghosts: [], rings: [], mej: [], lv: new Map(), sv: new Map(), apr: [], reg: [], near: [], tor: [], camiones: [], heli: null, walkers: [], aves: [], pk: [], nShown: 0, nNext: 0, dinero: null, sonT: 0, on: true });
   const col = (h) => new T.Color(h);
 

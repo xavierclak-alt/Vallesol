@@ -2,7 +2,7 @@
    Lo usan la calle (gente.js/autos.js), los parques (sentir.js) y, por el aspecto, todo el que se dibuje con Gente.fig.
    Aquí viven las reglas; los demás módulos solo preguntan. */
 (function () {
-  const V3 = window.V3, R = Math.random;
+  const V3 = window.V3, R = V3.azar;
   /* W = contexto del momento (se refresca cada cuadro con tick) */
   const W = { h: 12, noche: 0, clima: 0, lluvia: 0, frio: 0, sol: 0, almuerzo: 0, rev: 0 };
   function tick(j) {
