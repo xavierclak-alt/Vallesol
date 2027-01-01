@@ -142,6 +142,9 @@
         for (const b of this._llegadas(q)) {
           const S = (d) => b.s - b.dir * d, o1 = b.o1, o2 = b.o2, y = lf + 0.035, libre = (d) => { const s = S(d); return s > (ch.cutA || 0) + 2 && s < ch.len - (ch.cutB || 0) - 2 && !this.en(ch, s, 3); };
           if (libre(3)) arr(en(S(2.1), o1, y), en(S(2.1), o2, y), en(S(2.7), o2, y), en(S(2.7), o1, y), bla);
+          { const Lq = (q.b - q.a) / 2, e = 0.22; /* cuadro amarillo: no detenerse sobre la vía (mitad que corresponde a este sentido) */
+            for (const o of [o1, o2]) arr(en(S(0), o - e * Math.sign(o) * 0.5, y), en(S(0), o + e * Math.sign(o) * 0.5, y), en(S(-Lq), o + e * Math.sign(o) * 0.5, y), en(S(-Lq), o - e * Math.sign(o) * 0.5, y), ama);
+            for (let k = 0; k < 4; k++) { const d0 = -Lq * k / 4, d1 = d0 - Lq / 4; arr(en(S(d0), o1, y), en(S(d0), o1 + (o2 - o1) * 0.08, y), en(S(d1), o2 + (o1 - o2) * 0.08, y), en(S(d1), o2, y), ama); } }
           for (const c of b.carr) if (libre(21)) { const w = 1.15, z = (d0, l0, d1, l1) => { for (let k = 0; k < 5; k++) { const f = k / 5, g = (k + 1) / 5, da = d0 + (d1 - d0) * f, db = d0 + (d1 - d0) * g, la = c + l0 + (l1 - l0) * f, lb = c + l0 + (l1 - l0) * g; arr(en(S(da), la - 0.17, y), en(S(da), la + 0.17, y), en(S(db), lb + 0.17, y), en(S(db), lb - 0.17, y), bla); } }; z(13, -w, 19, w); z(13, w, 19, -w); }
           const pq = en(S(1.1), b.op, lf + (av ? 0.18 : 0)), rd = samp(ch, S(1.1)), dx = -rd.tx * b.dir, dz = -rd.tz * b.dir, vx = -rd.tz, vz = rd.tx, x = pq[0], z = pq[2], Y = pq[1]; /* (dx,dz) mira al que llega */
           caja(mb, x, z, Y - 0.4, Y + 0.25, dx, dz, 0.32, 0.32, V3.tint('concreto', -0.05)); caja(mb, x, z, Y, Y + 3.9, dx, dz, 0.075, 0.075, met); caja(mb, x - dx * 0.1, z - dz * 0.1, Y + 0.7, Y + 1.35, dx, dz, 0.24, 0.2, negro);

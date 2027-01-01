@@ -242,6 +242,7 @@
       const pts = l._pts, tipo = l.tipo || 'bus'; let len = 0; const sp = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); sp.push(len); }
       l.pts = pts; l.sp = sp; l.len = len; l.sParadas = l.paradas.map((q) => { const qx = q.est && q.est.sx != null ? q.est.sx : q.x, qz = q.est && q.est.sz != null ? q.est.sz : q.z; let b = 0, bd = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p.x - qx, p.z - qz); if (d < bd) { bd = d; b = i; } }); return sp[b]; });
       if (l.rm) { this.g.remove(l.rm); l.rm.geometry.dispose(); l.rm = null; }
+      if (tipo === 'tren' || tipo === 'carga') l.sParadas = l.paradas.map((q, k) => { const qx = q.est && q.est.sx != null ? q.est.sx : q.x, qz = q.est && q.est.sz != null ? q.est.sz : q.z; let bs = l.sParadas[k], bd = 1e9; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], c = pts[i], dx = c.x - a.x, dz = c.z - a.z, L2 = dx * dx + dz * dz || 1, u = Math.max(0, Math.min(1, ((qx - a.x) * dx + (qz - a.z) * dz) / L2)), d = Math.hypot(a.x + dx * u - qx, a.z + dz * u - qz); if (d < bd) { bd = d; bs = sp[i - 1] + (sp[i] - sp[i - 1]) * u; } } return bs; }); /* el andén queda en el punto más cercano de la vía, no en el vértice más cercano */
       const viejos = tipo === 'bus' ? (l.buses || []).map((b) => { const v = { e: b.e, k: b.k, wait: b.wait, lle: b.lle }; b.e = null; return v; }) : []; /* los autobuses que ya circulan siguen su recorrido */
       this._quitaVeh(l);
       if (tipo === 'metro') { l.tun = V3.Estaciones.tunel(this.j, pts, l.c); if (l.tun) this.gSub.add(l.tun); l.paradas.forEach((q, k) => { const i = Math.max(1, Math.min(pts.length - 1, pts.findIndex((p) => p === pts[0]) + 0)); let bi = 0, bd = 1e9; const qx = q.est && q.est.sx != null ? q.est.sx : q.x, qz = q.est && q.est.sz != null ? q.est.sz : q.z; pts.forEach((p, ii) => { const d = Math.hypot(p.x - qx, p.z - qz); if (d < bd) { bd = d; bi = ii; } }); const a = pts[Math.max(0, bi - 1)], b = pts[Math.min(pts.length - 1, bi + 1)]; V3.Estaciones.orientar(q, b.x - a.x, b.z - a.z, this.j); });
@@ -266,6 +267,12 @@
         if (b.off) { b.fr = b.ln[0] / 2; b.ba = b.off[b.off.length - 1] + b.ln[b.ln.length - 1] / 2; } else if (tipo === 'metro') b.fr = b.ba = 28;
         l.buses.push(b); if (b.fr && !i) { const e = b.ba - 10, cab = Math.max(1, this._zonaCruce(l) ? Math.floor((len - e) / (b.fr + b.ba + 15)) : 1); nt = Math.min(nb, cab); } if (b.fr) b.s = b.off ? b.off[b.off.length - 1] + i * (len - b.off[b.off.length - 1]) / nt : len * i / nt;
       }
+      if (tipo === 'tren' || tipo === 'carga') this._largoAnden(l);
+    }
+    /* el andén mide lo que el tren más largo que lo usa (más 6 m por punta); si crece, se reconstruye */
+    _largoAnden(l) {
+      let m = 0; for (const b of l.buses) if (b.ba) m = Math.max(m, b.fr + b.ba); const hl = Math.ceil(m / 2 + 6); if (!hl) return;
+      for (const q of l.paradas) { if ((q.hl || (l.tipo === 'carga' ? 52 : 46)) >= hl) continue; q.hl = hl; V3.Estaciones.quitar(this.j, q); this._parada(l, q); }
     }
     /* ---------- vistas: normal, de transporte (rutas y marcadores) y subterránea (túneles, estaciones y trenes del metro) ---------- */
     vistaActual() { return this.vista || (this.j.tool && this.j.tool.k === 'bus' ? 'transporte' : null); }
@@ -333,8 +340,15 @@
       me.position.set(x, y, z); const iv = me.userData.inv; me.rotation.y = iv ? ry + Math.PI : ry; me.rotation.x = -Math.atan2(q.y - p.y, Math.max(1, h)) * (tipo === 'ferry' ? 0 : iv ? -1 : 1);
     }
     /* señales: un tren se detiene detrás de otro que va por su vía, y no entra al desvío mientras la terminal esté ocupada */
+    /* bloques de señal de 300 m medidos desde el principio de la línea: el tren frena ante la señal (22 m antes) si el bloque siguiente está ocupado por otro tren que va en su mismo sentido */
+    bloqueOcupado(l, b, o) {
+      const K = 300, kb = Math.floor(b.s / K), ko = Math.floor(o.s / K);
+      if (b.dir > 0) { if (o.s <= b.s || ko <= kb) return false; const B = (kb + 1) * K; return B - b.s < 22 && B - b.s > -2; }
+      if (o.s >= b.s || ko >= kb) return false; const B = kb * K; return b.s - B < 22 && b.s - B > -2 && B > 0;
+    }
     _espera(l, b) {
       if (this.j.trenPaso && l.tipo !== 'metro' && this.j.trenPaso.bloquea(b)) return true; const Z = this._zonaCruce(l), fin = (o) => (b.dir > 0 ? l.len - o.s : o.s), d = fin(b); for (const o of l.buses) { if (o === b) continue; const e = fin(o);
+        if (o.dir === b.dir && (l.tipo === 'tren' || l.tipo === 'carga') && this.bloqueOcupado(l, b, o)) return true; /* señales de bloque: no entra al tramo (300 m) si delante hay otro tren */
         if (o.dir === b.dir) { if (e < d && d - e - o.ba - b.fr < 8) return true; if (!Z || e >= d || e >= Z[1] + o.fr) continue; } else if (!Z || e - o.ba >= Z[1]) continue;
         if (d >= Z[1] + b.fr && d < Z[1] + b.fr + 12) return true; } return false;
     }
@@ -382,7 +396,7 @@
           else {
             b.esp = 0; const prev = b.s; b.s += b.dir * V * dt; const fin = b.dir > 0 ? b.s >= s1 : b.s <= s0;
             if (fin) { b.s = b.dir > 0 ? s1 : s0; b.wait = EL ? espera : 5; if (tipo === 'tele') b.gi = 0; else { b.dir = -b.dir; if (tr) this._invierte(l, b); } }
-            else for (let ki = 0; ki < l.sParadas.length; ki++) { const sp = l.sParadas[ki]; if ((prev - sp) * (b.s - sp) <= 0 && prev !== b.s) { b.wait = (l.paradas[ki] && l.paradas[ki].espera) || espera; break; } }
+            else for (let ki = 0; ki < l.sParadas.length; ki++) { const sp = l.sParadas[ki] + (tr && b.ba ? b.dir * (b.ba - b.fr) / 2 : 0); /* el tren se detiene con su centro frente al andén, no con la locomotora */ if ((prev - sp) * (b.s - sp) <= 0 && prev !== b.s) { b.wait = (l.paradas[ki] && l.paradas[ki].espera) || espera; break; } }
           }
           (b.cars || [b.mesh]).forEach((me, k) => this._coloca(l, b, me, k, tipo, dt));
           if (tipo === 'ferry') b.mesh.position.y += Math.sin(l.id + b.s * 0.09 + (this._tf = (this._tf || 0) + dt * 0.2)) * 0.12;

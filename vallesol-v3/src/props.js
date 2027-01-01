@@ -17,6 +17,13 @@
     tobogan: { n: 'Tobogán', col: { a: P.c_d9b23c, b: P.c_2a5fa8 } },
     /* farolas de otros estilos: se arman con piezas simples, pero viven aquí y se piden igual */
     /* mobiliario urbano y de parque hecho por código con medidas reales (no hay modelo CC0 bueno) */
+    /* campamento de gente sin hogar: tiendas de campaña, lona, colchón, carrito de supermercado y barril con fuego (medidas reales aproximadas) */
+    tienda_a: { n: 'Tienda de campaña (carpa)', col: { a: P.c_c9793a, b: P.c_363c44 }, fn: () => tiendaA() },
+    tienda_domo: { n: 'Tienda de campaña (domo)', col: { a: P.c_3f7fa6, b: P.c_363c44 }, fn: () => tiendaDomo() },
+    lona: { n: 'Lona entre palos', col: { a: P.c_2f62b8, b: P.c_5c4a36 }, fn: () => lona() },
+    colchon: { n: 'Colchón y manta', col: { a: P.c_c9c5ba, b: P.c_8a4a3a }, fn: () => colchon() },
+    carrito: { n: 'Carrito con bolsas', col: { a: P.c_8a8f94, b: P.c_d9b23c }, fn: () => carrito() },
+    barril_fuego: { n: 'Barril con fuego', col: { a: P.c_5c4a36, c: P.c_ff8a2a }, fn: () => barrilFuego() },
     hidrante: { n: 'Hidrante', col: { a: P.c_b8392e, b: P.c_8a8f94 }, fn: () => hidrante() },
     buzon: { n: 'Buzón', col: { a: P.c_2f62b8, b: P.c_363c44 }, fn: () => buzon() },
     bolardo: { n: 'Bolardo', col: { a: P.c_8a8f94, b: P.c_e9e7df }, fn: () => bolardo() },
@@ -133,6 +140,7 @@
     } },
     farola_brazo: { n: 'Farola de brazo', col: { a: P.c_3b4046, c: P.c_fff0b0 }, fn: () => farolaBrazo(7.2, 1.7, 0.1, 0.42) },
     farola_led: { n: 'Farola LED', col: { a: P.c_4a5058, c: P.c_f6e8b8 }, fn: () => farolaBrazo(8, 1.5, 0.09, 0.85) },
+    poste_catenaria: { n: 'Poste de catenaria', col: { a: P.c_8a8f94 }, fn: () => posteCatenaria() },
     farola_poste: { n: 'Poste con luz', col: { a: P.c_8a8f94, c: P.c_fff0b0 }, fn: () => farolaPoste() },
   };
 
@@ -200,9 +208,37 @@
     for (const u of [-0.85, 0.85]) { B.push([new T.BoxGeometry(0.07, 0.95, 0.07), u, 0.475, -0.3, 0.42], [new T.BoxGeometry(0.07, 0.95, 0.07), u, 0.475, 0.3, -0.42], caja(0.06, 0.06, 2.0, u, 0.43, 0), caja(0.06, 0.06, 1.0, u, 0.71, 0)); }
     B.push(caja(1.7, 0.05, 0.05, 0, 0.3, 0)); return { a: ensamblar(A), b: ensamblar(B) };
   }
+  /* geometría a partir de triángulos [[x,y,z]*3]; con dos=true se añade la cara de atrás (telas) */
+  const tris = (T3, dos) => { const P = []; for (const t of T3) { P.push(...t[0], ...t[1], ...t[2]); if (dos) P.push(...t[0], ...t[2], ...t[1]); } const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(new Float32Array(P), 3)); return g; };
+  const quadT = (a, b, c, d) => [[a, b, c], [a, c, d]];
+  /* carpa en A (tipo canadiense): 2,0 m de ancho, 1,35 m de alto, 2,3 m de largo; dos faldones, dos hastiales y la entrada en el hastial delantero (+Z) */
+  function tiendaA() {
+    const w = 1.0, h = 1.35, L = 1.15, A = [[-w, 0, -L], [w, 0, -L], [0, h, -L]], B = [[-w, 0, L], [w, 0, L], [0, h, L]];
+    const T3 = [...quadT(A[0], B[0], B[2], A[2]), ...quadT(B[1], A[1], A[2], B[2]), [A[1], A[0], A[2]], [B[0], B[1], B[2]]];
+    return { a: ensamblar([[tris(T3, true), 0, 0, 0]]), b: ensamblar([[tris([[[-0.32, 0.02, L + 0.012], [0.32, 0.02, L + 0.012], [0.0, 1.02, L + 0.012]]], true), 0, 0, 0], caja(0.04, 1.42, 0.04, 0, 0, L + 0.32), caja(0.04, 1.42, 0.04, 0, 0, -L - 0.32), caja(0.04, 0.04, 2.9, 0, 1.38, 0), cil(0.02, 0.3, -1.25, 0, L, 4), cil(0.02, 0.3, 1.25, 0, L, 4)]) };
+  }
+  /* domo de 2 personas: 2,1 m de diámetro, 1,2 m de alto (elipsoide bajo), dos varillas cruzadas y puerta en forma de D al frente */
+  function tiendaDomo() {
+    const dom = new T.SphereGeometry(1.0, 14, 7, 0, 6.2832, 0, 1.5708); const p = dom.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * 1.05, p.getY(i) * 1.18, p.getZ(i) * 1.05); dom.computeVertexNormals();
+    const arc = (ang) => { const P = []; for (let i = 0; i <= 10; i++) { const t = -Math.PI / 2 + Math.PI * i / 10, r = 1.07; P.push([Math.cos(ang) * Math.sin(t) * r, Math.cos(t) * 1.2, Math.sin(ang) * Math.sin(t) * r]); } return GEO.tubo(P, 0.022, 4); };
+    return { a: ensamblar([[dom, 0, 0, 0]]), b: ensamblar([[arc(0), 0, 0, 0], [arc(Math.PI / 2), 0, 0, 0], [tris([[[-0.36, 0.02, 0.98], [0.36, 0.02, 0.98], [0.3, 0.7, 0.84]], [[-0.36, 0.02, 0.98], [0.3, 0.7, 0.84], [-0.3, 0.7, 0.84]]], true), 0, 0, 0]]) };
+  }
+  /* lona azul (2,4 × 2,4 m) tensada entre dos palos traseros de 1,9 m y estacas delanteras a 0,6 m: caída para la lluvia, abierta por delante */
+  function lona() {
+    const w = 1.2, a0 = [-w, 1.9, -1.1], a1 = [w, 1.9, -1.1], b1 = [w, 0.6, 1.1], b0 = [-w, 0.6, 1.1];
+    return { a: ensamblar([[tris(quadT(a0, a1, b1, b0), true), 0, 0, 0]]), b: ensamblar([cil(0.04, 1.95, -w, 0, -1.1, 5), cil(0.04, 1.95, w, 0, -1.1, 5), cil(0.03, 0.62, -w, 0, 1.1, 5), cil(0.03, 0.62, w, 0, 1.1, 5), caja(2.3, 0.04, 0.04, 0, 1.82, -1.08)]) };
+  }
+  /* colchón de 0,9 × 1,9 m con manta doblada y almohada */
+  function colchon() { return { a: ensamblar([caja(0.9, 0.16, 1.9, 0, 0, 0), caja(0.5, 0.1, 0.3, 0, 0.16, -0.7)]), b: ensamblar([caja(0.92, 0.07, 1.0, 0, 0.16, 0.35)]) }; }
+  /* carrito de supermercado: 0,55 × 1,0 m, cesta de alambre (se ve como cuadros) cargado de bolsas */
+  function carrito() { const L = []; for (const x of [-0.27, 0.27]) for (const z of [-0.42, 0.42]) L.push(cil(0.035, 0.09, x, 0, z, 6)); L.push(caja(0.56, 0.04, 0.9, 0, 0.1, 0), caja(0.04, 0.5, 0.9, -0.27, 0.14, 0), caja(0.04, 0.5, 0.9, 0.27, 0.14, 0), caja(0.56, 0.5, 0.04, 0, 0.14, 0.44), caja(0.5, 0.05, 0.04, 0, 0.93, -0.48), caja(0.04, 0.5, 0.04, -0.24, 0.5, -0.48), caja(0.04, 0.5, 0.04, 0.24, 0.5, -0.48)); return { a: ensamblar(L), b: ensamblar([caja(0.42, 0.4, 0.36, -0.05, 0.3, 0.05), caja(0.3, 0.3, 0.3, 0.08, 0.55, -0.1)]) }; }
+  /* barril metálico de 200 L (0,58 m de diámetro, 0,88 m) con fuego que brilla de noche */
+  function barrilFuego() { return { a: ensamblar([[new T.CylinderGeometry(0.29, 0.29, 0.88, 12), 0, 0.44, 0], [new T.CylinderGeometry(0.3, 0.3, 0.05, 12), 0, 0.3, 0], [new T.CylinderGeometry(0.3, 0.3, 0.05, 12), 0, 0.6, 0]]), c: ensamblar([[new T.ConeGeometry(0.17, 0.4, 6), 0, 1.05, 0]]) }; }
   function barras() { const L = []; for (const x of [-0.9, 0.9]) L.push(cil(0.05, 2.35, x, 0, 0, 6)); return { a: ensamblar(L), b: ensamblar([caja(1.9, 0.07, 0.07, 0, 2.3, 0), caja(1.9, 0.07, 0.07, 0, 1.9, 0)]) }; }
   function paralelas() { const L = []; for (const z of [-0.3, 0.3]) for (const x of [-1.6, 1.6]) L.push(cil(0.05, 1.05, x, 0, z, 6)); return { a: ensamblar(L), b: ensamblar([caja(3.3, 0.06, 0.06, 0, 1.05, -0.3), caja(3.3, 0.06, 0.06, 0, 1.05, 0.3)]) }; }
   function banos() { return { a: ensamblar([caja(5.4, 2.6, 3.4, 0, 0, 0)]), b: ensamblar([caja(5.6, 0.2, 3.6, 0, 2.6, 0), caja(1.6, 0.04, 0.9, 0, 1.2, 1.72)]), c: ensamblar([caja(0.9, 2.0, 0.06, -1.5, 0, 1.72), caja(0.9, 2.0, 0.06, 1.5, 0, 1.72)]) }; }
+  /* poste de catenaria de tren: 7,4 m con ménsula de 2,6 m hacia la vía (+Z) */
+  function posteCatenaria() { return { a: ensamblar([cil(0.13, 7.4, 0, 0, 0, 4), caja(0.1, 0.1, 2.6, 0, 6.6, 1.3), caja(0.08, 0.08, 1.3, 0, 7.0, 0.65)]) }; }
   function farolaPoste() { return { a: ensamblar([cil(0.14, 9.4, 0, 0, 0, 8), caja(0.1, 0.1, 1.7, 0, 8.9, 0.85), caja(0.1, 0.1, 1.7, 0, 8.1, 0.85), caja(0.3, 0.5, 0.2, 0, 6.8, 0.2)]), c: ensamblar([caja(0.5, 0.14, 0.3, 0, 8.7, 1.6)]) }; }
 
 

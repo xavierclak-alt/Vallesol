@@ -36,10 +36,10 @@
     felicidad(add) { const r = this.res; if (!r) return; if (!r.fuera) add('Correo', r.propio ? V3.clamp(1.5 - (r.dias - 0.6) * 0.9, -3, 1.5) : -1.5); if (!r.netF) add('Internet', r.red ? V3.clamp((r.net - 0.4) * 6, -2.4, 3.6) : -2.5); },
     /* las oficinas de alta densidad buscan ciudades conectadas */
     dem(z, i) { const r = this.res; return r && r.red && z === 2 ? r.net * (i === 2 ? 0.08 : 0.03) : 0; },
-    problemas() {
+    problemas(j) {
       const r = this.res, P = []; if (!r) return P;
       if (!r.fuera && r.dias > 4 && r.peor) P.push({ ic: '📮', t: r.propio ? 'El correo tarda ' + Math.round(r.dias) + ' días: faltan carteros en algún barrio' : 'La ciudad no tiene oficina de correos', x: r.peor.cx, z: r.peor.cz, g: 1 });
-      if (!r.netF && r.net < 0.3) P.push({ ic: '📡', t: r.red ? 'Media ciudad está sin internet' : 'La ciudad no tiene internet', g: 1 }); return P;
+      if (!r.netF && r.net < 0.3 && (V3.Desbloqueo.ok(j, 'c_antena') || V3.Desbloqueo.ok(j, 'c_fibra'))) P.push({ ic: '📡', t: r.red ? 'Media ciudad está sin internet' : 'La ciudad no tiene internet', g: 1 }); return P;
     },
     filas(it, fila) { const r = this.res; if (!r) return ''; return it.def.cob === 'cor' ? fila('Correo de la ciudad', F(r.dia) + ' cartas y paquetes al día') + fila('Tarda en llegar', r.dias < 0.95 ? 'menos de un día' : (Math.round(r.dias * 10) / 10).toLocaleString('es') + ' días') + (it.id === 'c_correo' && this._centro ? fila('Centro de clasificación', '+50 % de capacidad') : '') : fila('Usuarios', F(r.usu) + ' de ' + F(r.gente)); },
     /* barrios con peor servicio de una clase: 'cor' o 'net' */

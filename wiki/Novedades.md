@@ -19,6 +19,19 @@ Todas las imágenes son capturas del propio juego.
 - Hay parejas y adultos con niños que caminan juntos, cruzan la calle juntos y entran juntos al mismo edificio.
 - Todo esto sale de un solo módulo (`agenda.js`) que usan la calle y los parques, para que decidan con las mismas reglas.
 
+## 31 de diciembre de 2026 · Ver qué piensa el tráfico
+- Toca un auto con Inspeccionar y se dibuja su ruta restante en morado hasta su destino.
+- Tecla **N**: un punto sobre cada auto, verde si fluye, amarillo si frena o cede, rojo si lleva más de 20 s parado.
+- Al trazar una calle, la etiqueta ahora muestra también la pendiente en %.
+- La ficha de un auto dice por qué va despacio (tren, peatón, semáforo, choque o el auto de adelante).
+- Pasos a nivel: cuadro amarillo pintado sobre la vía, donde ningún auto debe detenerse.
+- Los negocios tienen caja propia (ficha: «Gana / Pierde Ⓥ al mes»); si pierden 4 revisiones seguidas cierran y quedan abandonados hasta que vuelva la demanda.
+- Gente sin hogar: si faltan empleos, parte de la población se queda sin casa. Sale un aviso y baja la felicidad (aparece en sus causas).
+- Vías de tren con postes y cables de catenaria a lo largo de la línea.
+- Flechas de carril pintadas antes de cada cruce en las calles de varios carriles por sentido: todos siguen de frente; el carril del bordillo también dobla a la derecha y el de la mediana a la izquierda.
+- Trenes con señales de bloque: la vía se parte en tramos de 300 m y cada señal (verde o roja, a cada lado de la vía) impide entrar a un tramo donde ya hay otro tren.
+- Campamentos de gente sin hogar: tiendas de campaña (carpa y domo), lonas, colchones, carritos de supermercado y barriles con fuego. Aparecen en los bordes de los parques y bajo puentes y elevados; una tienda por cada 5 personas sin hogar.
+
 ## 30 dic
 - Peatones: llegan y salen de las estaciones de tren por el camino exterior; la ficha muestra el tiempo a pie y avisa si no hay acceso.
 - Parques: la gente se sienta en bancas y mesas, mira las fuentes y los niños juegan en la zona infantil. En la calle, algunos peatones se sientan en las bancas (con pose sentada real) y su perro se sienta al lado. Los animales ahora son modelos reales (CC0, Quaternius): vacas, ovejas, cerdos y caballos caminan y pastan en el corral de las granjas, y cada granja puede tener un perro y un gato; el perro del paseante es un pug que se echa junto a la banca.
@@ -217,3 +230,15 @@ El juego deja los estilos genéricos («asiático», «latinoamericano») y pasa
 - Al manejar, el auto podía arrancar en sentido contrario.
 
 La app de Android se actualiza sola al abrirla con internet.
+
+## La ciudad pide solo lo que ya tienes
+- Las necesidades de los vecinos, los consejeros y los avisos solo nombran lo que tienes desbloqueado por hitos (por ejemplo, no piden cultura ni internet hasta que puedas construirlos). En juego libre y modo dios piden todo a la vez.
+- Los premios de los hitos ya no son clínicas ni escuelas: son negocios privados que pagan la obra (cafetería, súper, hotel…) o adornos (plazas, jardines, monumentos).
+
+## Trenes y andenes
+- El tren se detiene con su centro frente al andén (antes paraba con la locomotora en el andén y el resto del tren quedaba fuera).
+- El andén de tren y el de carga miden lo que el tren más largo que pasa por ellos, más un margen.
+
+## Revisión de piezas comunes
+- La gente sin hogar ahora son peatones de `gente.js` sentados junto al barril (registro de usos `fogata` en `usos.js`), con humo; los colores salen de `V3.PAL`.
+- Los postes de la catenaria son el prop común `poste_catenaria` (`props.js`), y la tecla N del estado del tráfico se atiende en `main.js` con las demás vistas.

@@ -445,6 +445,8 @@
       if (w) { lu /= w; ag /= w; al /= w; bu /= w; va /= w; } else { lu = ag = al = 1; bu = 0; va = 0.45; }
       add('Energía', (lu - 0.85) * 40); add('Agua', (ag - 0.85) * 30); add('Alcantarillado', (al - 0.85) * 10);
       for (const [k, n, f] of [['pol', 'Policía', 12], ['bom', 'Bomberos', 8], ['sal', 'Salud', 20], ['edu', 'Educación', 10], ['par', 'Parques', 10], ['cul', 'Cultura', 8], ['gob', 'Gobierno', 6]]) add(n, r.cob[k] != null ? (r.cob[k] / 100 - 0.5) * f : (pop > 150 ? -f / 2 : 0));
+      { const sm = this.j.sim, paro = pop > 150 ? Math.min(1, Math.max(0, 1 - (sm.empleos || 0) / (pop * 0.45))) : 0, sin = pop > 150 ? Math.round(pop * Math.min(0.06, Math.max(0, (paro - 0.25) * 0.2))) : 0; /* sin trabajo y sin dinero para el alquiler: quedan sin hogar y duermen en los parques */
+        if (sm.sinHogar !== sin && sin > pop * 0.01 && !(sm.sinHogar > pop * 0.01) && this.j.aviso) this.j.aviso('Hay ' + sin + ' personas sin hogar: faltan empleos'); sm.sinHogar = sin; if (sin) add('Gente sin hogar (' + sin + ')', -Math.min(8, sin / pop * 130)); }
       const tf = this.j.transporte && this.j.transporte.flujo; if (tf) add('Tráfico', -Math.min(15, Math.max(0, tf.max - 0.8) * 15));
       const T = this.j.sim.impuestos[1]; { const fo = V3.Ord.fel(this.j.sim); if (fo) add('Leyes', fo); } add('Impuestos', -((T[0] + T[1] + T[2]) / 3 - 9) * 1.5);
       const t = this.tarifas || { en: 100, ag: 100, ba: 100, pk: 100 }; add('Tarifas', -((t.en + t.ag + t.ba + t.pk) / 4 - 100) / 100 * 12);

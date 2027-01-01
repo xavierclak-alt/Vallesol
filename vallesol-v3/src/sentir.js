@@ -26,6 +26,7 @@
     q.acaba(J.cam.position);
   }
   const humo = (x, y, z, c, r, v, op) => emit({ x, y, z, vx: 1.2 + R() * 0.8, vy: (v || 1.6) + R() * 0.6, vz: 0.5 * (R() - 0.5), l: 4.5 + R() * 3, r0: r || 0.5, r1: (r || 0.5) * 4.5, c: c || V3.PAL.c_dadada, drag: 0.1, g: 0, op });
+  S.humo = humo;
   const polvo = (x, y, z, n, f) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, v = (f || 1) * (1.5 + R() * 3); emit({ x, y, z, vx: Math.cos(a) * v, vy: 0.6 + R() * 1.6, vz: Math.sin(a) * v, l: 1.2 + R() * 1.4, r0: 0.8, r1: 3.4 + R() * 2, c: V3.PAL.c_cdbfa8, drag: 1.6, g: 0, op: 0.55 }); } };
   const chispa = (x, y, z, n, c) => { for (let i = 0; i < n; i++) { const a = R() * 6.283, v = 2 + R() * 4; emit({ x, y, z, vx: Math.cos(a) * v, vy: 2 + R() * 4, vz: Math.sin(a) * v, l: 0.35 + R() * 0.3, r0: 0.18, r1: 0.05, c: c || V3.PAL.c_ffd060, g: 14, add: true }); } };
 

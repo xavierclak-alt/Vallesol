@@ -6,6 +6,7 @@
   /* e = nombre del elemento; k = acción; para = quién (nino/adulto/todos); t = [mínimo, extra] de segundos que se queda */
   const REGISTRO = {
     banca: { k: 'sent', para: 'adulto', t: [6, 14] }, mesa: { k: 'sent', para: 'adulto', t: [8, 16], lados: 1.5 },
+    fogata: { k: 'sent', para: 'todos', t: [30, 60], lados: 1.7 }, /* campamentos (sinhogar.js): se sientan junto al barril con fuego */
     fuente: { k: 'mira', para: 'todos', t: [3, 6], dv: 4.5 },
     infantil: { k: 'jugar', para: 'nino', t: [6, 12], sal: [4, 3] }, baloncesto: { k: 'jugar', para: 'nino', t: [6, 12], sal: [4, 3] },
     futbol: { k: 'jugar', para: 'nino', t: [6, 12], sal: [4, 3] }, patinaje: { k: 'jugar', para: 'nino', t: [6, 12], sal: [4, 3] },

@@ -97,9 +97,13 @@
       for (let n = 0; n < 3; n++) { const l = ls[(Math.random() * ls.length) | 0]; if (!l || l.vivo == null || !ed.lotes.has(l.id) || (l.estado !== 'listo' && l.estado !== 'abandonado')) continue;
         l.chequeos = (l.chequeos || 0) + 1;
         if (l.estado === 'listo') {
-          if (l.vivo < 0.15 && this.pop > 100) { l.malo = (l.malo || 0) + 1; if (l.malo >= 4) { l.estado = 'abandonado'; l.info._pop = l.info.pop; l.info._emp = l.info.emp; l.info.pop = 0; l.info.emp = 0; l.aband = 0; } } else if (l.vivo >= 0.3) l.malo = 0;
+          if (l.info.zona >= 2 && !l.info.especial && l.info.emp > 0 && this.pop > 100) { /* negocio con caja propia: gana si hay demanda de su tipo, pierde si no; 4 revisiones seguidas en rojo y cierra */
+            const d = Math.max(-1, Math.min(1, ((this.demanda[l.info.zona] || [])[(l.info.dens || 1) - 1]) || 0)); l.gan = Math.round(l.info.emp * (60 * d + 12));
+            if (l.gan < 0) { l.rojo = (l.rojo || 0) + 1; if (l.rojo >= 4) { l.estado = 'abandonado'; l.info._pop = l.info.pop; l.info._emp = l.info.emp; l.info.pop = 0; l.info.emp = 0; l.aband = 0; l.quiebra = 1; this.quiebras = (this.quiebras || 0) + 1; if (this.j.aviso && this.quiebras % 3 === 1) this.j.aviso('Un negocio cerró por falta de clientes'); } } else l.rojo = 0;
+          }
+          if (l.estado === 'listo' && l.vivo < 0.15 && this.pop > 100) { l.malo = (l.malo || 0) + 1; if (l.malo >= 4) { l.estado = 'abandonado'; l.info._pop = l.info.pop; l.info._emp = l.info.emp; l.info.pop = 0; l.info.emp = 0; l.aband = 0; } } else if (l.vivo >= 0.3) l.malo = 0;
           if (l.estado === 'listo' && l.vivo - (l.v0 == null ? l.vivo : l.v0) > (l.mov == null ? 0.2 : Math.max(0.12, Math.min(0.28, 0.28 - 0.2 * l.mov))) && /* con buena movilidad social el barrio mejora antes */ l.chequeos >= 6 && this._mej > 8 && (this.demanda[l.info.zona] || [])[(l.info.dens || 1) - 1] > 0.1 && !l.info.especial) { this._mej = 0; if (V3.Sentir) V3.Sentir.mejora(l); for (const p of l.parcelas) p.espera = this.fecha + 20; const mut = l.info.mezcla ? this._mutarMezcla(l) : null; ed.demoler(l); if (mut) this._aplicarMezcla(l, mut); this.mejoras = (this.mejoras || 0) + 1; }
-        } else { l.aband++; if (l.vivo >= 0.3) { l.estado = 'listo'; l.info.pop = l.info._pop || 0; l.info.emp = l.info._emp || 0; l.malo = 0; } else if (l.aband >= 6) { for (const p of l.parcelas) p.espera = this.fecha + 90; ed.demoler(l); this.demolidos = (this.demolidos || 0) + 1; } }
+        } else { l.aband++; if (l.quiebra && ((this.demanda[l.info.zona] || [])[(l.info.dens || 1) - 1] || 0) > 0.15) l.quiebra = 0; if (l.vivo >= 0.3 && !l.quiebra) { l.estado = 'listo'; l.info.pop = l.info._pop || 0; l.info.emp = l.info._emp || 0; l.malo = 0; } else if (l.aband >= 6) { for (const p of l.parcelas) p.espera = this.fecha + 90; ed.demoler(l); this.demolidos = (this.demolidos || 0) + 1; } }
       }
     }
     _totales() {
