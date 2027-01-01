@@ -11,6 +11,7 @@
   const DIST = [
     { id: 'nuestra', n: 'Nuestra', d: 'Barra de iconos abajo, tira de tarjetas encima', c: ['#1f2934', '#2a3642', '#ffc83d'] },
     { id: 'clasica', n: 'Clásica', d: 'Estilo SimCity: barra clara arriba, iconos redondos abajo', c: ['#f4f7f9', '#e3eaf0', '#2f8fd0'] },
+    { id: 'moderna', n: 'Moderna', d: 'Estilo Cities: Skylines 2: barra de datos arriba, herramientas a la izquierda', c: ['#1d2430', '#2b3442', '#3cb6e8'] },
     { id: 'newgen', n: 'New generation', d: 'Estilo Citystate: vidrio, columna fina a la izquierda', c: ['#12161b', '#2a323b', '#e8b33c'] }
   ], CLAVE2 = 'vallesol_distribucion';
   V3.Diseno = {
@@ -20,7 +21,7 @@
     get id() { return document.body.dataset.ui || 'noche'; },
     get nombre() { return LISTA.find((q) => q.id === this.id).n; },
     /* con las herramientas en columna lo de la izquierda no empuja los avisos hacia arriba */
-    get columna() { return false; },
+    get columna() { return (this.dist === 'newgen' || this.dist === 'moderna') && ANCHO.matches; },
     pon(id) { if (!LISTA.some((q) => q.id === id)) id = 'noche'; if (id === 'noche') delete document.body.dataset.ui; else document.body.dataset.ui = id; V3.Pref.pon(CLAVE, id); },
     lista(M) {
       const fila = (L, at, act) => L.map((q) => `<button data-${at}="${q.id}" aria-pressed="${q.id === act}"><i>${q.c.map((c) => `<u style="background:${c}"></u>`).join('')}</i><span>${q.n}<small>${q.d}</small></span></button>`).join('');

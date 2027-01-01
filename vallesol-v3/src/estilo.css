@@ -1279,4 +1279,22 @@ body#nx#nx[data-lay=newgen] #fly:not(.op) #flyTit{display:flex!important;min-hei
 body#nx#nx[data-lay=newgen] #nxPil{bottom:12px}body#nx#nx[data-lay=newgen] #nxUndo{bottom:12px;left:12px}
 body#nx#nx[data-lay=newgen] #nxDemC{bottom:12px}
 body#nx#nx[data-lay=newgen] :is(#tablero,#panelGob){left:72px!important}
+/* Moderna: barra de datos ancha arriba, columna de herramientas con nombre a la izquierda y panel sólido pegado */
+body#nx#nx[data-lay=moderna]{--p:#1d2430f2;--p2:#2b3442;--p3:#3a4658;--pz:#121821;--fc:#1d2430;--tx:#f1f5fa;--mu:#aeb9c7;--b:#ffffff1a;--ac:#3cb6e8;--osc:#04202b;--br:10px;--arr:52px}
+body#nx#nx[data-lay=moderna] #hud::before{content:"";position:fixed;left:0;right:0;top:0;height:46px;background:#1d2430f5;box-shadow:0 2px 10px #0006;z-index:11;pointer-events:none}
+body#nx#nx[data-lay=moderna] :is(#nxInfo,#nxTop){top:4px;height:38px;background:none;box-shadow:none;z-index:12}body#nx#nx[data-lay=moderna] #nxInfo{left:10px}body#nx#nx[data-lay=moderna] #nxTop{right:10px}
+body#nx#nx[data-lay=moderna] #nxTop>button,body#nx#nx[data-lay=moderna] #nxRel{background:var(--p2)!important;box-shadow:none!important}
+body#nx#nx[data-lay=moderna] #riel{left:8px!important;top:56px!important;bottom:auto!important;translate:none!important;width:66px!important;height:auto!important;max-height:calc(100vh - 70px)!important;flex-direction:column!important;border-radius:12px;padding:4px 3px;gap:1px;overflow:hidden auto}
+body#nx#nx[data-lay=moderna] #riel .cir{flex:0 0 auto;min-height:54px;padding:2px 0;border-radius:9px;justify-content:flex-start}
+body#nx#nx[data-lay=moderna] #riel .cir .ci,body#nx#nx[data-lay=moderna] #riel .cir .ci svg{width:40px;height:30px;line-height:30px}body#nx#nx[data-lay=moderna] #riel .cir .cn{font-size:11px;margin:0}
+body#nx#nx[data-lay=moderna] #fly{left:80px!important;top:56px!important;bottom:auto!important;translate:none!important;width:300px!important;max-height:calc(100vh - 68px)!important;display:flex;flex-direction:column;border-radius:12px!important}
+body#nx#nx[data-lay=moderna] #fly #nivel3{display:grid;grid-template-columns:repeat(3,1fr);overflow:hidden auto;-webkit-mask:none!important;mask:none!important;flex:0 1 auto;min-height:0}
+body#nx#nx[data-lay=moderna] #fly #nivel3 .tile.card{width:auto;flex:none}body#nx#nx[data-lay=moderna] #fly #nivel2{flex-wrap:wrap;overflow:visible;margin:0 0 6px!important}
+body#nx#nx[data-lay=moderna] #fly:not(.op) #flyTit{display:flex!important;min-height:28px;margin:0 70px 4px 2px!important;font-size:14px!important}
+body#nx#nx[data-lay=moderna] #nxPil{left:392px;translate:none;bottom:12px;flex-wrap:wrap;max-width:min(480px,100vw - 410px)}body#nx#nx[data-lay=moderna] #nxUndo{left:8px;bottom:8px}
+body#nx#nx[data-lay=moderna] :is(#tablero,#panelGob){left:80px!important;top:52px!important}
+body#nx#nx[data-lay=moderna] :is(#inspector,#consejo,#panelVistas,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu){top:52px!important}
+/* New generation: los ajustes del trazo salen pegados a la columna, junto a la herramienta activa */
+body#nx#nx[data-lay=newgen] #nxPil{left:332px;translate:none;top:auto;bottom:12px;flex-wrap:wrap;max-width:min(480px,100vw - 350px);align-items:stretch}
+body#nx#nx[data-lay=newgen] #nxPil .vO{flex-basis:100%}
 }
