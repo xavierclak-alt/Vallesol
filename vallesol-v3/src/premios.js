@@ -18,7 +18,7 @@
     funda(j) { this.cola = []; this._quita(); this.anuncia({ t: 'Nace ' + j.nombre, x: 'Tu primer premio es el ayuntamiento, gratis. Ponlo junto a una calle: desde ahí se atiende a los vecinos.', id: 'ayuntamiento' }); },
     hito(j, h) {
       const plata = this.dar(j, h.da), D = V3.Desbloqueo, L = []; if (!j.sim.ilimitado) L.push('Ⓥ ' + F(h.premio + plata)); if (D.abre(h.id) && !D.abierto(j)) L.push('Se abren ' + D.resumen(h.id));
-      this.anuncia({ t: h.t, x: L.join(' · '), id: plata ? null : h.da }); if (V3.Audio) V3.Audio.sfx('fin');
+      const priv = !!(def(h.da) && def(h.da).neg); if (priv && !plata) L.push('Una empresa privada quiere abrir ' + def(h.da).n.toLowerCase() + ': paga la obra y da empleos'); this.anuncia({ t: h.t, x: L.join(' · '), id: plata ? null : h.da, priv }); if (V3.Audio) V3.Audio.sfx('fin');
     },
     anuncia(o) { this.cola.push(o); if (!$('premioC')) this._muestra(); },
     _quita() { const e = $('premioC'); if (e) e.remove(); },
@@ -27,7 +27,7 @@
     callar() { this.cola = []; this._quita(); },
     _muestra() {
       const o = this.cola.shift(), j = window.vallesol; if (!o) return; const d = o.id && def(o.id), e = document.createElement('div'); e.id = 'premioC'; e.setAttribute('role', 'status');
-      e.innerHTML = `${d ? '<div class="prI"></div>' : ''}<div class="prT"><h4></h4><p></p>${d ? `<p class="prR">${li('regalo', 18)}<span>Regalo: <b>${d.n}</b></span></p>` : ''}<div class="prB">${d ? '<button class="si">Colocar</button><button class="no">Después</button>' : '<button class="si">Seguir</button>'}</div></div>`;
+      e.innerHTML = `${d ? '<div class="prI"></div>' : ''}<div class="prT"><h4></h4><p></p>${d ? `<p class="prR">${li('regalo', 18)}<span>${o.priv ? 'Inversión privada' : 'Regalo'}: <b>${d.n}</b></span></p>` : ''}<div class="prB">${d ? '<button class="si">Colocar</button><button class="no">Después</button>' : '<button class="si">Seguir</button>'}</div></div>`;
       e.querySelector('h4').textContent = o.t; const p = e.querySelector('p'); if (o.x) p.textContent = o.x; else p.remove(); $('hud').appendChild(e); if (d) this.foto(e.querySelector('.prI'), o.id);
       e.querySelector('.si').onclick = () => { this._sig(); if (d) this.colocar(j, o.id); }; if (d) e.querySelector('.no').onclick = () => { this._sig(); j.aviso('Lo tienes guardado en el botón de regalo, arriba'); };
     },
@@ -42,6 +42,7 @@
     /* ---------- partes del panel ---------- */
     pinta(j) { const L = this.lista(j); return L.length ? `<div class="prL"><h4>Por colocar</h4>${L.map(([id, n]) => `<div><i class="prI" data-id="${id}"></i><b>${def(id).n}${n > 1 ? ' × ' + n : ''}</b><button data-col="${id}">Colocar</button></div>`).join('')}</div>` : ''; },
     enlaza(j, el) { el.querySelectorAll('[data-col]').forEach((b) => { b.onclick = () => this.colocar(j, b.dataset.col); }); el.querySelectorAll('.prI[data-id]').forEach((i) => this.foto(i, i.dataset.id)); },
+    privado: (id) => !!(def(id) && def(id).neg),
     nombre: (id) => def(id).n,
   });
 })();

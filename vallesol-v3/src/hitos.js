@@ -6,23 +6,23 @@
   /* cada hito: id, texto, cuánto va cumplido (1 = hecho), premio en Ⓥ y edificio que regala */
   const hay = (j, re) => j.servicios.items.filter((i) => re.test(i.id)).length, cob = (j, L) => Math.min(...L.map((k) => (j.servicios.res.cob[k] || 0) / 60));
   const HITOS = [
-    { id: 'a1', ic: '🏛️', t: 'Inaugura el ayuntamiento', v: (s, j) => hay(j, /^ayuntamiento$/), premio: 5000, da: 'torre' },
-    { id: 'p0', ic: '🏠', t: 'Primer barrio: 200 habitantes', v: (s, j) => s.pop / 200, premio: 5000, da: 'plaza' },
-    { id: 'p1', ic: '🏘️', t: 'Aldea: 1.000 habitantes', v: (s, j) => s.pop / 1000, premio: 15000, da: 'bibliotecaP' },
-    { id: 'p2', ic: '🏡', t: 'Pueblo: 5.000 habitantes', v: (s, j) => s.pop / 5000, premio: 40000, da: 'museo' },
-    { id: 'p3', ic: '🏙️', t: 'Ciudad: 20.000 habitantes', v: (s, j) => s.pop / 20000, premio: 120000, da: 'estadio' },
-    { id: 'p4', ic: '🌆', t: 'Gran ciudad: 100.000 habitantes', v: (s, j) => s.pop / 100000, premio: 500000, da: 'torreV' },
-    { id: 'p5', ic: '🌃', t: 'Metrópolis: 500.000 habitantes', v: (s, j) => s.pop / 500000, premio: 2000000, da: 'palacio' },
-    { id: 'e1', ic: '💼', t: 'Pleno empleo: empleos para el 45 % de la gente (mín. 1.000 hab.)', v: (s, j) => Math.min(s.pop / 1000, (s.empleos || 0) / Math.max(1, s.pop * 0.45)), premio: 25000, da: 'oficinaMuni' },
+    { id: 'a1', ic: '🏛️', t: 'Inaugura el ayuntamiento', v: (s, j) => hay(j, /^ayuntamiento$/), premio: 5000, da: 'plaza' },
+    { id: 'p0', ic: '🏠', t: 'Primer barrio: 200 habitantes', v: (s, j) => s.pop / 200, premio: 5000, da: 'n_cafe' },
+    { id: 'p1', ic: '🏘️', t: 'Aldea: 1.000 habitantes', v: (s, j) => s.pop / 1000, premio: 15000, da: 'n_super' },
+    { id: 'p2', ic: '🏡', t: 'Pueblo: 5.000 habitantes', v: (s, j) => s.pop / 5000, premio: 40000, da: 'n_cine' },
+    { id: 'p3', ic: '🏙️', t: 'Ciudad: 20.000 habitantes', v: (s, j) => s.pop / 20000, premio: 120000, da: 'n_hotel' },
+    { id: 'p4', ic: '🌆', t: 'Gran ciudad: 100.000 habitantes', v: (s, j) => s.pop / 100000, premio: 500000, da: 'n_mall' },
+    { id: 'p5', ic: '🌃', t: 'Metrópolis: 500.000 habitantes', v: (s, j) => s.pop / 500000, premio: 2000000, da: 'n_garaje' },
+    { id: 'e1', ic: '💼', t: 'Pleno empleo: empleos para el 45 % de la gente (mín. 1.000 hab.)', v: (s, j) => Math.min(s.pop / 1000, (s.empleos || 0) / Math.max(1, s.pop * 0.45)), premio: 25000, da: 'n_rest' },
     { id: 'f1', ic: '😀', t: 'Ciudad feliz: felicidad de 70 o más (mín. 2.000 hab.)', v: (s, j) => Math.min(s.pop / 2000, (j.servicios.felicidad || 0) / 70), premio: 60000, da: 'jardin' },
-    { id: 's1', ic: '🏗️', t: '20 servicios construidos', v: (s, j) => j.servicios.items.length / 20, premio: 30000, da: 'parque' },
-    { id: 'c1', ic: '🛣️', t: 'Conectada: 3 conexiones con mapas vecinos', v: (s, j) => (j.vecinos ? j.vecinos.con.length : 0) / 3, premio: 40000, da: 'embajada' },
-    { id: 't1', ic: '🚌', t: 'Transporte público: 3 líneas', v: (s, j) => (j.transporte ? j.transporte.lineas.length : 0) / 3, premio: 35000, da: 'centroCultural' },
-    { id: 'd1', ic: '💰', t: 'Sanear las cuentas: ahorrar 500.000 Ⓥ', v: (s, j) => s.ilimitado ? 0 : s.dinero / 500000, premio: 100000, da: 'monumento' },
-    { id: 'v1', ic: '🏛️', t: 'Cultura y gobierno: ayuntamiento y 3 edificios culturales', v: (s, j) => ((hay(j, /^ayuntamiento$/) ? 1 : 0) + Math.min(3, hay(j, /biblioteca|museo|galeria|teatro|cine|centroCultural|auditorio/))) / 4, premio: 50000, da: 'auditorio' },
-    { id: 'g1', ic: '🚓', t: 'Ciudad segura: policía y bomberos llegan al 60 % (mín. 1.500 hab.)', v: (s, j) => Math.min(s.pop / 1500, cob(j, ['pol', 'bom'])), premio: 30000, da: 'clinica' },
-    { id: 'k1', ic: '🌳', t: 'Ciudad verde: los parques llegan al 60 % (mín. 1.500 hab.)', v: (s, j) => Math.min(s.pop / 1500, cob(j, ['par'])), premio: 30000, da: 'jardin' },
-    { id: 'u1', ic: '🎓', t: 'Todos a clase: la educación llega al 60 % (mín. 1.500 hab.)', v: (s, j) => Math.min(s.pop / 1500, cob(j, ['edu'])), premio: 30000, da: 'secundaria' },
+    { id: 's1', ic: '🏗️', t: '20 servicios construidos', v: (s, j) => j.servicios.items.length / 20, premio: 30000, da: 'n_gas' },
+    { id: 'c1', ic: '🛣️', t: 'Conectada: 3 conexiones con mapas vecinos', v: (s, j) => (j.vecinos ? j.vecinos.con.length : 0) / 3, premio: 40000, da: 'n_hotel' },
+    { id: 't1', ic: '🚌', t: 'Transporte público: 3 líneas', v: (s, j) => (j.transporte ? j.transporte.lineas.length : 0) / 3, premio: 35000, da: 'n_garaje' },
+    { id: 'd1', ic: '💰', t: 'Sanear las cuentas: ahorrar 500.000 Ⓥ', v: (s, j) => s.ilimitado ? 0 : s.dinero / 500000, premio: 100000, da: 'n_autos' },
+    { id: 'v1', ic: '🏛️', t: 'Cultura y gobierno: ayuntamiento y 3 edificios culturales', v: (s, j) => ((hay(j, /^ayuntamiento$/) ? 1 : 0) + Math.min(3, hay(j, /biblioteca|museo|galeria|teatro|cine|centroCultural|auditorio/))) / 4, premio: 50000, da: 'monumento' },
+    { id: 'g1', ic: '🚓', t: 'Ciudad segura: policía y bomberos llegan al 60 % (mín. 1.500 hab.)', v: (s, j) => Math.min(s.pop / 1500, cob(j, ['pol', 'bom'])), premio: 30000, da: 'jardin' },
+    { id: 'k1', ic: '🌳', t: 'Ciudad verde: los parques llegan al 60 % (mín. 1.500 hab.)', v: (s, j) => Math.min(s.pop / 1500, cob(j, ['par'])), premio: 30000, da: 'parque' },
+    { id: 'u1', ic: '🎓', t: 'Todos a clase: la educación llega al 60 % (mín. 1.500 hab.)', v: (s, j) => Math.min(s.pop / 1500, cob(j, ['edu'])), premio: 30000, da: 'plaza' },
   ];
   const Hitos = {
     HITOS,
@@ -49,7 +49,7 @@
     _refrescar() {
       const el = this._el; if (!el || !el.classList.contains('on')) return; const S = this._j.sim, hs = S.hitos || [];
       const j = this._j, D = V3.Desbloqueo, L = HITOS.map((h) => [h, hs.includes(h.id) ? 2 : this.va(h, S, j)]).sort((a, b) => (a[1] > 1) - (b[1] > 1)); /* los cumplidos, al final */
-      el.innerHTML = '<button class="x">×</button><h3>🏆 Premios</h3>' + V3.Premios.pinta(j) + `<p class="peAyuda">${hs.length} de ${HITOS.length} hitos cumplidos. Cada uno da dinero y un edificio gratis.</p>` + L.map(([h, v]) => `<div class="hit${v > 1 ? ' ok' : ''}"><span>${v > 1 ? '✅' : h.ic} ${h.t}</span>${v > 1 ? '' : `<u><i style="width:${Math.round(v * 100)}%"></i></u>`}<small>Ⓥ ${F(h.premio)} y ${V3.Premios.nombre(h.da).toLowerCase()}</small>${D.abre(h.id) && !D.abierto(j) ? `<div class="hitA">${v > 1 ? 'Abrió' : 'Abre'} ${D.resumen(h.id)}</div>` : ''}</div>`).join('') +
+      el.innerHTML = '<button class="x">×</button><h3>🏆 Premios</h3>' + V3.Premios.pinta(j) + `<p class="peAyuda">${hs.length} de ${HITOS.length} hitos cumplidos. Cada uno da dinero y un premio: un negocio privado que paga la obra (y da empleos) o un adorno como plazas, jardines y monumentos.</p>` + L.map(([h, v]) => `<div class="hit${v > 1 ? ' ok' : ''}"><span>${v > 1 ? '✅' : h.ic} ${h.t}</span>${v > 1 ? '' : `<u><i style="width:${Math.round(v * 100)}%"></i></u>`}<small>Ⓥ ${F(h.premio)} y ${V3.Premios.privado(h.da) ? 'una inversión privada' : 'un adorno para la ciudad'}: ${V3.Premios.nombre(h.da).toLowerCase()}</small>${D.abre(h.id) && !D.abierto(j) ? `<div class="hitA">${v > 1 ? 'Abrió' : 'Abre'} ${D.resumen(h.id)}</div>` : ''}</div>`).join('') +
         `<label class="hitD"><input type="checkbox" id="hitDes" ${S.desastres === 0 ? '' : 'checked'}> Que lleguen desastres solos (se ven en ⚖️ Gobierno → Emergencias)</label>`;
       V3.Premios.enlaza(j, el); el.querySelector('.x').onclick = () => el.classList.remove('on'); el.querySelector('#hitDes').onchange = (e) => { S.desastres = e.target.checked ? 1 : 0; };
     },
