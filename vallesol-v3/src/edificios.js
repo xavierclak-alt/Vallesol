@@ -446,7 +446,7 @@
     if ((lote.hilera || V3.cierraCuadra(lote)) && !lote.esq) return; /* lotes entre medianeras: un parqueo trasero quedaría encerrado, sin entrada desde la calle; queda como jardín */
     const Mz = V3.Manzanas, dfull = Math.min(lote.d - 0.8, db + 20); if (dfull - db < 6) return;
     const full = suelo(lote, dfull, 0.3) || fondoDe(lote, dfull, 0.3).poly;
-    { /* las plazas deben tener salida: una calle o callejón a menos de 26 m del centro del parqueo (si no, jardín) */ const f = lote.front, m = f[f.length >> 1], nm = lote.nM, cc = V3.Manzanas.calles || (V3.juego && V3.juego.calles) || (window.vallesol && window.vallesol.calles), px = m[0] + nm[0] * (db + (dfull - db) / 2), pz = m[1] + nm[1] * (db + (dfull - db) / 2); if (cc && cc.cercano && !cc.cercano(px, pz, 26, (ch) => V3.TIPOS_VIA[ch.tipo].lotes || V3.esCallejon(ch))) return; }
+    { /* las plazas deben tener salida: una calle o callejón a menos de 40 m (medidos desde su borde) del centro del parqueo (si no, jardín) */ const f = lote.front, m = f[f.length >> 1], nm = lote.nM, cc = V3.Manzanas.calles || (V3.juego && V3.juego.calles) || (window.vallesol && window.vallesol.calles), px = m[0] + nm[0] * (db + (dfull - db) / 2), pz = m[1] + nm[1] * (db + (dfull - db) / 2); if (cc && cc.cercano && !(() => { const c = cc.cercano(px, pz, 70, (ch) => V3.TIPOS_VIA[ch.tipo].lotes || V3.esCallejon(ch)); return c && c.borde <= 40; })()) return; }
     E.flat(full, E.y0 + 0.07, V3.col('asfalto'));
     const mb = E.mb('plain'), nM = lote.nM, tM = lote.tM, f = lote.front; let nc = 0;
     for (let i = 0; i < f.length - 1; i++) { const a = f[i], b = f[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]); const k = Math.floor(L / 2.6);
