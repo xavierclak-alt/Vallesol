@@ -62,6 +62,7 @@
         { icon: '🏥', nombre: 'Salud', items: V3.Servicios.items('sa') },
         { icon: '⚰️', nombre: 'Cementerios', items: V3.Servicios.items('fu') },
         { icon: '🛡️', nombre: 'Emergencias', items: V3.Servicios.items('em') },
+        { icon: '📢', nombre: 'Publicidad', items: V3.Servicios.items('pu') },
         { icon: '📮', nombre: 'Correo e internet', items: V3.Servicios.items('cm') },
         { icon: '🌷', nombre: 'Parques', items: V3.Servicios.items('pa') },
         ...V3.Servicios.menuParques(),

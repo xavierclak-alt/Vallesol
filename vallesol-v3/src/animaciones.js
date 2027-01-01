@@ -57,6 +57,7 @@
           const es = []; for (let k = 0; k < 5; k++) { const o = mesh(new T.CircleGeometry(1.5, 8), me); o.rotation.x = -Math.PI / 2; g.add(o); es.push([o, k / 5, (((i * 7 + k * 5) % 9) / 9 - 0.5) * an * 0.8]); } rec.tareas.push((tt) => { c.position.y = 1.35 + 0.06 * Math.sin(tt * 9 + i); for (const [o, f, z] of es) { const q = (tt * 0.16 + f) % 1; o.position.set(4 + q * 26, 0.12, z); const e = (0.7 + q * 1.5) * (1 - V3.smoothstep(0.55, 1, q)); o.scale.setScalar(Math.max(0.01, e)); } }); }
       } else if (m === 'correo') { for (let i = 0; i < 2; i++) { const g = ancla(hw - 5, -1 - i * 0 + (i ? 8 : -5), y0 + 0.1), c = V3.Veh.suelto('furgon', V3.PAL.c_f0bd1e); c.rotation.y = i ? 0 : Math.PI; g.add(c); }
       } else if (m === 'calor') { for (const u of [-hw + 8, -hw + 15]) { const p = W(u, hd - 6); A.em.push({ rec, x: p[0], y: y0 + 30.2, z: p[1], vy: 2.4, color: V3.PAL.c_f2f2f0, r0: 1.3, tasa: 1 }); }
+      } else if (m === 'pub') { if (V3.Pub) V3.Pub.anima(rec, it, def, ancla, mesh);
       } else if (m === 'sirena') { const l = ancla(0, 0, y0 + 23.6), lz = mesh(new T.SphereGeometry(0.45, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { const on = V3.Des.act.length || V3.Des.alarma(); lz.visible = on ? (tt % 0.6) < 0.3 : (tt % 3) < 0.3; });
       } else if (m === 'antena') { const l = ancla(0, 1.5, y0 + 49.6), lz = mesh(new T.SphereGeometry(0.4, 6, 4), M.rojoLuz); l.add(lz); rec.tareas.push((tt) => { lz.visible = (tt % 1.6) < 0.5; });
       } else if (m === 'depuradora') {

@@ -65,3 +65,6 @@ Camiones de basura que recogen, incendios que apagan los bomberos, peatones arti
 
 ## Tablero de ciudad viva
 ![Tablero](img/ui-tablero.jpg)
+
+## Publicidad
+Vallas, letreros y pantallas (Servicios a la ciudad → Publicidad) pagan Ⓥ al día según la gente y los autos que pasan. Restan felicidad cerca y se pueden limitar o prohibir con leyes. Las marcas son inventadas. Ver Novedades.
