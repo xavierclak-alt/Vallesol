@@ -467,6 +467,7 @@
   const ctr0 = (poly) => { let x = 0, z = 0; for (const p of poly) { x += p[0]; z += p[1]; } return [x / poly.length, z / poly.length]; };
   function perimetral(E, lote, R, o) {
     o = { fh: 3.4, gh: 4, pisos: 3, prof: 15, ...o }; /* valores por defecto: nunca NaN */
+    if (lote.zona === 1) { const di = Math.min(2, Math.max(0, (lote.dens | 0) - 1)); o.fh = [3.0, 3.1, 3.3][di]; if (di === 2) o.gh = Math.max(o.gh, 4.4); } /* biblia arquitectónica: piso típico y lobby según densidad */
     const Mz = V3.Manzanas; const db = Math.min(lote.d, o.podio ? o.prof : mide(lote, 4, o.prof));
     const fo = o.pie ? null : fondoDe(lote, db, 0.35), poly = o.pie ? o.pie.poly : fo.poly;
     const nf = o.pie ? o.pie.nf : fo.nf, front = (i) => i < nf - 1, y0 = E.y0;
