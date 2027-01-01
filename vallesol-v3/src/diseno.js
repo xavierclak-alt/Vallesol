@@ -4,7 +4,7 @@
   const LISTA = [
     { id: 'noche', n: 'Noche', d: 'El de siempre: oscuro, herramientas abajo', c: ['#1f2934', '#2a3642', '#ffc83d'] },
     { id: 'papel', n: 'Papel', d: 'Claro, con la barra flotando', c: ['#fbf8f1', '#e9e2d4', '#0f6b5c'] },
-    { id: 'lateral', n: 'Lateral', d: 'Herramientas a la izquierda, en columna', c: ['#17203a', '#24304f', '#ff9466'] },
+    { id: 'lateral', n: 'Compacto', d: 'Herramientas a la izquierda en columna, todo pequeño', c: ['#17203a', '#24304f', '#ff9466'] },
     { id: 'tablero', n: 'Tablero', d: 'Todo en una sola franja abajo', c: ['#202322', '#2f3432', '#7fd6b4'] }
   ], CLAVE = 'vallesol_diseno', ANCHO = matchMedia('(min-width:1000px) and (min-height:600px)');
   V3.Diseno = {
@@ -19,5 +19,6 @@
       M.scrollTop = 0; M.onclick = (e) => { const b = e.target.closest('[data-ui-id]'); if (!b) return; this.pon(b.dataset.uiId); M.querySelectorAll('[data-ui-id]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
     }
   };
-  const g = V3.Pref.lee(CLAVE, null); if (g) V3.Diseno.pon(g);
+  /* el diseño de siempre es el lateral compacto (como la versión de Godot); «Noche» sigue disponible */
+  const g = V3.Pref.lee(CLAVE, null); V3.Diseno.pon(g || (ANCHO.matches ? 'lateral' : 'noche'));
 })();
