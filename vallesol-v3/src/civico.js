@@ -196,6 +196,7 @@
     /* ---------- casos nuevos ---------- */
     _caso(c) { c.id = this.st.idc++; c.f0 = Math.round(this.j.sim.fecha); this.st.casos.push(c); this.ver = this.st.casos.length - 1; this._sig = ''; if (V3.Audio) V3.Audio.sfx('aviso'); return c; },
     _fin(c, r, txt) {
+      { const n = this._inc && this._inc.get(c.id); if (n) { V3.Seg.cierra(n, n.lleg != null ? 'ok' : 'perdido'); this._inc.delete(c.id); } }
       const s = this.st, f = this.j.sim.fecha; s.casos = s.casos.filter((q) => q !== c); this.ver = 0; this._sig = '';
       if (c.tp === 'protesta') {
         s.cd.protesta = f + 12 * DIA; s.cdb[c.b.id] = f + 20 * DIA; s.n.prot++;
@@ -221,7 +222,7 @@
           if (!b) { this._fin(c, 'calma'); continue; } const fel = b.fel; c.fel = fel; c.b.x = b.x; c.b.z = b.z;
           c.ten = cl(c.ten + dd * ((45 - fel) * 0.25 + 1.5 + (c.fase ? 6 : 0)), 0, 100); c.pac = cl(c.pac - dd * (2.5 + (c.ten > 60 ? 2 : 0)), 0, 100); this.apr(-dd * (c.fase ? 0.8 : 0.3));
           if (this._cumple(j, c, b)) { this._fin(c, 'cumplido'); continue; }
-          if (c.fase === 0 && (c.ten >= 100 || c.pac <= 0)) this._disturbio(j, c, b); else if (c.fase === 1) { c.dis = (c.dis || 0) + dd; if (c.dis > 6) this._fin(c, 'disuelta'); } else if (fel > 58 && c.ten < 20) this._fin(c, 'calma');
+          if (c.fase === 0 && (c.ten >= 100 || c.pac <= 0)) this._disturbio(j, c, b); else if (c.fase === 1) { const n = this._inc && this._inc.get(c.id), ll = n && n.lleg != null; c.dis = (c.dis || 0) + dd * (ll ? 3 : 1); if (c.dis > 6) this._fin(c, ll ? 'contenida' : 'disuelta'); } else if (fel > 58 && c.ten < 20) this._fin(c, 'calma');
         } else if (c.tp === 'dil') { c.t = cl(1 - dias / c.lim, 0, 1); if (dias >= c.lim) this._elegirDil(c, 2, true); }
         else if (c.tp === 'peticion') {
           if (!b) { this._fin(c, 'x'); continue; } if (b.s[c.k] >= Math.min(0.6, c.base + 0.15)) { const r = 1500 + Math.round(b.pop * 4); this.din(r); this.mod('Vecinos agradecidos', 1, 20); this.apr(2); this.st.n.pet++; this.st.cd.peticion = f + 10 * DIA; this._fin(c, 'ok', `${c.quien} recibió ${PETS[c.k]}: ${M(r)} de agradecimiento`); }
@@ -240,8 +241,9 @@
       }
     },
     _disturbio(j, c, b) {
+      const pop2 = (q) => (q.pop > 600 ? 3 : q.pop > 150 ? 2 : 1);
       c.fase = 1; c.dis = 0; c.ten = 100; this.apr(-6); this.mod('Disturbios', -3, 10); const L = [...j.edificios.lotes.values()].filter((l) => l.estado === 'listo' && !l.fuego).map((l) => [Math.hypot(l.cx - b.x, l.cz - b.z), l]).sort((p, q) => p[0] - q[0]).slice(0, 2);
-      if (j.transporte && j.transporte.incendio) for (const [, l] of L) j.transporte.incendio(l); const loss = Math.min(Math.max(0, j.sim.dinero) * 0.05, 1500 + b.pop * 4); if (!j.sim.ilimitado && loss > 0) j.sim.gasto(loss); this.st.n.dis++;
+      if (j.transporte && j.transporte.incendio) for (const [, l] of L) j.transporte.incendio(l); const loss = Math.min(Math.max(0, j.sim.dinero) * 0.05, 1500 + b.pop * 4); if (!j.sim.ilimitado && loss > 0) j.sim.gasto(loss); this.st.n.dis++; { const Sg = V3.Seg, n = Sg.abre(j, 'disturbio', '🔥', b.x, b.z, 'Disturbios en ' + b.nom, { auto: false, need: { pol: pop2(b) }, esp: 12, lim: 240 }); this._inc = this._inc || new Map(); this._inc.set(c.id, n); if (!Sg.hay(j, 'pol')) Sg.sinEstacion(j, 'pol'); }
       this.nota('🔥', `¡Disturbios en ${b.nom}! Saqueos (−${M(loss)}) e incendios`, 1); if (V3.Audio) V3.Audio.sfx('error');
     },
     _nuevos(j, pop, dd, f) {
