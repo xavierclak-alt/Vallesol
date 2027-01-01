@@ -2,6 +2,10 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Landmarks de Santo Domingo
+- Servicios únicos (uno por ciudad, a escala real): **Faro a Colón** (cruz de hormigón de 210 × 59 m con 157 haces de luz de noche), **Obelisco del Malecón** con su mural, **Palacio Nacional**, **Fortaleza Ozama** (muralla con garitas, Torre del Homenaje, puerta de Carlos III), **Alcázar de Colón** y el **muelle con valla y silos** de la Av. Caamaño.
+- Dos parques emblemáticos armados con el parque libre: **Plaza Juan Barón** (con la feria: noria, carrusel, barco pirata, tazas, chocones y torre) y el **Parque Eugenio María de Hostos**.
+
 ## 1 ene 2027 · Las protestas marchan por las calles
 - La multitud sale del barrio y **marcha por las calles** hacia el ayuntamiento o la plaza más cercana: camina, lleva el cartel en alto y corea parada. Con conos a los lados.
 - **El tráfico espera**: los autos se detienen antes de la marcha y siguen cuando pasa.
