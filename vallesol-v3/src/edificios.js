@@ -443,6 +443,7 @@
   /* estacionamiento a nivel en el patio trasero de un bloque (asfalto + rayas + autos) */
   function parkingBloque(E, lote, poly, nf, db, R, lleno) {
     if (PARQ === 1 || PARQ === 3) return; if (PARQ === 2) lleno = 0.85;
+    if ((lote.hilera || V3.cierraCuadra(lote)) && !lote.esq) return; /* lotes entre medianeras: un parqueo trasero quedaría encerrado, sin entrada desde la calle; queda como jardín */
     const Mz = V3.Manzanas, dfull = Math.min(lote.d - 0.8, db + 20); if (dfull - db < 6) return;
     const full = suelo(lote, dfull, 0.3) || fondoDe(lote, dfull, 0.3).poly;
     E.flat(full, E.y0 + 0.07, V3.col('asfalto'));
