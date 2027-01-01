@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Cambiar una calle sin romper los edificios
+- Al trazar otro tipo de calle encima de una que ya existe (más carriles, ciclovía, un sentido…) los edificios que ya están junto a ella **ya no se derriban**. Si el ancho nuevo no cabe sin pisar un edificio, el juego no lo deja y avisa: «Hay edificios pegados a la calle».
+- Las calles de **un sentido** ahora tienen 1, 2, 3 o 4 carriles (antes el botón de carriles no hacía nada con ellas). Las de dos sentidos siguen con 2, 4, 6 u 8.
+- Una calle de un solo carril ya funciona para el tráfico.
+
 ## 1 de enero de 2027 · Interfaz compacta y cuatro distribuciones
 - En Menú → Diseño de pantalla se elige la **distribución** (Nuestra, Clásica, Moderna o New generation) y, aparte, el **tema de colores**, que se aplica a «Nuestra». En teléfonos y pantallas pequeñas siempre se usa «Nuestra».
 - Con una herramienta en mano queda una sola línea fina con el tipo de trazo, la altura y el imán. Para elegir otra calle o edificio, toca las flechas (⇄) o la categoría.
