@@ -18,6 +18,7 @@ Valletrópolis (antes Vallesol) es un constructor de ciudades en 3D que se juega
 3. [Calles y vías](Calles-y-vias.md): perfiles, trazado, puentes, rotondas, autopistas e intercambios.
 4. [Zonas y lotes](Zonas-y-lotes.md): cómo se zonifica dibujando lotes y qué reglas tiene cada uno.
 5. [Servicios y economía](Servicios-y-economia.md): energía, agua, basura, seguridad, presupuesto y préstamos.
+5b. [Vida cívica](Vida-civica.md): protestas, peticiones, dilemas, fiestas, huelgas y consejo.
 6. [Transporte público](Transporte-publico.md): bus, tranvía, tren y metro, y sus vistas.
 7. [Parques, costa y paisaje](Parques-costa-y-paisaje.md): parques libres, playas, malecón y terreno.
 8. [Edificios especiales](Edificios-especiales.md): puerto, aeropuerto, campus, culturales y más.

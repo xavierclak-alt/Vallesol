@@ -26,6 +26,8 @@
     barril_fuego: { n: 'Barril con fuego', col: { a: P.c_5c4a36, c: P.c_ff8a2a }, fn: () => barrilFuego() },
     hidrante: { n: 'Hidrante', col: { a: P.c_b8392e, b: P.c_8a8f94 }, fn: () => hidrante() },
     buzon: { n: 'Buzón', col: { a: P.c_2f62b8, b: P.c_363c44 }, fn: () => buzon() },
+    cono: { n: 'Cono de tránsito', col: { a: P.c_e07a30, b: P.c_e8e8e8 }, fn: () => cono() },
+    cartel: { n: 'Cartel de protesta', col: { a: P.c_7a5a3a, b: P.c_e9e7df }, fn: () => cartel() },
     bolardo: { n: 'Bolardo', col: { a: P.c_8a8f94, b: P.c_e9e7df }, fn: () => bolardo() },
     marquesina: { n: 'Marquesina de bus', col: { a: P.c_4a5058, b: P.c_bcd4dc, c: P.c_e9e7df }, fn: () => marquesina() },
     mesa: { n: 'Mesa de pícnic', col: { a: P.c_7a5a3a, b: P.c_6b4e36 }, fn: () => mesa() },
@@ -143,6 +145,10 @@
     poste_catenaria: { n: 'Poste de catenaria', col: { a: P.c_8a8f94 }, fn: () => posteCatenaria() },
     equipo_aire: { n: 'Equipo de aire de azotea', col: { a: P.c_c9ccc9, b: P.c_2a2e32 }, fn: () => equipoAire() },
     ventilacion_azotea: { n: 'Ventilación de azotea', col: { a: P.c_c9ccc9, b: P.c_8a8f94 }, fn: () => ventilacionAzotea() },
+    tanque_agua: { n: 'Tinaco de azotea', col: { a: P.c_6b4e36, b: P.c_3a3d40, e: P.c_2e3033, f: P.c_4a4038 }, fn: () => tanqueAgua() },
+    conducto_azotea: { n: 'Conducto de azotea', col: { a: P.c_8a8f94, b: P.c_3a3d40, e: P.c_c9ccc9 }, fn: () => conductoAzotea() },
+    paneles_solares: { n: 'Paneles solares de azotea', col: { a: P.c_1e2c44, b: P.c_c9ccc9 }, fn: () => panelesSolares() },
+    terraza_azotea: { n: 'Terraza de azotea', col: { a: P.c_8a6a4a, b: P.c_8a8f94, e: P.c_3d5f7a, f: P.c_d8d4c8, g: P.c_d8cfba }, fn: () => terrazaAzotea() },
     farola_poste: { n: 'Poste con luz', col: { a: P.c_8a8f94, c: P.c_fff0b0 }, fn: () => farolaPoste() },
   };
 
@@ -202,6 +208,9 @@
   /* medidas reales: hidrante 0,6 m, buzón de recogida 1,1 m, bolardo 0,85 m, marquesina 3 × 1,5 × 2,5 m, mesa de pícnic 1,8 × 1,5 m */
   function hidrante() { return { a: ensamblar([cil(0.11, 0.62, 0, 0, 0, 8), cil(0.13, 0.08, 0, 0.5, 0, 8), [new T.SphereGeometry(0.11, 8, 4, 0, 6.2832, 0, 1.5708), 0, 0.62, 0]]), b: ensamblar([cil(0.05, 0.16, 0.14, 0.32, 0, 6), cil(0.05, 0.16, -0.14, 0.32, 0, 6), caja(0.09, 0.06, 0.09, 0, 0.76, 0)]) }; }
   function buzon() { return { a: ensamblar([caja(0.5, 0.85, 0.42, 0, 0.2, 0), [new T.CylinderGeometry(0.21, 0.21, 0.5, 8, 1, false, 0, 3.1416), 0, 1.05, 0, 0]]), b: ensamblar([caja(0.08, 0.2, 0.08, -0.15, 0, 0), caja(0.08, 0.2, 0.08, 0.15, 0, 0), caja(0.34, 0.04, 0.02, 0, 0.85, 0.215)]) }; }
+  /* cono de tránsito de 0,7 m y cartel de mano de 0,9 × 0,6 m con palo (las protestas los usan, vida cívica) */
+  function cono() { return { a: ensamblar([caja(0.4, 0.04, 0.4, 0, 0, 0), [new T.ConeGeometry(0.17, 0.66, 8), 0, 0.37, 0]]), b: ensamblar([cil(0.1, 0.07, 0, 0.3, 0, 8)]) }; }
+  function cartel() { return { a: ensamblar([cil(0.025, 1.7, 0, 0, 0, 5)]), b: ensamblar([caja(0.9, 0.6, 0.03, 0, 1.6, 0)]) }; }
   function bolardo() { return { a: ensamblar([cil(0.07, 0.85, 0, 0, 0, 8)]), b: ensamblar([cil(0.075, 0.08, 0, 0.62, 0, 8)]) }; }
   function marquesina() { return { a: ensamblar([caja(0.06, 2.5, 0.06, -1.45, 0, -0.7), caja(0.06, 2.5, 0.06, 1.45, 0, -0.7), caja(3.1, 0.1, 1.6, 0, 2.5, -0.1), caja(0.06, 0.5, 0.06, -1.45, 0, 0.6), caja(3.0, 0.05, 0.05, 0, 2.4, -0.72)]), b: ensamblar([caja(2.8, 1.5, 0.03, 0, 0.5, -0.72), caja(0.03, 1.5, 0.9, -1.45, 0.5, -0.2)]), c: ensamblar([caja(1.4, 0.7, 0.04, 0.8, 1.2, -0.7)]) }; }
   function mesa() { /* tablones con holgura, bancos unidos y patas en A (2,4 × 1,5 m) */
@@ -245,6 +254,16 @@
   function equipoAire() { return { a: ensamblar([caja(2.2, 1.2, 1.76, 0, 0, 0)]), b: ensamblar([[new T.CylinderGeometry(0.46, 0.46, 0.08, 12), -0.5, 1.24, 0], [new T.CylinderGeometry(0.46, 0.46, 0.08, 12), 0.5, 1.24, 0]]) }; }
   /* ventilación de azotea: tubo de 2,8 m con sombrerete */
   function ventilacionAzotea() { return { a: ensamblar([cil(0.35, 2.8, 0, 0, 0, 8)]), b: ensamblar([cil(0.6, 0.15, 0, 2.78, 0, 8)]) }; }
+  /* tinaco de azotea (tanque de agua sobre patas): plataforma de 2,7 m a 2,9 m del suelo, cuerpo de 2,9 m de diámetro y 2,7 m de alto con aros y tapa cónica */
+  function tanqueAgua() { const hp = 2.9, L = []; for (const [p, q] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) L.push(caja(0.2, hp, 0.2, p, 0, q)); L.push(caja(2.7, 0.18, 2.7, 0, hp, 0));
+    return { a: ensamblar([cil(1.45, 2.7, 0, hp + 0.18, 0, 10)]), b: ensamblar(L), e: ensamblar([0.6, 1.5, 2.3].map((e) => cil(1.49, 0.08, 0, hp + 0.18 + e, 0, 10))), f: ensamblar([[new T.ConeGeometry(1.65, 1.0, 10), 0, hp + 0.18 + 2.7 + 0.5, 0]]) }; }
+  /* conducto de aire de azotea: tubo rectangular de 6,8 m sobre tres apoyos y una caja de equipo en la punta (+X) */
+  function conductoAzotea() { return { a: ensamblar([caja(6.8, 0.8, 0.9, 0, 0.35, 0)]), b: ensamblar([-2.6, 0, 2.6].map((e) => caja(0.24, 0.35, 0.9, e, 0, 0))), e: ensamblar([caja(1.4, 1.7, 1.6, 3.4, 0, 0)]) }; }
+  /* paneles solares de azotea: tres filas inclinadas de 6 m × 1,3 m (alto 0,3 a 0,95 m) con su respaldo */
+  function panelesSolares() { const P = [], B = []; for (const e of [-1.7, 0, 1.7]) { const a = [-3, 0.3, e - 0.62], b = [3, 0.3, e - 0.62], c = [3, 0.95, e + 0.62], d = [-3, 0.95, e + 0.62]; P.push([a, b, c], [a, c, d]); const r0 = [-3, 0, e + 0.62], r1 = [3, 0, e + 0.62], r2 = [3, 0.93, e + 0.62], r3 = [-3, 0.93, e + 0.62]; B.push([r0, r1, r2], [r0, r2, r3]); }
+    return { a: ensamblar([[tris(P, true), 0, 0, 0]]), b: ensamblar([[tris(B, true), 0, 0, 0]]) }; }
+  /* terraza de azotea: piso de 6,4 × 4,6 m, dos jardineras de 0,55 m y dos sombrillas de 2,1 m */
+  function terrazaAzotea() { return { a: ensamblar([caja(6.4, 0.09, 4.6, 0, 0, 0)]), b: ensamblar([caja(6.4, 0.55, 0.64, 0, 0.09, -2.0), caja(0.64, 0.55, 3.4, 2.9, 0.09, 0.3)]), e: ensamblar([caja(6.3, 0.4, 0.56, 0, 0.64, -2.0), caja(0.56, 0.4, 3.3, 2.9, 0.64, 0.3)]), f: ensamblar([-1.4, 0.8].map((x) => cil(0.05, 2.1, x, 0.09, 0.6, 5))), g: ensamblar([-1.4, 0.8].map((x) => [new T.ConeGeometry(1.15, 0.45, 10), x, 2.05 + 0.225, 0.6])) }; }
   function farolaPoste() { return { a: ensamblar([cil(0.14, 9.4, 0, 0, 0, 8), caja(0.1, 0.1, 1.7, 0, 8.9, 0.85), caja(0.1, 0.1, 1.7, 0, 8.1, 0.85), caja(0.3, 0.5, 0.2, 0, 6.8, 0.2)]), c: ensamblar([caja(0.5, 0.14, 0.3, 0, 8.7, 1.6)]) }; }
 
 
@@ -284,6 +303,8 @@
   const Props = {
     CAT,
     ids: () => Object.keys(CAT),
+    /* las mallas por parte y su color, para dibujar muchas copias con InstancedMesh (vida cívica) */
+    partes, color: (id, k) => colorDe(id, k),
     /* dibuja el objeto dentro de la malla mb (x, y, z al pie; ry gira; o.s escala; o.col cambia colores; o.gl = malla de luces) */
     poner(mb, id, x, y, z, ry, o) {
       const g = partes(id); if (!g) return false; const M = mat(x, y, z, (o && o.s) || 1, ry);

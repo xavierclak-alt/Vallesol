@@ -2,6 +2,12 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Vida cívica: protestas, dilemas y fiestas
+- Cuando un barrio baja de 40 de felicidad **protesta** por lo que más le falta (médico, escuela, seguridad, parque, impuestos, trabajo). Una tarjeta con barra de **tensión** y **paciencia** te deja construir lo que piden, bajar impuestos, dialogar o reforzar la policía. Si no haces nada hay **disturbios**: incendios, saqueos. La multitud (los mismos peatones del juego) marcha hacia el ayuntamiento.
+- Solo piden lo que ya tienes desbloqueado; en juego libre piden todo.
+- **Peticiones** de vecinos, **fiestas** (concierto, feria, maratón), **noticias**, **bandas**, **huelgas**, **consejo** con tres consejeros, **famosos**, **referéndum** de barrio, **regalos** del presidente, **plagas** de ratas, **concurso** entre barrios y **dilemas** con tres salidas.
+- Todo se ve en ⚖️ Gobierno → 🎭 Vida cívica, donde también se organizan fiestas y referendos, y se puede apagar.
+
 ## 1 ene 2027 · Cambiar una calle sin romper los edificios
 - Al trazar otro tipo de calle encima de una que ya existe (más carriles, ciclovía, un sentido…) los edificios que ya están junto a ella **ya no se derriban**. Si el ancho nuevo no cabe sin pisar un edificio, el juego no lo deja y avisa: «Hay edificios pegados a la calle».
 - Las calles de **un sentido** ahora tienen 1, 2, 3 o 4 carriles (antes el botón de carriles no hacía nada con ellas). Las de dos sentidos siguen con 2, 4, 6 u 8.
@@ -244,3 +250,5 @@ La app de Android se actualiza sola al abrirla con internet.
 - Los postes de la catenaria son el prop común `poste_catenaria` (`props.js`), y la tecla N del estado del tráfico se atiende en `main.js` con las demás vistas.
 - Los equipos de aire y las ventilaciones de las azoteas son props comunes (`equipo_aire`, `ventilacion_azotea`).
 - Los efectos y la vida de parques y peatones usan un azar común (`V3.azar`) que se siembra con la semilla de cada ciudad.
+- Los tinacos, conductos, paneles solares y terrazas de las azoteas son props comunes (`tanque_agua`, `conducto_azotea`, `paneles_solares`, `terraza_azotea`).
+- La vida cívica (protestas, dilemas, fiestas, huelgas, consejo…) ya está en el juego: la multitud usa los peatones de `gente.js`, sus colores salen de variables de CSS y su azar de `V3.azar`.
