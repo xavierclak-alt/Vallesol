@@ -26,7 +26,7 @@
     const nC = F.length + B.length, costo = franjas.reduce((a, f) => a + f.w * (PRECIO[f.t] || 1.2), 0);
     const aceras = fr.filter((f) => f.t === 'acera' || f.t === 'paseo');
     const aceraPropia = aceras.length >= 2 || fr.some((f) => f.t === 'paseo' && f.w >= 6);
-    const tp = { id, nombre, hw, franjas: fr, ancho: w, cls: 'via', carriles: nC, carrilesF: F, carrilesB: B, estac: est, costo: Math.max(5, costo), mant: 0.0016 * w, vel: nC >= 4 ? 13 : nC >= 2 ? 9.5 : 0, radio: nC >= 4 ? Math.max(80, hw * 3.2) : nC >= 2 ? Math.max(30, hw * 3.2) : Math.max(22, hw * 3.2), lotes: extra.lotes !== false, aceraPropia, tranvia: fr.some((f) => f.t === 'tranvia'), malecon: fr.some((f) => f.t === 'muro'), ciclo: fr.some((f) => f.t === 'ciclo'), custom: !!extra.custom, desc: extra.desc || '' };
+    const tp = { id, nombre, hw, franjas: fr, ancho: w, cls: 'via', carriles: nC, carrilesF: F, carrilesB: B, estac: est, costo: Math.max(5, costo), mant: 0.0016 * w, vel: nC >= 4 ? 13 : nC >= 1 ? 9.5 : 0, radio: nC >= 4 ? Math.max(80, hw * 3.2) : nC >= 1 ? Math.max(30, hw * 3.2) : Math.max(22, hw * 3.2), lotes: extra.lotes !== false, aceraPropia, tranvia: fr.some((f) => f.t === 'tranvia'), malecon: fr.some((f) => f.t === 'muro'), ciclo: fr.some((f) => f.t === 'ciclo'), custom: !!extra.custom, desc: extra.desc || '' };
     let hc = 0; for (const f of fr) if (!['acera', 'paseo', 'arbol', 'muro'].includes(f.t)) hc = Math.max(hc, Math.abs(f.o1), Math.abs(f.o2));
     tp.hwCalz = hc || hw;
     /* borde de la calzada a cada lado del eje [lado −, lado +]: en perfiles asimétricos (malecón, marginal) no es el mismo */
@@ -81,15 +81,22 @@
   V3.perfilCarriles = function (baseId, n) {
     const root = baseId.replace(/-c\d$/, ''), rb = TIPOS[root] || TIPOS[baseId];
     if (!rb || !rb.franjas || rb.cls !== 'via' || !rb.carriles) return baseId;
-    n = Math.max(2, Math.min(8, Math.round(n / 2) * 2)); if (n === rb.carriles) return rb.id;
+    const uno = !!rb.unico || !rb.carrilesB.length || !rb.carrilesF.length; /* calle de un sentido: se puede tener 1, 2, 3 o 4 carriles, todos hacia el mismo lado */
+    n = uno ? Math.max(1, Math.min(4, Math.round(n))) : Math.max(2, Math.min(8, Math.round(n / 2) * 2)); if (n === rb.carriles) return rb.id;
     const id = rb.id + '-c' + n; if (TIPOS[id]) return id;
-    const fr = rb.franjas.map((f) => { const o = { t: f.t, w: f.w }; if (f.dir) o.dir = f.dir; if (f.arbol) o.arbol = true; return o; });
-    const iC = fr.findIndex((f) => f.t === 'carril'); let lastB = -1, firstF = -1, lastF = -1; fr.forEach((f, i) => { if (f.t !== 'carril') return; if (f.dir === 'b') lastB = i; else { if (firstF < 0) firstF = i; lastF = i; } });
-    if (iC < 0 || lastB < 0 || firstF < 0) return baseId;
-    const w = fr[iC].w, left = fr.slice(0, iC), centro = fr.slice(lastB + 1, firstF), right = fr.slice(lastF + 1);
-    if (n >= 6 && !centro.length) centro.push({ t: 'mediana', w: 1.8 });
-    const fl = [...left]; for (let i = 0; i < n / 2; i++) fl.push({ t: 'carril', w, dir: 'b' }); fl.push(...centro); for (let i = 0; i < n / 2; i++) fl.push({ t: 'carril', w, dir: 'f' }); fl.push(...right);
-    const tp = V3.definirPerfil(id, rb.nombre + ' · ' + n + ' carriles', fl, { lotes: rb.lotes, desc: n + ' carriles sobre «' + rb.nombre + '».' });
+    const fr = rb.franjas.map((f) => { const o = { t: f.t, w: f.w }; if (f.dir) o.dir = f.dir; if (f.arbol) o.arbol = true; if (f.ang) o.ang = f.ang; return o; });
+    const iC = fr.findIndex((f) => f.t === 'carril'); if (iC < 0) return baseId;
+    const w = fr[iC].w; let fl;
+    if (uno) { const dir = fr[iC].dir, ult = fr.map((f) => f.t).lastIndexOf('carril'); fl = [...fr.slice(0, iC)]; for (let i = 0; i < n; i++) fl.push({ t: 'carril', w, dir }); fl.push(...fr.slice(ult + 1)); }
+    else {
+      let lastB = -1, firstF = -1, lastF = -1; fr.forEach((f, i) => { if (f.t !== 'carril') return; if (f.dir === 'b') lastB = i; else { if (firstF < 0) firstF = i; lastF = i; } });
+      if (lastB < 0 || firstF < 0) return baseId;
+      const left = fr.slice(0, iC), centro = fr.slice(lastB + 1, firstF), right = fr.slice(lastF + 1);
+      if (n >= 6 && !centro.length) centro.push({ t: 'mediana', w: 1.8 });
+      fl = [...left]; for (let i = 0; i < n / 2; i++) fl.push({ t: 'carril', w, dir: 'b' }); fl.push(...centro); for (let i = 0; i < n / 2; i++) fl.push({ t: 'carril', w, dir: 'f' }); fl.push(...right);
+    }
+    const tp = V3.definirPerfil(id, rb.nombre + ' · ' + n + (n === 1 ? ' carril' : ' carriles'), fl, { lotes: rb.lotes, desc: n + (n === 1 ? ' carril' : ' carriles') + ' sobre «' + rb.nombre + '».' });
+    if (uno) tp.unico = true;
     tp.derivado = true; tp.base = rb.id; return id;
   };
   /* calle a medida: cada parte se elige por separado. op = {L, R: {ac 0 nada, 1 normal, 2 ancha, 3 paseo; ar; pk 0, 1 en línea, 2 en ángulo; ci}, nb, nf (carriles por sentido), ce 0 nada, 1 isleta, 2 tranvía}.

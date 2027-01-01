@@ -69,6 +69,7 @@
         for (const q of ch.segs) { const s = C.segs.get(q); if (!s) { res.razon = 'No se puede cambiar esta vía'; return res; } const a = C.nodes.get(s.a), b = C.nodes.get(s.b), L = Math.hypot(b.x - a.x, b.z - a.z), tp = TIPOS[id];
           if (!(s.nivel | 0)) { if (L > 14 && Math.abs(this.j.mundo.heightAt(a.x, a.z) - this.j.mundo.heightAt(b.x, b.z)) / L > V3.pendienteTope(id)) { res.razon = 'Demasiado empinada para más carriles'; return res; }
             if (C.bloqueado) for (let k = 0; k <= 4; k++) if (C.bloqueado(a.x + (b.x - a.x) * k / 4, a.z + (b.z - a.z) * k / 4, tp.hw)) { res.razon = 'Hay un edificio de servicio en el camino'; return res; }
+            if (C.ensancheBloq && C.ensancheBloq(a, b, tp)) { res.razon = 'Hay edificios pegados a la calle: no caben más carriles'; return res; }
             res.piezas.push({ a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z } }); }
           res.guia.push({ a: { x: a.x, z: a.z }, b: { x: b.x, z: b.z } });
           res.segs.push([q, id]); if (tp.hw > hw) { hw = tp.hw; res.tipo = id; } res.costo += L * tp.costo * ((s.nivel | 0) ? 3 : 1); }

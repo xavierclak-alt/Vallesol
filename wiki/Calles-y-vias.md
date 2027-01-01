@@ -15,7 +15,7 @@ Menú **Transporte → Calles**. Elige un perfil y usa uno de los modos de trazo
 - **Semáforo**: pone o quita un semáforo en un cruce.
 
 ### Ajustes
-- **Carriles:** 2, 4, 6 u 8.
+- **Carriles:** 2, 4, 6 u 8; en calles de un sentido, 1, 2, 3 o 4. Si hay edificios pegados a la calle y el ancho nuevo no cabe, el juego lo rechaza en vez de derribarlos.
 - **Altura:** a nivel, túnel, elevada, segundo piso y tercer piso. Re Pág y Av Pág cambian de nivel.
 - **Snap de ángulo:** libre, 5°, 10°, 15°, 30°, 45° o 90°. La tecla G lo activa y desactiva.
 - **Puente / elevada:** el estilo de puente o de viaducto.

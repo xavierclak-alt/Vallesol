@@ -425,7 +425,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     }
     _marcaCarriles() {
       const g = $('carrilesVia'), t = this.tool; if (!g) return; const tp = t && t.k === 'via' ? V3.TIPOS_VIA[t.tipo] : null, ok = !!tp && tp.cls === 'via' && tp.carriles > 0 && !!tp.franjas;
-      g.classList.toggle('oculto', !ok); if (ok) g.querySelectorAll('button[data-c]').forEach((b) => b.classList.toggle('act', +b.dataset.c === tp.carriles));
+      g.classList.toggle('oculto', !ok); if (ok) { const uno = !!tp.unico || !tp.carrilesB.length || !tp.carrilesF.length; g.querySelectorAll('button[data-c]').forEach((b) => { const c = +b.dataset.c; b.classList.toggle('oculto', uno ? c > 4 : c === 1 || c === 3); b.classList.toggle('act', c === tp.carriles); }); } /* un sentido: 1 a 4 carriles; dos sentidos: 2, 4, 6 u 8 */
     }
     /* rotonda: clic en el centro y otro clic (o arrastrar) para el radio */
     _rotondaOpts() { return { nivel: this.nivelVia | 0, alt: this.altVia, plano: false, pu: this.puVia }; }
@@ -707,10 +707,12 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
     _derribarPorVia(pl, dry) {
       if (!pl || !pl.ok || (pl.nivel | 0) !== 0 || pl.puente || !pl.piezas) return 0;
       const tp = V3.TIPOS_VIA[pl.tipo]; if (!tp || tp.cls === 'rail') return 0; const hw = tp.hw + 1.2; let n = 0;
-      const toca = (l) => {
+      const toca = (l, PZ) => {
         const P = l.poly, pts = [[l.cx, l.cz]]; for (let i = 0; i < P.length; i++) { const a = P[i], b = P[(i + 1) % P.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), k = Math.max(1, Math.ceil(L / 3)); for (let s = 0; s < k; s++) pts.push([a[0] + (b[0] - a[0]) * s / k, a[1] + (b[1] - a[1]) * s / k]); }
-        for (const pz of pl.piezas) for (const q of pts) if (V3.ptSeg(q[0], q[1], pz.a.x, pz.a.z, pz.b.x, pz.b.z).d < hw) return true; return false; };
-      const lista = [...this.edificios.lotes.values()].filter(toca);
+        for (const pz of PZ) for (const q of pts) if (V3.ptSeg(q[0], q[1], pz.a.x, pz.a.z, pz.b.x, pz.b.z).d < hw) return true; return false; };
+      /* un tramo que solo cambia una calle que ya existe no derriba nada: los edificios ya están junto a ella y, si el ancho nuevo no cabe, el plan se rechaza antes (calles.ensancheBloq) */
+      const nuevas = pl.piezas.filter((pz) => !this.calles.hwViejo(pz.a, pz.b)); if (!nuevas.length) return 0;
+      const lista = [...this.edificios.lotes.values()].filter((l) => toca(l, nuevas));
       const esp = lista.find((l) => l.especial || (l.info && l.info.especial)); /* servicios (luz, agua, policía…) no se derriban: la calle no se puede trazar encima */
       if (esp) { if (dry !== 'callado') this.aviso('No se puede trazar: hay un edificio de servicio en el camino' + (esp.nombre ? ' (' + esp.nombre + ')' : '')); return -1; }
       if (dry) return lista.length;
@@ -960,6 +962,19 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
           let luz = Infinity; for (let x = x0; x <= x1; x += 3) for (let z = z0; z <= z1; z += 3) { if (!V3.insidePoly(poly, x, z)) continue; const c = C.cercano(x, z, 30); if (c && c.p.bridge && c.borde <= 1.2) luz = Math.min(luz, c.p.y - 1.2 - M.heightAt(x, z)); } return luz; }; /* luz libre bajo la losa (1,2 m de canto) */
         let firma = -1; this.manz.onChange.push(() => { const f = this.manz.parcelas.reduce((n, p) => n + (V3.luzBajoLote(p.poly) < 1e8 ? 1 : 0), 0); if (firma >= 0 && f !== firma) setTimeout(() => { try { this.calles.rebuild(true); } catch (e) { console.warn('[Vallesol] pilares', e); } }, 0); firma = f; }); }
       this.edificios = new V3.Edificios(this.scene, this.mundo, this.calles, this.manz, this.arboles);
+      /* ensanchar una calle que ya existe: no cabe si el ancho nuevo llegaría a un edificio ya construido junto a ella */
+      this.calles.hwViejo = (p, q) => { /* ancho de la calle que ya corre por debajo del tramo p→q (0 si no va sobre una calle entera) */
+        let v = 1e9; for (let k = 0; k <= 4; k++) { const c = this.calles.cercano(p.x + (q.x - p.x) * k / 4, p.z + (q.z - p.z) * k / 4, 3, (ch) => ch.cls === 'via'); if (!c || c.borde > 0 || !c.ch.tp) return 0; v = Math.min(v, c.ch.tp.hw); } return v; };
+      this.calles.ensancheBloq = (p, q, tp) => {
+        const L = Math.hypot(q.x - p.x, q.z - p.z) || 1, mx = (p.x + q.x) / 2, mz = (p.z + q.z) / 2, viejo = this.calles.hwViejo(p, q);
+        if (!viejo || tp.hw <= viejo + 0.05) return false; /* solo si ya hay una calle más angosta debajo */
+        for (const l of this.edificios.lotes.values()) {
+          if (!l.E || Math.hypot(l.cx - mx, l.cz - mz) > L / 2 + 70) continue;
+          let F = l._fpV; if (!F) { F = l._fpV = []; for (const k in l.E.mbs) { const P = l.E.mbs[k].p; for (let i = 0; i < P.length; i += 3) if (P[i + 1] > l.y0 + 3) F.push(P[i], P[i + 2]); } }
+          for (let i = 0; i < F.length; i += 2) { const t = Math.max(0, Math.min(1, ((F[i] - p.x) * (q.x - p.x) + (F[i + 1] - p.z) * (q.z - p.z)) / (L * L))); if (Math.hypot(F[i] - (p.x + (q.x - p.x) * t), F[i + 1] - (p.z + (q.z - p.z) * t)) < tp.hw - 0.5) return true; }
+        }
+        return false;
+      };
       this.calles.bloqueado = (x, z, hw) => { for (const o of this.manz.obstaculos) if (V3.inObb(o, x, z, hw)) return true; return false; };
       this.red = !!(d.red || d.credito || (d.reg && d.reg.credito) || (!d.nueva && Array.isArray(d.edificios) && d.edificios.length > 500 && Array.isArray(d.servicios) && !d.servicios.some((q) => q && /^(eolica|solar|gas|petroleo|carbon|nuclear)$/.test(q.i)))); /* sin ninguna central y con una ciudad ya hecha: es un mapa importado */ /* ciudad importada: la red regional abastece luz, agua y drenaje mientras no tengas centrales */
       this.sim = new V3.Sim(this); { const dm = d.reg.dinero; this.sim.ilimitado = dm === 'inf'; if (d.nueva && dm && dm !== 'inf' && Number.isFinite(+dm)) this.sim.dinero = +dm; const pr = d.reg.prestamo; if (d.nueva && pr && pr.inicial > 0) { this.sim.topeDeuda = pr.tope; this.sim.dinero += pr.inicial; this.sim.deudas.push({ p: pr.inicial, r: pr.inicial }); } else if (pr && pr.tope) this.sim.topeDeuda = pr.tope; } this.servicios = new V3.Servicios(this); this.transporte = new V3.Transporte(this); this.trenPaso = new V3.TrenPaso(this); this.vida = new V3.Vida(this); this.ambiente = new V3.Ambiente(this); this.vecinos = new V3.Vecinos(this); this.trafico = new V3.Trafico(this);

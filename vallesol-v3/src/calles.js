@@ -147,6 +147,7 @@
           if (this.mundo.heightAt(x, z) < WL + 0.3) wet++;
           if (this.bloqueado && this.bloqueado(x, z, tp.hw)) { res.razon = 'Hay un edificio en el camino'; return res; }
         }
+        if (!opts.region && nv === 0 && cls === 'via' && this.ensancheBloq && this.ensancheBloq(p, q, tp)) { res.razon = 'Hay edificios pegados a la calle: no cabe un ancho de ' + (tp.hw * 2).toFixed(0) + ' m'; return res; } /* ensanchar una calle ya edificada no debe pisar los edificios */
         if (wet && nv < 0) { res.razon = 'Un túnel no puede ir bajo el agua'; return res; }
         if (wet && nv === 0) { res.puente = true; res.largoAgua = (res.largoAgua || 0) + wet * len / (n + 1); const PU = V3.PUENTES[opts.pu] || V3.PUENTES.viga; res.costo += len * tp.costo * 2.2 * (wet / (n + 1)) * PU.f; if (!opts.region && !this.puentes) { res.razon = 'Necesitas desbloquear los puentes'; return res; } if (wet * len / (n + 1) > PU.max && !opts.region) { res.razon = 'Puente demasiado largo para ese tipo (máx. ' + PU.max + ' m)'; return res; } }
         res.costo += len * tp.costo * (NIVEL_COSTO[nv] - 1) * (nv > 0 ? (V3.PUENTES[opts.pu] || V3.PUENTES.viga).f : 1);
