@@ -2,6 +2,12 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Policía y bomberos acuden a cada incidente
+- Cada incendio, accidente, delito, disturbio de protesta y desastre (terremoto, inundación, meteorito, tornado) manda la unidad que toca: **bomberos** al fuego, **policía** a delitos y disturbios, **ambulancia** a heridos y desastres. Sale de la estación más cercana por calle que cubra el lugar y tenga una unidad libre, y va por el tráfico normal con sirena.
+- Si todas las unidades están fuera, el incidente espera y se reintenta. Si no hay ninguna estación, el juego avisa y dice qué hito falta para construirla.
+- Los delitos del día ahora ocurren en un lugar: si llega la patrulla se resuelve y baja el riesgo del lote; si no, sube. En un disturbio, la policía que llega lo contiene antes.
+- Nueva pestaña ⚖️ Gobierno → 🚓 Seguridad: unidades libres, incidentes en curso, tiempo medio de llegada y estado de cada estación.
+
 ## 1 ene 2027 · Vida cívica: protestas, dilemas y fiestas
 - Cuando un barrio baja de 40 de felicidad **protesta** por lo que más le falta (médico, escuela, seguridad, parque, impuestos, trabajo). Una tarjeta con barra de **tensión** y **paciencia** te deja construir lo que piden, bajar impuestos, dialogar o reforzar la policía. Si no haces nada hay **disturbios**: incendios, saqueos. La multitud (los mismos peatones del juego) marcha hacia el ayuntamiento.
 - Solo piden lo que ya tienes desbloqueado; en juego libre piden todo.

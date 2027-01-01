@@ -467,7 +467,7 @@
   /* ---------- vida urbana: camiones de basura que recorren las calles e incendios que apagan los bomberos ---------- */
   const MODELO = { bus: 'escolar', pol: 'patrulla', amb: 'ambulancia', bom: 'bomberos', fun: 'funebre', obra: 'camion', cor: 'furgon', qn: 'camion' };
   class Vida {
-    constructor(j) { this.j = j; this.g = new T.Group(); j.scene.add(this.g); this.movs = []; this.fuegos = []; this.t = 0; this.te = 0; this.quemados = 0; }
+    constructor(j) { this.j = j; this.g = new T.Group(); j.scene.add(this.g); this.movs = []; this.fuegos = []; this.t = 0; this.te = 0; this.quemados = 0; V3.Seg.reset(); }
     _pts(a, b) { const S = this.j.servicios, G = S._grafo(), TR = this.j.transporte, cam = TR._camino(G, a, b, null, false, null, true) || TR._camino(G, a, b); if (!cam || cam.length < 2) return null; /* por el sentido de cada calle */ return cam.map((n, i) => { const q = G.pt[n]; return { x: q.x, z: q.z, y: q.y == null ? this.j.mundo.heightAt(q.x, q.z) : q.y, ...carril(G, cam[i - 1], n) }; }); }
     _mov(id, pts, op) { let len = 0; const sp = [0]; for (let i = 1; i < pts.length; i++) { len += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z); sp.push(len); } if (len < 8) return null; const me = V3.Veh.suelto(id, null, true); this.g.add(me); const m = Object.assign({ pts, sp, len, s: 0, dir: 1, wait: 0, mesh: me, v: 9, fase: 0, ph: Math.random(), edad: 0 }, op || {}); m.e = { id, L: V3.Veh.X[id].L, m: me, car: null }; m.des = pts[pts.length - 1]; m.ori = pts[0]; if (!m.sirena) { m.guia = 1; me.visible = false; } this.movs.push(m); return m; }
     /* servicio sin sirena: un auto más del tráfico; va a su destino, trabaja y vuelve a su base por donde la ley le deja */
@@ -502,21 +502,24 @@
     }
     incendio(l) {
       if (!l || l.fuego) return false; const J = this.j; l.fuego = { t: 0 }; const gr = new T.Group(), h = (l.info && l.info.h) || 8; /* el punto que arde: las llamas y el humo los pinta sentir.js */
-      gr.position.set(l.cx, (l.y0 || J.mundo.heightAt(l.cx, l.cz)) + h + 2, l.cz); this.g.add(gr); l.fuego.mesh = gr; this.fuegos.push(l); J.aviso('🔥 Incendio en un edificio');
+      gr.position.set(l.cx, (l.y0 || J.mundo.heightAt(l.cx, l.cz)) + h + 2, l.cz); this.g.add(gr); l.fuego.mesh = gr; this.fuegos.push(l); J.aviso('🔥 Incendio en un edificio'); l.fuego.inc = V3.Seg.abre(J, 'incendio', '🔥', l.cx, l.cz, 'Incendio' + (l.info && l.info.pisos > 8 ? ' en edificio alto' : ''), { auto: false, need: {} });
       this._despachar(l);
       return true;
     }
     /* sale el camión libre más cercano; si todos están fuera, se reintenta hasta que vuelva alguno */
     _despachar(l) {
-      const S = this.j.servicios; S._grafo(); l.fuego.des = 0; const libre = (i) => i.def.cob === 'bom' && this.movs.filter((m) => m.it === i && (m.tipo === 'bomberos' || m.tipo === 'choque')).length < i.veh, alto = l.info && l.info.pisos > 8; let c = V3.Seg.cerca(this.j, l.cx, l.cz, libre); if (alto) { const e = V3.Seg.cerca(this.j, l.cx, l.cz, (i) => i.id === 'central' && libre(i)); if (e && e[1] < c[1] + 90) c = e; } /* a un edificio alto, mejor el que trae escalera */ const best = c && c[0];
-      if (best) { if (best._ne === undefined) best._ne = S._nodoDe(best.x, best.z); S._compDe(l.cx, l.cz, l); const dst = l._cn && l._cn.e; if (best._ne && dst) { const pts = this._pts(best._ne.n, dst.n); if (pts) { l.fuego.des = 1; l.fuego.por = best; const m = this._mov('bomberos', pts, { tipo: 'bomberos', it: best, sirena: 1, v: 18, espera: 7, llega: () => { if (l.fuego) l.fuego.llego = true; /* pudo quemarse o demolerse antes de que llegara el camión */ } }); if (!m) l.fuego.llego = true; else l.fuego.cam = m; this._apoyo(l, dst); } else if (best._ne.n === dst.n) { l.fuego.des = 1; l.fuego.llego = true; } } }
+      const J = this.j, S = J.servicios, Sg = V3.Seg; S._grafo(); l.fuego.des = 0; const alto = l.info && l.info.pisos > 8; S._compDe(l.cx, l.cz, l); const dst = l._cn && l._cn.e; if (!dst) return true;
+      if (!Sg.hay(J, 'bom')) { l.fuego.falta = 1; Sg.sinEstacion(J, 'bom'); return true; } l.fuego.falta = 0;
+      const f = (i) => i.def.cob === 'bom', ec = alto ? Sg.envia(J, l.cx, l.cz, 'bom', { dst, f: (i) => i.id === 'central', tipo: 'bomberos', espera: 7, inc: l.fuego.inc, llega: () => { if (l.fuego) l.fuego.llego = true; } }) : null; /* a un edificio alto, mejor el que trae escalera */
+      const u = ec || Sg.envia(J, l.cx, l.cz, 'bom', { dst, f, tipo: 'bomberos', espera: 7, inc: l.fuego.inc, llega: () => { if (l.fuego) l.fuego.llego = true; } });
+      if (u) { l.fuego.des = 1; l.fuego.por = u.it; if (u.m) l.fuego.cam = u.m; this._apoyo(l, dst); }
       return true;
     }
     /* al incendio también acuden una patrulla y una ambulancia, si hay cerca */
-    _apoyo(l, dst) { if (l.fuego.apoyo) return; l.fuego.apoyo = 1; const S = this.j.servicios; for (const c of ['pol', 'amb']) { const q = V3.Seg.cerca(this.j, l.cx, l.cz, (i) => { const v = S.vehDe(i); return v && v.t === c; }), b = q && q[1] < 400 && q[0]; if (!b) continue; const p = b._ne && this._pts(b._ne.n, dst.n); const m = p && this._mov(MODELO[c], p, { tipo: 'apoyo', it: b, sirena: 1, v: c === 'pol' ? 16 : 14, espera: 9 }); if (m) m.len = Math.max(m.len * 0.5, m.len - (c === 'pol' ? 10 : 19)); /* paran detrás del camión */ } }
-    _apagar(l) { if (l.fuego && l.fuego.mesh) { this.g.remove(l.fuego.mesh); } l.fuego = null; this.fuegos = this.fuegos.filter((q) => q !== l); }
+    _apoyo(l, dst) { if (l.fuego.apoyo) return; l.fuego.apoyo = 1; for (const c of ['pol', 'amb']) V3.Seg.envia(this.j, l.cx, l.cz, c, { dst, max: 400, tipo: 'apoyo', espera: 9, corta: c === 'pol' ? 10 : 19, inc: l.fuego.inc }); /* paran detrás del camión */ }
+    _apagar(l) { if (l.fuego && l.fuego.mesh) { this.g.remove(l.fuego.mesh); } if (l.fuego && l.fuego.inc) V3.Seg.cierra(l.fuego.inc, l.fuego.llego ? 'ok' : 'perdido'); l.fuego = null; this.fuegos = this.fuegos.filter((q) => q !== l); }
     update(dt) {
-      this.t += dt; this.te += dt; const J = this.j;
+      this.t += dt; this.te += dt; const J = this.j; V3.Seg.tick(J, dt);
       for (const m of this.movs) this._mueve(m, dt); for (const m of this.movs) if (m.dead) { this.g.remove(m.mesh); if (m.cono) this.g.remove(m.cono); } this.movs = this.movs.filter((m) => !m.dead);
       if (this.t > 6) { this.t = 0; this._basura(); } this.tr = (this.tr || 0) + dt; if (this.tr > 2) { this.tr = 0; this._rondas(); for (const l of this.fuegos) if (l.fuego && !l.fuego.des && !l.fuego.llego) this._despachar(l); }
       for (const l of [...this.fuegos]) { const f = l.fuego; if (!f) continue; if (!J.edificios.lotes.has(l.id)) { this._apagar(l); continue; } /* demolido mientras ardía */ f.t += dt;
