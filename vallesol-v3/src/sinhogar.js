@@ -12,7 +12,7 @@
     /* lugares posibles: esquinas de parques y bajos de puentes o elevados */
     _sitios(j) {
       const S = [], mu = j.mundo; if (!mu) return S;
-      for (const it of (j.servicios && j.servicios.items) || []) { if (!it.def || it.def.m !== 'parque') continue; const c = V3.obbCorners(it, 0); if (!c || c.length < 4) continue; const cx = (c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4, cz = (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4; c.forEach((q, k) => { const dx = cx - q[0], dz = cz - q[1], l = Math.hypot(dx, dz) || 1; S.push({ x: q[0] + dx / l * 6, z: q[1] + dz / l * 6, r: 5, k: 'parque' + it.uid + ':' + k, dx: dx / l, dz: dz / l }); }); }
+      for (const it of (j.servicios && j.servicios.items) || []) { if (!it.def || !/^parque/.test(it.def.m) || it.def.campus) continue; const c = V3.obbCorners(it, 0); if (!c || c.length < 4) continue; const cx = (c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4, cz = (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4; c.forEach((q, k) => { const dx = cx - q[0], dz = cz - q[1], l = Math.hypot(dx, dz) || 1; S.push({ x: q[0] + dx / l * 6, z: q[1] + dz / l * 6, r: 5, k: 'parque' + it.uid + ':' + k, dx: dx / l, dz: dz / l }); }); }
       for (const ch of (j.calles && j.calles.chains) || []) { if (ch.cls === 'auto' || !ch.pts) continue; let ult = -1e9; for (const p of ch.pts) { if (p.s - ult < 90) continue; const h = mu.heightAt(p.x, p.z); if (p.y - h > 4.5 && h > mu.WL + 0.6 && mu.slopeAt(p.x, p.z) < 0.25) { ult = p.s; const o = ch.hw + 3; S.push({ x: p.x - p.tz * o, z: p.z + p.tx * o, r: 4, k: 'puente' + ch.id + ':' + ((p.s / 90) | 0), dx: -p.tz, dz: p.tx }); } } }
       S.sort((a, b) => hash(a.x, a.z) - hash(b.x, b.z)); return S;
     },
