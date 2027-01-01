@@ -419,6 +419,13 @@
   function nuevoW(P, a, b, op) { const q = Object.assign(V3.Gente.nuevo(false), { x: P.ox, y: P.oy, z: P.oz, hx: 1, hz: 0, mv: 1 }); const w = Object.assign({ p: q, a, b, t: 0, len: Math.max(1, Math.hypot(b[0] - a[0], b[1] - a[1])), v: 1.15 + rnd() * 0.4 }, op || {}); P.w.push(w); return w; }
   /* peatón que recorre varios puntos locales [lx,lz,y]: el camino exterior, la puerta y el andén */
   function rutaW(P, pts, op) { const w = nuevoW(P, pts[0], pts[1], Object.assign({ ruta: pts, ri: 1 }, op || {})); return w; }
+  /* puertas reales del vehículo detenido, en coordenadas locales de la parada (lx a lo largo del andén): por ahí suben y bajan los pasajeros */
+  const PUERTAS = { bus: [4.35, 0.1], tranvia: [10, 0.5, -10], metro: (() => { const z = []; for (let k = 0; k < 3; k++) for (let d = 0; d < 3; d++) z.push((k - 1.5) * 18.4 + 0.2 + 2 + d * 5.6 + 0.65); return z; })() };
+  function puertasLocal(P, l, b) {
+    const out = [], tipo = l.tipo || 'bus', lst = tipo === 'tren' ? (b.cars || []).slice(1, -1).map((m) => [m, [-7.8, 0, 7.8]]) : [[b.mesh, PUERTAS[tipo] || PUERTAS.bus]];
+    for (const [m, zs] of lst) { const hd = m.rotation.y, fx = Math.sin(hd), fz = Math.cos(hd); for (const z of zs) { const x = m.position.x + fx * z, zz = m.position.z + fz * z, lx = (x - P.ox) * P.tx + (zz - P.oz) * P.tz; if (Math.abs(lx) < 34) out.push(lx); } }
+    return out;
+  }
   function actualizarParte(j, l, q, P, dt, R) {
     const pop = j.sim ? j.sim.pop : 0, rate = (0.06 + Math.min(0.5, pop / 18000)) * R * (q.carga || 1) * (q.est && q.est.fa != null ? q.est.fa : 1);
     const lat = (b) => (b.mesh.position.x - P.ox) * P.nx + (b.mesh.position.z - P.oz) * P.nz; /* de qué lado del andén está el vehículo */
@@ -431,17 +438,18 @@
     }
     if (P.tipo === 'and' && P.sal) { P.acc2 = (P.acc2 || 0) + rate * 1.3 * dt; if (P.acc2 >= 1) { P.acc2 -= 1; if (P.w.length < 5 && rnd() < 0.5) nuevoW(P, P.sal, [(rnd() - 0.5) * 30, P.puerta + 0.6], { fin: 1 }); } }
     /* un vehículo detenido en la parada: sube la gente que espera y baja pasajeros */
-    const cerca = (l.buses || []).find((b) => b.wait > 0.2 && Math.hypot(b.mesh.position.x - P.ox, b.mesh.position.z - P.oz) < (P.tipo === 'and' ? 50 : P.tipo === 'isla' ? 30 : 24) && (!P.lado || lat(b) * P.lado > 0.5));
+    const cerca = (l.buses || []).find((b) => b.wait > 0.2 && Math.min(...(b.cars || [b.mesh]).map((m) => Math.hypot(m.position.x - P.ox, m.position.z - P.oz))) < (P.tipo === 'and' ? 50 : P.tipo === 'isla' ? 30 : 24) && (!P.lado || lat(b) * P.lado > 0.5)); /* para el tren se mide con el coche más cercano, no con la locomotora */
     if (cerca && P.tipo !== 'ent' && P.tipo !== 'car') {
       P.bo += dt; P.al += dt;
-      if (P.bo > 0.55 && P.n > 0 && P.w.length < 6) { P.bo = 0; const s = P.slots[--P.n]; nuevoW(P, [s.lx, s.lz], [s.lx, P.doorZ ? P.doorZ(s.lz) : P.puerta], { sube: 1 }); }
-      if (P.al > 0.8 && P.w.length < 6 && cerca.wait > 1) { P.al = 0; const x = (rnd() - 0.5) * (P.tipo === 'and' ? 20 : 5), dz = P.doorZ ? P.doorZ(rnd() < 0.5 ? -1 : 1) : P.puerta; if (P.cam) rutaW(P, [[x, dz, P.oy], [P.ent[0], P.ent[1], P.oy], [0, P.fz + 0.6, P.oy]].concat(P.cam.slice().reverse()), { baja: 1 }); else nuevoW(P, [x, dz], P.ent, { baja: 1 }); }
+      const pu = cerca.door == null || cerca.door > 0.6 ? puertasLocal(P, l, cerca) : []; /* solo con las puertas abiertas */
+      if (pu.length && P.bo > 0.55 && P.n > 0 && P.w.length < 6) { P.bo = 0; const i = --P.n, s = P.slots[i], dz = P.doorZ ? P.doorZ(s.lz) : P.puerta; let dx = pu[0]; for (const x of pu) if (Math.abs(x - s.lx) < Math.abs(dx - s.lx)) dx = x; rutaW(P, [[s.lx, s.lz], [dx, s.lz], [dx, dz]], { sube: 1 }); }
+      if (pu.length && P.al > 0.8 && P.w.length < 6 && cerca.wait > 1) { P.al = 0; const dx = pu[(rnd() * pu.length) | 0], dz = P.doorZ ? P.doorZ(rnd() < 0.5 ? -1 : 1) : P.puerta; if (P.cam) rutaW(P, [[dx, dz, P.oy], [P.ent[0], P.ent[1], P.oy], [0, P.fz + 0.6, P.oy]].concat(P.cam.slice().reverse()), { baja: 1 }); else rutaW(P, [[dx, dz], [P.ent[0], P.ent[1]]], { baja: 1 }); }
     }
     for (const w of P.w) {
       w.t += w.v * dt / w.len; const t = Math.min(1, w.t), lx = w.a[0] + (w.b[0] - w.a[0]) * t, lz = w.a[1] + (w.b[1] - w.a[1]) * t, W = mundoA(P, lx, lz), q2 = w.p; q2.x = W[0]; q2.z = W[1]; q2.y = P.oy; q2.mv = 1; q2.ph += dt * w.v * 2.6;
       const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], L = Math.hypot(dx, dz) || 1; q2.hx = P.tx * dx / L + P.nx * dz / L; q2.hz = P.tz * dx / L + P.nz * dz / L;
       if (w.sink) { const k = w.sink > 0 ? Math.max(0, (t - 0.8) / 0.2) : Math.max(0, 1 - t / 0.25); q2.y -= k * 2.2 * (P.k || 1); if (k > 0.9) q2.y = -999; }
-      if (w.sube || w.baja) { const k = w.sube ? Math.max(0, (t - 0.8) / 0.2) : 0; q2.y -= k * 2; }
+      if (w.sube && (!w.ruta || w.ri >= w.ruta.length - 1) && t > 0.92) q2.y = -999; /* entra por la puerta del vehículo */
       if (w.ruta && w.a[2] != null) q2.y = w.a[2] + ((w.b[2] != null ? w.b[2] : w.a[2]) - w.a[2]) * t;
       if (t >= 1) { if (w.ruta && w.ri < w.ruta.length - 1) { w.a = w.b; w.b = w.ruta[++w.ri]; w.t = 0; w.len = Math.max(0.5, Math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])); continue; } w.hecho = 1; if (w.llega) { P.n = Math.min(P.slots.length, P.n + 1); } }
     }
@@ -455,5 +463,5 @@
   function gente(G, cam) {
     for (const q of VIVOS) { const sv = VISTA === 'subte'; for (const P of q.est.partes) { if (!!P.sub !== sv) continue; if ((P.ox - cam.x) ** 2 + (P.oz - cam.z) ** 2 > 90000) continue; for (let i = 0; i < P.n; i++) { const s = P.slots[i].p; s.ph += 0.02; s.mv = 0; G.fig(s); } for (const w of P.w) if (w.p.y > -900) G.fig(w.p); } }
   }
-  V3.Estaciones = { _k: { Cajas, geo, parte, hexOf }, DIS, disDef: 'clasico', construir, marcador, quitar, update, gente, tunel, trenMetro, orientar, fantasma, PROF, hexOf, viaSup, portal };
+  V3.Estaciones = { puertasLocal, _k: { Cajas, geo, parte, hexOf }, DIS, disDef: 'clasico', construir, marcador, quitar, update, gente, tunel, trenMetro, orientar, fantasma, PROF, hexOf, viaSup, portal };
 })();
