@@ -25,6 +25,7 @@
     /* estado de un auto: 0 fluye, 1 frena o cede, 2 parado hace rato */
     estado(c) { return c.wait > 20 || c.stuck > 20 ? 2 : c.v < 1.2 || c.wait > 0.5 ? 1 : 0; },
     frame(tr) {
+      this.senales(tr);
       const el = document.getElementById('inspector'), abierto = el && el.classList.contains('on');
       if (this.car && (this.car.dead || !abierto)) this.car = null;
       const P = this.car ? this._ruta(tr, this.car) : null; if (P && P.length >= 6) this._linea(P, 0xb07be0); else if (this.ln) this.ln.visible = false;
@@ -45,6 +46,17 @@
         if (!e) { const f = tr.cars.find((o) => o !== c && o.key === c.key && o.d > c.d && o.d - c.d < c.L + 9); if (f) e = 'va detrás de otro auto'; }
       } catch (_) { /* sin motivo claro */ }
       return e || (c.v < 0.5 ? 'parado' : 'frenando');
+    },
+    /* señales de bloque de los trenes: una luz a cada lado cada 300 m; roja si el tramo que sigue (en ese sentido) tiene un tren */
+    senales(tr) {
+      const j = tr.j, TR = j.transporte; if (!TR || !TR.lineas) return;
+      if (!this.sp) { const mk = (g, c, n) => { const m = new T.InstancedMesh(g, new T.MeshBasicMaterial(c ? { color: c } : {}), n); m.frustumCulled = false; m.count = 0; j.scene.add(m); return m; }; this.sp = mk(new T.BoxGeometry(0.14, 3.2, 0.14), 0x555b62, 400); this.sl = mk(new T.SphereGeometry(0.34, 8, 6), 0xffffff, 400); this.sl.setColorAt(0, new T.Color(0x3cd96b)); this.cv = new T.Color(0x3cd96b); this.cr = new T.Color(0xee3b30); }
+      const K = 300, A = this.sp.instanceMatrix.array, B = this.sl.instanceMatrix.array; let n = 0;
+      for (const l of TR.lineas) { if ((l.tipo !== 'tren' && l.tipo !== 'carga') || !l.pts || !l.sp || l.len < 2 * K) continue;
+        for (let k = 1; k * K < l.len - 20 && n < 398; k++) { const q = TR._pose(l, k * K), a = q.a, c = q.c, x = a.x + (c.x - a.x) * q.t, z = a.z + (c.z - a.z) * q.t, y = (a.y || 0) + ((c.y || 0) - (a.y || 0)) * q.t; if (!V3.Vista.ve(x, y, z, 12)) continue; let dx = c.x - a.x, dz = c.z - a.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+          for (const d of [1, -1]) { const oc = (d > 0 ? 1 : -1) * 3.9, px = x - dz * oc, pz = z + dx * oc, bl = (d > 0 ? k : k - 1), rojo = l.buses.some((b) => Math.floor(b.s / K) === bl);
+            A.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, px, y + 1.6, pz, 1], n * 16); B.set([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, px, y + 3.4, pz, 1], n * 16); this.sl.setColorAt(n, rojo ? this.cr : this.cv); n++; } } }
+      this.sp.count = n; this.sl.count = n; this.sp.instanceMatrix.needsUpdate = true; this.sl.instanceMatrix.needsUpdate = true; if (this.sl.instanceColor) this.sl.instanceColor.needsUpdate = true;
     },
     alterna(j) { this.on = !this.on; j.aviso(this.on ? 'Estado del tráfico: verde fluye, amarillo frena o cede, rojo parado (N para quitar)' : 'Estado del tráfico oculto'); },
   };

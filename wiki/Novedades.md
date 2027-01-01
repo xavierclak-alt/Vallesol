@@ -28,6 +28,8 @@ Todas las imágenes son capturas del propio juego.
 - Los negocios tienen caja propia (ficha: «Gana / Pierde Ⓥ al mes»); si pierden 4 revisiones seguidas cierran y quedan abandonados hasta que vuelva la demanda.
 - Gente sin hogar: si faltan empleos, parte de la población se queda sin casa. Sale un aviso y baja la felicidad (aparece en sus causas).
 - Vías de tren con postes y cables de catenaria a lo largo de la línea.
+- Flechas de carril pintadas antes de cada cruce en las calles de varios carriles por sentido: todos siguen de frente; el carril del bordillo también dobla a la derecha y el de la mediana a la izquierda.
+- Trenes con señales de bloque: la vía se parte en tramos de 300 m y cada señal (verde o roja, a cada lado de la vía) impide entrar a un tramo donde ya hay otro tren.
 - Campamentos de gente sin hogar: tiendas de campaña (carpa y domo), lonas, colchones, carritos de supermercado y barriles con fuego. Aparecen en los bordes de los parques y bajo puentes y elevados; una tienda por cada 5 personas sin hogar.
 
 ## 30 dic

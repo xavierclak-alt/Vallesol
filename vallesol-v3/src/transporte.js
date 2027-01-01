@@ -333,8 +333,15 @@
       me.position.set(x, y, z); const iv = me.userData.inv; me.rotation.y = iv ? ry + Math.PI : ry; me.rotation.x = -Math.atan2(q.y - p.y, Math.max(1, h)) * (tipo === 'ferry' ? 0 : iv ? -1 : 1);
     }
     /* señales: un tren se detiene detrás de otro que va por su vía, y no entra al desvío mientras la terminal esté ocupada */
+    /* bloques de señal de 300 m medidos desde el principio de la línea: el tren frena ante la señal (22 m antes) si el bloque siguiente está ocupado por otro tren que va en su mismo sentido */
+    bloqueOcupado(l, b, o) {
+      const K = 300, kb = Math.floor(b.s / K), ko = Math.floor(o.s / K);
+      if (b.dir > 0) { if (o.s <= b.s || ko <= kb) return false; const B = (kb + 1) * K; return B - b.s < 22 && B - b.s > -2; }
+      if (o.s >= b.s || ko >= kb) return false; const B = kb * K; return b.s - B < 22 && b.s - B > -2 && B > 0;
+    }
     _espera(l, b) {
       if (this.j.trenPaso && l.tipo !== 'metro' && this.j.trenPaso.bloquea(b)) return true; const Z = this._zonaCruce(l), fin = (o) => (b.dir > 0 ? l.len - o.s : o.s), d = fin(b); for (const o of l.buses) { if (o === b) continue; const e = fin(o);
+        if (o.dir === b.dir && (l.tipo === 'tren' || l.tipo === 'carga') && this.bloqueOcupado(l, b, o)) return true; /* señales de bloque: no entra al tramo (300 m) si delante hay otro tren */
         if (o.dir === b.dir) { if (e < d && d - e - o.ba - b.fr < 8) return true; if (!Z || e >= d || e >= Z[1] + o.fr) continue; } else if (!Z || e - o.ba >= Z[1]) continue;
         if (d >= Z[1] + b.fr && d < Z[1] + b.fr + 12) return true; } return false;
     }

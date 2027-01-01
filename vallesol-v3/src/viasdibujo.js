@@ -513,6 +513,13 @@
       for (const ch of chT) if (ch.pasos) V3.Pasos.dibujar(ch, mb, caja);
       for (const ch of chT) if ((ch.rot || ch.tp.unico) && ch.len > 14) for (const f of ch.tp.franjas) { if (f.t !== 'carril') continue; /* flechas del sentido de giro */
         const q = ch.pts[ch.pts.length >> 1], ux = q.tx * (ch.rot || 1), uz = q.tz * (ch.rot || 1), y = q.y + 0.14, X = q.x - q.tz * f.c, Z = q.z + q.tx * f.c, P = (a, b) => mb.vert(X + ux * a - uz * b, y, Z + uz * a + ux * b, 0, 1, 0, 0, 0, bla), a = [P(-1.8, -0.14), P(0.4, -0.14), P(0.4, 0.14), P(-1.8, 0.14)], h = [P(0.4, -0.6), P(1.9, 0), P(0.4, 0.6)]; upTri(a[0], a[1], a[2]); upTri(a[0], a[2], a[3]); upTri(h[0], h[1], h[2]); }
+      for (const ch of chT) if (ch.cls === 'via' && !ch.rot && !ch.tp.unico && ch.len > 44 && ch.tp.carrilesB && ch.tp.carrilesF) { /* flechas de carril antes de cada cruce (varias vías por sentido): todas siguen de frente, la del bordillo también dobla a la derecha y la de la mediana a la izquierda */
+        const ptoS = (ss) => { let i = 0; while (i < ch.pts.length - 2 && ch.pts[i + 1].s < ss) i++; return ch.pts[i]; };
+        for (const [carr, dir] of [[ch.tp.carrilesB, 1], [ch.tp.carrilesF, -1]]) { if (carr.length < 2) continue; const ss = dir > 0 ? ch.len - (ch.cutB || 0) - 9 : (ch.cutA || 0) + 9, q = ptoS(ss); if (!q || q.bridge || q.tunel || ss < 6 || ss > ch.len - 6) continue;
+          const ord = carr.slice().sort((a, b) => a - b), ux = q.tx * dir, uz = q.tz * dir, y = q.y + 0.14;
+          for (const c of carr) { const X = q.x - q.tz * c, Z = q.z + q.tx * c, P = (a, b) => mb.vert(X + ux * a - uz * b, y, Z + uz * a + ux * b, 0, 1, 0, 0, 0, bla), tri = (v) => upTri(v[0], v[1], v[2]), quad = (v) => { upTri(v[0], v[1], v[2]); upTri(v[0], v[2], v[3]); };
+            quad([P(-1.6, -0.12), P(0.5, -0.12), P(0.5, 0.12), P(-1.6, 0.12)]); tri([P(0.5, -0.5), P(1.9, 0), P(0.5, 0.5)]);
+            const ext = (c === ord[0] ? -1 : c === ord[ord.length - 1] ? 1 : 0) * dir * V3.mano; if (ext) { quad([P(-0.95, 0), P(-0.71, 0), P(-0.71, ext * 0.75), P(-0.95, ext * 0.75)]); tri(ext > 0 ? [P(-1.25, ext * 0.75), P(-0.41, ext * 0.75), P(-0.83, ext * 1.5)] : [P(-0.41, ext * 0.75), P(-1.25, ext * 0.75), P(-0.83, ext * 1.5)]); } } } }
       for (const ch of chT) { /* farolas a lo largo de las calles con acera */
         if (ch.cls !== 'via' || ch.tp.hw - (ch.tp.hwCalz || ch.hw) < 0.8 || ch.pts.length < 2) continue;
         const hwc = ch.tp.hwCalz || ch.hw, aw = ch.tp.hw - hwc; let side = 1, next = 12;
