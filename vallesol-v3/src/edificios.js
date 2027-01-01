@@ -1436,7 +1436,7 @@
       if (MZ && !stackM) { anM = planAnexo(lote, MZ, lote.dens); if (anM) lote.poly = anM.poly; else MZ = 0; }
       const R = V3.rng(lote.semilla), E = ctx(lote, mundo, arboles); const { zona, dens } = lote; let res; MED_OK = true;
       const hb = (lote.bloque * 2654435761 >>> 0) / 4294967296; /* misma altura base por manzana */
-      const est = 0, wealth = dens; /* lote.estilo = perfil socioeconómico (ya no es la tipología) */
+      const est = 0; /* tipología fija: lote.estilo (SOCIO) ya gobierna acabados, árboles, hogares y empleos; las ramas est>=1 son código inactivo */
       const palR = pick(R, V3.ESTILO.medio);
       const DI = (V3.persDe(lote) || {}).d, di = DI && !MZ ? V3.Disenador.generar(E, lote, R, DI) : null; /* diseño del jugador: disenador.js */
       if (di) { V3.Suelos.lote(E, lote, 1); E.cerrar(); E.info.pisos = di.pisos; E.info.zona = zona; E.info.dens = dens; return E; }

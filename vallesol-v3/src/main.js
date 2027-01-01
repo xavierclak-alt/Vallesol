@@ -1029,7 +1029,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       for (const n of d.calles.n) { n[1] = +(n[1] + sx).toFixed(2); n[2] = +(n[2] + sz).toFixed(2); } for (const p of d.calles.pj || []) { p[0] = +(p[0] + sx).toFixed(1); p[1] = +(p[1] + sz).toFixed(1); }
       for (const e of d.edificios) for (const c of e.c) { c[0] = +(c[0] + sx).toFixed(2); c[1] = +(c[1] + sz).toFixed(2); }
       for (const s of d.servicios) { s.x = +(s.x + sx).toFixed(2); s.z = +(s.z + sz).toFixed(2); }
-      for (const l of (d.transporte || [])) for (const q of l.p) { q[0] = +(q[0] + sx).toFixed(1); q[1] = +(q[1] + sz).toFixed(1); }
+      if (d.transporte) for (const q of [...(d.transporte.ps || []), ...(d.transporte.co || [])]) { q[0] = +(q[0] + sx).toFixed(1); q[1] = +(q[1] + sz).toFixed(1); }
       if (d.ambiente && d.ambiente.cells) for (const c of d.ambiente.cells) { c[0] += sx; c[1] += sz; }
       for (const a of d.arboles) { a[0] = +(a[0] + sx).toFixed(1); a[1] = +(a[1] + sz).toFixed(1); }
       await this.cargarCiudad(d); this.aviso('Parcela comprada: el mapa se amplió'); return pl;
