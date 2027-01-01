@@ -696,7 +696,7 @@
         }
       }
     }
-    /* puntos azules a lo largo del borde exterior de cada acera (como en Citystate): marcan donde se pueden crear lotes; solo se ven con la herramienta de lotes */
+    /* puntos azules a lo largo del borde exterior de cada acera: marcan donde se pueden crear lotes; solo se ven con la herramienta de lotes */
     _puntosBorde() {
       this._pbViejo = false; /* solo se rehacen si están a la vista */
       if (this._pb) { this.scene.remove(this._pb); this._pb.geometry.dispose(); this._pb.material.dispose(); this._pb.dispose(); this._pb = null; }

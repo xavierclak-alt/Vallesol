@@ -617,7 +617,7 @@ const tec = (L) => '<dl>' + L.map(([k, t]) => `<dt>${k.split(' ').map((q) => `<k
       const foto = this._foto(0); let ok = 0; for (const [a, b] of g.lines) { const c = this._trazarMulti([a, b], true); if (c) { ok++; foto.k += c; } }
       this.calles.rebuild(); this.manz.recalc(); if (ok) this._obraLista('cuadrícula', foto); else this._derr = null; this.edificios.dirtyOverlay = true; this.aviso(ok + ' de ' + g.lines.length + ' calles de la cuadrícula trazadas');
     }
-    /* círculos en todos los nodos mientras la herramienta de vías está activa (como CS1) */
+    /* círculos en todos los nodos mientras la herramienta de vías está activa */
     _anillosNodos() {
       if (!this.anillos) { this.anillos = new T.Mesh(new T.BufferGeometry(), new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.85, depthTest: false, side: T.DoubleSide })); this.anillos.renderOrder = 25; this.anillos.frustumCulled = false; this.scene.add(this.anillos); this._ringVer = -1; }
       this.anillos.visible = true; if (this._ringVer === this.calles.version) return; this._ringVer = this.calles.version;

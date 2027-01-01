@@ -16,7 +16,7 @@
   V3.TIPOS_ZONA = { 1: { zona: 1, sec: 0, pct: 1, n: 'Residencial' }, 2: { zona: 2, sec: 0, pct: 1, n: 'Comercial' }, 3: { zona: 3, sec: 0, pct: 1, n: 'Industrial' },
     4: { zona: 1, sec: 2, pct: 1, n: 'Casa sobre tienda' }, 5: { zona: 2, sec: 1, pct: 1, n: 'Oficina con vivienda' }, 6: { zona: 3, sec: 2, pct: 0, n: 'Fábrica con tienda' },
     7: { zona: 3, sec: 1, pct: 0, n: 'Taller con casa' }, 8: { zona: 2, sec: 3, pct: 0, n: 'Tienda con bodega' }, 9: { zona: 1, sec: 3, pct: 0, n: 'Casa con taller' }, 10: { zona: 2, sec: 0, pct: 1, n: 'Oficinas', dens: 3 }, 11: { zona: 1, sec: 1, pct: 0, n: 'Casas en hilera', dens: 2 } };
-  /* valor mínimo del suelo (0-1) para construir cada nivel de zona: las zonas avanzadas exigen servicios y buen entorno, como en Citystate */
+  /* valor mínimo del suelo (0-1) para construir cada nivel de zona: las zonas avanzadas exigen servicios y buen entorno. */
   V3.VALOR_MIN = { 1: [0, 0.15, 0.35], 2: [0, 0.2, 0.45], 3: [0, 0, 0.2] };
   const SOCIO_VAL = [0, -0.1, 0, 0.12]; V3.SOCIO_VAL = SOCIO_VAL;
   const col = (h) => new T.Color(h);

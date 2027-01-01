@@ -1206,7 +1206,7 @@ body#nx.nx-tel #tutoOferta{top:auto;bottom:calc(var(--sob) + 12px)}
 body#nx #bCred{display:block;min-height:40px;padding:6px 4px;border:0;background:none;color:inherit;opacity:.8;font:500 14px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
 
 
-/* ---- Compacto estilo Cities: Skylines 2 (1 ene 2027): barra de iconos abajo al centro, tira de tarjetas pequeñas encima, datos arriba en píldoras finas ---- */
+/* ---- Compacto (1 ene 2027): barra de iconos abajo al centro, tira de tarjetas pequeñas encima, datos arriba en píldoras finas ---- */
 body#nx#nx:not([data-ui=tablero]){--br:54px;--sob:62px;--arr:52px}
 body#nx#nx #nxInfo{left:8px;top:8px;height:38px;gap:2px;padding:0 6px;border-radius:12px}
 body#nx#nx #nxInfo>button{font-size:12.5px;padding:2px 6px}body#nx#nx #nxInfo small{font-size:10.5px}body#nx#nx #nxDin b{font-size:15px}body#nx#nx #nxCara svg{width:26px;height:26px}
@@ -1246,7 +1246,7 @@ body#nx#nx[data-ui=tablero].nx-tel #fly #nivel3{grid-template-columns:repeat(aut
 body#nx#nx[data-ui=tablero].nx-tel #fly #nivel2 .pest{height:26px;font-size:12px;padding:0 8px}
 body#nx#nx[data-ui=tablero].nx-tel #fly:not(.op) #flyTit{min-height:28px;font-size:14px!important;margin-bottom:2px!important}
 
-/* ---- Distribuciones (1 ene 2027): Clásica (SimCity) y New generation (Citystate). Solo en pantallas grandes; en teléfono se queda la nuestra ---- */
+/* ---- Distribuciones (1 ene 2027): Clásica y New generation. Solo en pantallas grandes; en teléfono se queda la nuestra ---- */
 @media (min-width:1000px) and (min-height:600px){
 /* Clásica: barra clara arriba, iconos redondos abajo a la izquierda, demanda abajo a la derecha */
 body#nx#nx[data-lay=clasica]{--p:#f4f7f9f5;--p2:#e3eaf0;--p3:#d2dde6;--pz:#dfe7ed;--fc:#f4f7f9;--tx:#1d2b38;--mu:#56697a;--b:#0000001a;--ac:#2f8fd0;--osc:#fff;--br:10px;--arr:52px}

@@ -106,7 +106,7 @@
   /* árboles según la distancia a la cámara: cerca todos y redondeados; lejos menos y de 10 triángulos */
   function detalleArboles(j) { const x = j.cam.position.x + S.ox, y = j.cam.position.y, z = j.cam.position.z + S.oz, q = V3.RegionVista.recursos(); for (const a of S.arb) { const d = Math.max(0, Math.hypot(a.c.x - x, a.c.y - y, a.c.z - z) - a.r); const c = a.fina === gCopa && d < 700; a.m.geometry = c ? gCopa : q.copa; a.m.material = c ? matCerca(q.matCopa) : q.matCopa; a.m.count = Math.ceil(a.n * (d < 1800 ? 1 : d < 4000 ? 0.7 : 0.45)); } }
   function juntaIx() { const r = []; for (const [k, l] of S.cinta.ix) if (!S.quitadas.has(k)) for (const v of l) r.push(v); return r; }
-  /* ---------- mundo exterior: como en Cities: Skylines, el mapa generado es mucho más grande que el construible ----------
+  /* ---------- mundo exterior: el mapa generado es mucho más grande que el construible ----------
      Rejilla de 80 m junto a la región que se abre hasta 400 m al fondo. Junto al borde continúa el relieve de la región (promedio cada vez más ancho,
      para que no salgan rayas) y luego manda un relieve propio: tierra donde había tierra, mar donde había mar y montañas al fondo que tapan el final. */
   const DM = 11000;

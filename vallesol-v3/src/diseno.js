@@ -10,9 +10,9 @@
   /* distribución de los paneles (independiente del tema de colores) */
   const DIST = [
     { id: 'nuestra', n: 'Nuestra', d: 'Barra de iconos abajo, tira de tarjetas encima', c: ['#1f2934', '#2a3642', '#ffc83d'] },
-    { id: 'clasica', n: 'Clásica', d: 'Estilo SimCity: barra clara arriba, iconos redondos abajo', c: ['#f4f7f9', '#e3eaf0', '#2f8fd0'] },
-    { id: 'moderna', n: 'Moderna', d: 'Estilo Cities: Skylines 2: datos arriba, accesos a la izquierda, barra abajo', c: ['#1d2430', '#2b3442', '#3cb6e8'] },
-    { id: 'newgen', n: 'New generation', d: 'Estilo Citystate: vidrio, columna fina a la izquierda', c: ['#12161b', '#2a323b', '#e8b33c'] }
+    { id: 'clasica', n: 'Clásica', d: 'Barra clara arriba, iconos redondos abajo', c: ['#f4f7f9', '#e3eaf0', '#2f8fd0'] },
+    { id: 'moderna', n: 'Moderna', d: 'Datos arriba, accesos a la izquierda, barra abajo', c: ['#1d2430', '#2b3442', '#3cb6e8'] },
+    { id: 'newgen', n: 'New generation', d: 'Vidrio, columna fina a la izquierda', c: ['#12161b', '#2a323b', '#e8b33c'] }
   ], CLAVE2 = 'vallesol_distribucion';
   V3.Diseno = {
     LISTA, DIST,
@@ -29,6 +29,6 @@
       M.scrollTop = 0; M.onclick = (e) => { const d = e.target.closest('[data-dist-id]'); if (d) { this.ponDist(d.dataset.distId); M.querySelectorAll('[data-dist-id]').forEach((x) => x.setAttribute('aria-pressed', String(x === d))); return; } const b = e.target.closest('[data-ui-id]'); if (!b) return; this.pon(b.dataset.uiId); M.querySelectorAll('[data-ui-id]').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
     }
   };
-  /* el diseño de siempre es «Noche»: barra abajo tipo Cities: Skylines 2, compacta */
+  /* el diseño de siempre es «Noche»: barra abajo, compacta */
   const g = V3.Pref.lee(CLAVE, null); V3.Diseno.pon(g || 'noche'); V3.Diseno.ponDist(V3.Pref.lee(CLAVE2, 'nuestra'));
 })();
