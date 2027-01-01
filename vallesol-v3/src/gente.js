@@ -83,6 +83,9 @@
     abr: unir([[(() => { const g = CIL(0.16, 0.215, 0.88, 14); g.translate(0, 0.1, 0); return g; })(), 0.75, 1, 1.2, 0, 0, 0]]),
     gorra: unir([esf(0.105, 0.075, 0.098, -0.005, 0.2, 0), esf(0.09, 0.012, 0.08, 0.12, 0.192, 0)]),
     casco: unir([esf(0.115, 0.09, 0.115, 0, 0.2, 0), [(() => { const g = CIL(0.15, 0.15, 0.015, 14); g.translate(0.02, 0.18, 0); return g; })(), 1, 1, 1, 0, 0, 0]]),
+    para: unir([[(() => { const g = CIL(0.012, 0.012, 0.95, 6); g.translate(0, -0.03, 0); return g; })(), 1, 1, 1, 0, 0, 0, [0.12, 0.12, 0.12]], [(() => { const g = CIL(0.02, 0.62, 0.2, 14); g.translate(0, 0.46, 0); return g; })(), 1, 1, 1, 0, 0, 0]]),
+    gafas: unir([esf(0.012, 0.022, 0.032, 0.093, 0.123, -0.037, [0.05, 0.05, 0.07]), esf(0.012, 0.022, 0.032, 0.093, 0.123, 0.037, [0.05, 0.05, 0.07]), esf(0.01, 0.006, 0.04, 0.092, 0.13, 0, [0.05, 0.05, 0.07])]),
+    bufa: unir([[CIL(0.072, 0.08, 0.075, 12), 1, 1, 1, 0, 0, 0]]),
     moch: cajas([[-0.2, -0.12, 0.04, 0.5, -0.14, 0.14]]),
     mochG: cajas([[-0.26, -0.12, 0.0, 0.62, -0.19, 0.19]]),
     malet: cajas([[-0.1, 0.1, -0.3, -0.02, -0.03, 0.03]]),
@@ -93,7 +96,7 @@
     corr: cajas([[0, 1, -0.006, 0.006, -0.006, 0.006]]),
     coche: cajas([[-0.3, 0.35, 0.3, 0.42, -0.2, 0.2], [-0.3, -0.26, 0.42, 0.82, -0.2, 0.2], [-0.3, 0.2, 0.7, 0.82, -0.2, 0.2], [-0.35, -0.3, 0.42, 0.95, -0.17, 0.17, [0.2, 0.2, 0.2]], [-0.28, -0.2, 0.08, 0.32, -0.23, -0.2, [0.15, 0.15, 0.15]], [-0.28, -0.2, 0.08, 0.32, 0.2, 0.23, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, -0.23, -0.2, [0.15, 0.15, 0.15]], [0.27, 0.34, 0.08, 0.3, 0.2, 0.23, [0.15, 0.15, 0.15]]]),
   };
-  const CAP = { cab: 1, ojos: 1, barba: 1, rizo: 1, mono: 1, col: 1, cint: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4,   corr: 1, coche: 1 };
+  const CAP = { para: 1, gafas: 1, bufa: 1, cab: 1, ojos: 1, barba: 1, rizo: 1, mono: 1, col: 1, cint: 1, pel: 1, pelL: 1, tor: 1, pie: 2, bra: 2, muslo: 2, pant: 2, zap: 2, brazoA: 2, ante: 2, mano: 2, cuello: 1, fal: 1, abr: 1, gorra: 1, casco: 1, moch: 1, mochG: 1, malet: 1, bolsa: 2, cuadro: 1, rueda: 2, rad: 4,   corr: 1, coche: 1 };
   const MAXF = V3.Perfil.ligero ? 300 : 800; /* APK: menos gente a la vez */
 
   /* ---------- tipos de persona ----------
@@ -186,7 +189,7 @@
   let f0x = 1, f0z = 0; const yaw = (a) => { const c = Math.cos(a), s2 = Math.sin(a); fx = f0x * c - f0z * s2; fz = f0x * s2 + f0z * c; };
   const MUSLO = 0.46, LPANT = 0.4, ZPIE = 0.07, BRA = 0.3, ANTE = 0.27;
   function fig(f, lejos) {
-    const P = PERF[f.tipo] || PERF.adulto, L = f.look, hl = Math.hypot(f.hx, f.hz) || 1; f0x = f.hx / hl; f0z = f.hz / hl; fx = f0x; fz = f0z; bx = f.x; by = f.y; bz = f.z; bk = f.bake ? 1 : P.s * L.k;
+    const A = V3.Agenda.aspecto(f.look), L0 = f.look, L = A.abrigo && !L0.abr && f.tipo !== 'dep' && f.tipo !== 'obr' && !f.bake ? (L0._fr || (L0._fr = Object.assign({}, L0, { abr: ABRIGO[(L0.sd * 97 | 0) % ABRIGO.length], corto: false }))) : L0, P = PERF[f.tipo] || PERF.adulto, hl = Math.hypot(f.hx, f.hz) || 1; f0x = f.hx / hl; f0z = f.hz / hl; fx = f0x; fz = f0z; bx = f.x; by = f.y; bz = f.z; bk = f.bake ? 1 : P.s * L.k;
     const mv = f.mv, run = f.tipo === 'dep', nino = f.tipo === 'nino', anc = f.tipo === 'anc', ph = f.ph, hs = nino ? 1.3 : 0.92, ancho = L.gen ? 0.82 : 0.94, ps = f.pose;
     if (f.tipo === 'bici') return bici(f, L, ph, mv, ancho);
     if (lejos && !f.bake && sprite(f, P)) return; /* de media distancia a lejos: figura plana horneada desde este mismo modelo */
@@ -226,7 +229,7 @@
       put(pre + 'piel', 0, y, 0, lean, L.piel); put(pre + 'pelo', 0, y, 0, lean, L.pelo); put(pre + 'zap', 0, y, 0, lean, L.zap);
       for (const [b, z] of [[bI, -0.24], [bD, 0.24]]) { const a1 = b + lean; hand.push([0.55 * Math.sin(a1), y + 0.65 - 0.55 * Math.cos(a1), z]); }
       hy = y + ry(0, 0.8, lean) - 0.118; hxx = rx(0, 0.8, lean) + 0.01;
-      if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
+      if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra); if (A.gafas) put('gafas', hxx, hy, 0, hl4, WHT, hs, hs, hs); if (A.bufa) put('bufa', hxx - 0.01, hy - 0.06, 0, hl4 * 0.5, L.acc);
     } else {
     put('tor', 0, y, 0, lean, tc, 1, 1, ancho); if (L.abr) put('abr', 0, y, 0, lean, L.abr, 1, 1, ancho);
     for (const [b, e, z] of [[bI, eI, -0.26 * ancho], [bD, eD, 0.26 * ancho]]) {
@@ -238,9 +241,10 @@
     const mira = Math.sin(ph * 0.17 + L.sd) * 0.6 * (1 - mv) + Math.sin(ph * 0.4 + L.sd) * 0.08; yaw(tw + mira);
     hy = hy2 + 0.07; hxx = hx2 + 0.01; put('cab', hxx, hy, 0, hl4, L.piel, hs, hs, hs); put('ojos', hxx, hy, 0, hl4, f.bake ? BLANCO : BLANCO, hs, hs, hs);
     if (L.pein === 'r') put('rizo', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); else if (L.pein !== 'k') put('pel', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.pein === 'm') put('mono', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.largo) put('pelL', hxx, hy, 0, hl4, L.pelo, hs, hs, hs); if (L.barba) put('barba', hxx, hy, 0, hl4, L.pelo, hs, hs, hs);
-    if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra);
+    if (f.tipo === 'obr') put('casco', hxx, hy, 0, hl4, f.bake ? HEL : AMARILLO); else if (L.gorra) put('gorra', hxx, hy, 0, hl4, L.gorra); if (A.gafas) put('gafas', hxx, hy, 0, hl4, WHT, hs, hs, hs); if (A.bufa) put('bufa', hxx - 0.01, hy - 0.06, 0, hl4 * 0.5, L.acc);
     }
     yaw(tw);
+    if (A.para && !f.bake) put('para', hxx, hy - 0.12, 0.12, 0, L.acc);
     if (f.tipo === 'estu' || f.tipo === 'tur' || (nino && L.tel)) put(f.tipo === 'tur' ? 'mochG' : 'moch', 0, y + 0.04, 0, lean, L.acc);
     const hD = hand[1], hI = hand[0];
     if (f.tipo === 'ofi') put('malet', hD[0], hD[1] - 0.05, hD[2] + 0.04, bD + lean, NEGRO);
@@ -285,8 +289,8 @@
     for (const l of ed.lotes.values()) { if (l.estado !== 'listo' || !l.E || !l.E.puertas) continue; for (const d of l.E.puertas) { if (d.garaje) continue; const k = ((d.x / R) | 0) * 4096 + ((d.z / R) | 0); let a = g.get(k); if (!a) g.set(k, (a = [])); a.push({ x: d.x, z: d.z, nx: d.nx, nz: d.nz, y: (l.y0 || 0) + 0.05, l }); } }
     return (idx = { n, ref: ed, t: ahora, g });
   }
-  function puertaCerca(t, p) {
-    const I = indice(t); if (!I) return null; const cx = (p.x / R) | 0, cz = (p.z / R) | 0; let best = null, bd = 6.5 * 6.5;
+  function puertaCerca(t, p, rad) {
+    const I = indice(t); if (!I) return null; const cx = (p.x / R) | 0, cz = (p.z / R) | 0; let best = null, bd = (rad || 6.5) * (rad || 6.5);
     for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = I.g.get((cx + i) * 4096 + (cz + j)); if (!a) continue; for (const d of a) { const dx = p.x - d.x, dz = p.z - d.z, q = dx * dx + dz * dz; if (q < bd && dx * d.nx + dz * d.nz > 0.3) { bd = q; best = d; } } }
     return best;
   }
@@ -307,10 +311,19 @@
       }
       return true;
     }
+    if (p.st === 'vt' || p.st === 'ch') { /* mirando un escaparate o charlando con otra persona */
+      p.tim -= dt; const q = p.par; if (p.st === 'ch') { if (!q || q.dead || q.st !== 'ch') p.tim = 0; else { const dx = q.x - p.x, dz = q.z - p.z, d = Math.hypot(dx, dz) || 1; p.hx = dx / d; p.hz = dz / d; } }
+      if (p.tim <= 0) { p.st = 'w'; p.par = null; p.chk = 3 + rnd() * 5; } return true;
+    }
     if (p.st === 'w' && !p.bici && p.tipo !== 'obr') {
       p.chk -= dt; if (p.chk > 0) return false; p.chk = 0.8 + rnd() * 0.6;
-      const d = puertaCerca(t, p); if (d && rnd() < 0.2 && t.dentro.length < 200) { p.puerta = d; p.vuelta = { ch: p.ch, dir: p.dir, c: p.c, d: p.d }; p.st = 'i'; }
-      else if (!d && p.tipo !== 'nino' && rnd() < 0.08) { const bn = V3.Usos.bancaCerca(t, p); if (bn) { bn.ocupada = t.t; p.banca = bn; p.vuelta = { ch: p.ch, dir: p.dir, c: p.c, d: p.d }; p.st = 'bq'; } }
+      const AG = V3.Agenda, g = AG.gana(p); p.vm = AG.ritmo(p); if (p.sig) return false; /* el acompañante hace lo que el otro */
+      const d = puertaCerca(t, p, g.rad);
+      if (d && rnd() < g.puerta && t.dentro.length < 200) { p.puerta = d; p.vuelta = { ch: p.ch, dir: p.dir, c: p.c, d: p.d }; p.st = 'i'; const q = p.seg; if (q && q.st === 'w') { q.sig = null; p.seg = null; q.puerta = d; q.vuelta = p.vuelta; q.st = 'i'; } return false; }
+      if (p.seg) return false; /* las parejas solo entran juntas a un edificio */
+      if (d && rnd() < g.vitrina) { p.st = 'vt'; p.tim = 3 + rnd() * 6; p.hx = -d.nx; p.hz = -d.nz; return true; }
+      if (!d && p.tipo !== 'nino' && rnd() < g.banca) { const bn = V3.Usos.bancaCerca(t, p); if (bn) { bn.ocupada = t.t; p.banca = bn; p.vuelta = { ch: p.ch, dir: p.dir, c: p.c, d: p.d }; p.st = 'bq'; return false; } }
+      if (rnd() < g.charla) { for (const q of t.peds) { if (q === p || q.st !== 'w' || q.bici || q.sig || q.seg || q.tipo === 'obr' || Math.abs(q.y - p.y) > 1) continue; const dx = q.x - p.x, dz = q.z - p.z; if (dx * dx + dz * dz < 6.25) { p.st = q.st = 'ch'; p.par = q; q.par = p; p.tim = q.tim = 5 + rnd() * 9; break; } } }
     }
     return false;
   }
