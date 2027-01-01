@@ -88,7 +88,7 @@
     for (const [a, b] of [[[-hw + 0.5, -hd + 12], [-hw + 0.5, hd - 0.5]], [[hw - 0.5, -hd + 12], [hw - 0.5, hd - 0.5]], [[-hw + 0.5, hd - 0.5], [hw - 0.5, hd - 0.5]]]) E.cerca(P(a[0], a[1]), P(b[0], b[1]), hierro, 1.9);
     for (const s of [-1, 1]) { E.box(R(s * 4.2 - 0.6, s * 4.2 + 0.6, -hd + 11.4, -hd + 12.6), y0, y0 + 3.4, C(V3.PAL.c_d8d2c4)); E.box(R(s * 4.2 - 0.8, s * 4.2 + 0.8, -hd + 11.2, -hd + 12.8), y0 + 3.4, y0 + 3.7, C(V3.PAL.c_d8d2c4)); }
   };
-  /* ================= campus libre (estilo otro juego): elementos que se colocan dentro del área dibujada ================= */
+  /* ================= campus libre: elementos que se colocan dentro del área dibujada ================= */
   const S = V3.Servicios, PK = () => S.PARQUE;
   const ELEM = [
     /* id, nombre, icono, grupo, ancho, fondo, costo, mant, puntos, alumnos, descripción */

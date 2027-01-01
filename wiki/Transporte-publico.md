@@ -12,7 +12,7 @@ Menú **Transporte**: pestañas Calles, Autopistas, Tren, Autobús, Tranvía y M
 - La herramienta **Mover** también mueve paradas sueltas o compartidas.
 - Bus con parqueo en esa acera: la bahía se pinta **roja** y ahí no se aparca.
 
-### Crear la línea al estilo otro juego
+### Crear la línea
 Con la herramienta de línea, un clic sobre una parada existente la reutiliza; un clic en la calle (o vía u orilla) **crea la parada allí mismo** y la une a la línea. Mientras trazas se ve la ruta siguiendo las calles. En autobús, tocar otra vez la **primera** parada cierra la línea en círculo. **Clic derecho o Esc** quita la última parada (si se creó para esta línea, se demuele y se devuelve su costo).
 
 ### Panel de cada línea
