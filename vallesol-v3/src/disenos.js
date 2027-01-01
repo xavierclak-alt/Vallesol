@@ -103,9 +103,9 @@
   };
   /* marquesina del andén de tren: 'moderna' en bóveda, 'rural' corta y de dos aguas, 'clasica' plana (la de siempre se dibuja en estaciones.js) */
   const ANDEN = {
-    moderna(C, o) { const { H, z0, zc, lc } = o, n = 8;
-      arco(C, -32, 32, zc + 0.2, H + 3.3, 3.2, 20, 160, n, 0.1, V3.PAL.c_e8eaec); arco(C, -32, 32, zc + 0.2, H + 3.25, 3.2, 20, 160, n, 0.05, lc);
-      for (let x = -30; x <= 30; x += 7.5) { costilla(C, x, zc + 0.2, H + 3.3, 3.2, 20, 160, n, V3.PAL.c_f4f4f0); C.pil(x, zc + 0.3, H, H + 4.0, 0.1, V3.PAL.c_f4f4f0); } },
+    moderna(C, o) { const { H, z0, zc, lc } = o, n = 8, m = o.m || 32;
+      arco(C, -m, m, zc + 0.2, H + 3.3, 3.2, 20, 160, n, 0.1, V3.PAL.c_e8eaec); arco(C, -m, m, zc + 0.2, H + 3.25, 3.2, 20, 160, n, 0.05, lc);
+      for (let x = -m + 2; x <= m - 2; x += 7.5) { costilla(C, x, zc + 0.2, H + 3.3, 3.2, 20, 160, n, V3.PAL.c_f4f4f0); C.pil(x, zc + 0.3, H, H + 4.0, 0.1, V3.PAL.c_f4f4f0); } },
     rural(C, o) { const { H, z0, zc, lc } = o;
       gable(C, -14, 14, H + 3.4, 1.0, z0 - 0.4, zc + 2.6, 0.12, V3.PAL.c_6a2e28); for (let x = -12; x <= 12; x += 6) { C.pil(x, zc, H, H + 3.5, 0.1, V3.PAL.c_5a3a28); C.add(x - 0.1, x + 0.1, H + 3.0, H + 3.4, zc - 1.1, zc + 1.1, V3.PAL.c_5a3a28); }
       C.add(-14, 14, H + 3.3, H + 3.4, z0 - 0.4, z0 - 0.3, lc); },

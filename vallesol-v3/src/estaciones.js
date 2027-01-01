@@ -146,12 +146,12 @@
   }
   /* ---------- estación de tren: andén con marquesina larga, edificio de la estación, relojes y bancos ---------- */
   function parteAnden(j, q, c, col, lado2) {
-    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.2, W = 5.5, nl = 46; /* vía a 2,6 m del eje + medio ancho del tren 1,5 m = 4,1 m: el borde del andén a 4,2 m deja un hueco de 0,1 m (norma: ≤ 0,075 m con tren detenido, aquí 0,1 m por la holgura del dibujo) */
+    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.2, W = 5.5, nl = q.hl || 46, mq = nl - 14; /* largo del andén = largo del tren (q.hl) */ /* vía a 2,6 m del eje + medio ancho del tren 1,5 m = 4,1 m: el borde del andén a 4,2 m deja un hueco de 0,1 m (norma: ≤ 0,075 m con tren detenido, aquí 0,1 m por la holgura del dibujo) */
     C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + W, V3.PAL.c_9d9a92); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.6, V3.PAL.c_e0c030); for (let x = -nl; x < nl; x += 0.4) for (let zz = 0.1; zz < 0.6; zz += 0.2) C.add(x + 0.1, x + 0.25, H + 0.014, H + 0.03, z0 + zz, z0 + zz + 0.1, V3.PAL.c_b89a20); /* franja de aviso de 0,6 m con botones tactiles */
     C.add(-nl, nl, H, H + 0.008, z0 + 0.6, z0 + W, V3.PAL.c_aaa69c);
     /* marquesina: columnas cada 8 m, viga y cubierta */
-    const zc = z0 + 3.6, fm = q.fm || V3.Dis.DEF.tren; if (V3.Dis.ANDEN[fm]) V3.Dis.ANDEN[fm](C, { H, z0, zc, lc }); else { for (let x = -30; x <= 30; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, V3.PAL.c_3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, V3.PAL.c_3b424a); }
-    C.add(-32, 32, 4.6, 4.75, z0 - 0.2, zc + 2.0, V3.PAL.c_555d66); C.add(-32, 32, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-32, 32, 4.4, 4.55, zc + 1.5, zc + 1.6, V3.PAL.c_585f66); }
+    const zc = z0 + 3.6, fm = q.fm || V3.Dis.DEF.tren; if (V3.Dis.ANDEN[fm]) V3.Dis.ANDEN[fm](C, { H, z0, zc, lc, m: mq }); else { for (let x = -mq + 2; x <= mq - 2; x += 7.5) { C.pil(x, zc, H, 4.6, 0.12, V3.PAL.c_3b424a); C.add(x - 0.3, x + 0.3, 4.2, 4.6, zc - 1.6, zc + 1.6, V3.PAL.c_3b424a); }
+    C.add(-mq, mq, 4.6, 4.75, z0 - 0.2, zc + 2.0, V3.PAL.c_555d66); C.add(-mq, mq, 4.55, 4.6, z0 - 0.2, z0 - 0.1, lc); C.add(-mq, mq, 4.4, 4.55, zc + 1.5, zc + 1.6, V3.PAL.c_585f66); }
     if (lado2) { /* andén del otro lado: solo losa, marquesina y bancos, para los trenes que llegan por la otra vía */
       for (const x of [-22, -12, 12, 22]) V3.Props.anotar(C, 'banca', x, H, zc, 0, { s: 1.3 });
       const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? -1 : 1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55;
@@ -179,7 +179,7 @@
   function otroLado(j, q, c, z1) { const p = c.p, n = [-p.tz, p.tx], s = ((q.x - p.x) * n[0] + (q.z - p.z) * n[1]) >= 0 ? -1 : 1; for (const u of [-48, -24, 0, 24, 48]) for (const v of [6, (6 + z1) / 2, z1]) { const x = p.x + p.tx * u + n[0] * s * v, z = p.z + p.tz * u + n[1] * s * v, o = j.calles.cercano(x, z, 30, (ch) => ch.cls !== 'rail'); if ((o && o.borde < 0.5) || j.servicios.en(x, z, 1)) return false; } return true; }
   /* segundo andén de carga, para los trenes de la otra vía: losa, contenedores y una grúa pórtico */
   function parteCarga2(j, q, c, col) {
-    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, nl = 52, W = 14, cc = [V3.PAL.c_2a6fb0, V3.PAL.c_e8e4da, V3.PAL.c_c0392b, V3.PAL.c_2e8a5a, V3.PAL.c_e0a030];
+    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, nl = q.hl || 52, W = 14, cc = [V3.PAL.c_2a6fb0, V3.PAL.c_e8e4da, V3.PAL.c_c0392b, V3.PAL.c_2e8a5a, V3.PAL.c_e0a030];
     C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + W, V3.PAL.c_8f8c84); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.35, V3.PAL.c_e0c030); C.add(-nl, nl, H, H + 0.01, z0 + 0.6, z0 + W, V3.PAL.c_9d998f); C.add(-nl, nl, H + 0.5, H + 0.9, z0 - 0.6, z0 - 0.45, V3.PAL.c_e0c030);
     let k = 0; for (let x = -46; x < 32; x += 13.4) for (const z of [z0 + 8, z0 + 11]) { const n = 1 + ((k * 7) % 3); k++; for (let i = 0; i < n; i++) C.add(x, x + 12.2, H + i * 2.6, H + (i + 1) * 2.6, z, z + 2.5, cc[(k + i * 3) % cc.length]); }
     { const gx = 4, w = 16; for (const sx of [-w / 2, w / 2]) for (const zz of [z0 + 1.2, z0 + 7.2]) C.add(gx + sx - 0.4, gx + sx + 0.4, H, H + 12, zz - 0.4, zz + 0.4, V3.PAL.c_e08a30); C.add(gx - w / 2 - 1, gx + w / 2 + 1, H + 12, H + 13.3, z0 + 0.8, z0 + 7.6, V3.PAL.c_e08a30); C.add(gx - 1.2, gx + 1.2, H + 10.6, H + 12, z0 + 3, z0 + 5, V3.PAL.c_3a4048); C.add(gx - 0.12, gx + 0.12, H + 7, H + 10.6, z0 + 3.9, z0 + 4.1, V3.PAL.c_3a4048); C.add(gx - 2.8, gx + 2.8, H + 6.4, H + 7, z0 + 2.4, z0 + 5.6, V3.PAL.c_555d66); }
@@ -188,7 +188,7 @@
     const nx = -p.tz, nz = p.tx, s = ((q.x - p.x) * nx + (q.z - p.z) * nz) >= 0 ? -1 : 1, y = (p.y != null ? p.y : j.mundo.heightAt(p.x, p.z)) + 0.55; return parte('car', p.x, y, p.z, nx * s, nz * s, C, { puerta: z0, alto: H });
   }
   function parteCarga(j, q, c, col) {
-    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, nl = 52; /* doble vía */
+    const p = c.p, lc = hexOf(col), C = new Cajas(), H = 0.9, z0 = 4.9, nl = q.hl || 52; /* doble vía */
     C.add(-nl, nl, -2.2, H, z0 - 0.6, z0 + 24, V3.PAL.c_8f8c84); C.add(-nl, nl, H, H + 0.014, z0, z0 + 0.35, V3.PAL.c_e0c030); /* andén y línea amarilla */
     C.add(-nl, nl, H, H + 0.01, z0 + 0.6, z0 + 24, V3.PAL.c_9d998f);
     const cc = [V3.PAL.c_c0392b, V3.PAL.c_2a6fb0, V3.PAL.c_e0a030, V3.PAL.c_2e8a5a, V3.PAL.c_e8e4da, V3.PAL.c_7a3a8a, V3.PAL.c_3a4a5a];
