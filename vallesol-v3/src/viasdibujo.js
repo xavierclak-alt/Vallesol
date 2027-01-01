@@ -212,7 +212,7 @@
                 }
                 for (const e of [0, 1]) if (corte[e]) for (const [c, sg] of [[corte[e][0], 1], [corte[e][1], -1]]) { const s = e ? L - c : c; if (s <= P[0].s || s >= P[P.length - 1].s) continue; const q = en(s), a = P3(q, o1, lf), b = P3(q, o2, lf), a2 = P3(q, o1, lf + 0.17), b2 = P3(q, o2, lf + 0.17); if ((e ? -sg : sg) > 0) mb.quad(a, b, b2, a2, bor, 1, 1); else mb.quad(b, a, a2, b2, bor, 1, 1); }
               }
-              else if (f.t === 'carril' || f.t === 'hombro') strip(ch, o1, o2, lf, asf, null, true);
+              else if (f.t === 'carril' || f.t === 'hombro') { strip(ch, o1, o2, lf, asf, null, true); if (f.t === 'carril' && !V3.Perfil.ligero && o2 - o1 > 2.4) { const a = o2 - o1, huella = V3.tint('asfalto', -0.07); /* biblia visual: huellas de rodadura más oscuras, a un tercio del ancho del carril */ strip(ch, o1 + a * 0.22, o1 + a * 0.22 + 0.5, lf + 0.008, huella); strip(ch, o2 - a * 0.22 - 0.5, o2 - a * 0.22, lf + 0.008, huella); } }
               else if (f.t === 'estac') {
                 const M = 7; /* sin parqueo a menos de 7 m de un cruce: la acera se ensancha (extensión de esquina) */
                 const lb = ch.entL && ((s) => junto(ch, f.c, s, 4)); if (lb) strip(ch, o1, o2, lf, asf, null, false, 0, (s) => !lb(s)); /* nadie se estaciona frente a la boca de un callejón */
