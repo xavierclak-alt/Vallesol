@@ -41,7 +41,9 @@
   const Etapas = {
     ETAPAS, NEC, PESOS,
     calcular(S, L, r, pop, emp) {
-      const sat0 = (this.res && this.res.sat) || null, tot = [0, 0, 0, 0, 0];
+      const sat0 = (this.res && this.res.sat) || null, tot = [0, 0, 0, 0, 0], D = V3.Desbloqueo;
+      /* solo pide lo que el jugador ya puede construir: sin ese servicio desbloqueado la necesidad no cuenta (sus pesos se reparten entre las demás) */
+      const PES = PESOS.map((w) => { const o = {}; let t = 0; for (const q in w) if (!D || D.okCob(S.j, q)) { o[q] = w[q]; t += w[q]; } for (const q in o) o[q] /= t || 1; return o; });
       const am = S.j.ambiente, tf = S.j.transporte && S.j.transporte.flujo;
       const mp = am ? Math.min(1, am.mp * 1.5 + am.mr * 0.8) : 0, tra = tf ? cl(1.3 - tf.max) : 1, com = r.cobCom == null ? 0.5 : cl(r.cobCom * 1.3);
       /* 1.ª pasada: reparto de habitantes */
@@ -53,10 +55,10 @@
         if (!l.etp) continue; const c = l.srv || {}, p = l.info.pop;
         const val = { edu: c.edu || 0, sal: c.sal || 0, pol: c.pol || 0, par: c.par || 0, cul: c.cul || 0, bus: c.bus || 0, hogar: Math.min(c.luz == null ? 1 : c.luz, c.agua == null ? 1 : c.agua, c.alc == null ? 1 : c.alc), emp: er, viv: l.vivo == null ? 0.45 : cl(l.vivo + 0.15), com, paz: 1 - mp, tra };
         l.etp.sat = [];
-        for (let k = 0; k < 5; k++) { let s = 0; for (const q in PESOS[k]) { const v = cl(val[q]); s += PESOS[k][q] * v; nec[k][q] = (nec[k][q] || 0) + v * l.etp.m[k] * p; } l.etp.sat.push(s); num[k] += s * l.etp.m[k] * p; }
+        for (let k = 0; k < 5; k++) { let s = 0; for (const q in PES[k]) { const v = cl(val[q]); s += PES[k][q] * v; nec[k][q] = (nec[k][q] || 0) + v * l.etp.m[k] * p; } l.etp.sat.push(s); num[k] += s * l.etp.m[k] * p; }
       }
       const res = { pop: tot, sat: [], nec: [], trab, er, hay: pop > 0 };
-      for (let k = 0; k < 5; k++) { res.sat.push(tot[k] > 0 ? num[k] / tot[k] : 0.5); const o = []; for (const q in PESOS[k]) o.push({ k: q, n: NEC[q][0], ic: NEC[q][1], w: PESOS[k][q], v: tot[k] > 0 ? nec[k][q] / tot[k] : 0.5 }); o.sort((a, b) => a.v * 1 - b.v * 1); res.nec.push(o); }
+      for (let k = 0; k < 5; k++) { res.sat.push(tot[k] > 0 ? num[k] / tot[k] : 0.5); const o = []; for (const q in PES[k]) o.push({ k: q, n: NEC[q][0], ic: NEC[q][1], w: PES[k][q], v: tot[k] > 0 ? nec[k][q] / tot[k] : 0.5 }); o.sort((a, b) => a.v * 1 - b.v * 1); res.nec.push(o); }
       this.res = res; return res;
     },
     /* cuánto pesa cada etapa en la ciudad (0-1), para felicidad y peatones */
