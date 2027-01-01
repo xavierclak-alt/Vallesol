@@ -331,6 +331,8 @@
       /* no alcanzó a entrar en la bahía: sigue de frente o a la derecha y busca otra ruta */
       if (car.viaje) car.viaje.ruta = null; car.noIzq = 1; this._elegir(car); car.noIzq = 0;
     }
+    /* distancia hasta el primer tramo cortado por una marcha en la calle del auto (d va en el sentido de la marcha del auto) */
+    _corte(c) { let m = 1e9; for (const k of this.cortes) { if (k.id !== c.ch.id) continue; const a = c.dir > 0 ? k.a : c.ch.len - k.b, front = c.d + c.L / 2; if (front < a + 0.5) m = Math.min(m, a - front - 3); } return m; }
     _cede(car) { /* ¿hay alguien cruzando por delante? devuelve distancia de parada */
 let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.z, f = dx * car.hx + dz * car.hz; if (f < -car.L / 2 || f > car.L / 2 + 6 + car.v * 1.8) continue; const r = -dx * car.hz + dz * car.hx, lat = Math.abs(r), va = (-p.hx * car.hz + p.hz * car.hx) * r; /* va < 0: camina hacia el carril */
         if (f < car.L / 2 + 0.6 && lat > 1.2) continue; /* ya está sobre la cebra: termina de pasar y la persona espera */ if (lat < 1.6 || (va < 0 && lat < 2.4 + 1.5 * Math.min(3, f / Math.max(2, car.v)))) sd = Math.min(sd, f - car.L / 2 - 1.4); } return sd;
@@ -389,6 +391,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
 { const nd = this.nodes.get(c.node), q = nd && this._delante(nd, c); if (q && q[0] < gap) { gap = q[0]; vl = q[1]; } }
       }
       if (c.meta != null && c.st === 'ch') vt = Math.min(vt, Math.max(c.jug || c.ext ? 0 : 2.2, Math.sqrt(2 * 2.5 * Math.max(0, (c.jug || c.ext ? Math.min(c.meta, c.d1 - 1) - 0.4 : c.meta) - c.d))));
+      if (c.st === 'ch' && this.cortes && this.cortes.length) { const dc = this._corte(c); if (dc < stopDist) stopDist = dc; if (dc < 40) c.stuck = 0; } /* marcha o protesta en la calle: esperan antes de la gente */
       if (stopDist < 1e8) vt = Math.min(vt, Math.sqrt(2 * 3.6 * Math.max(0, stopDist - 0.6)));
       if (gap < 1e8) { vt = Math.min(vt, Math.sqrt(Math.max(0, vl * vl + 7 * Math.max(0, gap - 2.2)))); if (gap < 1.6) vt = gap < 0.7 ? 0 : Math.min(vt, vl * 0.6); }
       { let em = 0; if (!c.jug) for (const e of this.emer) { const dx = e.x - c.x, dz = e.z - c.z; if (dx * dx + dz * dz < 900) { em = 1; break; } } if (em) vt = Math.min(vt, 3); c.ap = (c.ap || 0) + cl((em && c.st === 'ch' ? 1 : 0) - (c.ap || 0), -dt, 1.6 * dt); }
@@ -497,6 +500,7 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       fx.sueltos(); fx.fin(); this._aparcar(0.05);
       this.mod.forEach((m, i) => [m.cerca, m.lejos].forEach((o, q) => V3.sube(o, cnt[i][q])));
       const G = V3.Gente, sub = !!(this.j.transporte && this.j.transporte.vista === 'subte'); G.ini(this.scene); G.xray(sub);
+      if (!sub && V3.Civ) V3.Civ.gente(G, cam); /* multitudes de protestas y fiestas: peatones comunes; van primero para que nunca falten cuando hay mucha gente */
       if (!sub) for (const p of this.peds) { if (p.tun) continue; const dx = p.x - cam.x, dz = p.z - cam.z; if (dx * dx + dz * dz > 360000 || !V3.Vista.ve(p.x, p.y || 0, p.z, 12)) continue; G.fig(p, G.lod(p, dx * dx + dz * dz + cam.y * cam.y)); }
       if (V3.Estaciones && V3.Estaciones.gente) V3.Estaciones.gente(G, cam); /* pasajeros en paradas y estaciones */
       if (!sub && V3.Obras && V3.Obras.gente) V3.Obras.gente(G, cam); /* obreros de las obras */
@@ -504,7 +508,6 @@ let sd = 1e9; for (const p of this.xp) { const dx = p.x - car.x, dz = p.z - car.
       if (!sub && V3.Animales) V3.Animales.gente(G, cam); /* animales de las granjas */
       if (!sub && V3.Sentir) V3.Sentir.gente(G, cam); /* visitantes de los parques */
       if (!sub && V3.SinHogar) V3.SinHogar.gente(G, cam); /* gente de los campamentos */
-      if (!sub && V3.Civ) V3.Civ.gente(G, cam); /* multitudes de protestas y fiestas: peatones comunes */
       G.fin();
       let s = 0; for (const sm of this.sems) {
         if (!V3.Vista.ve(sm.x, sm.y, sm.z, 8)) continue; const nd = this.nodes.get(sm.nid); if (!nd) continue; const st = this._luz(nd, sm.chid + ':' + sm.end, sm.izq), dy = st === 0 ? 5.075 : st === 1 ? 4.745 : 4.415;

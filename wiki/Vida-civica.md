@@ -5,6 +5,7 @@ Los vecinos reclaman, piden y celebran. Todo está en ⚖️ Gobierno → 🎭 V
 ## Protestas
 - Un barrio con menos de 40 de felicidad reclama lo que más le falta. Solo pide cosas que ya tengas desbloqueadas.
 - **Tensión** sube y **paciencia** baja cada día. Si la tensión llega a 100 o la paciencia a 0 hay **disturbios** (incendios, saqueos).
+- La multitud **marcha por las calles** (con los peatones comunes, el cartel en alto y coreando) hacia el ayuntamiento o la plaza más cercana; si no hay, da vueltas por la calle del barrio. **Frena el tráfico**: los autos esperan antes de la gente. Al llegar se queda coreando frente al edificio.
 - Botones: construir lo pedido (la protesta termina sola al cumplirlo), bajar impuestos 2 %, dialogar (3 veces) o reforzar la policía (cuesta Ⓥ; el éxito depende de la policía del barrio, pero baja la aprobación).
 
 ## Otras cosas

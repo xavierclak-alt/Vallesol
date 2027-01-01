@@ -2,6 +2,10 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Las protestas marchan por las calles
+- La multitud sale del barrio y **marcha por las calles** hacia el ayuntamiento o la plaza más cercana: camina, lleva el cartel en alto y corea parada. Con conos a los lados.
+- **El tráfico espera**: los autos se detienen antes de la marcha y siguen cuando pasa.
+
 ## 1 ene 2027 · Vida cívica: protestas, dilemas y fiestas
 - Cuando un barrio baja de 40 de felicidad **protesta** por lo que más le falta (médico, escuela, seguridad, parque, impuestos, trabajo). Una tarjeta con barra de **tensión** y **paciencia** te deja construir lo que piden, bajar impuestos, dialogar o reforzar la policía. Si no haces nada hay **disturbios**: incendios, saqueos. La multitud (los mismos peatones del juego) marcha hacia el ayuntamiento.
 - Solo piden lo que ya tienes desbloqueado; en juego libre piden todo.
