@@ -4,7 +4,7 @@
   const LISTA = [
     { id: 'noche', n: 'Noche', d: 'El de siempre: oscuro, herramientas abajo', c: ['#1f2934', '#2a3642', '#ffc83d'] },
     { id: 'papel', n: 'Papel', d: 'Claro, con la barra flotando', c: ['#fbf8f1', '#e9e2d4', '#0f6b5c'] },
-    { id: 'lateral', n: 'Lateral', d: 'Herramientas a la izquierda, en columna', c: ['#17203a', '#24304f', '#ff9466'] },
+    { id: 'lateral', n: 'Azul', d: 'Azul marino con naranja, barra abajo', c: ['#17203a', '#24304f', '#ff9466'] },
     { id: 'tablero', n: 'Tablero', d: 'Todo en una sola franja abajo', c: ['#202322', '#2f3432', '#7fd6b4'] }
   ], CLAVE = 'vallesol_diseno', ANCHO = matchMedia('(min-width:1000px) and (min-height:600px)');
   V3.Diseno = {
@@ -12,7 +12,7 @@
     get id() { return document.body.dataset.ui || 'noche'; },
     get nombre() { return LISTA.find((q) => q.id === this.id).n; },
     /* con las herramientas en columna lo de la izquierda no empuja los avisos hacia arriba */
-    get columna() { return this.id === 'lateral' && ANCHO.matches; },
+    get columna() { return false; },
     pon(id) { if (!LISTA.some((q) => q.id === id)) id = 'noche'; if (id === 'noche') delete document.body.dataset.ui; else document.body.dataset.ui = id; V3.Pref.pon(CLAVE, id); },
     lista(M) {
       M.innerHTML = '<h3>Diseño de pantalla</h3><div class="nxL disL">' + LISTA.map((q) => `<button data-ui-id="${q.id}" aria-pressed="${q.id === this.id}"><i>${q.c.map((c) => `<u style="background:${c}"></u>`).join('')}</i><span>${q.n}<small>${q.d}</small></span></button>`).join('') + '</div>';
@@ -20,5 +20,5 @@
     }
   };
   /* el diseño de siempre es «Noche»: barra abajo tipo Cities: Skylines 2, compacta */
-  const g = V3.Pref.lee(CLAVE, null); V3.Diseno.pon(g === 'lateral' || !g ? 'noche' : g);
+  const g = V3.Pref.lee(CLAVE, null); V3.Diseno.pon(g || 'noche');
 })();
