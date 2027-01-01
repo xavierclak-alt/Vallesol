@@ -1224,53 +1224,30 @@ body#nx.nx-tel #tutoOferta{top:auto;bottom:calc(var(--sob) + 12px)}
 #credD h4{margin:14px 0 4px;font-size:15px;color:var(--ac,#ffc83d)}#credD ul{list-style:none;margin:0;padding:0}#credD li{display:flex;flex-direction:column;padding:5px 0}#credD li span{color:var(--mu,#a9b4bf);font-size:13.5px}#credD footer{position:sticky;bottom:-20px;margin:12px -20px -20px;padding:12px 20px;background:inherit;background:var(--p,#1f2a35)}
 body#nx #bCred{display:block;min-height:40px;padding:6px 4px;border:0;background:none;color:inherit;opacity:.8;font:500 14px Figtree,sans-serif;text-decoration:underline;cursor:pointer}
 
-/* ---- Compacto (1 ene 2027): la interfaz igual que la de Godot: columna de iconos a la izquierda, panel estrecho con tarjetas pequeñas, barras finas ---- */
-body#nx#nx[data-ui=lateral]{--arr:58px;--br:10px}
-body#nx#nx[data-ui=lateral] #nxInfo{left:8px;top:8px;height:44px;gap:2px;padding:0 6px;border-radius:13px}
-body#nx#nx[data-ui=lateral] #nxInfo>button{font-size:13px;padding:3px 6px}body#nx#nx[data-ui=lateral] #nxInfo small{font-size:11px}body#nx#nx[data-ui=lateral] #nxDin b{font-size:16px}body#nx#nx[data-ui=lateral] #nxCara svg{width:30px;height:30px}
-body#nx#nx[data-ui=lateral] #nxTop{right:8px;top:8px;height:44px;gap:4px}body#nx#nx[data-ui=lateral] #nxTop>button{width:40px;height:40px;border-radius:11px}
-body#nx#nx[data-ui=lateral] #nxRel{border-radius:13px;padding-left:10px;gap:6px}body#nx#nx[data-ui=lateral] #nxHora{font-size:13px;padding:0 6px}body#nx#nx[data-ui=lateral] #nxHora small{font-size:11px;max-width:150px}
-body#nx#nx[data-ui=lateral] #velBtns button{width:30px;height:30px}body#nx#nx[data-ui=lateral] #velBtns button svg{width:15px;height:15px}
-body#nx#nx[data-ui=lateral] #riel{left:8px!important;top:60px!important;bottom:auto!important;width:64px!important;max-height:calc(100vh - 120px)!important;border-radius:14px;padding:4px 3px;gap:1px;overflow:hidden auto}
-body#nx#nx[data-ui=lateral] #riel .cir{flex:0 0 auto;padding:2px 0;border-radius:10px}
-body#nx#nx[data-ui=lateral] #riel .cir .ci{width:44px;height:32px;line-height:32px}body#nx#nx[data-ui=lateral] #riel .cir .ci svg{width:44px;height:34px}
-body#nx#nx[data-ui=lateral] #riel .cir .cn{font-size:11px;margin:0}
-body#nx#nx[data-ui=lateral] #fly{left:80px!important;top:60px!important;width:292px!important;max-height:calc(100vh - 80px)!important;border-radius:14px!important;padding:6px 8px 8px!important}
-body#nx#nx[data-ui=lateral] #fly:not(.op) #flyTit{min-height:30px;margin:0 72px 4px 2px!important;font-size:15px!important}
-body#nx#nx[data-ui=lateral] #nxLupa,body#nx#nx[data-ui=lateral] #nxX{width:32px;height:32px;border-radius:10px}body#nx#nx[data-ui=lateral] #nxLupa svg,body#nx#nx[data-ui=lateral] #nxX svg{width:16px;height:16px}
-body#nx#nx[data-ui=lateral] #fly #nivel2{margin:0 0 6px!important;gap:4px;min-height:0}body#nx#nx[data-ui=lateral] #fly #nivel2 .pest{height:26px;padding:0 8px;font-size:12px;border-radius:8px}
-body#nx#nx[data-ui=lateral] #fly #nivel3{grid-template-columns:repeat(3,1fr);gap:5px}
-body#nx#nx[data-ui=lateral] #fly #nivel3 .tile.card{flex:none;padding:3px 3px 5px;border-radius:10px;gap:0}
-body#nx#nx[data-ui=lateral] .card .ph{height:38px;border-radius:8px}body#nx#nx[data-ui=lateral] #nivel3 .card .ph svg{max-height:38px}
-body#nx#nx[data-ui=lateral] .card .nm{font-size:11.5px;line-height:1.15;-webkit-line-clamp:2}body#nx#nx[data-ui=lateral] .card .nm small{font-size:10.5px}
-body#nx#nx[data-ui=lateral] #flyBus{height:30px;font-size:13px;margin:0 0 6px!important}
-body#nx#nx[data-ui=lateral] #nxPil{bottom:10px;padding:4px 5px 4px 8px;gap:5px;border-radius:13px}body#nx#nx[data-ui=lateral] #nxPil b{font-size:13.5px}body#nx#nx[data-ui=lateral] #nxPil small{font-size:11.5px}body#nx#nx[data-ui=lateral] #nxPil .im{width:44px;height:32px}body#nx#nx[data-ui=lateral] #nxPil .im :is(svg,img,canvas){width:44px;height:32px}body#nx#nx[data-ui=lateral] #nxPil button{min-height:32px;font-size:12.5px;padding:0 8px;border-radius:9px}
-body#nx#nx[data-ui=lateral] #nxUndo{left:8px;bottom:8px;width:64px;height:36px;border-radius:11px}body#nx#nx[data-ui=lateral] #nxUndo svg{width:18px;height:18px}
-body#nx#nx[data-ui=lateral] #nxDemC{right:8px;bottom:8px;width:150px;padding:4px 9px 6px;border-radius:11px;font-size:11.5px}
-body#nx#nx[data-ui=lateral] :is(#inspector,#consejo,#panelVistas,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu){top:58px!important;right:8px!important;width:290px!important;padding:9px 10px 10px!important;border-radius:14px!important;font-size:13px;max-height:calc(100vh - 70px)!important}
-body#nx#nx[data-ui=lateral] :is(#flyTit,#inspector>h4,#consejo>h4,#panelGob>h3,#panelVistas>h4,#tablero>h4 .tbTit,#panelTraf>h3,#lineasP>h3,#panelVecinos>h3,#panelNombres>h3,#panelSubte>h4,#audioPanel>h4,#panelCiud>h3,#panelDemanda>h3,#panelEtapas>h3,#ayuda>h3,#nxMenu>h3,#panelDis>h3){font-size:15px!important;min-height:30px;margin:0 36px 5px 0!important}
-body#nx#nx[data-ui=lateral] :is(#tablero,#panelGob){left:80px!important;right:8px!important;top:58px!important;width:min(900px,100vw - 92px)!important;padding:9px 10px!important;border-radius:14px!important}
-body#nx#nx[data-ui=lateral] :is(#tuto,#mini){left:80px}
-body#nx#nx[data-ui=lateral] :is(.gbP,.nxF){min-height:34px}body#nx#nx[data-ui=lateral] :is(#nxOp,#fly) :is(.nxSeg button,.nxCh button){height:30px;font-size:12.5px}
-@media (max-width:760px),(max-height:520px){
-body#nx#nx[data-ui=lateral] #riel{width:54px!important;top:52px!important}body#nx#nx[data-ui=lateral] #riel .cir .cn{display:none}body#nx#nx[data-ui=lateral] #riel .cir .ci{height:38px;width:40px}
-body#nx#nx[data-ui=lateral] #fly{left:70px!important;top:52px!important;width:min(260px,100vw - 80px)!important;max-height:calc(100vh - 60px)!important}body#nx#nx[data-ui=lateral] #fly #nivel3{grid-template-columns:repeat(2,1fr)}
-body#nx#nx[data-ui=lateral] #nxUndo{width:54px}
-}
-body#nx#nx[data-ui=lateral] #riel .cir{min-height:52px;justify-content:flex-start}
-body#nx#nx[data-ui=lateral] #riel .cir .ci{width:40px;height:30px;line-height:30px}body#nx#nx[data-ui=lateral] #riel .cir .ci svg{width:40px;height:30px}
-body#nx#nx[data-ui=lateral] #premioC{width:min(340px,100vw - 24px);gap:10px;padding:9px;font-size:12.5px;border-radius:14px}body#nx#nx[data-ui=lateral] #premioC .prI{width:72px;height:72px}body#nx#nx[data-ui=lateral] #premioC :is(h4,b){font-size:14px}body#nx#nx[data-ui=lateral] #premioC button{min-height:32px;font-size:12.5px;padding:0 10px;border-radius:9px}
-body#nx#nx[data-ui=lateral] #tip{font-size:12.5px;padding:7px 10px;border-radius:11px;max-width:320px}
-/* ---- Compacto, una sola columna (1 ene 2027): los iconos van en una tira arriba y el panel cuelga justo debajo, los dos de 236 px de ancho ---- */
-body#nx#nx[data-ui=lateral] #riel{left:8px!important;top:56px!important;width:236px!important;height:42px!important;max-height:none!important;flex-direction:row!important;border-radius:14px 14px 0 0;padding:3px;gap:0;overflow:hidden;box-shadow:none}
-body#nx#nx[data-ui=lateral] #riel .cir{min-height:0;flex:1 1 0;padding:0;justify-content:center}
-body#nx#nx[data-ui=lateral] #riel .cir .cn{display:none}
-body#nx#nx[data-ui=lateral] #riel .cir .ci,body#nx#nx[data-ui=lateral] #riel .cir .ci svg{width:32px;height:34px;line-height:34px}
-body#nx#nx[data-ui=lateral] #fly{left:8px!important;top:98px!important;width:236px!important;border-radius:0 0 14px 14px!important;max-height:calc(100vh - 108px)!important;box-shadow:0 6px 16px #0005!important}
-body#nx#nx[data-ui=lateral] #fly #nivel3{grid-template-columns:repeat(2,1fr)}
-body#nx#nx[data-ui=lateral] #fly #nivel2 .pest{flex:1 0 auto;padding:0 6px}
-body#nx#nx[data-ui=lateral] :is(#tablero,#panelGob){left:252px!important;width:min(900px,100vw - 264px)!important}
-body#nx#nx[data-ui=lateral] :is(#tuto,#mini){left:252px}
-body#nx#nx[data-ui=lateral] #nxUndo{width:48px;bottom:8px}
-@media (max-width:760px),(max-height:520px){body#nx#nx[data-ui=lateral] #riel{width:236px!important;top:52px!important}body#nx#nx[data-ui=lateral] #fly{left:8px!important;top:94px!important;width:236px!important}}
-body#nx#nx[data-ui=lateral] #nxUndo{left:252px}
+/* ---- Compacto estilo Cities: Skylines 2 (1 ene 2027): barra de iconos abajo al centro, tira de tarjetas pequeñas encima, datos arriba en píldoras finas ---- */
+body#nx#nx:not([data-ui]){--br:54px;--sob:62px;--arr:52px}
+body#nx#nx:not([data-ui]) #nxInfo{left:8px;top:8px;height:38px;gap:2px;padding:0 6px;border-radius:12px}
+body#nx#nx:not([data-ui]) #nxInfo>button{font-size:12.5px;padding:2px 6px}body#nx#nx:not([data-ui]) #nxInfo small{font-size:10.5px}body#nx#nx:not([data-ui]) #nxDin b{font-size:15px}body#nx#nx:not([data-ui]) #nxCara svg{width:26px;height:26px}
+body#nx#nx:not([data-ui]) #nxTop{right:8px;top:8px;height:38px;gap:4px}body#nx#nx:not([data-ui]) #nxTop>button{width:36px;height:36px;border-radius:10px}
+body#nx#nx:not([data-ui]) #nxRel{border-radius:12px;padding-left:9px;gap:5px}body#nx#nx:not([data-ui]) #nxHora{font-size:12.5px;padding:0 5px}body#nx#nx:not([data-ui]) #nxHora small{font-size:10.5px}
+body#nx#nx:not([data-ui]) #velBtns button{width:28px;height:28px}body#nx#nx:not([data-ui]) #velBtns button svg{width:14px;height:14px}
+body#nx#nx:not([data-ui]) #riel{width:auto!important;min-width:0!important;height:var(--br)!important;padding:4px 6px;gap:2px;border-radius:14px 14px 0 0}
+body#nx#nx:not([data-ui]) #riel .cir{flex:0 0 58px;border-radius:10px}
+body#nx#nx:not([data-ui]) #riel .cir .ci{width:36px;height:30px;line-height:30px}body#nx#nx:not([data-ui]) #riel .cir .ci svg{width:38px;height:32px}
+body#nx#nx:not([data-ui]) #riel .cir .cn{font-size:10.5px;margin:0}
+body#nx#nx:not([data-ui]) #fly{bottom:calc(var(--br) + 6px)!important;width:min(720px,100vw - 20px)!important;border-radius:14px!important;padding:6px 8px 8px!important}
+body#nx#nx:not([data-ui]) #fly #nivel2{margin:0 76px 5px 0!important;gap:4px;min-height:0}body#nx#nx:not([data-ui]) #fly #nivel2 .pest{height:26px;padding:0 9px;font-size:12px;border-radius:8px}
+body#nx#nx:not([data-ui]) #nxLupa,body#nx#nx:not([data-ui]) #nxX{width:30px;height:30px;border-radius:9px}body#nx#nx:not([data-ui]) #nxLupa svg,body#nx#nx:not([data-ui]) #nxX svg{width:15px;height:15px}
+body#nx#nx:not([data-ui]) #fly #nivel3{gap:5px}
+body#nx#nx:not([data-ui]) #fly #nivel3 .tile.card{flex:0 0 92px;width:92px;padding:3px 3px 5px;border-radius:10px}
+body#nx#nx:not([data-ui]) .card .ph{height:40px;border-radius:8px}body#nx#nx:not([data-ui]) #nivel3 .card .ph svg{max-height:40px}
+body#nx#nx:not([data-ui]) .card .nm{font-size:11.5px;line-height:1.15;-webkit-line-clamp:2}body#nx#nx:not([data-ui]) .card .nm small{font-size:10.5px}
+body#nx#nx:not([data-ui]) #flyBus{height:28px;font-size:12.5px;margin:0 0 5px!important}
+body#nx#nx:not([data-ui]) #nxPil{bottom:calc(var(--br) + 6px);padding:4px 5px 4px 8px;gap:5px;border-radius:12px}body#nx#nx:not([data-ui]) #nxPil b{font-size:13.5px}body#nx#nx:not([data-ui]) #nxPil small{font-size:11.5px}body#nx#nx:not([data-ui]) #nxPil .im{width:44px;height:32px}body#nx#nx:not([data-ui]) #nxPil .im :is(svg,img,canvas){width:44px;height:32px}body#nx#nx:not([data-ui]) #nxPil button{min-height:32px;font-size:12.5px;padding:0 8px;border-radius:9px}
+body#nx#nx:not([data-ui]) #nxUndo{left:8px;bottom:8px;width:40px;height:36px;border-radius:11px}body#nx#nx:not([data-ui]) #nxUndo svg{width:18px;height:18px}
+body#nx#nx:not([data-ui]) #nxDemC{right:8px;bottom:8px;width:140px;padding:4px 9px 6px;border-radius:11px;font-size:11.5px}
+body#nx#nx:not([data-ui]) :is(#inspector,#consejo,#panelVistas,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu){top:52px!important;right:8px!important;width:290px!important;padding:9px 10px 10px!important;border-radius:14px!important;font-size:13px}
+body#nx#nx:not([data-ui]) :is(#flyTit,#inspector>h4,#consejo>h4,#panelGob>h3,#panelVistas>h4,#panelTraf>h3,#lineasP>h3,#panelVecinos>h3,#panelNombres>h3,#panelSubte>h4,#audioPanel>h4,#panelCiud>h3,#panelDemanda>h3,#panelEtapas>h3,#ayuda>h3,#nxMenu>h3,#panelDis>h3){font-size:15px!important;min-height:30px;margin:0 36px 5px 0!important}
+body#nx#nx:not([data-ui]) :is(#tablero,#panelGob){top:52px!important;padding:9px 10px!important;border-radius:14px!important}
+body#nx#nx:not([data-ui]) #premioC{width:min(340px,100vw - 24px);gap:10px;padding:9px;font-size:12.5px;border-radius:14px}body#nx#nx:not([data-ui]) #premioC .prI{width:72px;height:72px}body#nx#nx:not([data-ui]) #premioC button{min-height:32px;font-size:12.5px;padding:0 10px;border-radius:9px}
+body#nx#nx:not([data-ui]) #tip{font-size:12.5px;padding:7px 10px;border-radius:11px;max-width:320px}
