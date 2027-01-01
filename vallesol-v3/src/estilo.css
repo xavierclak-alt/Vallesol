@@ -1245,3 +1245,38 @@ body#nx#nx[data-ui=tablero] #nxInfo{left:calc(4px + var(--sl))}body#nx#nx[data-u
 body#nx#nx[data-ui=tablero].nx-tel #fly #nivel3{grid-template-columns:repeat(auto-fill,minmax(78px,1fr));max-height:min(22dvh,170px)!important}
 body#nx#nx[data-ui=tablero].nx-tel #fly #nivel2 .pest{height:26px;font-size:12px;padding:0 8px}
 body#nx#nx[data-ui=tablero].nx-tel #fly:not(.op) #flyTit{min-height:28px;font-size:14px!important;margin-bottom:2px!important}
+
+/* ---- Distribuciones (1 ene 2027): Clásica (SimCity) y New generation (Citystate). Solo en pantallas grandes; en teléfono se queda la nuestra ---- */
+@media (min-width:1000px) and (min-height:600px){
+/* Clásica: barra clara arriba, iconos redondos abajo a la izquierda, demanda abajo a la derecha */
+body#nx#nx[data-lay=clasica]{--p:#f4f7f9f5;--p2:#e3eaf0;--p3:#d2dde6;--pz:#dfe7ed;--fc:#f4f7f9;--tx:#1d2b38;--mu:#56697a;--b:#0000001a;--ac:#2f8fd0;--osc:#fff;--br:10px;--arr:52px}
+body#nx#nx[data-lay=clasica] #hud::before{content:"";position:fixed;left:0;right:0;top:0;height:44px;background:linear-gradient(#fafcfd,#d3dde5);box-shadow:0 2px 8px #0004;z-index:11;pointer-events:none}
+body#nx#nx[data-lay=clasica] :is(#nxInfo,#nxTop){top:3px;height:38px;background:none;box-shadow:none;z-index:12}
+body#nx#nx[data-lay=clasica] #nxInfo{left:10px}body#nx#nx[data-lay=clasica] #nxTop{right:10px}
+body#nx#nx[data-lay=clasica] :is(#nxTop>button,#nxRel){background:var(--p2)!important;box-shadow:none!important}body#nx#nx[data-lay=clasica] #nxDin b{color:#1d6fae}
+body#nx#nx[data-lay=clasica] #velBtns{background:var(--p3)}
+body#nx#nx[data-lay=clasica] #riel{left:12px!important;right:auto!important;translate:none!important;bottom:12px!important;top:auto!important;width:auto!important;height:62px!important;background:none!important;box-shadow:none!important;padding:0;gap:9px;border-radius:0;overflow:visible}
+body#nx#nx[data-lay=clasica] #riel .cir{flex:0 0 58px;width:58px!important;height:58px!important;border-radius:50%;background:#eef3f6!important;box-shadow:0 2px 7px #0006;justify-content:center;overflow:hidden}
+body#nx#nx[data-lay=clasica] #riel .cir.act{background:var(--ac)!important}
+body#nx#nx[data-lay=clasica] #riel .cir .cn{display:none}body#nx#nx[data-lay=clasica] #riel .cir .ci,body#nx#nx[data-lay=clasica] #riel .cir .ci svg{width:42px;height:34px}
+body#nx#nx[data-lay=clasica] #fly{left:12px!important;translate:none!important;bottom:84px!important;width:min(560px,100vw - 24px)!important;background:var(--p)!important}
+body#nx#nx[data-lay=clasica] #nxPil{left:12px;translate:none;bottom:84px;background:var(--p)!important;color:var(--tx)}
+body#nx#nx[data-lay=clasica] #nxUndo{left:auto;right:10px;bottom:70px;color:var(--tx);background:var(--p)}
+body#nx#nx[data-lay=clasica] #nxDemC{color:var(--tx);background:var(--p)}
+body#nx#nx[data-lay=clasica] :is(#inspector,#consejo,#panelVistas,#panelTraf,#lineasP,#panelVecinos,#panelNombres,#panelSubte,#calidad,#audioPanel,#panelCiud,#panelDemanda,#panelEtapas,#ayuda,#nxMenu,#tablero,#panelGob){top:52px!important}
+/* New generation: vidrio oscuro, columna fina a la izquierda y panel contextual pegado */
+body#nx#nx[data-lay=newgen]{--p:#12161bcc;--p2:#ffffff14;--p3:#ffffff26;--pz:#0b0e11cc;--fc:#12161be0;--tx:#f3f1ea;--mu:#b4b9bd;--b:#ffffff1f;--ac:#e8b33c;--osc:#1c1400;--br:10px;--arr:48px}
+body#nx#nx[data-lay=newgen] :is(#fly,#nxPil,#nxDemC,#nxUndo,#riel,#inspector,#consejo,#panelVistas,#nxMenu,#tablero,#panelGob,#premioC){backdrop-filter:blur(10px)!important;-webkit-backdrop-filter:blur(10px)!important;box-shadow:0 0 0 1px #ffffff1a,0 6px 24px #0006!important}
+body#nx#nx[data-lay=newgen] :is(#nxInfo,#nxTop){background:none;box-shadow:none;top:6px;text-shadow:0 1px 4px #000a}body#nx#nx[data-lay=newgen] #nxTop>button,body#nx#nx[data-lay=newgen] #nxRel{background:#12161bb0!important;backdrop-filter:blur(8px)}
+body#nx#nx[data-lay=newgen] #riel{left:12px!important;top:50%!important;bottom:auto!important;translate:0 -50%!important;width:52px!important;height:auto!important;flex-direction:column!important;border-radius:14px;padding:5px;gap:3px;background:var(--p)!important}
+body#nx#nx[data-lay=newgen] #riel .cir{flex:none;width:42px!important;height:42px!important;min-height:0;border-radius:11px;justify-content:center}
+body#nx#nx[data-lay=newgen] #riel .cir .cn{display:none}body#nx#nx[data-lay=newgen] #riel .cir .ci,body#nx#nx[data-lay=newgen] #riel .cir .ci svg{width:36px;height:30px}
+body#nx#nx[data-lay=newgen] #fly{left:72px!important;translate:0 -50%!important;top:50%!important;bottom:auto!important;width:250px!important;max-height:min(70vh,560px)!important;display:flex;flex-direction:column}
+body#nx#nx[data-lay=newgen] #fly #nivel3{display:grid;grid-template-columns:1fr 1fr;overflow:hidden auto;-webkit-mask:none!important;mask:none!important;flex:0 1 auto;min-height:0}
+body#nx#nx[data-lay=newgen] #fly #nivel3 .tile.card{width:auto;flex:none}
+body#nx#nx[data-lay=newgen] #fly #nivel2{flex-wrap:wrap;overflow:visible;margin:0 0 6px!important}
+body#nx#nx[data-lay=newgen] #fly:not(.op) #flyTit{display:flex!important;min-height:28px;margin:0 70px 4px 2px!important;font-size:13px!important;text-transform:uppercase;letter-spacing:.06em!important;color:var(--mu)}
+body#nx#nx[data-lay=newgen] #nxPil{bottom:12px}body#nx#nx[data-lay=newgen] #nxUndo{bottom:12px;left:12px}
+body#nx#nx[data-lay=newgen] #nxDemC{bottom:12px}
+body#nx#nx[data-lay=newgen] :is(#tablero,#panelGob){left:72px!important}
+}
