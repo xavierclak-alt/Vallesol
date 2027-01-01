@@ -18,12 +18,16 @@
     L0('fortalezaOzama', 'Fortaleza Ozama', '🏰', 150, 110, 120000, 800, 'cul', 420, 6000, 'fortaleza'),
     L0('alcazarColon', 'Alcázar de Colón', '🏛️', 80, 70, 70000, 450, 'cul', 320, 3500, 'alcazar'),
     L0('vallaPuerto', 'Muelle con valla y silos', '🌾', 170, 70, 90000, 700, 'ind', 300, 3000, 'vallaPuerto'),
+    Object.assign(L0('manzanaColonial', 'Manzana colonial', '🏘️', 60, 60, 40000, 260, 'cul', 220, 2000, 'colonial'), { unico: false }),
+    L0('muroCaamano', 'Muralla de la Av. Caamaño', '🧱', 150, 40, 45000, 300, 'cul', 200, 1000, 'muroCaamano'),
     L0('palacioNacional', 'Palacio Nacional', '🏛️', 150, 120, 190000, 1300, 'gob', 620, 14000, 'palacioNac', { flag: K('2a6fb0') }),
   ];
   const DESC = {
     faroColon: 'Monumento en forma de cruz de 210 × 59 m, de hormigón, con 157 reflectores que proyectan una cruz de luz en el cielo de noche. Solo uno por ciudad.',
     obelisco: 'Obelisco de piedra de 40 m sobre el Malecón, con su mural pintado en las cuatro caras. Solo uno por ciudad.',
     palacioNacional: 'Sede del gobierno: palacio neoclásico de piedra clara con pórtico de columnas, cúpula central y dos alas, rodeado de jardines. Solo uno por ciudad.',
+    manzanaColonial: 'Manzana de la Zona Colonial: casas de uno y dos pisos de colores pastel con techo de teja, balcones, zaguán y patio interior con árboles. Se puede poner varias.',
+    muroCaamano: 'Muralla alta de piedra con garitas que sigue la curva de la avenida frente al puerto, con acera y árboles. Solo una por ciudad.',
     fortalezaOzama: 'Fortaleza de 1502 sobre el río Ozama: muralla almenada con garitas, Torre del Homenaje, puerta de Carlos III y plaza de armas. Solo una por ciudad.',
     alcazarColon: 'Palacio colonial de coral de 1510-14, de dos plantas con galerías de arcos hacia la plaza. Solo uno por ciudad.',
     vallaPuerto: 'Borde del puerto junto a la avenida: valla de postes con malla y alambre de púas, contenedores y el conjunto de silos de grano. Solo uno por ciudad.',
@@ -262,6 +266,42 @@
     cyl(-hw + 66, hd - 14, 0.5, 20, 'e6b422'); cyl(-hw + 66 + 22, hd - 14, 0.5, 20, 'e6b422'); box(-hw + 65, -hw + 66 + 23, hd - 15, hd - 13, 20, 21.2, 'e6b422');
   }
 
+  /* ---------- Manzana colonial (Zona Colonial: manzanas de 40-60 m con patios, teja y balcones) ---------- */
+  function colonial(k, def, SV) {
+    const { box, flat, teja, g, G, tree, palma, cyl, arcoMuro } = k, hw = SV.w / 2, hd = SV.d / 2, rng = V3.rng((SV.x * 7 + SV.z * 13) | 0), pas = ['e8d4a8', 'd9a9a0', 'b9d0c0', 'e6c27a', 'c7d4e2', 'e2b88a', 'f0e6c8'];
+    flat(-hw, hw, -hd, hd, 0.05, 'aaa598'); flat(-hw + 5, hw - 5, -hd + 5, hd - 5, 0.07, 'b8b2a2');
+    /* anillo de casas de 5 m de profundidad alrededor de un patio; cada casa con su color, zaguán con arco y balcón en la planta alta */
+    const fr = hw - 5, ff = hd - 5, ancho = 7.5;
+    const casa = (u, v, w2, d2, lado) => { const altas = rng() < 0.5, h = altas ? 9 : 5.2, col = pas[Math.floor(rng() * pas.length)];
+      box(u - w2 / 2, u + w2 / 2, v - d2 / 2, v + d2 / 2, 0, h, col); teja(u - w2 / 2, u + w2 / 2, v - d2 / 2, v + d2 / 2, h, 2.2, 'a85a3e', 0.5);
+      /* fachada hacia la calle: zaguán con arco y balcón de madera */
+      const sx = lado === 'S' ? -1 : lado === 'N' ? 1 : 0, sz = lado === 'W' ? -1 : lado === 'E' ? 1 : 0, ry = lado === 'S' || lado === 'N' ? 0 : PI / 2;
+      const fu = u + sz * (w2 / 2) * 0 + (lado === 'W' ? -w2 / 2 : lado === 'E' ? w2 / 2 : 0), fv = v + (lado === 'S' ? -d2 / 2 : lado === 'N' ? d2 / 2 : 0), n = lado === 'S' || lado === 'W' ? -1 : 1;
+      arcoMuro(fu + (ry ? n * 0.16 : 0), fv + (ry ? 0 : n * 0.16), 2.4, 3.2, 1.8, 2.7, 0.3, 0, '6b4a30', ry);
+      if (altas) { if (ry) box(fu + (n > 0 ? 0 : -1.2), fu + (n > 0 ? 1.2 : 0), v - 1.2, v + 1.2, 5.2, 5.5, '6b4a30'); else box(u - 1.2, u + 1.2, fv + (n > 0 ? 0 : -1.2), fv + (n > 0 ? 1.2 : 0), 5.2, 5.5, '6b4a30'); } };
+    for (let u = -fr + ancho / 2; u < fr; u += ancho) { casa(u, -ff + 2.5, ancho - 0.4, 5, 'S'); casa(u, ff - 2.5, ancho - 0.4, 5, 'N'); }
+    for (let v = -ff + 5 + ancho / 2; v < ff - 5; v += ancho) { casa(-fr + 2.5, v, 5, ancho - 0.4, 'W'); casa(fr - 2.5, v, 5, ancho - 0.4, 'E'); }
+    /* patio interior: empedrado, pozo, flamboyán y palmas */
+    flat(-fr + 6, fr - 6, -ff + 6, ff - 6, 0.09, 'a59a84'); cyl(0, 0, 1.0, 0.9, 'b7b09f', 0); cyl(0, 0, 0.7, 0.5, '2a3a44', 0.85);
+    tree(-8, -6, 1.3); tree(9, 7, 1.1); palma(7, -8, 1.2); palma(-9, 8, 1.2);
+    for (const [u, v] of [[-hw + 2, -hd + 2], [hw - 2, -hd + 2], [-hw + 2, hd - 2], [hw - 2, hd - 2]]) g(G.lathe([[0.18, 0], [0.18, 4.4], [0.36, 4.5], [0.36, 4.8], [0.05, 5.0]], 8), u, 0, v, 0, '2b2d31');
+  }
+
+  /* ---------- Muralla de la Av. Caamaño: arco de 150 m con garitas, frente al puerto ---------- */
+  function muroCaamano(k, def, SV) {
+    const { box, flat, muro, g, G, tree, cyl } = k, hw = SV.w / 2, hd = SV.d / 2, R = 190, a0 = -0.40, a1 = 0.40, pie = 'b9ae93', pat = 'c7bca0';
+    flat(-hw, hw, -hd, hd, 0.04, '7d8a55');
+    const pt = (a, r) => [R * Math.sin(a), -hd + 6 + R * (1 - Math.cos(a)) + (r || 0)]; /* el arco se curva hacia +v en los extremos */
+    const N = 30, pts = Array.from({ length: N + 1 }, (_, i) => a0 + (a1 - a0) * i / N);
+    /* acera curva de piedra, bordillo y muralla de 11 m con almenas en la cima y contrafuertes cada 12 m */
+    for (let i = 0; i < N; i++) { const A = pt(pts[i], 0), B = pt(pts[i + 1], 0); muro(pt(pts[i], 5.5), pt(pts[i + 1], 5.5), 0.3, 3.2, 'b8b3a6', 0); muro(A, B, 0.01, 0.01, pie, 0); muro(pt(pts[i], 10), pt(pts[i + 1], 10), 11, 2.8, pie, 0, i % 2 ? 1.1 : 1.1); }
+    for (let i = 0; i <= N; i += 2) { const c = pt(pts[i], 10), c2 = pt(pts[i], 7.6); muro(c2, c, 9, 1.4, pat, 0); }
+    /* garitas: torretas con techo cónico sobresaliendo de la cima cada 25 m (muro de la fortaleza con garitas) */
+    for (let i = 3; i <= N - 3; i += 6) { const c = pt(pts[i], 7.6); cyl(c[0], c[1], 1.5, 2.6, pat, 11); g(G.lathe([[2.0, 0], [2.0, 0.3], [1.7, 0.4], [1.7, 2.6], [2.2, 2.7], [0, 4.6]], 10, true), c[0], 13.6, c[1], 0, 'a85a3e'); cyl(c[0], c[1], 0.6, 1.2, '8f8672', 9.8); }
+    for (let i = 1; i < N; i += 4) { const c = pt(pts[i], 3); tree(c[0], c[1], 0.9); }
+    for (let i = 0; i <= N; i += 3) { const c = pt(pts[i], 5.5); g(G.lathe([[0.15, 0], [0.15, 4.6], [0.3, 4.7], [0.3, 5.0], [0.05, 5.2]], 8), c[0], 0, c[1], 0, '2b2d31'); }
+  }
+
   /* ---------- parques emblemáticos: se arman con la herramienta de parque libre (parques.js) ---------- */
   const anillo = (cx, cz, rx, rz, n, m) => Array.from({ length: n + 1 }, (_, i) => { const a = i / n * PI * 2; return [cx + Math.cos(a) * rx, cz + Math.sin(a) * rz]; });
   const PARQUES = {
@@ -306,7 +346,7 @@
   }
 
   /* ---------- despacho de modelos ---------- */
-  const TIPOS = { faro, obelisco: obeliscoM, palacioNac, fortaleza, alcazar, vallaPuerto };
+  const TIPOS = { faro, obelisco: obeliscoM, palacioNac, fortaleza, alcazar, vallaPuerto, colonial, muroCaamano };
   const M = (V3.ModelosServ = V3.ModelosServ || {});
   M.landmark = (E, def, SV, H) => {
     const f = TIPOS[def.c.tipo]; if (!f) return;
