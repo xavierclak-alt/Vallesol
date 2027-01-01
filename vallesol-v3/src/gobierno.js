@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const V3 = window.V3, F = (n) => V3.fmtNum(Math.round(n)), $ = (i) => document.getElementById(i);
-  const TABS = [['alcalde', '🗳️ Alcalde'], ['calendario', '📅 Calendario'], ['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno']];
+  const TABS = [['alcalde', '🗳️ Alcalde'], ['calendario', '📅 Calendario'], ['leyes', '📜 Leyes'], ['distritos', '🗺️ Distritos'], ['turismo', '🧳 Turismo'], ['crimen', '🚨 Crimen'], ['muertes', '⚰️ Cementerios'], ['industria', '⛏️ Industria'], ['vecinos', '🤝 Vecinos'], ['calles', '🚧 Calles'], ['transito', '🚦 Tránsito'], ['correo', '📮 Correo e internet'], ['emerg', '🌪️ Emergencias'], ['invierno', '❄️ Invierno'], ['civico', '🎭 Vida cívica']];
   const plata = (v) => (Math.abs(v) < 0.5 ? '<span>gratis</span>' : v > 0 ? `<span class="pos">+Ⓥ ${F(v)}</span>` : `<span class="neg">−Ⓥ ${F(-v)}</span>`);
   const barras = (L, col) => { const mx = Math.max(...L.map((a) => a[1]), 1e-9); return L.map((a) => `<div class="gbF"><span>${a[0]}</span><em><u style="width:${Math.round(100 * a[1] / mx)}%;background:${col}"></u></em><b>${F(a[1])}</b></div>`).join(''); };
   const kpi = (L) => `<div class="gbK">${L.map((a) => `<div><b class="${a[2] || ''}">${a[0]}</b><small>${a[1]}</small></div>`).join('')}</div>`;
@@ -21,7 +21,7 @@
       if (!this._puso) this._antes = S.vista || null; if (si) S.vista = si; else if (S.vista === this._puso) S.vista = this._antes; this._puso = si; S._vistaMalla(); const b = $('vistaBtn'); if (b) b.classList.toggle('on', !!S.vista);
     },
     /* lo llama servicios.calcular al terminar las cuentas */
-    refrescar() { if (this.abierto() && !(document.activeElement && document.activeElement.tagName === 'INPUT' && $('panelGob').contains(document.activeElement))) this.pintar(); },
+    refrescar() { if (this.abierto() && !(document.activeElement && ['INPUT', 'SELECT'].includes(document.activeElement.tagName) && $('panelGob').contains(document.activeElement))) this.pintar(); },
     pintar() {
       const el = $('panelGob'), j = this.j, y = el.scrollTop; el.classList.toggle('ancho', this.tab === 'leyes' || (this.tab === 'distritos' && j.ambiente.dist.size > 0));
       el.innerHTML = `<h3>Ciudad<button class="x" title="Cerrar">✕</button></h3><div class="gbT">${[['res', 'Resumen'], ['eco', 'Dinero'], ['hit', 'Premios']].map((t) => `<button class="pest" data-tb="${t[0]}">${t[1]}</button>`).join('')}${TABS.map((t) => `<button class="pest${t[0] === this.tab ? ' on' : ''}" data-t="${t[0]}">${V3.Ico.limpio(t[1])}</button>`).join('')}</div>` + this['_' + this.tab](j);
@@ -38,7 +38,7 @@
       el.querySelectorAll('[data-asf]').forEach((b) => { b.onclick = () => { const c = V3.Calzada, ch = j.calles.chains.find((q) => q.id === +b.dataset.asf); if (ch && c.reasfaltar(j, ch, true)) { j.servicios.calcular(j.sim.pop, j.sim.empleos); j.servicios._vistaMalla(); } }; });
       el.querySelectorAll('[data-nor]').forEach((b) => { b.onclick = () => { const it = V3.UI.menu.flatMap((m) => m.subs || []).flatMap((s) => s.items).find((q) => q.id === b.dataset.nor), no = V3.Desbloqueo.bloqueo(j, it); if (no) { j.aviso(no); return; } V3.UI.cerrar(); j.setTool(it.tool); if (V3.UI._chip) V3.UI._chip(it); j.aviso(it.nombre + ': toca una calle'); }; });
       el.querySelectorAll('[data-tar]').forEach((b) => { b.onclick = () => { const [i, t] = b.dataset.tar.split(',').map(Number), p = (j.calles.peajes || [])[i]; if (!p) return; if (t) V3.Calzada.tarifa(j, p, t); else V3.Calzada.quitarPeaje(j, p); j.servicios.calcular(j.sim.pop, j.sim.empleos); this.pintar(); }; });
-      if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); if (this.tab === 'alcalde') V3.Elec.enlazar(j, this, el); if (this.tab === 'emerg') V3.Des.enlazar(j, this, el); if (this.tab === 'invierno') V3.Inv.enlazar(j, this, el); if (this.tab === 'calendario') V3.Cal.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
+      if (this.tab === 'distritos') V3.Distr.enlazar(j, this, el); if (this.tab === 'alcalde') V3.Elec.enlazar(j, this, el); if (this.tab === 'civico') V3.Civ.enlazar(j, this, el); if (this.tab === 'emerg') V3.Des.enlazar(j, this, el); if (this.tab === 'invierno') V3.Inv.enlazar(j, this, el); if (this.tab === 'calendario') V3.Cal.enlazar(j, this, el); el.querySelectorAll('[data-red]').forEach((b) => { b.onclick = () => { this._vista(b.dataset.red); this.pintar(); }; });
       el.querySelectorAll('[data-ren]').forEach((b) => { b.onclick = () => { const t = V3.Tratos.L[+b.dataset.ren]; if (t) t.a = !t.a; this.pintar(); }; });
     },
     /* cierra el panel y deja la herramienta lista; si está bloqueada por un hito, lo dice */
@@ -46,6 +46,7 @@
       const d = V3.Servicios.DEFS.find((q) => q.id === id), it = d && V3.Servicios.items(d.cat).find((q) => q.id === id); if (!it) return; const no = V3.Desbloqueo.bloqueo(j, it); if (no) { j.aviso(no); return; }
       V3.UI.cerrar(); j.setTool(it.tool); if (V3.UI._chip) V3.UI._chip(it); j.aviso('Toca junto a una calle para colocar: ' + d.n.toLowerCase());
     },
+    _civico(j) { return V3.Civ.panel(j, this); },
     _muertes(j) {
       const M = V3.Muertes, r = M.res; if (!r || !(j.sim.pop > 0)) { this._pines([]); return '<p class="gbA">Todavía no vive nadie aquí.</p>'; }
       const cs = j.servicios.items.filter((i) => i.def.cob === 'fun'), B = r.fuera ? [] : M.barrios(j), dec = (v) => (v < 10 ? (Math.round(v * 10) / 10).toLocaleString('es') : F(v));
