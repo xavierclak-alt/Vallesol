@@ -1,4 +1,4 @@
-/* Vallesol v3 — objetos que la gente usa (sistema común, estilo «objetos inteligentes» de otro juego):
+/* Vallesol v3 — objetos que la gente usa (sistema común):
    cada objeto anuncia qué se puede hacer con él (sentarse, jugar, mirar) y quién puede hacerlo;
    la gente elige uno al azar entre los que le sirven. Lo usan los parques (sentir.js) y servirá para calles y paradas. */
 (function () {

@@ -1,4 +1,4 @@
-/* Vallesol v3 — parques libres (estilo otro juego): se dibuja el área, se trazan caminos (concreto, grava, adoquín) y se colocan elementos
+/* Vallesol v3 — parques libres: se dibuja el área, se trazan caminos (concreto, grava, adoquín) y se colocan elementos
    (bancas, farolas, juegos, canchas, estanque, quiosco…). Cada elemento suma puntos: el parque sube de nivel y cubre más lejos y a más gente.
    Es un servicio más (id 'parqueLibre', def.libre): comparte cobertura, mantenimiento, inspector, demolición y guardado. Datos en it.pk = { paths, props }
    con coordenadas locales (u a lo largo del parque, v hacia adentro, origen en el centro). Se redibuja entero con cada cambio (parques pequeños). */
