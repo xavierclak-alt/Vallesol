@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 de enero de 2027 · Interfaz compacta y cuatro distribuciones
+- En Menú → Diseño de pantalla se elige la **distribución** (Nuestra, Clásica, Moderna o New generation) y, aparte, el **tema de colores**, que se aplica a «Nuestra». En teléfonos y pantallas pequeñas siempre se usa «Nuestra».
+- Con una herramienta en mano queda una sola línea fina con el tipo de trazo, la altura y el imán. Para elegir otra calle o edificio, toca las flechas (⇄) o la categoría.
+- Al poner el primer punto de una calle o un lote, esa línea se esconde; vuelve al terminar o cancelar.
+
 ## 1 ene 2027 · Peatones más realistas y coherentes
 - Se visten según el tiempo: con lluvia o nieve llevan paraguas, con sol fuerte algunos usan gafas, y con frío se ponen abrigo y bufanda.
 - Se comportan según el tiempo y la hora: con lluvia caminan más rápido y buscan refugio en un edificio cercano; a la hora del almuerzo entran más a comercios; de noche casi nadie se sienta en las bancas; en los parques hay menos gente con lluvia, frío o de noche.
