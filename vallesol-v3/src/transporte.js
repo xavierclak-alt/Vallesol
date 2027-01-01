@@ -376,11 +376,11 @@
         for (const b of l.buses) { const V = V0;
           if (b.wait > 0) b.wait -= dt;
           else if (b.gi != null) { b.gi += 2.6 * dt; if (b.gi >= V3.Elev.GIRO) { b.gi = null; b.dir = -b.dir; } } /* la cabina da la vuelta a la polea */
-          else if (b.fr && (l.buses.length > 1 || (this.j.trenPaso && this.j.trenPaso.lineas.length)) && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal */ }
+          else if (b.fr && !(b.libre > 0 && (b.libre -= dt) > 0) && (l.buses.length > 1 || (this.j.trenPaso && this.j.trenPaso.lineas.length)) && this._espera(l, b)) { /* señal en rojo: hay otro tren delante o en la terminal. Si lleva más de 45 s parado, avanza 6 s para que dos trenes que se esperan no queden trabados para siempre */ if ((b.esp = (b.esp || 0) + dt) > 45) { b.esp = 0; b.libre = 6; } }
           else if (tipo === 'tranvia' && this._rojo(l, b)) { /* semáforo */ }
           else if (tipo === 'tranvia' && V3.Pasos.espera(l, b)) { /* barrera abajo: pasa el tren */ }
           else {
-            const prev = b.s; b.s += b.dir * V * dt; const fin = b.dir > 0 ? b.s >= s1 : b.s <= s0;
+            b.esp = 0; const prev = b.s; b.s += b.dir * V * dt; const fin = b.dir > 0 ? b.s >= s1 : b.s <= s0;
             if (fin) { b.s = b.dir > 0 ? s1 : s0; b.wait = EL ? espera : 5; if (tipo === 'tele') b.gi = 0; else { b.dir = -b.dir; if (tr) this._invierte(l, b); } }
             else for (let ki = 0; ki < l.sParadas.length; ki++) { const sp = l.sParadas[ki]; if ((prev - sp) * (b.s - sp) <= 0 && prev !== b.s) { b.wait = (l.paradas[ki] && l.paradas[ki].espera) || espera; break; } }
           }
