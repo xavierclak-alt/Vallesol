@@ -47,6 +47,8 @@
     const box = (u0, u1, v0, v1, ya, yb, hex) => E.box(R(u0, u1, v0, v1), y0 + ya, y0 + yb, C(hex));
     const flat = (u0, u1, v0, v1, y, hex) => E.flat(R(u0, u1, v0, v1), y0 + y, C(hex));
     const tree = (u, v, s) => { const p = P(u, v); E.tree(p[0], p[1], s || 0.9); };
+    /* objeto del catálogo común (V3.Props): fuente, banca, farola, estatua… */
+    const prop = (id, u, v, phi, o) => V3.Props.local(E, P, y0, id, u, v, phi || 0, o);
     const palma = (u, v, s) => { const p = P(u, v); E.tree(p[0], p[1], s || 1, 2); };
     const cyl = (u, v, r, h, hex, ya, rt) => { const p = P(u, v); E.cyl(p[0], y0 + (ya || 0), p[1], r, h, C(hex), rt); };
     /* polígono local → mundo */
@@ -75,7 +77,7 @@
       const A = [u0, v0, 0], B = [u1, v0, 0], Cc = [u1, v1, 0], D = [u0, v1, 0], r0 = lu ? [u0 + kk, vm, h] : [um, v0 + kk, h], r1 = lu ? [u1 - kk, vm, h] : [um, v1 - kk, h];
       const Q = (a, b, cc, d) => { const w = [a, b, cc, d].map((q) => { const pp = P(q[0], q[1]); return [pp[0], y + q[2], pp[1]]; }); mb.quad(w[0], w[1], w[2], w[3], c, 1, 1); };
       if (lu) { Q(A, B, r1, r0); Q(B, Cc, r1, r1); Q(Cc, D, r0, r1); Q(D, A, r0, r0); } else { Q(A, B, r0, r0); Q(B, Cc, r1, r0); Q(Cc, D, r1, r1); Q(D, A, r0, r1); } };
-    return { x, z, rot, y0, P, R, muro, arcoMuro, teja, g, box, flat, tree, palma, cyl, W, blk, encoge, columna, fila, gradas, fronton, mastil, G, mb, E, SV };
+    return { x, z, rot, y0, P, R, prop, muro, arcoMuro, teja, g, box, flat, tree, palma, cyl, W, blk, encoge, columna, fila, gradas, fronton, mastil, G, mb, E, SV };
   }
 
   /* ---------- Faro a Colón: huella real de 209 × 52 m (brazo largo de ~16 m y brazo corto de 52 m a un cuarto del extremo) ---------- */
@@ -120,7 +122,8 @@
     /* plaza circular de piedra con bancas y escalones */
     g(G.lathe([[0, 0], [15, 0], [15, 0.16], [0, 0.16]], 36), 0, 0, 0, 0, 'cfcabd');
     g(G.lathe([[4.6, 0.16], [4.6, 0.5], [4.2, 0.5], [4.2, 0.16]], 24), 0, 0, 0, 0, 'aaa597');
-    for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; g(G.caja(3.2, 0.5, 0.7), Math.cos(a) * 12, 0.16, Math.sin(a) * 12, -a + PI / 2, '7d796e'); }
+    for (let i = 0; i < 4; i++) { const a = i * PI / 2 + PI / 4; k.prop('banca', Math.cos(a) * 12, Math.sin(a) * 12, a + PI / 2); }
+    for (let i = 0; i < 4; i++) { const a = i * PI / 2; k.prop('farola', Math.cos(a) * 16, Math.sin(a) * 16, 0); }
     /* zócalo en tres escalones y fuste cuadrado que se afina; la punta es una pirámide */
     g(G.lathe([[7.4, 0], [7.4, 0.5], [6.7, 0.5], [6.7, 1.0], [5.9, 1.0], [5.9, 1.5], [5.3, 1.5], [5.3, 4.2], [5.0, 4.2], [4.3, 4.6], [0, 4.6]], 4, false), 0, 0.16, 0, PI / 4, 'd9d5c8');
     g(G.lathe([[B * 1.414 * 1.15, 4.6], [B * 1.414, 5.2], [B * 1.414 * 0.6, H], [B * 1.414 * 0.58, H + 0.02], [B * 1.414 * 0.62, H - 0.5], [0, H + 3.6]], 4, true), 0, 0.16, 0, PI / 4, 'e2ded1');
@@ -163,7 +166,7 @@
     const vj = -hd + 9, vf = v0 - 22;
     flat(-4, 4, vj, v0 - 10, 0.09, 'cfc8b6'); flat(-hw + 12, hw - 12, vf - 1.2, vf + 1.3, 0.09, 'cfc8b6');
     for (const s of [-1, 1]) { flat(s * 6, s * 50, vj + 3, v0 - 24, 0.07, '6e9347'); for (let u = 10; u < 46; u += 4.2) tree(s * u, vj + 5, 0.8); for (let v = vj + 12; v < v0 - 26; v += 7) palma(s * 54, v, 1.2); }
-    cyl(0, vf, 7, 0.5, 'cfc8b6'); cyl(0, vf, 6.2, 0.7, '4aa8c8', 0.4); cyl(0, vf, 0.9, 3.6, 'cfc8b6'); cyl(0, vf, 1.7, 0.4, 'cfc8b6', 3.4);
+    k.prop('fuente', 0, vf, 0, { s: 1.9 });
     for (let u = -hw + 3; u < hw - 3; u += 2.4) if (Math.abs(u) > 5) box(u - 0.08, u + 0.08, -hd + 3, -hd + 3.16, 0.1, 2.1, '2b2d31');
     box(-hw + 3, -6, -hd + 3.0, -hd + 3.16, 1.7, 1.9, '2b2d31'); box(6, hw - 3, -hd + 3.0, -hd + 3.16, 1.7, 1.9, '2b2d31');
     for (const s of [-1, 1]) { box(s * 6 - 0.7, s * 6 + 0.7, -hd + 2.6, -hd + 3.6, 0.1, 5.4, 'e4dcc6'); box(s * 6 - 1, s * 6 + 1, -hd + 2.4, -hd + 3.8, 5.4, 5.9, 'd7cfb8'); }
@@ -182,8 +185,8 @@
     muro([x0, z1], [x1, z1], 9, 2.6, pie, 0, 1.2); muro([x0, z0], [x0, z1], 9, 2.6, pie, 0, 1.2); muro([x1, z0], [x1, z1], 8, 2.6, pie, 0, 1.2);
     muro([x0, z0], [-8, z0], 9, 2.6, pie, 0, 1.2); muro([8, z0], [x1, z0], 9, 2.6, pie, 0, 1.2);
     /* puerta de Carlos III: dos pilares con arco de medio punto, dintel, escudo y puente levadizo de madera */
-    arcoMuro(0, z0, 16, 10.5, 6, 6.6, 3.2, 0, pat); box(-8.6, 8.6, z0 - 1.9, z0 + 1.9, 10.5, 11.6, pat); box(-1.4, 1.4, z0 - 2.0, z0 - 1.6, 8, 9.6, 'a8794a');
-    box(-3, 3, z0 - 7, z0 - 1.6, 0, 0.35, '8a5e3a');
+    arcoMuro(0, z0, 16, 10.5, 6, 6.6, 3.2, 0, pat); box(-8.6, 8.6, z0 - 1.9, z0 + 1.9, 10.5, 11.6, pat); box(-1.4, 1.4, z0 - 2.0, z0 - 1.6, 8, 9.6, '7a5a3a');
+    box(-3, 3, z0 - 7, z0 - 1.6, 0, 0.35, '6b4e36');
     /* garitas: torretas cilíndricas en las esquinas con techo cónico, y en los lados mayores cada 30 m */
     const garita = (u, v) => { cyl(u, v, 1.6, 2.8, pat, 9); g(G.lathe([[2.1, 0], [2.1, 0.3], [1.8, 0.4], [1.8, 3.0], [2.3, 3.1], [0, 5.0]], 10, true), u, 11.8, v, 0, 'a9613f'); cyl(u, v, 0.65, 1.1, pie2, 7.9); };
     for (const [u, v] of [[x0, z0], [x1, z0], [x0, z1], [x1, z1], [-31, z0], [31, z0], [-31, z1], [31, z1], [0, z1]]) garita(u, v);
@@ -204,6 +207,7 @@
     /* escalinata y verja de la entrada al frente */
     for (let i = 0; i < 4; i++) box(-6 - i * 0.6, 6 + i * 0.6, z0 - 1.6 - (4 - i) * 0.9 - 0.2, z0 - 1.6, 0, 0.3 * (i + 1), 'c7bca0');
     for (let u = -hw + 6; u < hw - 4; u += 22) tree(u, -hd + 4, 0.9);
+    k.prop('estatua', 0, 6, 0, { s: 1.3 }); for (const u of [-10, 10]) { k.prop('banca', u, 14, PI); k.prop('banca', u, -2, 0); }
   }
 
   /* ---------- Alcázar de Colón: huella real de 47 × 17 m, dos plantas con galería de nueve arcos hacia la plaza ---------- */
@@ -220,8 +224,9 @@
     box(u1 - 0.5, u1 + 5, v0 + 3, v0 + 12, 0, 9.5, cor); teja(u1 - 0.5, u1 + 5, v0 + 3, v0 + 12, 9.5, 3.4, 'a85a3e', 0.6);
     flat(-18, 18, v1 + 1, v1 + 14, 0.09, '6f9147'); for (const u of [-10, -4, 4, 10]) palma(u, v1 + 7, 1.1); cyl(0, v1 + 7, 1.3, 0.9, 'b7b09f', 0);
     for (const u of [-32, -24, 24, 32]) tree(u, v0 - 14, 1.0);
-    cyl(0, v0 - 14, 4.2, 0.55, 'b7b09f'); cyl(0, v0 - 14, 3.6, 0.7, '4aa8c8', 0.4); cyl(0, v0 - 14, 0.5, 2.4, 'b7b09f');
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(s * (14 + i * 5) - 1.3, s * (14 + i * 5) + 1.3, v0 - 20, v0 - 19.2, 0, 0.5, '8d887a');
+    k.prop('fuente', 0, v0 - 14, 0, { s: 1.2 });
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.prop('banca', s * (14 + i * 5), v0 - 20, PI);
+    for (const u of [-16, 16]) k.prop('farola', u, v0 - 10, 0);
     mastil(-4, v0 - 6, 16, 'c83a3a');
   }
 
@@ -238,13 +243,14 @@
     for (let i = 0; i <= 8; i++) box(fu + i * fw / 8 - 0.5, fu + i * fw / 8 + 0.5, v0 - 0.7, v0 + 0.1, 0.2, 17, cor2);
     for (let i = 0; i < 8; i++) if (![3, 4].includes(i) || true) { const uc = fu + (i + 0.5) * fw / 8; if (Math.abs(uc - (fu + fw / 2)) > 6) arcoMuro(uc, v0 - 0.2, 2.4, 3.6, 1.5, 3.2, 0.5, 11, cor2); }
     for (const v of [v0 + 6, v0 + 14, v0 + 22, v0 + 30]) for (const sx of [u1, u0]) if (v < v1 - 2) arcoMuro(sx, v, 2.2, 5, 1.4, 4.4, 0.5, 6, cor2, PI / 2);
-    g(G.lathe([[2.2, 0], [2.2, 0.35], [1.7, 0.35], [1.7, 0.2], [0.0, 0.2]], 20), fu + fw / 2, 13.4, v0 - 0.4, PI / 2, '6b4a30');
+    g(G.lathe([[2.2, 0], [2.2, 0.35], [1.7, 0.35], [1.7, 0.2], [0.0, 0.2]], 20), fu + fw / 2, 13.4, v0 - 0.4, PI / 2, '7a5a3a');
     /* campanario de cuatro cuerpos y remate; cubierta de la nave a dos aguas (teja) */
     const tu = u0 + 6, tv = v0 + 5; box(tu - 4, tu + 4, tv - 4, tv + 4, 0, 30, cor); box(tu - 4.4, tu + 4.4, tv - 4.4, tv + 4.4, 30, 31, cor2); box(tu - 3, tu + 3, tv - 3, tv + 3, 31, 35, cor); g(G.lathe([[3.6, 0], [3.0, 1.6], [1.6, 3.6], [0, 5.4]], 8, true), tu, 35, tv, 0, 'a85a3e');
     teja(u0 + 12, u1 - 14, v0 + 4, v0 + 24, 18.2, 6.4, 'a85a3e', 0.6);
     /* Parque Colón: estatua de Colón sobre pedestal, árboles y bancas de piedra frente a la catedral */
-    const pu = 0, pv = v0 - 16; cyl(pu, pv, 2.4, 0.6, 'b7b09f'); box(pu - 1.3, pu + 1.3, pv - 1.3, pv + 1.3, 0.6, 5.4, 'cfc9b8'); g(G.lathe([[0.55, 0], [0.7, 1.0], [0.4, 1.9], [0.32, 2.3], [0.42, 2.7], [0, 3.0]], 10, true), pu, 5.4, pv, 0, '6f8f72');
-    for (const u of [-24, -14, 14, 24]) tree(u, pv, 1.0); for (const u of [-8, 8]) box(u - 1.4, u + 1.4, pv + 6, pv + 6.8, 0, 0.5, '8d887a');
+    const pu = 0, pv = v0 - 16; k.prop('estatua', pu, pv, 0, { s: 1.6 }); k.prop('fuente', pu - 12, pv, 0, { s: 0.9 }); k.prop('fuente', pu + 12, pv, 0, { s: 0.9 });
+    for (const u of [-24, -14, 14, 24]) tree(u, pv, 1.0); for (const u of [-8, 8]) k.prop('banca', u, pv + 6, PI);
+    for (const u of [-18, 18]) k.prop('farola', u, pv + 6, 0);
   }
 
   /* ---------- Muelle con valla y silos (Av. Caamaño) ---------- */
@@ -281,14 +287,15 @@
       /* fachada hacia la calle: zaguán con arco y balcón de madera */
       const sx = lado === 'S' ? -1 : lado === 'N' ? 1 : 0, sz = lado === 'W' ? -1 : lado === 'E' ? 1 : 0, ry = lado === 'S' || lado === 'N' ? 0 : PI / 2;
       const fu = u + sz * (w2 / 2) * 0 + (lado === 'W' ? -w2 / 2 : lado === 'E' ? w2 / 2 : 0), fv = v + (lado === 'S' ? -d2 / 2 : lado === 'N' ? d2 / 2 : 0), n = lado === 'S' || lado === 'W' ? -1 : 1;
-      arcoMuro(fu + (ry ? n * 0.16 : 0), fv + (ry ? 0 : n * 0.16), 2.4, 3.2, 1.8, 2.7, 0.3, 0, '6b4a30', ry);
-      if (altas) { if (ry) box(fu + (n > 0 ? 0 : -1.2), fu + (n > 0 ? 1.2 : 0), v - 1.2, v + 1.2, 5.2, 5.5, '6b4a30'); else box(u - 1.2, u + 1.2, fv + (n > 0 ? 0 : -1.2), fv + (n > 0 ? 1.2 : 0), 5.2, 5.5, '6b4a30'); } };
+      arcoMuro(fu + (ry ? n * 0.16 : 0), fv + (ry ? 0 : n * 0.16), 2.4, 3.2, 1.8, 2.7, 0.3, 0, '7a5a3a', ry);
+      if (altas) { if (ry) box(fu + (n > 0 ? 0 : -1.2), fu + (n > 0 ? 1.2 : 0), v - 1.2, v + 1.2, 5.2, 5.5, '7a5a3a'); else box(u - 1.2, u + 1.2, fv + (n > 0 ? 0 : -1.2), fv + (n > 0 ? 1.2 : 0), 5.2, 5.5, '7a5a3a'); } };
     for (let u = -fr + ancho / 2; u < fr; u += ancho) { casa(u, -ff + 2.5, ancho - 0.4, 5, 'S'); casa(u, ff - 2.5, ancho - 0.4, 5, 'N'); }
     for (let v = -ff + 5 + ancho / 2; v < ff - 5; v += ancho) { casa(-fr + 2.5, v, 5, ancho - 0.4, 'W'); casa(fr - 2.5, v, 5, ancho - 0.4, 'E'); }
     /* patio interior: empedrado, pozo, flamboyán y palmas */
     flat(-fr + 6, fr - 6, -ff + 6, ff - 6, 0.09, 'a59a84'); cyl(0, 0, 1.0, 0.9, 'b7b09f', 0); cyl(0, 0, 0.7, 0.5, '2a3a44', 0.85);
     tree(-8, -6, 1.3); tree(9, 7, 1.1); palma(7, -8, 1.2); palma(-9, 8, 1.2);
-    for (const [u, v] of [[-hw + 2, -hd + 2], [hw - 2, -hd + 2], [-hw + 2, hd - 2], [hw - 2, hd - 2]]) g(G.lathe([[0.18, 0], [0.18, 4.4], [0.36, 4.5], [0.36, 4.8], [0.05, 5.0]], 8), u, 0, v, 0, '2b2d31');
+    for (const [u, v] of [[-hw + 2, -hd + 2], [hw - 2, -hd + 2], [-hw + 2, hd - 2], [hw - 2, hd - 2]]) k.prop('farola', u, v, 0);
+    k.prop('fuente', 0, 0, 0, { s: 0.8 });
   }
 
   /* ---------- Muralla de la Av. Caamaño: arco de 150 m con garitas, frente al puerto ---------- */
@@ -303,7 +310,7 @@
     /* garitas: torretas con techo cónico sobresaliendo de la cima cada 25 m (muro de la fortaleza con garitas) */
     for (let i = 3; i <= N - 3; i += 6) { const c = pt(pts[i], 7.6); cyl(c[0], c[1], 1.5, 2.6, pat, 11); g(G.lathe([[2.0, 0], [2.0, 0.3], [1.7, 0.4], [1.7, 2.6], [2.2, 2.7], [0, 4.6]], 10, true), c[0], 13.6, c[1], 0, 'a85a3e'); cyl(c[0], c[1], 0.6, 1.2, '8f8672', 9.8); }
     for (let i = 1; i < N; i += 4) { const c = pt(pts[i], 3); tree(c[0], c[1], 0.9); }
-    for (let i = 0; i <= N; i += 3) { const c = pt(pts[i], 5.5); g(G.lathe([[0.15, 0], [0.15, 4.6], [0.3, 4.7], [0.3, 5.0], [0.05, 5.2]], 8), c[0], 0, c[1], 0, '2b2d31'); }
+    for (let i = 0; i <= N; i += 3) { const c = pt(pts[i], 5.5); k.prop('farola', c[0], c[1], 0); if (i % 6 === 0) k.prop('banca', pt(pts[i], 4)[0], pt(pts[i], 4)[1], PI); }
   }
 
   /* ---------- parques emblemáticos: se arman con la herramienta de parque libre (parques.js) ---------- */
