@@ -426,7 +426,7 @@
       if (am) am.calcular(L, r, pop);
       V3.Muertes.calcular(this.j, L, r, pop); V3.Ind.calcular(this.j, r, pop); V3.Calzada.calcular(this.j, L, r, pop); V3.Com.calcular(this.j, L, r, pop); V3.Plantas.calcular(this.j, r); V3.Distr.calcular(this.j, L, r); V3.Des.calcular(this.j, L, r, pop); V3.Inv.calcular(this.j, L, r, pop);
       V3.Crimen.calcular(this.j, L, pop, emp); /* antes del valor del suelo, la felicidad y el turismo, que lo usan */
-      { const q = V3.Ord.cuentas(sO, pop); r.ordG = q.gasto; r.ordI = q.ingreso; r.mant += q.gasto; r.ingreso += q.ingreso + r.tratos.ing + r.vec.ing; const t = V3.Turismo.calcular(this.j, r); r.tur = t; r.ingreso += t.ing; }
+      { const q = V3.Ord.cuentas(sO, pop); r.ordG = q.gasto; r.ordI = q.ingreso; r.mant += q.gasto; r.ingreso += q.ingreso + r.tratos.ing + r.vec.ing; const t = V3.Turismo.calcular(this.j, r); r.tur = t; r.ingreso += t.ing; } if (V3.Pub) V3.Pub.calcular(this.j, r);
       const hg = [0, 0, 0]; for (const l of L) { l.vivo = this.valorLote(l); if (l.v0 == null) l.v0 = l.valor == null ? l.vivo : l.valor; if ((l.info.zona === 1) && l.info.pop) hg[l.vivo < 0.4 ? 0 : l.vivo < 0.6 ? 1 : 2] += l.info.pop; } r.hogares = hg;
       { /* movilidad social: escuelas, salud y empleo. Mueve la demanda residencial por nivel (sim._demanda) y las mejoras de cada barrio (sim._evolucion) */
         const er = Math.min(1, emp / Math.max(1, pop)); let sm = 0, sp = 0; for (const l of L) { if (l.info.zona !== 1) { l.mov = null; continue; } l.mov = V3.movilidad(l, er); const w = l.info.pop || 0; sm += l.mov * w; sp += w; } this.movilidad = sp ? sm / sp : null; }
@@ -448,7 +448,7 @@
       { const sm = this.j.sim, paro = pop > 150 ? Math.min(1, Math.max(0, 1 - (sm.empleos || 0) / (pop * 0.45))) : 0, sin = pop > 150 ? Math.round(pop * Math.min(0.06, Math.max(0, (paro - 0.25) * 0.2))) : 0; /* sin trabajo y sin dinero para el alquiler: quedan sin hogar y duermen en los parques */
         if (sm.sinHogar !== sin && sin > pop * 0.01 && !(sm.sinHogar > pop * 0.01) && this.j.aviso) this.j.aviso('Hay ' + sin + ' personas sin hogar: faltan empleos'); sm.sinHogar = sin; if (sin) add('Gente sin hogar (' + sin + ')', -Math.min(8, sin / pop * 130)); }
       const tf = this.j.transporte && this.j.transporte.flujo; if (tf) add('Tráfico', -Math.min(15, Math.max(0, tf.max - 0.8) * 15));
-      const T = this.j.sim.impuestos[1]; { const fo = V3.Ord.fel(this.j.sim); if (fo) add('Leyes', fo); } add('Impuestos', -((T[0] + T[1] + T[2]) / 3 - 9) * 1.5);
+      const T = this.j.sim.impuestos[1]; { const fp = V3.Pub && V3.Pub.fel; if (fp) add('Carteles', fp); } { const fo = V3.Ord.fel(this.j.sim); if (fo) add('Leyes', fo); } add('Impuestos', -((T[0] + T[1] + T[2]) / 3 - 9) * 1.5);
       const t = this.tarifas || { en: 100, ag: 100, ba: 100, pk: 100 }; add('Tarifas', -((t.en + t.ag + t.ba + t.pk) / 4 - 100) / 100 * 12);
       if (r.ba.dem > r.ba.prod * 1.02 && pop > 150) add('Basura', -Math.min(10, (r.ba.prod > 0 ? r.ba.dem / r.ba.prod - 1 : 1) * 10));
       { const am = this.j.ambiente; if (am) { add('Contaminación', -am.mp * 15); add('Ruido', -am.mr * 8); if (am.acuK != null && am.acuK < 0.2) add('Agua subterránea agotada', -8); } }

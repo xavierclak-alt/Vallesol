@@ -2,6 +2,14 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 1 ene 2027 · Publicidad que da dinero
+![Carteles en la ciudad](img/publicidad.jpg)
+- Seis carteles en **Servicios a la ciudad → Publicidad**: letrero de fachada, anuncio de parada, valla de azotea, valla de carretera, pantalla LED y plaza de pantallas. Cada uno paga **Ⓥ al día** según la gente y los autos que pasan cerca; dos pegados se estorban.
+- Cuestan paisaje: quitan felicidad a los vecinos que los ven (más las pantallas). Leyes nuevas en ⚖️ Gobierno → 📜 Leyes: **Publicidad limitada** y **Prohibir la publicidad**.
+- Los anuncios son de **marcas inventadas** que se burlan del propio juego («Atascoil™», «Banco del Déficit», «Impuestos S.A.») y de productos de la vida real («Cola-Lapso», «Burger Rey Tuerto», «Aerolíneas Turbulencia»). Salen más los que vienen a cuento: con la ciudad en deuda, más «Banco del Déficit».
+- Pestaña ⚖️ Gobierno → 📢 Publicidad: ingresos, felicidad, leyes y cada cartel con lo que paga.
+
+
 ## 1 ene 2027 · Landmarks de Santo Domingo
 - Servicios únicos (uno por ciudad, a escala real): **Faro a Colón** (cruz de hormigón de 210 × 59 m con 157 haces de luz de noche), **Obelisco del Malecón** con su mural, **Palacio Nacional**, **Fortaleza Ozama** (muralla con garitas, Torre del Homenaje, puerta de Carlos III), **Alcázar de Colón** y el **muelle con valla y silos** de la Av. Caamaño.
 - Faro, Palacio Nacional, Alcázar y la nueva **Catedral Primada** usan la **huella real** del edificio (Overture Maps © OpenStreetMap, ODbL): forma y tamaño exactos.
