@@ -156,6 +156,7 @@
     box(-16, 16, v0 - 9, v0, 0, 1.4, 'e0d0a0'); gradas(-7, 7, v0 - 9, 7, 1.4, 1.2, 'e8dab0');
     fila(6, -11.5, 11.5, v0 - 4.2, 0.95, 12.6, 1.4, 'f3e6c0'); box(-13, 13, v0 - 6.4, v0 - 1.4, 14.0, 15.0, claro);
     try { const w = [[-13, v0 - 6.4], [13, v0 - 6.4], [13, v0 - 1.4], [-13, v0 - 1.4]].map((a) => k.P(a[0], a[1])); k.E.gable([w[1], w[2], w[3], w[0]], k.y0 + 15.0, 3.8, C(claro), C(crema)); } catch (er) { /* sin frontón */ }
+    for (let u = -10; u <= 10; u += 5) { try { const w = [[u - 1.5, v0 - 0.7], [u + 1.5, v0 - 0.7], [u + 1.5, v0 + 0.1], [u - 1.5, v0 + 0.1]].map((a) => k.P(a[0], a[1])); k.E.gable([w[1], w[2], w[3], w[0]], k.y0 + 13.4, 0.9, C(claro), C(crema)); } catch (er) { /* sin frontón */ } }
     box(-13, 13, v0 - 0.6, v0 + 3.4, 21, 25.6, crema); for (let u = -12.6; u < 13; u += 1.8) box(u - 0.25, u + 0.25, v0 - 0.4, v0 + 0.2, 25.6, 26.6, claro);
     g(G.lathe([[2.3, 0], [2.0, 0.5], [1.8, 1.4], [1.0, 2.2], [0, 2.3]], 16, true), 0, 18.4, v0 - 1.8, PI / 2, 'b8955a'); /* escudo nacional sobre el pórtico */
     /* tambor, cúpula crema acostillada con dos óculos y linterna con cupulín */
@@ -170,11 +171,12 @@
     const vj = -hd + 8, vf = v0 - 20;
     flat(-5, 5, vj, v0 - 9, 0.1, 'd8c89a'); flat(-hw + 8, hw - 8, vf - 1.2, vf + 1.3, 0.1, 'd8c89a');
     for (const sg of [-1, 1]) {
-      flat(sg * 6.5, sg * 46, vj + 2, v0 - 10, 0.07, '6fa045');
+      box(Math.min(sg * 6.5, sg * 50), Math.max(sg * 6.5, sg * 50), vj + 2, v0 - 10, 0.05, 0.5, 'c9b98a'); box(Math.min(sg * 7.5, sg * 48), Math.max(sg * 7.5, sg * 48), vj + 5, v0 - 12, 0.5, 1.0, 'c9b98a');
+      flat(sg * 8, sg * 46, vj + 6, v0 - 13, 1.05, '6fa045');
       for (let r = 0; r < 3; r++) { const ua = sg * (9 + r * 13), ub = sg * (18 + r * 13), lo = Math.min(ua, ub), hi = Math.max(ua, ub), va = vj + 4, vb = v0 - 13;
-        box(lo, hi, va, va + 0.9, 0.1, 1.0, seto); box(lo, hi, vb - 0.9, vb, 0.1, 1.0, seto); box(lo, lo + 0.9, va, vb, 0.1, 1.0, seto); box(hi - 0.9, hi, va, vb, 0.1, 1.0, seto);
-        flat(lo + 1, hi - 1, va + 1, vb - 1, 0.14, r % 2 ? 'c8503a' : 'e0b030');
-        for (let q = va + 2; q < vb - 1; q += 5) { g(G.bola(0.8, 10), (lo + hi) / 2, 1.7, q, 0, seto2); cyl((lo + hi) / 2, q, 0.12, 0.9, '5a4a30', 0.2); } }
+        box(lo, hi, va, va + 0.9, 1.0, 2.0, seto); box(lo, hi, vb - 0.9, vb, 1.0, 2.0, seto); box(lo, lo + 0.9, va, vb, 1.0, 2.0, seto); box(hi - 0.9, hi, va, vb, 1.0, 2.0, seto);
+        flat(lo + 1, hi - 1, va + 1, vb - 1, 1.12, r % 2 ? 'c8503a' : 'e0b030');
+        for (let q = va + 2; q < vb - 1; q += 5) { g(G.bola(0.8, 10), (lo + hi) / 2, 2.7, q, 0, seto2); cyl((lo + hi) / 2, q, 0.12, 0.9, '5a4a30', 1.2); } }
       for (let v = vj + 10; v < v0 - 12; v += 7) palma(sg * 52, v, 1.3);
     }
     /* verja: pilares de crema con globo blanco cada 12 m, barrotes de hierro negro, portada con arco de hierro forjado y escudo */
@@ -392,6 +394,21 @@
       return rec;
     };
   }
-  V3.Landmarks = { LISTA, DESC, TIPOS, kit, HUELLAS, PARQUES, colocarParque };
+  /* Sitios reales (lat, lon, giro) para colocarlos en un mapa. Los cuatro con huella salen de Overture; el resto son aproximados (aprox:true) y se ajustan en el mapa. */
+  const POS = {
+    faroColon: { lat: HUELLAS.faroColon.lat, lon: HUELLAS.faroColon.lon, rot: HUELLAS.faroColon.rot }, palacioNacional: { lat: HUELLAS.palacioNacional.lat, lon: HUELLAS.palacioNacional.lon, rot: HUELLAS.palacioNacional.rot },
+    alcazarColon: { lat: HUELLAS.alcazarColon.lat, lon: HUELLAS.alcazarColon.lon, rot: HUELLAS.alcazarColon.rot }, catedralPrimada: { lat: HUELLAS.catedral.lat, lon: HUELLAS.catedral.lon, rot: HUELLAS.catedral.rot },
+    fortalezaOzama: { lat: 18.4787, lon: -69.8823, rot: 0, aprox: true }, obelisco: { lat: 18.4612, lon: -69.9071, rot: 0, aprox: true },
+    plazaJuanBaron: { lat: 18.4686, lon: -69.8835, rot: 0, aprox: true, parque: true }, parqueHostos: { lat: 18.4700, lon: -69.8855, rot: 0, aprox: true, parque: true },
+  };
+  /* Proyección simple lat/lon → metros del mapa: origen (lat0, lon0) en la esquina noroeste más el desplazamiento (dx, dz) */
+  const proyeccion = (lat0, lon0, dx, dz) => { const ky = 110574, kx = 111320 * Math.cos(lat0 * PI / 180); return (lat, lon) => ({ x: (lon - lon0) * kx + (dx || 0), z: (lat0 - lat) * ky + (dz || 0) }); };
+  /* Coloca todos los landmarks con posición en el mapa: colocarTodos(J, proyeccion(lat0, lon0, dx, dz)); devuelve la lista de lo que se puso */
+  function colocarTodos(J, proy, solo) {
+    const hecho = [];
+    for (const [id, q] of Object.entries(POS)) { if (solo && !solo.includes(id)) continue; const p = proy(q.lat, q.lon); const it = q.parque ? colocarParque(J, id, p.x, p.z, q.rot, true) : J.servicios.colocarEn(id, p.x, p.z, q.rot, true); hecho.push([id, !!it, !!q.aprox]); }
+    return hecho;
+  }
+  V3.Landmarks = { LISTA, DESC, TIPOS, kit, HUELLAS, PARQUES, colocarParque, POS, proyeccion, colocarTodos };
   if (V3.Guia && V3.Guia.DESC_SERV) Object.assign(V3.Guia.DESC_SERV, DESC);
 })();

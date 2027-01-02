@@ -268,3 +268,5 @@ La app de Android se actualiza sola al abrirla con internet.
 - Los efectos y la vida de parques y peatones usan un azar común (`V3.azar`) que se siembra con la semilla de cada ciudad.
 - Los tinacos, conductos, paneles solares y terrazas de las azoteas son props comunes (`tanque_agua`, `conducto_azotea`, `paneles_solares`, `terraza_azotea`).
 - La vida cívica (protestas, dilemas, fiestas, huelgas, consejo…) ya está en el juego: la multitud usa los peatones de `gente.js`, sus colores salen de variables de CSS y su azar de `V3.azar`.
+
+- Landmarks de Santo Domingo: el Palacio Nacional tiene jardines en terrazas y frontones sobre las ventanas; `V3.Landmarks.colocarTodos` los pone en su lugar real con latitud y longitud.
