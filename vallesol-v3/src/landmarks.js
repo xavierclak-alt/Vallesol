@@ -139,38 +139,53 @@
     cyl(0, 0, 0.1, 0.1, 'fff', 0);
   }
 
-  /* ---------- Palacio Nacional: huella real de 107 × 62 m (dos anillos de patios), pórtico de 8 columnas, cúpula central ---------- */
+  /* ---------- Palacio Nacional: huella real de 107 × 62 m; color crema, pórtico con frontón y escudo, cúpula crema con óculos, galerías de arcos en los extremos, jardín de parterres y verja de hierro ---------- */
   function palacioNac(k, def, SV) {
-    const { box, flat, blk, columna, fila, gradas, mastil, g, G, tree, palma, cyl } = k, hw = SV.w / 2, hd = SV.d / 2, cr2 = 'e0d8c2', teja = '6f8f8a';
+    const { box, flat, blk, columna, fila, gradas, mastil, g, G, tree, palma, cyl, arcoMuro } = k, hw = SV.w / 2, hd = SV.d / 2;
+    const crema = 'ecd9a8', claro = 'f3e8c8', sombra = '8a6e4a', seto = '2f6a36', seto2 = '3f7f3c';
     const Hp = HUELLAS.palacioNacional.polys.slice().sort((a, b) => Math.abs(polyA(b)) - Math.abs(polyA(a)))[0], vs = Hp.map((q) => q[1]), v0 = Math.min(...vs), v1 = Math.max(...vs), us = Hp.map((q) => q[0]), u0 = Math.min(...us), u1 = Math.max(...us);
-    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, '5d7f3c'); flat(-hw + 1, hw - 1, -hd + 1, -hd + 8, 0.08, '6b6e72');
-    /* cuerpo de tres plantas con la huella real; patios interiores a cielo abierto a cada lado de la cúpula */
-    blk(Hp, 0.2, 22, { fac: 'piedra', tint: C('fbf6e8'), floorH: 6.2, roof: C(cr2), parapeto: true, azotea: false });
-    box(u0 + 2, u0 + 26, -9, 9, 22, 22.5, 'cfc8b6'); box(u1 - 26, u1 - 2, -9, 9, 22, 22.5, 'cfc8b6');
-    /* cornisa y balaustrada en todo el perímetro del frente y del fondo */
-    for (let u = u0 + 2; u < u1 - 1; u += 2.2) { box(u - 0.3, u + 0.3, v0 + 0.2, v0 + 0.8, 22.5, 23.6, 'eee8d6'); box(u - 0.3, u + 0.3, v1 - 0.8, v1 - 0.2, 22.5, 23.6, 'eee8d6'); }
-    box(u0, u1, v0 - 0.4, v0 + 0.5, 22, 22.6, 'd9d1bc');
-    /* pilastras del frente */
-    for (let u = u0 + 6; u < u1 - 4; u += 6) if (Math.abs(u) > 22) box(u - 0.5, u + 0.5, v0 - 0.6, v0 + 0.2, 0.2, 22, 'e4dcc6');
-    /* zócalo, gradas y pórtico de 8 columnas corintias con frontón */
-    box(-22, 22, v0 - 10, v0, 0, 1.6, 'cfc8b6'); gradas(-14, 14, v0 - 10, 6, 1.6, 1.1, 'd6cfbd');
-    fila(8, -19.5, 19.5, v0 - 4.5, 1.05, 14.2, 1.6); box(-21, 21, v0 - 7, v0 - 1.5, 15.8, 16.9, 'd9d1bc');
-    try { const w = [[-21, v0 - 7], [21, v0 - 7], [21, v0 - 1.5], [-21, v0 - 1.5]].map((a) => k.P(a[0], a[1])); k.E.gable([w[1], w[2], w[3], w[0]], k.y0 + 16.9, 4.6, C('d7d0bd'), C('fbf6e8')); } catch (er) { /* sin frontón */ }
-    /* tambor con columnas, cúpula de cobre verde y linterna dorada */
-    g(G.lathe([[13.8, 0], [13.8, 1.4], [12.2, 1.4], [12.2, 7], [12.8, 7.4], [12.8, 8.2], [0, 8.2]], 28), 0, 22.6, 0, 0, 'e7dfca');
-    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; columna(Math.sin(a) * 12.0, Math.cos(a) * 12.0, 0.42, 6.2, 23.6, 'efe8d6'); }
-    g(G.lathe([[10.4, 0], [10.3, 1.2], [9.7, 3.6], [8.2, 7.2], [6.0, 10.2], [3.4, 12.2], [1.6, 13.2], [0, 13.6]], 28, true), 0, 30.8, 0, 0, teja);
-    g(G.lathe([[1.6, 0], [1.6, 2.8], [1.1, 3.0], [1.1, 4.6], [0.6, 5.0], [0.05, 7.4]], 10, true), 0, 44.0, 0, 0, 'd2b45a');
-    for (const s of [-1, 1]) for (const v of [v0 + 5, v1 - 5]) { g(G.lathe([[4.4, 0], [4.4, 2.2], [3.8, 2.3], [3.8, 4], [0, 4.2]], 12), s * (u1 - 7), 22.6, v, 0, 'e7dfca'); g(G.lathe([[3.6, 0], [3.2, 1.6], [1.8, 3.4], [0, 4.4]], 14, true), s * (u1 - 7), 26.8, v, 0, teja); }
-    /* jardín delantero: parterres, fuente, verja de hierro con portada, banderas y palmas reales */
-    const vj = -hd + 9, vf = v0 - 22;
-    flat(-4, 4, vj, v0 - 10, 0.09, 'cfc8b6'); flat(-hw + 12, hw - 12, vf - 1.2, vf + 1.3, 0.09, 'cfc8b6');
-    for (const s of [-1, 1]) { flat(s * 6, s * 50, vj + 3, v0 - 24, 0.07, '6e9347'); for (let u = 10; u < 46; u += 4.2) tree(s * u, vj + 5, 0.8); for (let v = vj + 12; v < v0 - 26; v += 7) palma(s * 54, v, 1.2); }
-    k.prop('fuente', 0, vf, 0, { s: 1.9 });
-    for (let u = -hw + 3; u < hw - 3; u += 2.4) if (Math.abs(u) > 5) box(u - 0.08, u + 0.08, -hd + 3, -hd + 3.16, 0.1, 2.1, '2b2d31');
-    box(-hw + 3, -6, -hd + 3.0, -hd + 3.16, 1.7, 1.9, '2b2d31'); box(6, hw - 3, -hd + 3.0, -hd + 3.16, 1.7, 1.9, '2b2d31');
-    for (const s of [-1, 1]) { box(s * 6 - 0.7, s * 6 + 0.7, -hd + 2.6, -hd + 3.6, 0.1, 5.4, 'e4dcc6'); box(s * 6 - 1, s * 6 + 1, -hd + 2.4, -hd + 3.8, 5.4, 5.9, 'd7cfb8'); }
-    mastil(-22, vf + 4, 21, 'c83a3a'); mastil(-18, vf + 4, 21, '2a6fb0'); mastil(18, vf + 4, 21, '2a6fb0'); mastil(22, vf + 4, 21, 'c83a3a');
+    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, '6f9a45'); flat(-hw + 1, hw - 1, -hd + 1, -hd + 7, 0.08, '6b6e72');
+    /* cuerpo de tres plantas con la huella real, en crema, con techo plano y balaustrada */
+    blk(Hp, 0.2, 21, { fac: 'piedra', tint: C('fff0c4'), floorH: 6.0, roof: C(crema), parapeto: true, azotea: false });
+    for (let u = u0 + 1; u < u1 - 0.5; u += 1.8) { box(u - 0.25, u + 0.25, v0 + 0.2, v0 + 0.7, 21, 22.1, claro); box(u - 0.25, u + 0.25, v1 - 0.7, v1 - 0.2, 21, 22.1, claro); }
+    box(u0, u1, v0 - 0.3, v0 + 0.5, 20.6, 21.3, claro); box(u0, u1, v0 - 0.2, v0 + 0.3, 7.0, 7.5, claro); /* cornisa e imposta entre plantas */
+    /* galerías de arcos en los dos extremos de la planta alta (como en las fotos) */
+    for (const sg of [-1, 1]) { const ua = sg < 0 ? u0 + 1 : u1 - 19, ub = ua + 18, n = 6, pa = (ub - ua) / n; box(ua, ub, v0 - 0.4, v0 + 0.1, 7.5, 16, sombra);
+      for (let i = 0; i < n; i++) { const uc = ua + pa * (i + 0.5); arcoMuro(uc, v0 - 0.3, pa, 8.0, pa - 1.0, 6.6, 0.6, 7.6, crema); } box(ua, ub, v0 - 0.7, v0 + 0.1, 15.6, 16.4, claro); }
+    /* pórtico central: 6 columnas sobre el zócalo, frontón con escudo; cuerpo central más alto con ático bajo la cúpula */
+    box(-16, 16, v0 - 9, v0, 0, 1.4, 'e0d0a0'); gradas(-7, 7, v0 - 9, 7, 1.4, 1.2, 'e8dab0');
+    fila(6, -11.5, 11.5, v0 - 4.2, 0.95, 12.6, 1.4, 'f3e6c0'); box(-13, 13, v0 - 6.4, v0 - 1.4, 14.0, 15.0, claro);
+    try { const w = [[-13, v0 - 6.4], [13, v0 - 6.4], [13, v0 - 1.4], [-13, v0 - 1.4]].map((a) => k.P(a[0], a[1])); k.E.gable([w[1], w[2], w[3], w[0]], k.y0 + 15.0, 3.8, C(claro), C(crema)); } catch (er) { /* sin frontón */ }
+    box(-13, 13, v0 - 0.6, v0 + 3.4, 21, 25.6, crema); for (let u = -12.6; u < 13; u += 1.8) box(u - 0.25, u + 0.25, v0 - 0.4, v0 + 0.2, 25.6, 26.6, claro);
+    g(G.lathe([[2.3, 0], [2.0, 0.5], [1.8, 1.4], [1.0, 2.2], [0, 2.3]], 16, true), 0, 18.4, v0 - 1.8, PI / 2, 'b8955a'); /* escudo nacional sobre el pórtico */
+    /* tambor, cúpula crema acostillada con dos óculos y linterna con cupulín */
+    const cz = v0 + 20;
+    g(G.lathe([[12.4, 0], [12.4, 1.2], [11.2, 1.2], [11.2, 7.6], [11.8, 7.8], [11.8, 8.8], [0, 8.8]], 32), 0, 21.0, cz, 0, crema);
+    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; box(Math.sin(a) * 11.5 - 0.4, Math.sin(a) * 11.5 + 0.4, cz + Math.cos(a) * 11.5 - 0.4, cz + Math.cos(a) * 11.5 + 0.4, 22.2, 28.6, claro); }
+    g(G.lathe([[10.6, 0], [10.4, 1.4], [9.6, 3.8], [8.0, 6.8], [5.8, 9.6], [3.2, 11.6], [1.8, 12.4], [1.2, 12.9], [0, 13.2]], 32, true), 0, 29.8, cz, 0, crema);
+    for (let i = 0; i < 12; i++) { const a = i / 12 * PI * 2; g(G.caja(0.22, 13, 0.18), Math.sin(a) * 6.0, 29.8 + 4.6, cz + Math.cos(a) * 6.0, -a, 'dcc894', 1, 1); }
+    for (const sx of [-1, 1]) g(G.bola(0.95, 10), sx * 4.6, 33.4, cz - 8.6, 0, sombra, 1, 0.8);
+    g(G.lathe([[2.6, 0], [2.6, 3.0], [2.9, 3.1], [2.9, 3.5], [2.0, 3.6], [1.5, 5.0], [0.4, 6.0], [0.05, 6.8]], 12, true), 0, 42.5, cz, 0, claro);
+    /* jardín: escalinata central ancha entre parterres de setos recortados, bolas topiarias y macizos de flores */
+    const vj = -hd + 8, vf = v0 - 20;
+    flat(-5, 5, vj, v0 - 9, 0.1, 'd8c89a'); flat(-hw + 8, hw - 8, vf - 1.2, vf + 1.3, 0.1, 'd8c89a');
+    for (const sg of [-1, 1]) {
+      flat(sg * 6.5, sg * 46, vj + 2, v0 - 10, 0.07, '6fa045');
+      for (let r = 0; r < 3; r++) { const ua = sg * (9 + r * 13), ub = sg * (18 + r * 13), lo = Math.min(ua, ub), hi = Math.max(ua, ub), va = vj + 4, vb = v0 - 13;
+        box(lo, hi, va, va + 0.9, 0.1, 1.0, seto); box(lo, hi, vb - 0.9, vb, 0.1, 1.0, seto); box(lo, lo + 0.9, va, vb, 0.1, 1.0, seto); box(hi - 0.9, hi, va, vb, 0.1, 1.0, seto);
+        flat(lo + 1, hi - 1, va + 1, vb - 1, 0.14, r % 2 ? 'c8503a' : 'e0b030');
+        for (let q = va + 2; q < vb - 1; q += 5) { g(G.bola(0.8, 10), (lo + hi) / 2, 1.7, q, 0, seto2); cyl((lo + hi) / 2, q, 0.12, 0.9, '5a4a30', 0.2); } }
+      for (let v = vj + 10; v < v0 - 12; v += 7) palma(sg * 52, v, 1.3);
+    }
+    /* verja: pilares de crema con globo blanco cada 12 m, barrotes de hierro negro, portada con arco de hierro forjado y escudo */
+    const vz = -hd + 3.2;
+    for (let u = -hw + 3; u <= hw - 3; u += 12) if (Math.abs(u) > 9) { box(u - 0.6, u + 0.6, vz - 0.6, vz + 0.6, 0.1, 4.0, crema); box(u - 0.8, u + 0.8, vz - 0.8, vz + 0.8, 4.0, 4.4, claro); g(G.bola(0.6, 10), u, 5.0, vz, 0, 'f4f4ee'); }
+    for (let u = -hw + 3; u < hw - 3; u += 0.7) if (Math.abs(u) > 8.5) box(u - 0.04, u + 0.04, vz - 0.04, vz + 0.04, 0.3, 3.4, '1b1d22');
+    box(-hw + 3, -8.5, vz - 0.06, vz + 0.06, 3.3, 3.5, '1b1d22'); box(8.5, hw - 3, vz - 0.06, vz + 0.06, 3.3, 3.5, '1b1d22');
+    for (const sg of [-1, 1]) { box(sg * 8.5 - 1.0, sg * 8.5 + 1.0, vz - 1.0, vz + 1.0, 0.1, 5.4, crema); box(sg * 8.5 - 1.3, sg * 8.5 + 1.3, vz - 1.3, vz + 1.3, 5.4, 5.9, claro); g(G.bola(0.8, 10), sg * 8.5, 6.7, vz, 0, 'f4f4ee'); }
+    g(G.arco(0, 4.2, 7.2, 0, PI, 0.1, 24, 6), 0, 0, vz, 0, '1b1d22'); g(G.arco(0, 4.2, 6.2, 0, PI, 0.06, 24, 6), 0, 0, vz, 0, '1b1d22'); for (let a = 0.15; a < PI; a += 0.2) g(G.barra([Math.cos(a) * 6.2, 4.2 + Math.sin(a) * 6.2, 0], [Math.cos(a) * 7.2, 4.2 + Math.sin(a) * 7.2, 0], 0.05, 4), 0, 0, vz, 0, '1b1d22'); box(-1.4, 1.4, vz - 0.2, vz + 0.2, 11.3, 12.2, '1b1d22');
+    for (const u of [-14, 14]) k.prop('farola', u, vz + 3, 0);
+    mastil(-18, vf + 4, 21, 'c83a3a'); mastil(-14, vf + 4, 21, '2a6fb0'); mastil(14, vf + 4, 21, '2a6fb0'); mastil(18, vf + 4, 21, 'c83a3a');
   }
   function polyA(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
 
