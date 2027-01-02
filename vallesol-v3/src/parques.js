@@ -6,7 +6,7 @@
   'use strict';
   const T = THREE, V3 = window.V3, S = V3.Servicios, C = (h) => new T.Color(h), $ = (id) => document.getElementById(id);
   const F = (n) => Math.round(n).toLocaleString('es');
-  const GRUPOS = { desc: ['🪑', 'Descanso y paisaje'], juego: ['🛝', 'Juegos y deporte'], serv: ['🏪', 'Servicios y agua'] };
+  const GRUPOS = { desc: ['🪑', 'Descanso y paisaje'], juego: ['🛝', 'Juegos y deporte'], serv: ['🏪', 'Servicios y agua'], feria: ['🎡', 'Feria y juegos mecánicos'] };
   /* id, nombre, icono, grupo, ancho, fondo, costo, mantenimiento/día, puntos, personas que atiende de más, pequeño (puede ir pegado al camino) */
   const CAT = {};
   const add = (id, n, ic, g, w, d, costo, mant, pts, cap, peq, desc) => { CAT[id] = { id, n, ic, g, w, d, costo, mant, pts, cap: cap || 0, peq: !!peq, desc }; };
@@ -34,6 +34,12 @@
   add('fuente', 'Fuente', '⛲', 'serv', 7, 7, 3000, 3.5, 3, 130, 0, 'Fuente de dos niveles.');
   add('quiosco', 'Quiosco de comida', '🍦', 'serv', 4.6, 3.6, 2600, 3, 2, 110, 0, 'Puesto de bebidas y helados con toldo.');
   add('banos', 'Baños públicos', '🚻', 'serv', 6, 4, 2200, 3, 2, 140, 0, 'Servicios sanitarios.');
+  add('noria', 'Noria', '🎡', 'feria', 16, 6, 42000, 14, 5, 400, 0, 'Rueda de la fortuna de 20 m con 12 góndolas. Solo decora y da identidad al parque.');
+  add('carrusel', 'Carrusel', '🎠', 'feria', 10, 10, 18000, 6, 3.5, 260, 0, 'Carrusel con caballitos y techo de colores.');
+  add('barcopirata', 'Barco pirata', '🏴‍☠️', 'feria', 16, 6, 26000, 9, 4, 300, 0, 'Barco columpio gigante.');
+  add('tazas', 'Tazas giratorias', '☕', 'feria', 11, 11, 14000, 5, 3, 220, 0, 'Plataforma con seis tazas de colores.');
+  add('chocones', 'Carros chocones', '🚗', 'feria', 16, 12, 22000, 7, 3.6, 280, 0, 'Pista cubierta con carritos de feria.');
+  add('torrecaida', 'Torre de caída', '🗼', 'feria', 6, 6, 30000, 9, 4, 240, 0, 'Torre de 24 m con asientos que suben y bajan (aquí solo adorno).');
   const IDS = Object.keys(CAT);
   const CAMINOS = { concreto: { n: 'Camino de concreto', ic: '🛤️', w: 2.6, c: 6, col: V3.PAL.c_c9c5ba, d: 'Camino liso y ancho.' }, grava: { n: 'Camino de grava', ic: '🪨', w: 2.2, c: 3, col: V3.PAL.c_b69f7c, d: 'Barato y de aspecto natural.' }, adoquin: { n: 'Camino de adoquín', ic: '🧱', w: 3.2, c: 10, col: V3.PAL.c_a5806a, d: 'Elegante: sube el valor del parque.' } };
   const NIVELES = ['Jardín', 'Parque de barrio', 'Parque urbano', 'Gran parque', 'Parque emblemático'], UMBRAL = [0, 5, 12, 22, 36];
@@ -164,7 +170,7 @@
       J.arboles.removeOwner(it.ownerId); it._sm = null;
       const E = dibujar(J, it); it.plazas = E.info && Array.isArray(E.info.plazas) ? E.info.plazas : null; /* parqueos del campus: los llenan los autos del juego */
       for (const [k, mb] of Object.entries(E.mbs)) { if (mb.empty) continue; const me = new T.Mesh(mb.geometry(), k === 'plain' ? V3.mat.plain : V3.mat.facade[k]); me.castShadow = me.receiveShadow = true; it.group.add(me); }
-      J.arboles.dirty = true; const m = medir(it); it.st = m; it.def.mant = m.mant; it.def.r = m.r; it._mt = { ing: 0, cap: m.cap, cal: m.cal, r: 0, prod: 0, mant: 0, esp: 0, n: 0 }; it._d = undefined; this._cm = null; this.modV = (this.modV || 0) + 1;
+      J.arboles.dirty = true; if (V3.Feria) try { V3.Feria.montar(it, J, E.y0); } catch (e) { console.error('[Vallesol] feria', e); } const m = medir(it); it.st = m; it.def.mant = m.mant; it.def.r = m.r; it._mt = { ing: 0, cap: m.cap, cal: m.cal, r: 0, prod: 0, mant: 0, esp: 0, n: 0 }; it._d = undefined; this._cm = null; this.modV = (this.modV || 0) + 1;
       if (!sinCalc) this.calcular(J.sim.pop, J.sim.empleos);
     },
     _mx() { return this.j.tool && this.j.tool.campus ? 180 : MAX; }, _pc() { return this.j.tool && this.j.tool.campus ? 4 : PCOSTO; },
