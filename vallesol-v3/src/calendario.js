@@ -49,8 +49,9 @@
     pos(j, D) { const a = 12 * this.dm; return ((((D == null ? this.abs(j) : D) / a) % 1) + 1) % 1 * 360; },
     /* mes con decimales contado desde el invierno: en el sur, julio cuenta como enero */
     fase(j, D) { return (this.pos(j, D) / 30 + (this.lugar(j).lat < 0 ? 6 : 0)) % 12; },
-    texto(j) { const f = this.fecha(j); return `${SEM[f.sem].slice(0, 3)} ${f.n} ${MES[f.mes].slice(0, 3)} · año ${f.anio}`; },
-    corto(j) { const f = this.fecha(j); return `${SEM[f.sem].slice(0, 3)} ${f.n} ${MES[f.mes].slice(0, 3)}<span class="esN">, ${this.estacion(j)[1].toLowerCase()}</span>`; },
+    diaCorto(f) { const T = V3.Idioma.t, s = T(SEM[f.sem]).slice(0, 3), m = T(MES[f.mes]).slice(0, 3); return V3.Idioma.lang === 'en' ? `${s}, ${m} ${f.n}` : `${s} ${f.n} ${m}`; },
+    texto(j) { const f = this.fecha(j); return `${this.diaCorto(f)} · año ${f.anio}`; },
+    corto(j) { const f = this.fecha(j); return `${this.diaCorto(f)}<span class="esN">, ${this.estacion(j)[1].toLowerCase()}</span>`; },
     finde(j) { return this.fecha(j).sem > 4; },
     estMes(j, m) { const E = this.lugar(j).est; let e = E[E.length - 1]; for (const q of E) if (m >= q[0]) e = q; return e; },
     estacion(j) { return this.estMes(j, this.fecha(j).mes); },
