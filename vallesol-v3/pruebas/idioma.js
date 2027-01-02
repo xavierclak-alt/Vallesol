@@ -7,7 +7,7 @@ const { chromium } = require('playwright');
   await p.goto('file://' + require('path').resolve(process.argv[2]));
   await p.waitForFunction('window.V3 && V3.Idioma && document.getElementById("bNueva")', null, { timeout: 60000 });
   const T = (s) => p.evaluate((s) => V3.Idioma.t(s), s);
-  const casos = { 'Nueva ciudad': 'New city', 'Densidad media': 'Medium density', 'Comisaría: Ⓥ 12.000 · mantenimiento Ⓥ 150/día': 'Police station: Ⓥ 12.000 · upkeep Ⓥ 150/day', 'La ciudad supera los 5.000 habitantes': 'The city passes 5.000 residents', 'Cajón de concreto': 'Concrete box girder', 'Casa sin traducción': 'Casa sin traducción' };
+  const casos = { 'Calle 12': '12 Street', 'Autopista 3': 'Highway 3', 'Avenida Duarte': 'Duarte Avenue', 'Nueva ciudad': 'New city', 'Densidad media': 'Medium density', 'Comisaría: Ⓥ 12.000 · mantenimiento Ⓥ 150/día': 'Police station: Ⓥ 12.000 · upkeep Ⓥ 150/day', 'La ciudad supera los 5.000 habitantes': 'The city passes 5.000 residents', 'Cajón de concreto': 'Concrete box girder', 'Casa sin traducción': 'Casa sin traducción' };
   let mal = 0;
   for (const [es, en] of Object.entries(casos)) { const r = await T(es); if (r !== en) { mal++; console.log('MAL', es, '=>', r); } }
   const txt = await p.evaluate(() => document.getElementById('bNueva').textContent.trim());
