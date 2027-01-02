@@ -11,16 +11,19 @@
   /* colores exactos nuevos (c_RRGGBB) para los modelos: se registran en la paleta del juego */
   function K(h) { const k = 'c_' + h; if (V3.PAL[k] === undefined) V3.PAL[k] = parseInt(h, 16); return V3.PAL[k]; }
 
+  /* huellas reales (Overture Maps 2026-12-16 © OpenStreetMap contributors, ODbL): polígonos en metros, u = eje largo girado `rot` (rad, x este, z sur), centrados en su caja; lat/lon = centro real */
+  const HUELLAS = {"faroColon":{"rot":2.9922,"lat":18.478639,"lon":-69.867489,"w":208.9,"d":51.6,"polys":[[[104.5,1.5],[104.4,-7.3],[82.0,-7.4],[82.0,-25.8],[69.7,-25.8],[59.7,-25.8],[59.8,-6.9],[-104.5,-7.0],[-104.5,1.6],[-104.4,10.5],[60.7,10.6],[60.7,25.8],[72.6,25.8],[82.0,25.8],[82.0,11.9],[104.5,11.9]]]},"palacioNacional":{"rot":-0.3131,"lat":18.474573,"lon":-69.897802,"w":106.8,"d":62.5,"polys":[[[36.5,-27.4],[6.9,-27.4],[6.8,-30.0],[-5.6,-30.0],[-5.5,-27.9],[-34.3,-27.9],[-34.3,-31.2],[-53.2,-31.3],[-53.1,-13.6],[-50.4,-13.6],[-50.3,9.3],[-53.4,9.3],[-53.3,31.3],[-35.0,31.3],[-35.0,28.4],[-10.9,28.4],[-10.9,30.4],[10.9,30.4],[10.9,28.0],[33.2,28.0],[33.2,30.6],[53.4,30.6],[53.3,10.7],[50.4,10.7],[50.3,-11.3],[53.4,-11.3],[53.3,-29.9],[36.4,-29.9]],[[-34.3,-31.2],[-53.2,-31.3],[-53.1,-13.6],[-50.4,-13.6],[-50.3,9.3],[-53.4,9.3],[-53.3,31.3],[-35.0,31.3],[-35.0,28.4],[-10.9,28.4],[-10.9,30.4],[10.9,30.4],[10.9,28.0],[33.2,28.0],[33.2,30.6],[53.4,30.6],[53.3,10.7],[50.4,10.7],[50.3,-11.3],[53.4,-11.3],[53.3,-29.9],[36.4,-29.9],[36.5,-27.4],[6.9,-27.4],[6.8,-30.0],[-5.6,-30.0],[-5.5,-27.9],[-34.3,-27.9]]]},"alcazarColon":{"rot":1.3035,"lat":18.477423,"lon":-69.882713,"w":46.6,"d":17.1,"polys":[[[-23.3,-8.6],[-23.3,8.6],[23.3,8.6],[23.3,-8.6]]]},"catedral":{"rot":2.9511,"lat":18.472994,"lon":-69.883974,"w":74.1,"d":40.1,"polys":[[[37.0,-7.5],[36.9,-19.8],[-37.0,-20.0],[-36.8,5.8],[-31.8,5.8],[-31.7,20.0],[23.7,20.0],[23.4,-7.4]]]}};
   const L0 = (id, n, ic, w, d, costo, mant, cob, r, cap, tipo, extra) => ({ id, cat: 'un', n, ic, w, d, costo, mant, cob, r, m: 'landmark', c: Object.assign({ tipo }, extra || {}), unico: true, _cap: cap });
   const LISTA = [
-    L0('faroColon', 'Faro a Colón', '✝️', 240, 120, 260000, 1500, 'cul', 700, 16000, 'faro'),
+    L0('faroColon', 'Faro a Colón', '✝️', 240, 110, 260000, 1500, 'cul', 700, 16000, 'faro'),
     L0('obelisco', 'Obelisco del Malecón', '🗿', 40, 40, 30000, 120, 'cul', 260, 3000, 'obelisco'),
     L0('fortalezaOzama', 'Fortaleza Ozama', '🏰', 150, 110, 120000, 800, 'cul', 420, 6000, 'fortaleza'),
-    L0('alcazarColon', 'Alcázar de Colón', '🏛️', 80, 70, 70000, 450, 'cul', 320, 3500, 'alcazar'),
+    L0('alcazarColon', 'Alcázar de Colón', '🏛️', 80, 60, 70000, 450, 'cul', 320, 3500, 'alcazar'),
     L0('vallaPuerto', 'Muelle con valla y silos', '🌾', 170, 70, 90000, 700, 'ind', 300, 3000, 'vallaPuerto'),
     Object.assign(L0('manzanaColonial', 'Manzana colonial', '🏘️', 60, 60, 40000, 260, 'cul', 220, 2000, 'colonial'), { unico: false }),
     L0('muroCaamano', 'Muralla de la Av. Caamaño', '🧱', 150, 40, 45000, 300, 'cul', 200, 1000, 'muroCaamano'),
-    L0('palacioNacional', 'Palacio Nacional', '🏛️', 150, 120, 190000, 1300, 'gob', 620, 14000, 'palacioNac', { flag: K('2a6fb0') }),
+    L0('catedralPrimada', 'Catedral Primada de América', '⛪', 110, 100, 90000, 600, 'cul', 340, 5000, 'catedral'),
+    L0('palacioNacional', 'Palacio Nacional', '🏛️', 140, 120, 190000, 1300, 'gob', 620, 14000, 'palacioNac', { flag: K('2a6fb0') }),
   ];
   const DESC = {
     faroColon: 'Monumento en forma de cruz de 210 × 59 m, de hormigón, con 157 reflectores que proyectan una cruz de luz en el cielo de noche. Solo uno por ciudad.',
@@ -28,6 +31,7 @@
     palacioNacional: 'Sede del gobierno: palacio neoclásico de piedra clara con pórtico de columnas, cúpula central y dos alas, rodeado de jardines. Solo uno por ciudad.',
     manzanaColonial: 'Manzana de la Zona Colonial: casas de uno y dos pisos de colores pastel con techo de teja, balcones, zaguán y patio interior con árboles. Se puede poner varias.',
     muroCaamano: 'Muralla alta de piedra con garitas que sigue la curva de la avenida frente al puerto, con acera y árboles. Solo una por ciudad.',
+    catedralPrimada: 'Primera catedral de América (1512-40), de piedra coralina, con fachada de tres portadas y campanario, frente al Parque Colón y su estatua. Huella real de 2.500 m². Solo una por ciudad.',
     fortalezaOzama: 'Fortaleza de 1502 sobre el río Ozama: muralla almenada con garitas, Torre del Homenaje, puerta de Carlos III y plaza de armas. Solo una por ciudad.',
     alcazarColon: 'Palacio colonial de coral de 1510-14, de dos plantas con galerías de arcos hacia la plaza. Solo uno por ciudad.',
     vallaPuerto: 'Borde del puerto junto a la avenida: valla de postes con malla y alambre de púas, contenedores y el conjunto de silos de grano. Solo uno por ciudad.',
@@ -74,47 +78,37 @@
     return { x, z, rot, y0, P, R, muro, arcoMuro, teja, g, box, flat, tree, palma, cyl, W, blk, encoge, columna, fila, gradas, fronton, mastil, G, mb, E, SV };
   }
 
-  /* ---------- Faro a Colón ---------- */
-  const FARO_POLI = [[-105, -9], [-44, -9], [-44, -29.5], [-26, -29.5], [-26, -9], [105, -9], [105, 9], [-26, 9], [-26, 29.5], [-44, 29.5], [-44, 9], [-105, 9]];
+  /* ---------- Faro a Colón: huella real de 209 × 52 m (brazo largo de ~16 m y brazo corto de 52 m a un cuarto del extremo) ---------- */
+  function faroGeom() { const F = HUELLAS.faroColon.polys[0], us = F.map((q) => q[0]), cr = F.filter((q) => Math.abs(q[1]) > 12).map((q) => q[0]); return [Math.min(...cr), Math.max(...cr), Math.min(...us), Math.max(...us)]; }
   function faro(k, def, SV) {
-    const { box, flat, blk, encoge, palma, tree } = k, hw = SV.w / 2, hd = SV.d / 2;
-    /* explanada y jardines: césped alrededor, paseo de piedra hacia la entrada (frente, v negativo) */
-    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, '5d7f3c');
-    flat(-hw + 6, hw - 6, -hd + 3, -hd + 30, 0.09, 'bdb8ab'); flat(-5, 5, -hd + 3, -13, 0.1, 'c9c4b6');
-    for (const s of [-1, 1]) for (let u = -hw + 12; u < hw - 10; u += 13) { palma(u, s < 0 ? -hd + 6 : hd - 6, 1.1); }
+    const { box, flat, encoge, palma, tree } = k, hw = SV.w / 2, hd = SV.d / 2, F = HUELLAS.faroColon.polys[0], us = F.map((q) => q[0]), umin = Math.min(...us), umax = Math.max(...us);
+    const cruz = F.filter((q) => Math.abs(q[1]) > 12).map((q) => q[0]), cu0 = Math.min(...cruz), cu1 = Math.max(...cruz);
+    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, '5d7f3c'); flat(-hw + 6, hw - 6, -hd + 3, -hd + 30, 0.09, 'bdb8ab');
+    for (const s of [-1, 1]) for (let u = -hw + 12; u < hw - 10; u += 13) palma(u, s < 0 ? -hd + 6 : hd - 6, 1.1);
     for (let u = -hw + 10; u < hw - 8; u += 22) for (const v of [-hd + 9, hd - 9]) tree(u + 4, v + (v < 0 ? 8 : -8), 0.95);
-    /* cuerpo: cruz de hormigón en tres cuerpos escalonados (zócalo, cuerpo y coronación), como el perfil inclinado del original */
-    flat(-110, 110, -14, 14, 0.07, 'b4afa2'); flat(-50, -20, -34, 34, 0.07, 'b4afa2');
-    /* siete terrazas de hormigón que se estrechan hacia la cumbre (perfil escalonado, sin ventanas) */
-    const tiers = [[1, 0, 5], [0.975, 5, 9.5], [0.95, 9.5, 13.5], [0.925, 13.5, 17.3], [0.9, 17.3, 20.8], [0.875, 20.8, 24], [0.85, 24, 26.6]];
-    const tono = ['b3ae9f', 'b9b4a6', 'bfbaac', 'c4bfb1', 'c9c4b6', 'cdc8ba', 'd1ccbe'];
-    tiers.forEach(([f, ya, yb], i) => { try { k.E.box(k.W(encoge(FARO_POLI, f)), k.y0 + ya + (i ? 0 : 0.2), k.y0 + yb, C(tono[i])); } catch (er) { console.error(er); } });
-    /* juntas horizontales oscuras entre terrazas y aletas de hormigón en las caras largas y en las puntas del brazo corto */
-    for (let u = -100; u <= 100; u += 5) for (const s of [-1, 1]) if (!(u > -46 && u < -24)) box(u - 0.35, u + 0.35, s * 9.2, s * 10, 0.2, 24.5, 'a39e90');
-    for (let v = -27; v <= 27; v += 3) if (Math.abs(v) > 10) box(-44.5, -43.6, v - 0.35, v + 0.35, 0.2, 24.5, 'a39e90');
-    for (let v = -27; v <= 27; v += 3) if (Math.abs(v) > 10) box(-26.4, -25.5, v - 0.35, v + 0.35, 0.2, 24.5, 'a39e90');
-    /* tragaluces de la coronación y lucernario central */
-    for (let u = -90; u <= 90; u += 10) if (!(u > -50 && u < -20)) box(u - 2.4, u + 2.4, -1, 1, 26.6, 27.8, '8b877b');
-    box(-41, -29, -26, 26, 26.6, 27.6, '8b877b');
-    /* portada: dos pilonos y escalinata en la punta sur del brazo largo */
-    box(100, 106, -9, 9, 0.2, 2, 'b4afa2');
-    /* la escalinata del acceso mira a -v; el brazo largo está en u, así que la puerta va en el brazo corto norte */
-    box(-41, -29, -32, -29.4, 0.2, 5, '7d796e'); box(-39.5, -30.5, -29.6, -29.2, 0.2, 4.2, '2b2d31');
-    /* sendero que une la calle con la puerta */
-    flat(-8, 8, -hd + 3, -30, 0.11, 'd2cdbf');
-    /* reflectores de la cubierta: 157 haces; aquí se dibujan 2 filas de lámparas (el haz se anima en animarFaro) */
-    for (let u = -96; u <= 96; u += 6) if (!(u > -50 && u < -20)) { box(u - 0.45, u + 0.45, -0.45, 0.45, 27.8, 28.7, 'e9e4c6'); }
+    flat(umin - 6, umax + 6, -14, 14, 0.07, 'b4afa2'); flat(cu0 - 6, cu1 + 6, -34, 34, 0.07, 'b4afa2'); flat(-8, 8, -hd + 3, -30, 0.11, 'd2cdbf');
+    /* terrazas de hormigón macizo, sin ventanas: perfil escalonado que se estrecha hacia la cumbre */
+    const tiers = [[1, 0, 5], [0.975, 5, 9.5], [0.95, 9.5, 13.5], [0.925, 13.5, 17.3], [0.9, 17.3, 20.8], [0.875, 20.8, 24], [0.85, 24, 26.6]], tono = ['b3ae9f', 'b9b4a6', 'bfbaac', 'c4bfb1', 'c9c4b6', 'cdc8ba', 'd1ccbe'];
+    tiers.forEach(([f, ya, yb], i) => { try { k.E.box(k.W(encoge(F, f)), k.y0 + ya + (i ? 0 : 0.2), k.y0 + yb, C(tono[i])); } catch (er) { console.error(er); } });
+    /* aletas verticales en las caras largas y en los extremos del brazo corto */
+    for (let u = umin + 6; u <= umax - 6; u += 5) if (u < cu0 - 1 || u > cu1 + 1) for (const s of [-1, 1]) box(u - 0.35, u + 0.35, s * 8.2, s * 9.0, 0.2, 24.5, 'a39e90');
+    for (let v = -24; v <= 24; v += 3) if (Math.abs(v) > 10) for (const uu of [cu0, cu1]) box(uu - 0.4, uu + 0.4, v - 0.35, v + 0.35, 0.2, 24.5, 'a39e90');
+    for (let u = umin + 10; u <= umax - 10; u += 10) if (u < cu0 - 3 || u > cu1 + 3) box(u - 2.4, u + 2.4, -1, 1, 26.6, 27.8, '8b877b');
+    box(cu0 + 3, cu1 - 3, -22, 22, 26.6, 27.6, '8b877b');
+    /* portada del brazo corto y lámparas de la cumbre (los haces se animan en animarFaro) */
+    const cm = (cu0 + cu1) / 2; box(cm - 6, cm + 6, -29, -26.4, 0.2, 5, '7d796e'); box(cm - 4.5, cm + 4.5, -26.5, -26.1, 0.2, 4.2, '2b2d31');
+    for (let u = umin + 6; u <= umax - 6; u += 6) if (u < cu0 - 2 || u > cu1 + 2) box(u - 0.45, u + 0.45, -0.45, 0.45, 27.8, 28.7, 'e9e4c6');
   }
   function animarFaro(it, J, ancla, rec) {
     /* los 157 reflectores de la cumbre: columnas de luz que se pierden en el cielo (de noche), y un haz giratorio */
-    const g = ancla(0, 0, it.y0 + 28.7), pos = [], col = [], idx = [], N = 52, H = 380;
+    const [cu0, cu1, umin, umax] = faroGeom(), cm = (cu0 + cu1) / 2, g = ancla(0, 0, it.y0 + 28.7), pos = [], col = [], idx = [], N = 52, H = 380;
     const colm = (u, v, w) => { for (const [dx, dz] of [[w, 0], [0, w]]) { const o = pos.length / 3; pos.push(u - dx, 0, v - dz, u + dx, 0, v + dz, u + dx, H, v + dz, u - dx, H, v - dz); col.push(1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); } };
-    for (let i = 0; i < N; i++) { const t = i / (N - 1); colm(-100 + t * 200, 0, 0.55); }
-    for (let i = 0; i < 12; i++) colm(-35, -26 + i * 52 / 11, 1.0);
+    for (let i = 0; i < N; i++) { const t = i / (N - 1); colm(umin + 6 + t * (umax - umin - 12), 0, 0.55); }
+    for (let i = 0; i < 12; i++) colm(cm, -24 + i * 48 / 11, 1.0);
     const geo = new T.BufferGeometry(); geo.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); geo.setAttribute('color', new T.Float32BufferAttribute(col, 3)); geo.setIndex(idx);
     const mat = new T.MeshBasicMaterial({ color: K('fff4c0'), vertexColors: true, transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
     const me = new T.Mesh(geo, mat); me.frustumCulled = false; g.add(me);
-    const grp = new T.Group(); grp.position.set(-35, 0, 0); g.add(grp); const hm = new T.MeshBasicMaterial({ color: K('fff4c0'), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
+    const grp = new T.Group(); grp.position.set(cm, 0, 0); g.add(grp); const hm = new T.MeshBasicMaterial({ color: K('fff4c0'), transparent: true, opacity: 0, blending: T.AdditiveBlending, depthWrite: false, side: T.DoubleSide, fog: false });
     const haz = new T.Mesh(new T.PlaneGeometry(500, 2.2), hm); haz.position.set(250, 3, 0); haz.rotation.x = 0; grp.add(haz);
     rec.tareas.push((t, dt, V) => { const n = Math.max(0, (1 - V.dia) - 0.05); mat.opacity = n * 0.3; hm.opacity = n * 0.5; grp.rotation.y += dt * 0.5; });
   }
@@ -142,46 +136,40 @@
     cyl(0, 0, 0.1, 0.1, 'fff', 0);
   }
 
-  /* ---------- Palacio Nacional ---------- */
+  /* ---------- Palacio Nacional: huella real de 107 × 62 m (dos anillos de patios), pórtico de 8 columnas, cúpula central ---------- */
   function palacioNac(k, def, SV) {
-    const { box, flat, blk, columna, fila, gradas, fronton, mastil, g, G, tree, palma, cyl } = k, hw = SV.w / 2, hd = SV.d / 2, cr = 'ece5d1', cr2 = 'e0d8c2', teja = '6f8f8a';
-    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, '5d7f3c');
-    flat(-hw + 1, hw - 1, -hd + 1, -hd + 9, 0.08, '6b6e72'); /* acera del frente */
-    const v0 = -hd + 34, vf = hd - 6, vc = v0 + 52; /* línea de fachada, fondo de las alas y fondo del cuerpo central */
-    /* cuerpo central y alas: tres plantas sobre un zócalo de piedra */
-    blk([[-42, v0], [42, v0], [42, vc], [-42, vc]], 0.2, 23, { fac: 'piedra', tint: C('fbf6e8'), floorH: 6.4, roof: C(cr2), parapeto: true, azotea: false });
-    for (const s of [-1, 1]) blk(s < 0 ? [[-hw + 6, v0 + 4], [-42, v0 + 4], [-42, vf - 6], [-hw + 6, vf - 6]] : [[42, v0 + 4], [hw - 6, v0 + 4], [hw - 6, vf - 6], [42, vf - 6]], 0.2, 16.5, { fac: 'piedra', tint: C('fbf6e8'), floorH: 5.5, roof: C(cr2), parapeto: true, azotea: false });
-    /* cornisa y balaustrada que recorren toda la fachada */
-    box(-hw + 5, hw - 5, v0 + 3.4, v0 + 4.6, 16.5, 17.4, 'd9d1bc'); box(-42.6, 42.6, v0 - 0.6, v0 + 0.6, 22.6, 23.6, 'd9d1bc');
-    for (let u = -hw + 6; u < hw - 6; u += 2.2) if (Math.abs(u) > 43) box(u - 0.3, u + 0.3, v0 + 3.6, v0 + 4.2, 17.4, 18.5, 'eee8d6');
-    for (let u = -41; u < 42; u += 2.2) box(u - 0.3, u + 0.3, v0 - 0.3, v0 + 0.3, 23.6, 24.7, 'eee8d6');
-    /* pilastras: una cada 6 m en las alas */
-    for (let u = -hw + 8; u < hw - 6; u += 6) if (Math.abs(u) > 45) box(u - 0.5, u + 0.5, v0 + 3.2, v0 + 4.2, 0.2, 16.5, 'e4dcc6');
+    const { box, flat, blk, columna, fila, gradas, mastil, g, G, tree, palma, cyl } = k, hw = SV.w / 2, hd = SV.d / 2, cr2 = 'e0d8c2', teja = '6f8f8a';
+    const Hp = HUELLAS.palacioNacional.polys.slice().sort((a, b) => Math.abs(polyA(b)) - Math.abs(polyA(a)))[0], vs = Hp.map((q) => q[1]), v0 = Math.min(...vs), v1 = Math.max(...vs), us = Hp.map((q) => q[0]), u0 = Math.min(...us), u1 = Math.max(...us);
+    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, '5d7f3c'); flat(-hw + 1, hw - 1, -hd + 1, -hd + 8, 0.08, '6b6e72');
+    /* cuerpo de tres plantas con la huella real; patios interiores a cielo abierto a cada lado de la cúpula */
+    blk(Hp, 0.2, 22, { fac: 'piedra', tint: C('fbf6e8'), floorH: 6.2, roof: C(cr2), parapeto: true, azotea: false });
+    box(u0 + 2, u0 + 26, -9, 9, 22, 22.5, 'cfc8b6'); box(u1 - 26, u1 - 2, -9, 9, 22, 22.5, 'cfc8b6');
+    /* cornisa y balaustrada en todo el perímetro del frente y del fondo */
+    for (let u = u0 + 2; u < u1 - 1; u += 2.2) { box(u - 0.3, u + 0.3, v0 + 0.2, v0 + 0.8, 22.5, 23.6, 'eee8d6'); box(u - 0.3, u + 0.3, v1 - 0.8, v1 - 0.2, 22.5, 23.6, 'eee8d6'); }
+    box(u0, u1, v0 - 0.4, v0 + 0.5, 22, 22.6, 'd9d1bc');
+    /* pilastras del frente */
+    for (let u = u0 + 6; u < u1 - 4; u += 6) if (Math.abs(u) > 22) box(u - 0.5, u + 0.5, v0 - 0.6, v0 + 0.2, 0.2, 22, 'e4dcc6');
     /* zócalo, gradas y pórtico de 8 columnas corintias con frontón */
     box(-22, 22, v0 - 10, v0, 0, 1.6, 'cfc8b6'); gradas(-14, 14, v0 - 10, 6, 1.6, 1.1, 'd6cfbd');
     fila(8, -19.5, 19.5, v0 - 4.5, 1.05, 14.2, 1.6); box(-21, 21, v0 - 7, v0 - 1.5, 15.8, 16.9, 'd9d1bc');
-    const fpts = [[-21, v0 - 7], [21, v0 - 7], [21, v0 - 1.5], [-21, v0 - 1.5]];
-    try { const w = fpts.map((a) => k.P(a[0], a[1])); k.E.gable([w[1], w[2], w[3], w[0]], k.y0 + 16.9, 4.6, C('d7d0bd'), C(cr)); } catch (er) { /* sin frontón */ }
-    /* torre central: tambor con columnas, cúpula de cobre verde y linterna */
-    const cz = v0 + (vc - v0) * 0.5;
-    g(G.lathe([[13.8, 0], [13.8, 1.4], [12.2, 1.4], [12.2, 7], [12.8, 7.4], [12.8, 8.2], [0, 8.2]], 28), 0, 23.6, cz, 0, 'e7dfca');
-    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; columna(Math.sin(a) * 12.0, cz + Math.cos(a) * 12.0, 0.42, 6.2, 24.6, 'efe8d6'); }
-    g(G.lathe([[10.4, 0], [10.3, 1.2], [9.7, 3.6], [8.2, 7.2], [6.0, 10.2], [3.4, 12.2], [1.6, 13.2], [0, 13.6]], 28, true), 0, 31.8, cz, 0, teja);
-    g(G.lathe([[1.6, 0], [1.6, 2.8], [1.1, 3.0], [1.1, 4.6], [0.6, 5.0], [0.05, 7.4]], 10, true), 0, 45.0, cz, 0, 'd2b45a');
-    /* dos torrecillas cupulares en los extremos del cuerpo central */
-    for (const s of [-1, 1]) { g(G.lathe([[4.4, 0], [4.4, 2.2], [3.8, 2.3], [3.8, 4], [0, 4.2]], 12), s * 40, 23.6, v0 + 6, 0, 'e7dfca'); g(G.lathe([[3.6, 0], [3.2, 1.6], [1.8, 3.4], [0, 4.4]], 14, true), s * 40, 27.8, v0 + 6, 0, teja); }
-    /* cubierta de las alas: cobre verde a cuatro aguas y patios interiores */
-    for (const s of [-1, 1]) { const a0 = s < 0 ? -hw + 6 : 42, a1 = s < 0 ? -42 : hw - 6; try { k.E.hip(k.R(a0, a1, v0 + 4, vf - 6), k.y0 + 16.5, 4.2, C(teja)); } catch (er) { /* sin techo */ } }
-    /* jardín delantero: parterres, fuente, senderos, cerca de hierro y portada de entrada */
-    const vj = -hd + 9;
-    flat(-4, 4, vj, v0 - 10, 0.09, 'cfc8b6'); flat(-hw + 12, hw - 12, v0 - 22, v0 - 19.5, 0.09, 'cfc8b6');
-    for (const s of [-1, 1]) { flat(s * 6, s * 44, vj + 3, v0 - 24, 0.07, '6e9347'); for (let u = 10; u < 44; u += 4.2) { tree(s * u, vj + 5, 0.8); } for (let v = vj + 12; v < v0 - 26; v += 7) palma(s * 50, v, 1.2); }
-    cyl(0, v0 - 20.8, 7, 0.5, 'cfc8b6'); cyl(0, v0 - 20.8, 6.2, 0.7, '4aa8c8', 0.4); cyl(0, v0 - 20.8, 0.9, 3.6, 'cfc8b6'); cyl(0, v0 - 20.8, 1.7, 0.4, 'cfc8b6', 3.4);
+    try { const w = [[-21, v0 - 7], [21, v0 - 7], [21, v0 - 1.5], [-21, v0 - 1.5]].map((a) => k.P(a[0], a[1])); k.E.gable([w[1], w[2], w[3], w[0]], k.y0 + 16.9, 4.6, C('d7d0bd'), C('fbf6e8')); } catch (er) { /* sin frontón */ }
+    /* tambor con columnas, cúpula de cobre verde y linterna dorada */
+    g(G.lathe([[13.8, 0], [13.8, 1.4], [12.2, 1.4], [12.2, 7], [12.8, 7.4], [12.8, 8.2], [0, 8.2]], 28), 0, 22.6, 0, 0, 'e7dfca');
+    for (let i = 0; i < 16; i++) { const a = i / 16 * PI * 2; columna(Math.sin(a) * 12.0, Math.cos(a) * 12.0, 0.42, 6.2, 23.6, 'efe8d6'); }
+    g(G.lathe([[10.4, 0], [10.3, 1.2], [9.7, 3.6], [8.2, 7.2], [6.0, 10.2], [3.4, 12.2], [1.6, 13.2], [0, 13.6]], 28, true), 0, 30.8, 0, 0, teja);
+    g(G.lathe([[1.6, 0], [1.6, 2.8], [1.1, 3.0], [1.1, 4.6], [0.6, 5.0], [0.05, 7.4]], 10, true), 0, 44.0, 0, 0, 'd2b45a');
+    for (const s of [-1, 1]) for (const v of [v0 + 5, v1 - 5]) { g(G.lathe([[4.4, 0], [4.4, 2.2], [3.8, 2.3], [3.8, 4], [0, 4.2]], 12), s * (u1 - 7), 22.6, v, 0, 'e7dfca'); g(G.lathe([[3.6, 0], [3.2, 1.6], [1.8, 3.4], [0, 4.4]], 14, true), s * (u1 - 7), 26.8, v, 0, teja); }
+    /* jardín delantero: parterres, fuente, verja de hierro con portada, banderas y palmas reales */
+    const vj = -hd + 9, vf = v0 - 22;
+    flat(-4, 4, vj, v0 - 10, 0.09, 'cfc8b6'); flat(-hw + 12, hw - 12, vf - 1.2, vf + 1.3, 0.09, 'cfc8b6');
+    for (const s of [-1, 1]) { flat(s * 6, s * 50, vj + 3, v0 - 24, 0.07, '6e9347'); for (let u = 10; u < 46; u += 4.2) tree(s * u, vj + 5, 0.8); for (let v = vj + 12; v < v0 - 26; v += 7) palma(s * 54, v, 1.2); }
+    cyl(0, vf, 7, 0.5, 'cfc8b6'); cyl(0, vf, 6.2, 0.7, '4aa8c8', 0.4); cyl(0, vf, 0.9, 3.6, 'cfc8b6'); cyl(0, vf, 1.7, 0.4, 'cfc8b6', 3.4);
     for (let u = -hw + 3; u < hw - 3; u += 2.4) if (Math.abs(u) > 5) box(u - 0.08, u + 0.08, -hd + 3, -hd + 3.16, 0.1, 2.1, '2b2d31');
     box(-hw + 3, -6, -hd + 3.0, -hd + 3.16, 1.7, 1.9, '2b2d31'); box(6, hw - 3, -hd + 3.0, -hd + 3.16, 1.7, 1.9, '2b2d31');
     for (const s of [-1, 1]) { box(s * 6 - 0.7, s * 6 + 0.7, -hd + 2.6, -hd + 3.6, 0.1, 5.4, 'e4dcc6'); box(s * 6 - 1, s * 6 + 1, -hd + 2.4, -hd + 3.8, 5.4, 5.9, 'd7cfb8'); }
-    mastil(-22, v0 - 27, 21, 'c83a3a'); mastil(-18, v0 - 27, 21, '2a6fb0'); mastil(18, v0 - 27, 21, '2a6fb0'); mastil(22, v0 - 27, 21, 'c83a3a');
+    mastil(-22, vf + 4, 21, 'c83a3a'); mastil(-18, vf + 4, 21, '2a6fb0'); mastil(18, vf + 4, 21, '2a6fb0'); mastil(22, vf + 4, 21, 'c83a3a');
   }
+  function polyA(p) { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a / 2; }
 
   /* ---------- Fortaleza Ozama ---------- */
   function fortaleza(k, def, SV) {
@@ -218,29 +206,45 @@
     for (let u = -hw + 6; u < hw - 4; u += 22) tree(u, -hd + 4, 0.9);
   }
 
-  /* ---------- Alcázar de Colón ---------- */
+  /* ---------- Alcázar de Colón: huella real de 47 × 17 m, dos plantas con galería de nueve arcos hacia la plaza ---------- */
   function alcazar(k, def, SV) {
-    const { box, flat, arcoMuro, teja, g, G, tree, palma, mastil, cyl } = k, hw = SV.w / 2, hd = SV.d / 2, cor = 'dfcf9f', cor2 = 'cdbd8c';
-    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, 'b9b3a4'); /* plaza empedrada al frente */
-    flat(-hw + 1, hw - 1, -hd + 1, -hd + 30, 0.08, 'c4bcaa');
-    const u0 = -28, u1 = 28, v0 = -4, v1 = 19; /* 56 × 23 m, dos plantas de 5,4 m */
-    box(u0, u1, v0, v1, 0, 11.4, cor); box(u0 - 0.5, u1 + 0.5, v0 - 0.4, v1 + 0.5, 11.4, 12.2, cor2); /* cornisa */
-    for (let u = u0 + 0.5; u < u1 - 0.5; u += 2.0) { box(u, u + 1.0, v0 - 0.3, v0 + 0.4, 12.2, 13.1, cor2); box(u, u + 1.0, v1 - 0.4, v1 + 0.3, 12.2, 13.1, cor2); } /* almenas al frente y al fondo */
-    /* galería de arcos: 12 arcos en planta baja y 12 en la alta, con pilares entre ellos y la sombra del fondo */
-    const n = 12, pasoU = (u1 - u0) / n;
-    box(u0, u1, v0 - 2.6, v0 - 2.4, 0, 0.5, cor2);
-    for (let i = 0; i < n; i++) { const uc = u0 + pasoU * (i + 0.5); box(uc - 1.5, uc + 1.5, v0 - 2.9, v0 - 0.0, 0, 0.001, cor); arcoMuro(uc, v0 - 1.2, pasoU, 5.4, pasoU - 1.2, 4.4, 2.4, 0, cor); arcoMuro(uc, v0 - 1.2, pasoU, 5.4, pasoU - 1.6, 3.6, 2.4, 5.6, cor); }
+    const { box, flat, arcoMuro, teja, g, G, tree, palma, mastil, cyl } = k, hw = SV.w / 2, hd = SV.d / 2, cor = 'dfcf9f', cor2 = 'cdbd8c', A = HUELLAS.alcazarColon;
+    const u0 = -A.w / 2, u1 = A.w / 2, v0 = -A.d / 2, v1 = A.d / 2;
+    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, 'b9b3a4'); flat(-hw + 1, hw - 1, -hd + 1, v0 - 2, 0.08, 'c4bcaa');
+    box(u0, u1, v0, v1, 0, 11.4, cor); box(u0 - 0.5, u1 + 0.5, v0 - 0.4, v1 + 0.5, 11.4, 12.2, cor2);
+    for (let u = u0 + 0.5; u < u1 - 0.5; u += 2.0) { box(u, u + 1.0, v0 - 0.3, v0 + 0.4, 12.2, 13.1, cor2); box(u, u + 1.0, v1 - 0.4, v1 + 0.3, 12.2, 13.1, cor2); }
+    const n = 9, paso = (u1 - u0) / n; box(u0, u1, v0 - 2.6, v0 - 2.4, 0, 0.5, cor2);
+    for (let i = 0; i < n; i++) { const uc = u0 + paso * (i + 0.5); arcoMuro(uc, v0 - 1.2, paso, 5.4, paso - 1.2, 4.4, 2.4, 0, cor); arcoMuro(uc, v0 - 1.2, paso, 5.4, paso - 1.6, 3.6, 2.4, 5.6, cor); }
     box(u0, u1, v0 - 2.4, v0, 5.4, 5.7, cor2); box(u0, u1, v0 - 2.4, v0, 11.0, 11.4, cor2);
-    box(u0 + 0.6, u1 - 0.6, v0 - 0.2, v0 + 0.05, 0.3, 5.0, '8a7656'); box(u0 + 0.6, u1 - 0.6, v0 - 0.2, v0 + 0.05, 5.8, 10.6, '8a7656'); /* fondo en sombra de las galerías */
-    /* torre lateral con techo de teja, chimeneas y portada con escudo */
-    box(u1 - 0.5, u1 + 5, 4, 14, 0, 9.5, cor); teja(u1 - 0.5, u1 + 5, 4, 14, 9.5, 3.4, 'a85a3e', 0.6);
-    /* patio trasero con pozo y árboles; muros bajos del jardín */
-    flat(-22, 22, v1 + 1, v1 + 18, 0.09, '6f9147'); for (const u of [-14, -6, 6, 14]) palma(u, v1 + 9, 1.1); cyl(0, v1 + 9, 1.3, 0.9, 'b7b09f', 0);
-    for (const u of [-48, -36, 36, 48]) tree(u, -hd + 20, 1.0);
-    /* plaza: fuente baja, farolas y bancas de piedra, asta con bandera */
-    cyl(0, -hd + 16, 4.2, 0.55, 'b7b09f'); cyl(0, -hd + 16, 3.6, 0.7, '4aa8c8', 0.4); cyl(0, -hd + 16, 0.5, 2.4, 'b7b09f');
-    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(s * (18 + i * 5) - 1.3, s * (18 + i * 5) + 1.3, -hd + 24, -hd + 24.8, 0, 0.5, '8d887a');
-    mastil(-4, -hd + 6, 16, 'c83a3a');
+    box(u0 + 0.6, u1 - 0.6, v0 - 0.2, v0 + 0.05, 0.3, 5.0, '8a7656'); box(u0 + 0.6, u1 - 0.6, v0 - 0.2, v0 + 0.05, 5.8, 10.6, '8a7656');
+    box(u1 - 0.5, u1 + 5, v0 + 3, v0 + 12, 0, 9.5, cor); teja(u1 - 0.5, u1 + 5, v0 + 3, v0 + 12, 9.5, 3.4, 'a85a3e', 0.6);
+    flat(-18, 18, v1 + 1, v1 + 14, 0.09, '6f9147'); for (const u of [-10, -4, 4, 10]) palma(u, v1 + 7, 1.1); cyl(0, v1 + 7, 1.3, 0.9, 'b7b09f', 0);
+    for (const u of [-32, -24, 24, 32]) tree(u, v0 - 14, 1.0);
+    cyl(0, v0 - 14, 4.2, 0.55, 'b7b09f'); cyl(0, v0 - 14, 3.6, 0.7, '4aa8c8', 0.4); cyl(0, v0 - 14, 0.5, 2.4, 'b7b09f');
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) box(s * (14 + i * 5) - 1.3, s * (14 + i * 5) + 1.3, v0 - 20, v0 - 19.2, 0, 0.5, '8d887a');
+    mastil(-4, v0 - 6, 16, 'c83a3a');
+  }
+
+  /* ---------- Catedral Primada de América: huella real de 74 × 40 m (L), piedra coralina, tres portadas y campanario ---------- */
+  function catedral(k, def, SV) {
+    const { box, flat, arcoMuro, teja, g, G, tree, palma, cyl, E } = k, hw = SV.w / 2, hd = SV.d / 2, Cp = HUELLAS.catedral.polys[0], cor = 'cdb98a', cor2 = 'bca872';
+    const vs = Cp.map((q) => q[1]), v0 = Math.min(...vs), v1 = Math.max(...vs), us = Cp.map((q) => q[0]), u0 = Math.min(...us), u1 = Math.max(...us);
+    flat(-hw + 1, hw - 1, -hd + 1, hd - 1, 0.05, 'b9b3a4'); flat(-hw + 1, hw - 1, -hd + 1, v0 - 2, 0.08, 'c4bcaa');
+    try { E.box(k.W(Cp), k.y0 + 0.2, k.y0 + 17, C(cor)); E.box(k.W(k.encoge(Cp, 0.96)), k.y0 + 17, k.y0 + 18.2, C(cor2)); } catch (er) { console.error(er); }
+    /* fachada al frente: tres portadas con arco (la central mayor), ventana circular y cornisa */
+    const fw = Math.min(u1 - u0, 40), fu = -fw / 2 + 5;
+    for (const [du, w2, h2, aw] of [[-11, 7, 9, 4.2], [0, 9, 12, 5.4], [11, 7, 9, 4.2]]) arcoMuro(fu + fw / 2 + du, v0 - 0.3, w2, h2, aw, h2 - 1.4, 0.8, 0, cor2);
+    box(fu, fu + fw, v0 - 0.6, v0 + 0.2, 17, 17.6, cor2);
+    for (let i = 0; i <= 8; i++) box(fu + i * fw / 8 - 0.5, fu + i * fw / 8 + 0.5, v0 - 0.7, v0 + 0.1, 0.2, 17, cor2);
+    for (let i = 0; i < 8; i++) if (![3, 4].includes(i) || true) { const uc = fu + (i + 0.5) * fw / 8; if (Math.abs(uc - (fu + fw / 2)) > 6) arcoMuro(uc, v0 - 0.2, 2.4, 3.6, 1.5, 3.2, 0.5, 11, cor2); }
+    for (const v of [v0 + 6, v0 + 14, v0 + 22, v0 + 30]) for (const sx of [u1, u0]) if (v < v1 - 2) arcoMuro(sx, v, 2.2, 5, 1.4, 4.4, 0.5, 6, cor2, PI / 2);
+    g(G.lathe([[2.2, 0], [2.2, 0.35], [1.7, 0.35], [1.7, 0.2], [0.0, 0.2]], 20), fu + fw / 2, 13.4, v0 - 0.4, PI / 2, '6b4a30');
+    /* campanario de cuatro cuerpos y remate; cubierta de la nave a dos aguas (teja) */
+    const tu = u0 + 6, tv = v0 + 5; box(tu - 4, tu + 4, tv - 4, tv + 4, 0, 30, cor); box(tu - 4.4, tu + 4.4, tv - 4.4, tv + 4.4, 30, 31, cor2); box(tu - 3, tu + 3, tv - 3, tv + 3, 31, 35, cor); g(G.lathe([[3.6, 0], [3.0, 1.6], [1.6, 3.6], [0, 5.4]], 8, true), tu, 35, tv, 0, 'a85a3e');
+    teja(u0 + 12, u1 - 14, v0 + 4, v0 + 24, 18.2, 6.4, 'a85a3e', 0.6);
+    /* Parque Colón: estatua de Colón sobre pedestal, árboles y bancas de piedra frente a la catedral */
+    const pu = 0, pv = v0 - 16; cyl(pu, pv, 2.4, 0.6, 'b7b09f'); box(pu - 1.3, pu + 1.3, pv - 1.3, pv + 1.3, 0.6, 5.4, 'cfc9b8'); g(G.lathe([[0.55, 0], [0.7, 1.0], [0.4, 1.9], [0.32, 2.3], [0.42, 2.7], [0, 3.0]], 10, true), pu, 5.4, pv, 0, '6f8f72');
+    for (const u of [-24, -14, 14, 24]) tree(u, pv, 1.0); for (const u of [-8, 8]) box(u - 1.4, u + 1.4, pv + 6, pv + 6.8, 0, 0.5, '8d887a');
   }
 
   /* ---------- Muelle con valla y silos (Av. Caamaño) ---------- */
@@ -346,7 +350,7 @@
   }
 
   /* ---------- despacho de modelos ---------- */
-  const TIPOS = { faro, obelisco: obeliscoM, palacioNac, fortaleza, alcazar, vallaPuerto, colonial, muroCaamano };
+  const TIPOS = { faro, obelisco: obeliscoM, palacioNac, fortaleza, alcazar, catedral, vallaPuerto, colonial, muroCaamano };
   const M = (V3.ModelosServ = V3.ModelosServ || {});
   M.landmark = (E, def, SV, H) => {
     const f = TIPOS[def.c.tipo]; if (!f) return;
@@ -366,6 +370,6 @@
       return rec;
     };
   }
-  V3.Landmarks = { LISTA, DESC, TIPOS, kit, FARO_POLI, PARQUES, colocarParque };
+  V3.Landmarks = { LISTA, DESC, TIPOS, kit, HUELLAS, PARQUES, colocarParque };
   if (V3.Guia && V3.Guia.DESC_SERV) Object.assign(V3.Guia.DESC_SERV, DESC);
 })();

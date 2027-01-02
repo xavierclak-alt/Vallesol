@@ -4,6 +4,7 @@ Todas las imágenes son capturas del propio juego.
 
 ## 1 ene 2027 · Landmarks de Santo Domingo
 - Servicios únicos (uno por ciudad, a escala real): **Faro a Colón** (cruz de hormigón de 210 × 59 m con 157 haces de luz de noche), **Obelisco del Malecón** con su mural, **Palacio Nacional**, **Fortaleza Ozama** (muralla con garitas, Torre del Homenaje, puerta de Carlos III), **Alcázar de Colón** y el **muelle con valla y silos** de la Av. Caamaño.
+- Faro, Palacio Nacional, Alcázar y la nueva **Catedral Primada** usan la **huella real** del edificio (Overture Maps © OpenStreetMap, ODbL): forma y tamaño exactos.
 - **Manzana colonial** (casas de colores con teja, balcones y patio) y la **muralla de la Av. Caamaño** con garitas en curva.
 - Dos parques emblemáticos armados con el parque libre: **Plaza Juan Barón** (con la feria: noria, carrusel, barco pirata, tazas, chocones y torre) y el **Parque Eugenio María de Hostos**.
 
