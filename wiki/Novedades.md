@@ -2,6 +2,11 @@
 
 Todas las imágenes son capturas del propio juego.
 
+## 2 ene 2027 · Valletrópolis en inglés
+- Nuevo **selector de idioma** (español / English): en el Menú → Idioma, y con un botón en la pantalla de inicio. Se recuerda en este navegador.
+- Se traduce todo lo que se ve: menús, paneles, avisos, tutorial, leyes, vida cívica, estilos de barrio y calles, y los textos de ayuda. Los nombres de lugares reales y el signo Ⓥ se quedan igual.
+- Los textos traducidos viven en `vallesol-v3/i18n/en.json` (clave = texto en español). Para traducir un texto nuevo, añádelo ahí; lo que no está en el diccionario sigue saliendo en español.
+
 ## 1 ene 2027 · Las protestas marchan por las calles
 - La multitud sale del barrio y **marcha por las calles** hacia el ayuntamiento o la plaza más cercana: camina, lleva el cartel en alto y corea parada. Con conos a los lados.
 - **El tráfico espera**: los autos se detienen antes de la marcha y siguen cuando pasa.
